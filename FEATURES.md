@@ -144,10 +144,10 @@ goes away.
   (the pinball table), Newspaper (a printed crossword grid, and engravings that
   move), Blueprint (dashed outlines, and a rocket that's built and flies off at a
   win), Prism (each word its own colour, in a sunny room of crystals), Winter Lights
-  (snow on the squares, lights round the wheel, and a village whose lights come on
-  at a win), Mardi Gras (squares of coloured glass, beads round the wheel, and a night
-  parade between wrought-iron balconies: a band of animals, and a pelican king on
-  his float; win: he flies up and shakes beads and coins out of his bill, and the
+  (snow on the squares, lights round the wheel, a penguin and a cat skating, and a
+  village whose lights come on at a win), Mardi Gras (squares of coloured glass, beads
+  round the wheel, and a night parade between wrought-iron balconies: a band of
+  animals, and a pelican king on his float; win: he flies up and shakes beads and coins out of his bill, and the
   band plays: `js/backgrounds-mardi-gras.js`).
 - Castle and Treasure (free) look like an old computer game: 3D scenes in big
   pixels (a castle by day with a windmill, sheep, ducks and waving flags; a dragon

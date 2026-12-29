@@ -1,5 +1,5 @@
 @@about
-A village on a snowy evening: lit windows, strings of coloured bulbs, skaters on the pond, and a great fir tree waiting for its lights. It's all SVG, moved by CSS.
+A village on a snowy evening: lit windows, strings of coloured bulbs, a penguin and a cat skating on the pond, and a great fir tree waiting for its lights. It's all SVG, moved by CSS.
 @@one house
 @@call house(200)
 @@win The lights come on: they run along the strings, over the roofs and up the great tree to its star, which blazes and throws out snow crystals.
@@ -81,24 +81,14 @@ export function lights(w, h) {
   );
 }
 
-/** Two children skating on the frozen pond, filling a box of `w` x `h` px. */
-export function pond(w, h) {
-  const [x, y] = [w / 2, h * 0.62];
-  const across = Math.min(w * 0.42, h * 0.9);
-  const deep = across * 0.3;
-  const q = across * 0.42;
-  const children = [
-    [skater('#d8514a', '#ffcf5a', '#5fd08a'), 0.4, 1, 0.7, 11],
-    [skater('#5f9fe8', '#ff8a5a', '#ffcf5a'), -0.2, 0.85, 0.6, 15],
-  ].map(([who, at, k, far, secs], i) =>
-    el(
-      'bs-skate',
-      { left: `${fx(x)}px`, top: `${fx(y + deep * at)}px`, '--far': `${fx(across * far)}px`, '--d': `${secs}s`, '--delay': `${-2 - i * 8}s`, '--rest': i ? 0.6 : -0.45 },
-      `<svg style="left:${fx(-q * k * 0.55)}px;top:${fx(-q * k * 1.06)}px;width:${fx(q * k * 1.1)}px;height:${fx(q * k * 1.18)}px" viewBox="-21 -45 42 47">${who}</svg>`
-    )
-  );
-  return box(w, h, defs(glowPaint()) + el('bg-glow', { background: 'linear-gradient(#5b78b3, #88a4d8)' }) + screen(frozenPond(x, y, across, deep)) + children.join(''), 'winter-lights-cut');
-}
+/** A penguin and a cat skating on the frozen pond, filling a box of `w` x `h` px. */
+export const pond = (w, h) => skatingPond(w, h, PENGUIN, FIRST_TIMER);
+
+/** A penguin on skates, `size` px high. */
+export const skatingPenguin = (size) => onSkates(size, PENGUIN, 0);
+
+/** A cat on skates for the first time, `size` px high. */
+export const skatingCat = (size) => onSkates(size, FIRST_TIMER, -1);
 
 /** A fir with snow on its branches and small lights among them, `size` px high. */
 export const snowyFir = (size) => box(size, size, screen(fir(seeded(5), size / 2, size * 0.95, size * 0.9, '#1b463f', { fairy: true })));
@@ -117,6 +107,43 @@ export const snowCrystal = (size) => box(size, size, sprite('winter-lights-turni
 
 /** Snow falling at night, filling a box of `w` x `h` px. */
 export const snow = (w, h) => box(w, h, el('bg-glow', { background: 'linear-gradient(#0a1630, #2a4a82)' }) + [6, 7].map((seed) => snowfall(seeded(seed), w, h, Math.max(w, h) * 0.7)).join(''), 'winter-lights-cut');
+@@drawn
+/** Two skaters on the frozen pond, filling a box of `w` x `h` px: one nearer, and one farther off. */
+function skatingPond(w, h, near, farther) {
+  const [x, y] = [w / 2, h * 0.62];
+  const across = Math.min(w * 0.42, h * 0.9);
+  const deep = across * 0.3;
+  const k = (across * 0.42 * 1.1) / 42;
+  return box(
+    w,
+    h,
+    defs(glowPaint()) +
+      el('bg-glow', { background: 'linear-gradient(#5b78b3, #88a4d8)' }) +
+      screen(frozenPond(x, y, across, deep)) +
+      skating(farther, x, y - deep * 0.2, k * 0.85, across * 0.6, 15, -10, 0.6) +
+      skating(near, x, y + deep * 0.4, k, across * 0.7, 11, -2, -0.45),
+    'winter-lights-cut'
+  );
+}
+/** A skater alone, `size` px high, rocking where it is. dx: how far to the side it's put, in its own units. */
+const onSkates = (size, [art, shadow, turn, beat], dx) => {
+  const k = (size * 0.9) / 56;
+  const x = size / 2 + dx * k;
+  return box(
+    size,
+    size,
+    screen(put(spot(0, 1, shadow, 'rgb(12 26 48 / .3)', 1.8), x, size * 0.04 + 54 * k, k)) +
+      sprite('bv-sway', x - 30 * k, size * 0.04, 60 * k, 58 * k, '-30 -54 60 58', art, { 'transform-origin': `50% ${fx((54 / 58) * 100)}%`, '--turn': deg(turn), '--d': `${beat}s` })
+  );
+};
+@@extras
+/** A child skating, seen from the side and going right, about (0, 0) on the ice and 40 high. coat, scarf and hat: their colours. */
+const child = (coat, scarf, hat) =>
+  `<path d="M-2-15L-9-6L-14-7M1-15L5-7L4-1" style="fill:none;stroke:#1f2f4f;stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/><path d="M-18-5.500L-11-4M0 .500H9.500" style="fill:none;stroke:#e6eefb;stroke-width:1.400;stroke-linecap:round"/><path d="M-5-13Q-6-27 1-28Q8-28 7-14Q1-11-5-13Z" style="fill:${coat}"/><path d="M4-24L13-20M0-24L-9-22" style="fill:none;stroke:${coat};stroke-width:3.600;stroke-linecap:round"/><circle cx="14" cy="-19.500" r="2" style="fill:${scarf}"/><circle cx="3.500" cy="-33" r="5.200" style="fill:#f6cfae"/><path d="M-2-34Q-2-40.500 4-40.500Q9.500-40 9-34.500Q3-36.500-2-34Z" style="fill:${hat}"/><circle cx="3.500" cy="-41.500" r="2" style="fill:${SNOW}"/><path d="M-1-28.500Q3-26.500 8-28.500L8-26Q3-23.500-1-26Z" style="fill:${scarf}"/><path d="M-1-27.500L-12-29L-11-25L-1-25Z" style="fill:${scarf}"/><circle cx="6.200" cy="-33" r=".700" style="fill:#1f2f4f"/>`;
+
+/** Two children skating on the frozen pond, filling a box of `w` x `h` px. */
+export const childrenSkating = (w, h) =>
+  skatingPond(w, h, [child('#d8514a', '#ffcf5a', '#5fd08a'), 12, 0, 1], [child('#5f9fe8', '#ff8a5a', '#ffcf5a'), 12, 0, 1]);
 @@css
 /* a snow crystal on its own, turning */
 .winter-lights-turning {
@@ -136,9 +163,13 @@ export const snow = (w, h) => box(w, h, el('bg-glow', { background: 'linear-grad
 { id: 'snowman', name: { en: 'Snowman', es: 'Muñeco de nieve' }, draw: (s) => snowmanAlone(s) },
 { id: 'hall', name: { en: 'Clock tower', es: 'Torre del reloj' }, draw: (s) => house(s, 'hall', '#6a5078'), win: lightRoof('hall') },
 { id: 'pond', name: { en: 'Skating pond', es: 'Patinaje en el estanque' }, fills: true, wide: true, draw: (w, h) => pond(w, h) },
+{ id: 'penguin', name: { en: 'Skating penguin', es: 'Pingüino patinador' }, draw: (s) => skatingPenguin(s) },
+{ id: 'cat', name: { en: 'Skating cat', es: 'Gato patinador' }, draw: (s) => skatingCat(s) },
 { id: 'fir', name: { en: 'Snowy fir', es: 'Abeto nevado' }, draw: (s) => snowyFir(s) },
 { id: 'long-house', name: { en: 'Long house', es: 'Casa larga' }, draw: (s) => house(s, 'long', '#37607f'), win: lightRoof('long') },
 { id: 'lamp', name: { en: 'Street lamp', es: 'Farola' }, draw: (s) => lamp(s) },
 { id: 'presents', name: { en: 'Presents', es: 'Regalos' }, draw: (s) => gifts(s) },
 { id: 'crystal', name: { en: 'Snow crystal', es: 'Cristal de nieve' }, draw: (s) => snowCrystal(s) },
 { id: 'snow', name: { en: 'Falling snow', es: 'Nieve cayendo' }, fills: true, draw: (w, h) => snow(w, h) },
+// (the extras: they aren't in the scene)
+{ id: 'children', name: { en: 'Children skating', es: 'Niños patinando' }, fills: true, wide: true, draw: (w, h) => childrenSkating(w, h) },

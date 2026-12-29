@@ -1,9 +1,9 @@
 /*! Winter Lights, a theme from Lettersphere (https://lettersphere.net)
  *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
 //
-// A village on a snowy evening: lit windows, strings of coloured bulbs, skaters
-// on the pond, and a great fir tree waiting for its lights. It's all SVG, moved
-// by CSS.
+// A village on a snowy evening: lit windows, strings of coloured bulbs, a
+// penguin and a cat skating on the pond, and a great fir tree waiting for its
+// lights. It's all SVG, moved by CSS.
 //
 // To use it in a project of your own, copy this file and winter-lights.css; they need
 // nothing else. Each function gives a piece of HTML, for a size in pixels:
@@ -22,7 +22,8 @@
 // (Open the page from a web server: browsers don't load modules from a file.)
 //
 // What's in it: background, win, tree, lightTree, house, lights, pond,
-// snowyFir, snowmanAlone, gifts, lamp, snowCrystal, snow.
+// skatingPenguin, skatingCat, snowyFir, snowmanAlone, gifts, lamp, snowCrystal,
+// snow, childrenSkating.
 
 // ---------------- the whole background ----------------
 
@@ -38,7 +39,7 @@ export function background(W, H) {
 
 /**
  * Winter Lights: a village on a snowy evening, its windows lit. Strings of
- * coloured lights twinkle overhead, someone is skating on the pond, and the
+ * coloured lights twinkle overhead, a penguin and a cat are skating, and the
  * great tree waits for its lights.
  */
 function drawScene(r, W, H) {
@@ -147,28 +148,10 @@ function drawScene(r, W, H) {
   // smoke from two or three of the chimneys
   const fires = homes.filter(([, , , kind]) => kind !== 'hall').slice(0, wide ? 3 : 2);
   fires.forEach((home, i) => (h += chimneySmoke(home, i)));
-  // the skaters, each with a side of the pond
-  const tall = M * (wide ? 0.09 : 0.1);
-  [
-    [skater('#d8514a', '#ffcf5a', '#5fd08a'), 0.4, 1, 0.74, 17],
-    [skater('#5f9fe8', '#ff8a5a', '#ffcf5a'), -0.2, 0.85, 0.62, 23],
-  ]
-    .slice(0, wide ? 2 : 1)
-    .forEach(([who, at, k, far1, secs], i) => {
-      const q = tall * k;
-      h += el(
-        'winter-lights-skate',
-        {
-          left: `${fx(px)}px`,
-          top: `${fx(py + ph * at)}px`,
-          '--far': `${fx(pw * far1)}px`,
-          '--d': `${secs}s`,
-          '--delay': `${-3 - i * 13}s`,
-          '--rest': i ? 0.6 : -0.45,
-        },
-        `<svg style="left:${fx(-q * 0.55)}px;top:${fx(-q * 1.06)}px;width:${fx(q * 1.1)}px;height:${fx(q * 1.18)}px" viewBox="-21 -45 42 47">${who}</svg>`
-      );
-    });
+  // the skaters: the penguin, and where there's room the cat, farther off
+  const unit = (M * (wide ? 0.09 : 0.1) * 1.1) / 42;
+  if (wide) h += skating(FIRST_TIMER, px, py - ph * 0.2, unit * 0.85, pw * 0.62, 23, -16, 0.6);
+  h += skating(PENGUIN, px, py + ph * 0.4, unit, pw * 0.74, 17, -3, -0.45);
 
   // in front: firs, the great tree with its presents, and the snowman
   const [tx, ty, th] = wide
@@ -470,39 +453,14 @@ export function lights(w, h) {
   );
 }
 
-/** Two children skating on the frozen pond, filling a box of `w` x `h` px. */
-export function pond(w, h) {
-  const [x, y] = [w / 2, h * 0.62];
-  const across = Math.min(w * 0.42, h * 0.9);
-  const deep = across * 0.3;
-  const q = across * 0.42;
-  const children = [
-    [skater('#d8514a', '#ffcf5a', '#5fd08a'), 0.4, 1, 0.7, 11],
-    [skater('#5f9fe8', '#ff8a5a', '#ffcf5a'), -0.2, 0.85, 0.6, 15],
-  ].map(([who, at, k, far, secs], i) =>
-    el(
-      'winter-lights-skate',
-      {
-        left: `${fx(x)}px`,
-        top: `${fx(y + deep * at)}px`,
-        '--far': `${fx(across * far)}px`,
-        '--d': `${secs}s`,
-        '--delay': `${-2 - i * 8}s`,
-        '--rest': i ? 0.6 : -0.45,
-      },
-      `<svg style="left:${fx(-q * k * 0.55)}px;top:${fx(-q * k * 1.06)}px;width:${fx(q * k * 1.1)}px;height:${fx(q * k * 1.18)}px" viewBox="-21 -45 42 47">${who}</svg>`
-    )
-  );
-  return box(
-    w,
-    h,
-    defs(glowPaint()) +
-      el('winter-lights-glow', { background: 'linear-gradient(#5b78b3, #88a4d8)' }) +
-      screen(frozenPond(x, y, across, deep)) +
-      children.join(''),
-    'winter-lights-cut'
-  );
-}
+/** A penguin and a cat skating on the frozen pond, filling a box of `w` x `h` px. */
+export const pond = (w, h) => skatingPond(w, h, PENGUIN, FIRST_TIMER);
+
+/** A penguin on skates, `size` px high. */
+export const skatingPenguin = (size) => onSkates(size, PENGUIN, 0);
+
+/** A cat on skates for the first time, `size` px high. */
+export const skatingCat = (size) => onSkates(size, FIRST_TIMER, -1);
 
 /** A fir with snow on its branches and small lights among them, `size` px high. */
 export const snowyFir = (size) =>
@@ -550,6 +508,8 @@ export const snow = (w, h) =>
 // Where the things that the win needs were drawn: drawScene notes them here, and
 // the scene keeps them until its win is played.
 const layout = {};
+
+const INK = '#1c1b19';
 
 const BULBS = ['#ff5a4f', '#ffcf5a', '#5fd08a', '#6db4ff'];
 
@@ -807,9 +767,112 @@ const snowman = (x, y, h) =>
 const presents = (x, y, w) =>
   `<g transform="translate(${fx(x)} ${fx(y)}) scale(${fx(w / 100)})"><path d="M-44 0V-26H-12V0Z" style="fill:#c8443c"/><path d="M-32 0V-26H-24V0Z" style="fill:#ffcf5a"/><path d="M-28-26Q-40-38-41-29Q-38-25-28-26Q-16-38-15-29Q-18-25-28-26Z" style="fill:#ffcf5a"/><path d="M14 0V-34H46V0Z" style="fill:#3f78bf"/><path d="M14-21H46V-13H14ZM26 0V-34H34V0Z" style="fill:${SNOW}"/><path d="M30-34Q18-47 17-37Q20-33 30-34Q42-47 43-37Q40-33 30-34Z" style="fill:${SNOW}"/><path d="M-14 0V-18H18V0Z" style="fill:#3f9a68"/><path d="M-2 0V-18H6V0Z" style="fill:#ff8a7a"/><path d="M2-18Q-9-29-10-20Q-7-17 2-18Q13-29 14-20Q11-17 2-18Z" style="fill:#ff8a7a"/><path d="M-52 3Q-40-6-26-2Q-12-7 2-2Q20-7 32-2Q46-6 54 3Z" style="fill:${SNOW}"/></g>`;
 
-/** Someone skating, seen from the side and going right, about (0, 0) on the ice and 40 high. coat, scarf and hat: their colours. */
-const skater = (coat, scarf, hat) =>
-  `<ellipse cy="1" rx="12" ry="1.800" style="fill:#0c1a30;fill-opacity:.3"/><path d="M-2-15L-9-6L-14-7M1-15L5-7L4-1" style="fill:none;stroke:#1f2f4f;stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/><path d="M-18-5.500L-11-4M0 .500H9.500" style="fill:none;stroke:#e6eefb;stroke-width:1.400;stroke-linecap:round"/><path d="M-5-13Q-6-27 1-28Q8-28 7-14Q1-11-5-13Z" style="fill:${coat}"/><path d="M4-24L13-20M0-24L-9-22" style="fill:none;stroke:${coat};stroke-width:3.600;stroke-linecap:round"/><circle cx="14" cy="-19.500" r="2" style="fill:${scarf}"/><circle cx="3.500" cy="-33" r="5.200" style="fill:#f6cfae"/><path d="M-2-34Q-2-40.500 4-40.500Q9.500-40 9-34.500Q3-36.500-2-34Z" style="fill:${hat}"/><circle cx="3.500" cy="-41.500" r="2" style="fill:${SNOW}"/><path d="M-1-28.500Q3-26.500 8-28.500L8-26Q3-23.500-1-26Z" style="fill:${scarf}"/><path d="M-1-27.500L-12-29L-11-25L-1-25Z" style="fill:${scarf}"/><circle cx="6.200" cy="-33" r=".700" style="fill:#1f2f4f"/>`;
+/** A piece of a skater: an area of one colour. */
+function patch(d, colour) {
+  return `<path d="${d}" style="fill:${colour}"/>`;
+}
+
+/** A piece of a skater: a line, w wide, with round ends. */
+function stroke(d, colour, w) {
+  return `<path d="${d}" style="fill:none;stroke:${colour};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round"/>`;
+}
+
+/** A piece of a skater: an oval about (x, y), rx half as wide and ry half as high. */
+function spot(x, y, rx, colour, ry = rx) {
+  return `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" style="fill:${colour}"/>`;
+}
+
+/** A boot on its blade, going right: the blade about (x, y), turned by `turn` degrees. k: its size (1 is the usual). */
+function iceSkate(x, y, turn, boot, k = 1) {
+  return `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k})">${patch('M-3.6-6.5H1.4V-4Q5.4-3.6 5.4-1.4H-3.6Z', boot)}${stroke('M-2.5-1.4V0M3.5-1.4V0', '#e6eefb', 1)}${stroke('M-5 .3H5.5Q7.3 .2 7.4-1.4', '#e6eefb', 1.3)}</g>`;
+}
+
+// The skaters, seen from the side and going right, their skates at y = 0 and some 45 high:
+// a penguin in a bobble hat, and a cat that's on the ice for the first time.
+// [the drawing, half the width of its shadow, how far it rocks (degrees), and in how many seconds]
+const PENGUIN = [
+  stroke('M-3-9L-9-6', '#f59a3a', 3.2) +
+    iceSkate(-12, -3.5, 30, '#f59a3a', 0.85) +
+    patch('M-6-25Q-16-29-20-24.500Q-14-20-6-19Z', '#141d38') +
+    stroke('M3-9V-5', '#f59a3a', 3.4) +
+    iceSkate(3, 0, 0, '#f59a3a') +
+    patch('M-9-14Q-11-34 1-38Q12-36 11.500-17Q10-6.500 1-6.500Q-7-7-9-14Z', '#1c2747') +
+    patch('M4-29Q11.800-27 11.400-16Q10-7.500 3-7.500Q-3.500-9-3-18Q-2-27 4-29Z', '#f7faff') +
+    patch('M8-24Q17-23 20-17Q13-15.500 7-18.500Z', '#1c2747') +
+    spot(3, -35.5, 7.6, '#1c2747', 7.2) +
+    patch('M4-32Q2.500-38.500 7-39.500Q11-38.500 10.300-33.500Q8-29.500 4-32Z', '#f7faff') +
+    patch('M9.500-37L16.500-34.500L9.500-32.500Z', '#f59a3a') +
+    spot(7.3, -36.2, 1, INK) +
+    patch('M-4.800-37.500Q-5-46.500 3-46.500Q10.500-46 10.300-39.500Q2-42.500-4.800-37.500Z', '#e0453c') +
+    stroke('M-4.700-38Q2-42.500 10-40', '#f7faff', 2.2) +
+    spot(1.5, -48.3, 2.5, '#f7faff') +
+    // its scarf, the end flying
+    patch('M-3.5-29.5Q-10.5-33.5-17.5-30.5L-16.5-26.1Q-9.5-28.5-2.5-25.9Z', '#d9a030') +
+    patch('M-4-30.3Q3-27.5 8.5-30.3L8.8-26.9Q3-24.1-4.3-26.7Z', '#ffcf5a'),
+  12,
+  2,
+  1.7,
+];
+
+const FIRST_TIMER = [
+  stroke('M-12-19Q-19-25-16-34Q-14.500-38.500-17.500-42', '#f0a24a', 5.6) +
+    stroke('M-16-37Q-15.300-39.500-17.500-42', '#fff3e4', 5.4) +
+    stroke('M-9-15L-13-6', '#c97a2c', 4.4) +
+    iceSkate(-13.5, -1.5, 8, '#3f78bf', 0.9) +
+    stroke('M5-14L9-6', '#c97a2c', 4.4) +
+    iceSkate(9.5, -1.5, -8, '#3f78bf', 0.9) +
+    patch('M-15-17Q-13-27-3-26.500Q8-26 10-17Q8-11.500-2-12Q-13-11.500-15-17Z', '#f0a24a') +
+    patch('M-11-13.500Q-2-15.500 8-13.500Q4-11.300-2-12Q-8-11.500-11-13.500Z', '#fff3e4') +
+    stroke(
+      'M-9-25.300Q-8-22.500-9-20M-4.500-26.300Q-3.500-23-4.500-20.500M0-26.300Q1-23 0-20.500',
+      '#c97a2c',
+      1.9
+    ) +
+    stroke('M-12-16L-20-6', '#f0a24a', 5) +
+    iceSkate(-21, 0, 14, '#3f78bf') +
+    stroke('M8-16L17-6', '#f0a24a', 5) +
+    iceSkate(18.5, 0, -14, '#3f78bf') +
+    patch('M3-31L-2-39.500L8.500-36.500Z', '#f0a24a') +
+    patch('M14-36.500L23-40L20-31Z', '#f0a24a') +
+    patch('M3.300-33.500L.800-37.500L6-36.200Z', '#e98a8f') +
+    patch('M16.500-36.200L21.300-37.800L19.700-33.300Z', '#e98a8f') +
+    spot(11.5, -29, 9.3, '#f0a24a', 8) +
+    stroke('M9.500-36.500V-34M11.500-36.800V-33.500M13.500-36.500V-34', '#c97a2c', 1.3) +
+    spot(11.5, -25.3, 4.4, '#fff3e4', 3.2) +
+    spot(7.5, -30, 2.9, '#ffffff') +
+    spot(15.5, -30, 2.9, '#ffffff') +
+    spot(8, -30, 1.2, INK) +
+    spot(15, -30, 1.2, INK) +
+    patch('M10.400-27.200H12.600L11.500-25.900Z', '#e98a8f') +
+    spot(11.5, -23.9, 1.2, INK, 1.4),
+  19,
+  3,
+  0.45,
+];
+
+/**
+ * A skater (as PENGUIN) going to and fro over the ice: `far` px each way from (x, y), `k` px to a unit, there and
+ * back in `secs` seconds. late: when it began (s); rest: where it stands with motion reduced (-1 to 1).
+ */
+const skating = ([art, shadow, turn, beat], x, y, k, far, secs, late, rest) =>
+  el(
+    'winter-lights-skate',
+    {
+      left: `${fx(x)}px`,
+      top: `${fx(y)}px`,
+      '--far': `${fx(far)}px`,
+      '--d': `${secs}s`,
+      '--delay': `${late}s`,
+      '--rest': rest,
+    },
+    `<svg style="left:${fx(-20 * k)}px;top:${fx(-k)}px;width:${fx(40 * k)}px;height:${fx(4 * k)}px" viewBox="-20 -1 40 4">${spot(0, 1, shadow, 'rgb(12 26 48 / .3)', 1.8)}</svg>` +
+      // (rocking about its skates; the shadow stays flat on the ice)
+      sprite('winter-lights-sway', -30 * k, -54 * k, 60 * k, 58 * k, '-30 -54 60 58', art, {
+        'transform-origin': `50% ${fx((54 / 58) * 100)}%`,
+        '--turn': deg(turn),
+        '--d': `${beat}s`,
+      })
+  );
 
 /** Two curls of smoke from a chimney, rising from (0, 0), 110 high. */
 const SMOKE = [
@@ -989,6 +1052,39 @@ function treeLights(tx, ty, th, reach) {
   );
 }
 
+/** Two skaters on the frozen pond, filling a box of `w` x `h` px: one nearer, and one farther off. */
+function skatingPond(w, h, near, farther) {
+  const [x, y] = [w / 2, h * 0.62];
+  const across = Math.min(w * 0.42, h * 0.9);
+  const deep = across * 0.3;
+  const k = (across * 0.42 * 1.1) / 42;
+  return box(
+    w,
+    h,
+    defs(glowPaint()) +
+      el('winter-lights-glow', { background: 'linear-gradient(#5b78b3, #88a4d8)' }) +
+      screen(frozenPond(x, y, across, deep)) +
+      skating(farther, x, y - deep * 0.2, k * 0.85, across * 0.6, 15, -10, 0.6) +
+      skating(near, x, y + deep * 0.4, k, across * 0.7, 11, -2, -0.45),
+    'winter-lights-cut'
+  );
+}
+/** A skater alone, `size` px high, rocking where it is. dx: how far to the side it's put, in its own units. */
+const onSkates = (size, [art, shadow, turn, beat], dx) => {
+  const k = (size * 0.9) / 56;
+  const x = size / 2 + dx * k;
+  return box(
+    size,
+    size,
+    screen(put(spot(0, 1, shadow, 'rgb(12 26 48 / .3)', 1.8), x, size * 0.04 + 54 * k, k)) +
+      sprite('winter-lights-sway', x - 30 * k, size * 0.04, 60 * k, 58 * k, '-30 -54 60 58', art, {
+        'transform-origin': `50% ${fx((54 / 58) * 100)}%`,
+        '--turn': deg(turn),
+        '--d': `${beat}s`,
+      })
+  );
+};
+
 // ---------------- small helpers ----------------
 
 let drawings = 0;
@@ -1042,6 +1138,9 @@ const deg = (d) => `${fx(d)}deg`;
 /** An SVG as big as the scene, drawn in its pixels. */
 const screen = (inner, cls = 'winter-lights-full') =>
   `<svg class="${cls}" width="100%" height="100%">${inner}</svg>`;
+/** SVG drawn in its own units, put at (x, y) and scaled by s (sx, sy to stretch or flip). */
+const put = (inner, x, y, sx, sy = sx) =>
+  `<g transform="translate(${fx(x)} ${fx(y)}) scale(${+sx.toFixed(4)} ${+sy.toFixed(4)})">${inner}</g>`;
 /** A small picture as its own element: its top left at (x, y), w wide and h tall, the SVG in a `box` viewBox. */
 const sprite = (cls, x, y, w, h, box, inner, vars = {}) =>
   el(
@@ -1118,6 +1217,23 @@ const go = (x, y, a, d) => [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos(
 const box = (w, h, inside, cls = '') =>
   own(`<div class="winter-lights ${cls}" style="width:${fx(w)}px;height:${fx(h)}px">${inside}</div>`);
 
+// ---------------- extras ----------------
+// (These aren't in the scene, and nothing above needs them. To do without them, delete this part, the
+// one at the end of winter-lights.css, and their lines in the list of items below.)
+
+/** A child skating, seen from the side and going right, about (0, 0) on the ice and 40 high. coat, scarf and hat: their colours. */
+const child = (coat, scarf, hat) =>
+  `<path d="M-2-15L-9-6L-14-7M1-15L5-7L4-1" style="fill:none;stroke:#1f2f4f;stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/><path d="M-18-5.500L-11-4M0 .500H9.500" style="fill:none;stroke:#e6eefb;stroke-width:1.400;stroke-linecap:round"/><path d="M-5-13Q-6-27 1-28Q8-28 7-14Q1-11-5-13Z" style="fill:${coat}"/><path d="M4-24L13-20M0-24L-9-22" style="fill:none;stroke:${coat};stroke-width:3.600;stroke-linecap:round"/><circle cx="14" cy="-19.500" r="2" style="fill:${scarf}"/><circle cx="3.500" cy="-33" r="5.200" style="fill:#f6cfae"/><path d="M-2-34Q-2-40.500 4-40.500Q9.500-40 9-34.500Q3-36.500-2-34Z" style="fill:${hat}"/><circle cx="3.500" cy="-41.500" r="2" style="fill:${SNOW}"/><path d="M-1-28.500Q3-26.500 8-28.500L8-26Q3-23.500-1-26Z" style="fill:${scarf}"/><path d="M-1-27.500L-12-29L-11-25L-1-25Z" style="fill:${scarf}"/><circle cx="6.200" cy="-33" r=".700" style="fill:#1f2f4f"/>`;
+
+/** Two children skating on the frozen pond, filling a box of `w` x `h` px. */
+export const childrenSkating = (w, h) =>
+  skatingPond(
+    w,
+    h,
+    [child('#d8514a', '#ffcf5a', '#5fd08a'), 12, 0, 1],
+    [child('#5f9fe8', '#ff8a5a', '#ffcf5a'), 12, 0, 1]
+  );
+
 // ---------------- for Lettersphere's Gallery page ----------------
 // (not needed in a project of your own)
 
@@ -1149,6 +1265,12 @@ export const items = [
     wide: true,
     draw: (w, h) => pond(w, h),
   },
+  {
+    id: 'penguin',
+    name: { en: 'Skating penguin', es: 'Pingüino patinador' },
+    draw: (s) => skatingPenguin(s),
+  },
+  { id: 'cat', name: { en: 'Skating cat', es: 'Gato patinador' }, draw: (s) => skatingCat(s) },
   { id: 'fir', name: { en: 'Snowy fir', es: 'Abeto nevado' }, draw: (s) => snowyFir(s) },
   {
     id: 'long-house',
@@ -1160,4 +1282,12 @@ export const items = [
   { id: 'presents', name: { en: 'Presents', es: 'Regalos' }, draw: (s) => gifts(s) },
   { id: 'crystal', name: { en: 'Snow crystal', es: 'Cristal de nieve' }, draw: (s) => snowCrystal(s) },
   { id: 'snow', name: { en: 'Falling snow', es: 'Nieve cayendo' }, fills: true, draw: (w, h) => snow(w, h) },
+  // (the extras: they aren't in the scene)
+  {
+    id: 'children',
+    name: { en: 'Children skating', es: 'Niños patinando' },
+    fills: true,
+    wide: true,
+    draw: (w, h) => childrenSkating(w, h),
+  },
 ];

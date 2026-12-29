@@ -743,7 +743,8 @@
   will-change: transform;
   animation: bs-skate var(--d) linear var(--delay) infinite;
 }
-.bs-skate > svg {
+/* (the shadow, and who's skating) */
+.bs-skate > * {
   position: absolute;
 }
 @keyframes bs-skate {
