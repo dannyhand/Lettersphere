@@ -58,11 +58,8 @@ const flowerAt = (x, y, q, petals, heart) =>
 const cloth = (w, h, colour, print = '') =>
   `width="${w}" height="${h}" patternUnits="userSpaceOnUse">${box(0, 0, w, h, colour)}${print}</pattern>`;
 
-// the shape of a sock with a foot in it (see sock())
-const SOCK = 'M-20 6V-34C-25-52-27-74-19-88C-12-100 10-102 19-92C30-79 28-56 22-36L21 6Z';
-
 // The cloths the patches are cut from, as patterns to paint with (a patch is 40
-// units wide), and the shape a sock's stripes stay in.
+// units wide).
 const WOVEN =
   `<pattern id="bk-dots" ${cloth(10, 10, BERRY, oval(2.5, 2.5, 1.5, CREAM) + oval(7.5, 7.5, 1.5, CREAM))}` +
   `<pattern id="bk-gingham" ${cloth(9, 9, CREAM, box(0, 0, 4.5, 9, '#c8466d', 0, 0.5) + box(0, 0, 9, 4.5, '#c8466d', 0, 0.5))}` +
@@ -97,8 +94,7 @@ const WOVEN =
       oval(14.6, 14.4, 1.1, '#f1d08a')
   )}` +
   `<pattern id="bk-cream" ${cloth(40, 40, '#efd8bd')}` +
-  `<pattern id="bk-berry" ${cloth(40, 40, '#a22d55')}` +
-  `<clipPath id="bk-sock"><path d="${SOCK}"/></clipPath>`;
+  `<pattern id="bk-berry" ${cloth(40, 40, '#a22d55')}`;
 const PAINT =
   // a patch is stuffed: light on top, dark in its seams
   rad(
@@ -594,19 +590,6 @@ const FLASHLIGHT =
   box(-2.6, -50.4, 5.2, 5.6, '#ff86ab', 2.6) +
   oval(0, -100, 20, '#fffbe6', 5);
 
-/** A sock with somebody's foot in it, sole down, seen from the knee: 60 wide, 108 tall. There's a hole in it, or not. */
-const sock = (hole) =>
-  area(SOCK, CREAM) +
-  `<g clip-path="url(#bk-sock)">${[-82, -64, -46, -28, -10, 8]
-    .map((y, i) => line(`M-34 ${y + 4}Q0 ${y - 9} 34 ${y + 1}`, i % 2 ? '#d6953c' : BERRY, 8.6))
-    .join('')}${area('M-32-76Q0-90 32-78V-110H-32Z', PLUM)}</g>` +
-  (hole
-    ? oval(9, -93, 7, '#2a0d1a', 5.6) +
-      oval(9.2, -93.8, 5.4, '#e2a184', 4.6) +
-      oval(9.6, -96, 2.7, '#f6cdb6', 1.6)
-    : '') +
-  area(SOCK, 'url(#bk-round)');
-
 /** A cushion in this cloth, `w` wide and `h` tall, with piping round it and a button. */
 const cushion = (cloth, w, h, trim) => {
   const [a, b] = [w / 2, h];
@@ -941,7 +924,6 @@ function fort(r) {
         bowl: [W * 0.5 + M * 0.12, fy + M * 0.06],
         dino: [W - side - M * 0.13, fy + M * 0.04],
         torch: [W * 0.5 + M * 0.3, H * 0.985],
-        feet: [W * 0.5 - M * 0.16, H + M * 0.012],
       }
     : {
         bear: [W * 0.165, fy + M * 0.075],
@@ -949,7 +931,6 @@ function fort(r) {
         bowl: [W * 0.555, fy + M * 0.095],
         dino: [W * 0.84, fy + M * 0.07],
         torch: [W * 0.87, H * 0.99],
-        feet: [W * 0.47, H + M * 0.02],
       };
   h += screen(
     duvet(p) +
@@ -967,20 +948,6 @@ function fort(r) {
   });
   h += thing('', BOWL, ...at.bowl, 0.94, [-60, -87, 120, 90]);
   h += thing('', MUG, ...at.mug, 0.92, [-27, -55, 65, 58]);
-  // whose feet are these? They wiggle, first one and then the other
-  for (const s of [-1, 1])
-    h += thing(
-      'bk-foot',
-      put(sock(s > 0), 0, 0, s, 1),
-      at.feet[0] + s * 34 * u,
-      at.feet[1],
-      1.04,
-      [-32, -106, 64, 114],
-      {
-        '--a': deg(s * 7),
-        '--delay': `${s > 0 ? -1.3 : 0}s`,
-      }
-    );
   layout.fort = { u, bowl: at.bowl };
   const [tx, ty] = at.torch;
   const lean = (Math.atan2(cx - tx, ty - cy) * 180) / Math.PI;

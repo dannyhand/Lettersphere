@@ -32,7 +32,7 @@ export const bayPostcard = (size) => middle(size, postcard(size * 0.92, size * 0
 export const carrierPigeon = (size) =>
   painted(size, size, `<div class="airmail-aloft">${pigeon('bb-birdshade') + pigeon('bb-bird')}</div>`);
 
-/** The plane flying where it is, `size` px across. */
+/** The plane flying where it is, a rabbit at the controls, `size` px across. */
 export const biplane = (size) =>
   painted(size, size, `<div class="airmail-aloft">${whole('-56 -52 100 100', BIPLANE)}</div>`);
 

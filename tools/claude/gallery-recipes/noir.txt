@@ -1,20 +1,11 @@
 @@about
-A black-and-white film, from the window of an office late at night: a street lamp in the rain, someone waiting under an umbrella, a few windows lit, steam from a grating, neon signs, and the light of passing cars sliding along a blind. It's all SVG, moved by CSS.
+A black-and-white film, from the window of an office late at night: a street lamp in the rain, a hound in a long coat waiting under an umbrella, a few windows lit, steam from a grating, neon signs, and the light of passing cars sliding along a blind. It's all SVG, moved by CSS.
 @@one waiting
 @@call waiting(220)
 @@win Cars go by, their lamps sweeping over the wet street, and every window in the city lights up behind them.
 @@things
-/** Someone waiting under an umbrella, `size` px tall, rain falling round them. */
-export function waiting(size) {
-  return box(
-    size,
-    size,
-    defs(lin('noir-edge', [[0, '#8fe3ef', 0], [1, '#8fe3ef', 0.95]], [0, 0, 1, 0])) +
-      `<div class="noir-full noir-clip">${rainSheet(seeded(4), size, size, size * 0.07, 900, 'stroke:#9fb6bb;stroke-opacity:.32;stroke-width:1', 0.7)}</div>` +
-      sprite('', 0, 0, size, size, '-115 -227 244 244', WAITING),
-    'noir-cut'
-  );
-}
+/** A hound in a detective's coat, waiting under an umbrella, `size` px tall, rain falling round him. */
+export const waiting = (size) => inTheRain(size, WAITING);
 
 /** A car of the forties, its lamps lit, driving, in a box of `w` x `h` px. */
 export function oldCar(w, h) {
@@ -171,6 +162,27 @@ export function city(w, h, seed = 5) {
     'noir-cut'
   );
 }
+@@extras
+/** The man who waited there before, `size` px tall, rain falling round him. */
+export const manWaiting = (size) => inTheRain(size, MAN);
+
+// How he's drawn: in the same coat.
+const MAN = underUmbrella({
+  front: '<path d="M-6-150C-7-160 0-164 6-161C10-159 10.500-155 13-151.500L10.500-150C11-146 9-143 5-143C-1-143-5-145-6-150Z" style="fill:#3a4d52"/>' + COLLAR + FEDORA + STICK,
+  light: '<path d="M12-160C13-173 8-178 3-177M17-160C24-160 25-155 18-155.500M10-150L15-131" style="fill:none;stroke:#bff3fb;stroke-width:1.700"/>',
+});
+@@helpers
+/** Somebody (`who`: a drawing) with rain falling round them, `size` px tall. */
+function inTheRain(size, who) {
+  return box(
+    size,
+    size,
+    defs(lin('noir-edge', [[0, '#8fe3ef', 0], [1, '#8fe3ef', 0.95]], [0, 0, 1, 0])) +
+      `<div class="noir-full noir-clip">${rainSheet(seeded(4), size, size, size * 0.07, 900, 'stroke:#9fb6bb;stroke-opacity:.32;stroke-width:1', 0.7)}</div>` +
+      sprite('', 0, 0, size, size, '-115 -227 244 244', who),
+    'noir-cut'
+  );
+}
 @@css
 /* a car driving: it rocks a little on its springs */
 .noir-jolt {
@@ -219,7 +231,7 @@ export function city(w, h, seed = 5) {
 }
 @@paper linear-gradient(#0b0e10, #151c1e)
 @@items
-{ id: 'waiting', name: { en: 'Waiting in the rain', es: 'Esperando en la lluvia' }, draw: (s) => waiting(s) },
+{ id: 'hound', name: { en: 'Hound detective', es: 'Sabueso detective' }, draw: (s) => waiting(s) },
 { id: 'cup', name: { en: 'Neon coffee cup', es: 'Taza de neón' }, draw: (s) => cupSign(s) },
 { id: 'car', name: { en: 'Old car', es: 'Coche antiguo' }, fills: true, draw: (w, h) => oldCar(w, h) },
 { id: 'lamp', name: { en: 'Street lamp', es: 'Farola' }, draw: (s) => streetLamp(s) },
@@ -228,3 +240,4 @@ export function city(w, h, seed = 5) {
 { id: 'hotel', name: { en: 'Neon hotel sign', es: 'Letrero de neón' }, draw: (s) => hotelSign(s) },
 { id: 'blind', name: { en: 'Light through a blind', es: 'Luz en la persiana' }, fills: true, draw: (w, h) => blind(w, h) },
 { id: 'puddle', name: { en: 'Rain on a puddle', es: 'Lluvia en un charco' }, fills: true, draw: (w, h) => puddle(w, h) },
+{ id: 'waiting', name: { en: 'Waiting in the rain', es: 'Esperando en la lluvia' }, draw: (s) => manWaiting(s) },
