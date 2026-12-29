@@ -3370,40 +3370,16 @@ const SUBMARINE =
   '<path d="M-6 3H18.6C17.6 7 14.6 9.4 10 9.4H-6Z" style="fill:#c07f2c"/>' +
   '<path d="M4-9.4H7.4V9.4H4Z" style="fill:#fff3d6;fill-opacity:.75"/>' +
   '<path d="M-1-7.4h.01M-1 7.4h.01M10.6-7h.01M10.6 7h.01M15.6-4h.01M15.6 4h.01" style="stroke:#7a5a2a;stroke-width:1;stroke-linecap:round"/>' +
-  // the glass dome, warm inside, someone at the controls
+  // the glass dome, warm inside, a cat at the controls
   '<circle cx="-7" r="9.6" style="fill:#0d3a48"/><circle cx="-7" cy="1" r="8.2" style="fill:#ffd98a;fill-opacity:.55"/>' +
-  '<path d="M-10.4 8.4C-10.4 3.4-8.6 1.6-6 1.6S-1.6 3.4-1.6 8.4Z" style="fill:#0d3a48"/><circle cx="-6.2" cy="-1.2" r="2.7" style="fill:#0d3a48"/>' +
+  '<g transform="translate(-.3 .7) scale(.95)"><path d="M-11 8.6C-11 4.4-9.2 2.4-6.6 2.2S-2 4.4-2 8.6ZM-10.9-.4L-11.3-6.6L-8.6-4.5Q-6.8-5-5-4.5L-2.3-6.6L-2.7-.4C-2.7 2.2-4.6 3.4-6.8 3.4S-10.9 2.2-10.9-.4Z" style="fill:#0d3a48"/>' +
+  '<path d="M-10.4 .9L-12.8 .3M-10.3 1.8L-12.6 2.2M-3.2 .9L-.8 .3M-3.3 1.8L-1 2.2" style="fill:none;stroke:#0d3a48;stroke-width:.35;stroke-linecap:round"/>' +
+  '<ellipse cx="-8.6" cy="-.5" rx=".62" ry=".75" style="fill:#ffe9a0"/><ellipse cx="-5" cy="-.5" rx=".62" ry=".75" style="fill:#ffe9a0"/></g>' +
   '<circle cx="-7" r="9.6" style="fill:#aef3ff;fill-opacity:.14;stroke:#d8a13e;stroke-width:1.5"/>' +
   '<path d="M-13.4-3.4C-12.4-6-10.4-7.4-8-7.8" style="fill:none;stroke:#fff;stroke-opacity:.85;stroke-width:1.1;stroke-linecap:round"/>' +
   // its lamp
   '<path d="M-9 8.4L-13.6 7.4L-14.6 11L-9.6 12Z" style="fill:#7a5a2a"/><circle cx="-14" cy="9.4" r="1.9" style="fill:#fffbe0"/>';
 
-// A dumbo octopus, about 50 wide, its middle at (0, 0): the fins it flaps like
-// ears, and the rest of it.
-const DUMBO_EARS =
-  '<path d="M-9-7C-13-16-21-19-24.500-14.500C-26-9-18-3-9.500-3ZM9-7C13-16 21-19 24.500-14.500C26-9 18-3 9.500-3Z" style="fill:#d9658a"/><path d="M-10-6.500C-14-12-19-14.500-22-12.500M10-6.500C14-12 19-14.500 22-12.500" style="fill:none;stroke:#ffb3c2;stroke-width:.8;stroke-linecap:round"/>';
-const DUMBO =
-  '<defs><radialGradient id="bv-dumbo" cx=".42" cy=".22" r=".85"><stop offset="0" stop-color="#ffc4cd"/><stop offset=".5" stop-color="#f58ba2"/><stop offset="1" stop-color="#b8476f"/></radialGradient></defs>' +
-  '<path d="M-11 2C-17 9-20.500 17-20 23Q-16.500 19-14 24Q-10.500 19-7 25.500Q-3.500 20 0 25.500Q3.500 20 7 25.500Q10.500 19 14 24Q16.500 19 20 23C20.500 17 17 9 11 2Z" style="fill:#b8476f"/>' +
-  '<path d="M-8 6C-12 12-13.500 18-14 24M-3.500 8C-5.500 14-7 20-7 25.500M0 8V25.500M3.500 8C5.500 14 7 20 7 25.500M8 6C12 12 13.500 18 14 24" style="fill:none;stroke:#f58ba2;stroke-width:1.300;stroke-linecap:round"/>' +
-  '<path d="M-12 2C-14-12-8-20 0-20S14-12 12 2C12 8.500 7.500 12 0 12S-12 8.500-12 2Z" style="fill:url(#bv-dumbo)"/><path d="M-6.500-13.500C-4.500-16.500-1.500-17.800 1-17.800" style="fill:none;stroke:#fff;stroke-opacity:.7;stroke-width:1.600;stroke-linecap:round"/>' +
-  '<circle cx="-5.600" cy=".6" r="3" style="fill:#3a1026"/><circle cx="5.600" cy=".6" r="3" style="fill:#3a1026"/><circle cx="-6.500" cy="-.5" r="1" style="fill:#fff"/><circle cx="4.700" cy="-.5" r="1" style="fill:#fff"/>' +
-  '<path d="M-1.600 4.600Q0 6 1.600 4.600" style="fill:none;stroke:#3a1026;stroke-width:.9;stroke-linecap:round"/><circle cx="-9" cy="4.200" r="1.700" style="fill:#ff6f8f;fill-opacity:.6"/><circle cx="9" cy="4.200" r="1.700" style="fill:#ff6f8f;fill-opacity:.6"/>';
-/** A dumbo octopus at (x, y), `s` across, hovering (dx, dy: how far it drifts, in px) and flapping its ears. */
-const dumbo = (x, y, s, dx, dy) =>
-  el(
-    'bv-hover bv-idle',
-    {
-      left: `${fx(x - s / 2)}px`,
-      top: `${fx(y - s / 2)}px`,
-      width: `${fx(s)}px`,
-      height: `${fx(s)}px`,
-      '--dx': `${fx(dx)}px`,
-      '--dy': `${fx(dy)}px`,
-    },
-    `<div class="bv-aura"></div><div class="bv-flap"><svg viewBox="-27 -24 54 54">${DUMBO_EARS}</svg></div>` +
-      `<div class="bv-pulse" style="--d:2.6s"><svg viewBox="-27 -24 54 54">${DUMBO}</svg></div>`
-  );
 // A ship that went down long ago, its middle at (0, 0), about 150 long.
 const WRECK =
   '<path d="M-70-12C-66 6-58 14-40 16H40C52 14 60 4 64-16L44-14L40-22L30-14L18-15L12-9L2-15L-14-14L-20-20L-28-13L-46-14L-52-24L-58-13Z" style="fill:#0b2e3e"/><path d="M-66-4C-40 2 30 3 60-6M-62 4C-40 9 28 10 54 2" style="fill:none;stroke:#134456;stroke-width:1.500"/>' +
@@ -3470,9 +3446,8 @@ const lanternfish = (x, y, s, c) =>
 /**
  * Deep Sea: far below the light, where the animals make their own. Jellyfish
  * rise through the dark, an anglerfish waits over the sea bed with its lure
- * lit, a dumbo octopus flaps its ears, smoke climbs from vents among tube
- * worms, a small submarine searches with its lamp, a wreck lies on a ridge,
- * and a whale goes by far off.
+ * lit, smoke climbs from vents among tube worms, a cat in a small submarine
+ * searches with its lamp, a wreck lies on a ridge, and a whale goes by far off.
  */
 function deepSea(r) {
   const { W, H, M, wide } = view();
@@ -3718,11 +3693,6 @@ function deepSea(r) {
         [0.8, 9, 0.13],
       ])
     h += worms(W * x, n, M * s);
-
-  // ---- a dumbo octopus, hovering by
-  h += wide
-    ? dumbo(W * 0.555, H * 0.49, M * 0.17, M * 0.05, -M * 0.1)
-    : dumbo(W * 0.68, H * 0.53, M * 0.2, -M * 0.12, -M * 0.05);
 
   // ---- the anglerfish, over the rocks at the bottom
   const A = M * (wide ? 0.24 : 0.3);
