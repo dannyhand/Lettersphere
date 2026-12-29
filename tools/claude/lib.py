@@ -16,7 +16,7 @@ server (api/) isn't there either, which is what the game sees when it's offline.
 Needs: pip install playwright pillow numpy && playwright install chromium
 (and `playwright install firefox webkit` for the options that ask for those)
 """
-import asyncio, atexit, contextlib, io, json, math, mimetypes, pathlib, re, shutil, subprocess, tarfile, tempfile
+import asyncio, atexit, collections, contextlib, io, json, math, mimetypes, pathlib, re, shutil, subprocess, tarfile, tempfile
 from PIL import Image, ImageDraw, ImageOps
 from playwright.async_api import async_playwright
 
@@ -538,6 +538,26 @@ async def traced(cdp, kinds, during):
     await done
     cdp.remove_listener('Tracing.dataCollected', take)
     return events
+
+
+# Why the browser says it can't run an animation by itself: only the reasons met so far.
+REASONS = {64: 'two on one property', 1 << 17: 'it changes nothing'}
+
+
+def left_to_page(events):
+    """The animations that the browser didn't run by itself, but left to the page to do frame by frame, from what
+    traced() gave for 'blink.animations': {(name, why): how often}. One that a script started has no name (None).
+    """
+    names, left = {}, collections.Counter()
+    for e in events:
+        if e.get('name') != 'Animation':
+            continue
+        told = e.get('args', {}).get('data') or {}
+        it = e.get('id2', {}).get('local') or e.get('id')
+        names[it] = told.get('displayName') or names.get(it)
+        if why := told.get('compositeFailed'):
+            left[names[it], REASONS.get(why, f'reason {why}')] += 1
+    return left
 
 
 def old_copy(ref):

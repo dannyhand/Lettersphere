@@ -875,10 +875,11 @@ Three counts of four seconds each, which don't depend on how fast the computer i
   again while something else moves, such as the line that follows a finger. In play
   it should be nearly 0. 240 is once in every frame, and makes each swipe more work.
 
-The top of the file says what was wrong each time. Usually it's a glow that lies
-just outside the window, and whether there is one depends on the window's size
-(`--sizes`). `--unseen` looks for those at seven sizes, in about 15 seconds a theme:
-run it for a new theme.
+`--who` also names the animations that the browser left to the page while nobody
+played, and why. The top of the file says what was wrong each time. Usually it's a
+glow that lies just outside the window, and whether there is one depends on the
+window's size (`--sizes`). `--unseen` looks for those at seven sizes, in about 15
+seconds a theme: run it for a new theme.
 
 ### keyframes.py: animations written in the slow way
 

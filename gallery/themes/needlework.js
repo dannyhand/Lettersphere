@@ -1350,6 +1350,9 @@ function keepSewing(box) {
   /** One stitch: in where the needle is, out at piece `i`, and pulled tight; then the next one. */
   const stitch = (i) => {
     const under = { transform: 'translateY(84%)' };
+    // (with the last one still there, for a moment, the browser would leave this one to the page: 60
+    // frames a second for the whole of the stitch)
+    moving?.cancel();
     moving = shuttle.animate(
       [
         { transform: 'none', easing: 'ease-in' },

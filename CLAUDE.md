@@ -100,6 +100,10 @@ change, or a new one is added.
 - **A background that starts endless animations from script** (its design's
   `after`) must return a function that stops them. They carry on after their
   elements have gone, and slow down every theme shown after it.
+- **A script that moves one piece again and again** (a needle, stitch by stitch) cancels
+  the last animation before it starts the next. While there are two on a piece, the
+  browser leaves the new one to the page, which then does 60 frames a second and keeps
+  a phone awake. `tools/claude/busy.py --who` names those.
 - **Every step of an animation** (`@keyframes`) has the same `transform` functions
   in the same order, also those that do nothing there (`translateY(0) scale(1.1)`):
   mixing them makes the browser work out all of its layers again and again, which
