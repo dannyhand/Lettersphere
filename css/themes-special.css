@@ -57,7 +57,9 @@
   color: var(--cell-text);
 }
 [data-theme='night-red'] .btn-danger {
-  color: #000;
+  background: var(--cell-filled);
+  color: var(--cell-text);
+  box-shadow: inset 0 0 0 1.5px var(--danger);
 }
 /* (the switches' knobs are white everywhere else) */
 [data-theme='night-red'] .switch::after {
@@ -328,10 +330,6 @@
 /* (a little less see-through than in other themes: a white pelican sits behind its letters) */
 [data-theme='mardi-gras'] body.bg-on .wheel {
   background: color-mix(in srgb, var(--wheel-bg) 82%, transparent);
-}
-/* (the parade is bright behind the locked levels, so they're more solid) */
-:root[data-theme='mardi-gras'] body.bg-on .lvl-tile.locked {
-  opacity: 0.76;
 }
 /* The wheel's necklace (::before), and two lights that run round it from bead to bead (::after): there are 60. */
 [data-theme='mardi-gras'] .wheel::before,

@@ -1413,18 +1413,6 @@
   width: min(11em, 100vw);
   background: radial-gradient(closest-side, var(--v), var(--v) 66%, transparent);
 }
-/* (and its moon and windows are behind the few lines of text that aren't on a card: how many
-   achievements are earned, how many words the Dictionary has) */
-:root[data-theme='mardi-gras'] body.bg-on .page > :is(.muted, .achieve-count) {
-  --dark: color-mix(in srgb, var(--bg) 70%, #000);
-  color: var(--text);
-  text-shadow:
-    0 1px 2px var(--dark),
-    0 0 3px var(--dark),
-    0 0 5px var(--dark),
-    0 0 8px var(--dark),
-    0 0 14px var(--dark);
-}
 
 /* With Neon Everywhere (css/style.css) the names on Museum, Embroidery and Blanket
    Fort glow in front of gold frames, flowers and a flashlight's beam. So the glow gets

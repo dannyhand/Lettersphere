@@ -27,7 +27,7 @@
 :root:is([data-theme='castle'], [data-theme='treasure']) {
   --rt-grain: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAFVBMVEUAAAD/9uIAAAD/9uL/9uIAAAAAAACYYYY4AAAAB3RSTlMABwsOFRYhlXJY0AAAAV5JREFUeNoV0DFuHDEMBdBPytN/Srs9ycH00igHiGGnn5Wxrp0Avv8VAr8jPDAr2azVl9/9nXA8Hh7stzEmlQCRvVJoPoYorBi0RDE5+d76M30AVoRdyW57Li8Gm2cRaa8apsvLwN8y34jeF4x6WMWH2bR4sUrJDy8nvGaf/aZhLUqmIu9rl2pMil8DCm41pdYjk56//hBNfQ4ObJIRszt2t24qzJ2eue1oWizbFqdohX4RbUle/ol8MOEZ2IXr8ty2izQJoC08QwHRlNeRO8R4rNT2c4Dj+QW7+5b9bq+iOsCFcsTZTBy8zAREz6cMPdLq5TcbE/m5uumGQ7kbdOL+HYqa/PkoPID7N09Rrzj7VF8X7MKd5+UZZqjPD8wNiH3S8wKP+kBXS+8lRBP55IRw+yeTGl3F1Qy2pauqeoQzZgfrtcJwHAOtexesBYtIaivx9jYcSKXYPnLa7PrAf75jOGBLCvNgAAAAAElFTkSuQmCC');
   --rt-gold: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYBAMAAAASWSDLAAAAIVBMVEUAAAA6JAj/7j//2zv/yTb7tzHipSzJkyewgSKXbx1/XBkUSgWjAAAAC3RSTlMA/////////////312fdUAAACdSURBVHjaXdA9DoMwDIbhzzeIqRA7kbgAVU8A3RnoDer+bCyFI8DYETbWnLJKghGqJz96s8QAAGI22IbYlipK8vJcNVFJbkXqtgkhL0RE7mJCkDidRxH3R+dfbUF6c8BgwFYxMpKL4vnFacfrH9cdK7hSLAyqFc6A2gOQ3uL+XgGkGjxIPiG48LusH0SWEADKxml2qx6B5+V4nrj/ACpCS/Ezgl3KAAAAAElFTkSuQmCC');
-  --rt-ring: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAADFBMVEUAAAD/sCj/xDz/9qre0wBvAAAABHRSTlMARpb/zZ1V+QAAAV9JREFUeNrtWFtuxCAMXN8g5gaYG+D7362CDWmgxjArtWqr5SsoM5mxxcPO4/Ee5+A6AHgQEYmblAJPqqp5i0IN3ijHCl/gWeqoTwsGi6qKPIOWOuEVvsBbNIXiMSqeP00Qs8vgkHTwTCya44RBX/GNYQfOBv5ksC1gf6oImxKcJtIUkiVBYZoOFktiKjCRcARsCUfAlHAFLAnyBJ4Sx+jIX5Xj+6DRXfcUNHZzydHfWSHJ0Yew2oo9YuVo9DQ6ND3dv0mLHJ15OuzJPAgGQhhsb4TQgSjkjVOU02WDNkLoUN9PuLlz03RFupWkOwwn5D1Cipe5Y4dALdS9JN1wb8JfJaBLA158P7Af4C36C48Z+KiED2P8uIcvFPjKgi9F+NrFL3a4dICLE7z8gQssuISDi0S8DIULXbyUhot1vB2AGw68pYGbJrwtwxs/vLXEm1e4PcYb8Bda/Bd+Ivz78QHLNF5vE3twPwAAAABJRU5ErkJggg==');
+  --rt-ring: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAADFBMVEUAAAD/sCj/xDz/9qre0wBvAAAABHRSTlMARpb/zZ1V+QAAAVZJREFUeNrtWMENwyAMDBvEbABsQPbfrYJAA43BvqpVoyq8muaOsx0BPpblF8NQGasW7svQUDJ8K0NBMQ28UFYBv21brCGFRJkyEj56V5O2ieJpis/w53OmjBlpfk/da9r/G+AtN1tSdSzDZPzK1SE6LnEKfEUygziBwURZmnlDYYDPjLOEsfPynSabCLASUwFOYirASAgCZwlB4CwhCewSXUROWlkdxIRI0tqlEA+CDV5c7cZH16Tg5N2kAWki6mLqwhvHdEwr16jW6fWXmMQKpNBEToqilsKSvqgt8OsEY3U5p2RzmYzqsy0H8vuEEpmGsGerLlKF3oSb8McEeAFdcBOAN7ILbsb4gQIfWfChCB+7+MEOtw5wc4K3P3CDBbdwcJOIt6Fwowu30nizDtsB3HDAlgY3TbAtw40fbC1x84rbY9yA4xYfvkTArynwi5A3rlo+PR4uxme7vO+juwAAAABJRU5ErkJggg==');
 }
 :root[data-theme='castle'] {
   --rt-wheel: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAALVBMVEUAAAASFh20wdKqtsafqrmUn60XHSZBSVVLVWOKk6B0fYhqcXtfZm9UWmJKT1Y5wN+XAAAAD3RSTlMA///////////////////ljZ6mAAAC20lEQVR42u2YPY7bMBCFqRuIa2yx2U4B9gIKcgIl/RYKkD6hkT+Xlm9gtWkC0N02KZjKTRqmTqUUewAF8AV4hoQzlEBJFDV2FyDT+n1+bwjDnCFjoeJQjFq8L6o8y6EKCpJwnmUdUBScp0tfn2U+YJHo919lY6C4T2N5UJ89tfpnoH9Rzqfq9dmdEEK8ccAs0etB3iFlOUvwXr6uoLYWKYEI6rFhIUTVlxACgHs+e0Ag39VQe0CA+JzOBLJ6J3cIEK8lDxvciaqqB1VV4m1ZSjmx4GG9I6QcW4BBSA/EOzmxAAOxDujrutoKObZAg7Xfr9/5dmKBBmG9JSYWzqCeKWcxSjRr0Fk8pINEEQO0OCg+SBQxAIuDUg9+oqiBtXivVJ8pgUS7GLC3gEq9FkTUoK4roVTfhG1hvQRsVd8EtrCLA3uvCUqiQaYrOoCZVoRELtMRWljlVEAfbRNJnufLiWwmrfVFAM/zfDmRzaS15gg8pwEfEFidAxw7oCaUAxILVBSgskAKgKABAoH8HEAjQOnZnWvKeFHQgabhFnhJBT7+B/5toKQCrQWSsqQDbZsCQP15I3B9DvCIwCsa8AkAZgHan4AFmANIfzMO4OcAHIGSBrQIUM/VneolwHUpv1AulI2BU2XsWlIB8wh33I2UknIpGmNOeO3SAbx2kxtCJkh0csOGzbQ8OvSJaJm8RH8zycVMkMj08xI0sTBgeS1AE4elEc5rwTZxUF/jQ+LGa8FmUkrFx1DjJ2LsiVIxCzQ4+aO0ilmggfFH6cRZzA3rm1GizmJ2HRgbdBZzC8fUAC309/BKs5kaoIUOEJ3+NNnLuPqmtQ6tZSZkYC20dsRw8TNhA8b4rSOGqyXqw8soAM1Pf3mF/KFAuB4D0FgEy8nN/EKt9Y+m6ZBObmIruwN+tW3b/l7UM5bcgr5poczsAfnPFGNg6S0kAaQHFh9C8KmlA854neEXvf8EP/oD023psYffXU0AAAAASUVORK5CYII=');
@@ -161,9 +161,6 @@
     .theme-swatch,
     .toast,
     .menu-english,
-    .chapter-head,
-    .sky-intro,
-    .footer,
     .next-hint,
     .win-stats div,
     .win-dud,
@@ -190,7 +187,11 @@
 }
 :is([data-theme='castle'], [data-theme='treasure']) .btn {
   color: var(--rt-gold-text);
-  background-color: var(--surface-2);
+}
+/* (dark enough for such thin letters) */
+:is([data-theme='castle'], [data-theme='treasure']) .btn,
+:root:is([data-theme='castle'], [data-theme='treasure']) .gallery-link {
+  background-color: color-mix(in srgb, var(--surface-2) 78%, #000);
 }
 :is([data-theme='castle'], [data-theme='treasure']) .btn small {
   color: #fff;
@@ -198,6 +199,11 @@
 }
 :is([data-theme='castle'], [data-theme='treasure']) .btn-primary {
   background-color: var(--rt-red);
+}
+/* (switched off: the same stone, with quieter words) */
+:is([data-theme='castle'], [data-theme='treasure']) .btn:disabled {
+  background-color: color-mix(in srgb, var(--surface-2) 78%, #000);
+  color: var(--muted);
 }
 /* (the Special Tokens card, golden everywhere else: a warmer stone) */
 :is([data-theme='castle'], [data-theme='treasure']) .tokens-card {
@@ -211,7 +217,7 @@
 }
 /* Themes & Perks on the menu: a lighter stone, edged with gold */
 :is([data-theme='castle'], [data-theme='treasure']) .btn.btn-soft {
-  background-color: color-mix(in srgb, var(--surface-2) 82%, #fff);
+  background-color: color-mix(in srgb, var(--surface-2) 92%, #000);
   box-shadow:
     inset 0 0 0 2px var(--rt-line),
     inset 4px 4px 0 #ffd35c,
@@ -340,7 +346,7 @@
     0 0 14px 2px var(--accent),
     0 0 32px color-mix(in srgb, var(--accent) 55%, transparent);
 }
-/* the wheel: a lit tube in its groove, and a soft light round it */
+/* the wheel: a lit tube along its rim, and a soft light round it */
 :root:is([data-theme='castle'], [data-theme='treasure']) body.neon-everywhere .wheel {
   background:
     var(--rt-ring) center / 100% 100% no-repeat,
@@ -349,6 +355,15 @@
 }
 
 /* ---------- on the picture ---------- */
+/* the game's name and the title bars: black all round, a dot wide, as well as their
+   shadow. (Their yellow is hardly darker than Castle's sky.) And the headings of a card
+   that's see-through while a win plays. */
+:is([data-theme='castle'], [data-theme='treasure'])
+  :is(.logo h1, .topbar h2, .back-btn, .see-through .card h2, .see-through .card h3) {
+  --rt-shadow:
+    calc(var(--rt-dot) * -1) 0 0 #000, 0 calc(var(--rt-dot) * -1) 0 #000, var(--rt-dot) 0 0 #000,
+    0 var(--rt-dot) 0 #000, var(--rt-dot) var(--rt-dot) 0 #000;
+}
 /* text straight on it: a firm dark edge */
 :is([data-theme='castle'], [data-theme='treasure']) .page > :is(.muted, .achieve-count) {
   color: var(--text);
@@ -357,8 +372,10 @@
     0 0 3px #000,
     0 0 6px rgba(0, 0, 0, 0.7);
 }
-:root:is([data-theme='castle'], [data-theme='treasure']) body.bg-on .lvl-tile.locked {
-  opacity: 0.74;
+:root:is([data-theme='castle'], [data-theme='treasure'])
+  body.bg-on
+  :is(.chapter-head, .sky-intro, .player-id, .footer, .achieve-count, .global-msg, .dict-page > .muted) {
+  border-radius: 3px;
 }
 /* No veils behind the crossword and the title bar: the squares are solid, and
    the letters have their shadow. */

@@ -60,10 +60,15 @@ body:has(.g-home) {
 .g-home {
   padding: 6px max(16px, var(--clear-right)) max(32px, var(--clear-bottom)) max(16px, var(--clear-left));
 }
+/* (firm: the light on the wall is in the accent, so what's behind them isn't quite the page's colour) */
+.g-intro,
+.g-note,
+.g-home .label {
+  color: var(--muted-firm);
+}
 .g-intro {
   margin: 0 0 18px;
   text-align: center;
-  color: var(--muted);
 }
 .g-problem {
   margin: 0 0 18px;
@@ -82,7 +87,6 @@ body:has(.g-home) {
 /* (what the extras are) */
 .g-note {
   margin: -4px 0 12px;
-  color: var(--muted);
 }
 /* (auto-fill: the cards of a group of only one or two are no bigger than the others) */
 .g-themes {

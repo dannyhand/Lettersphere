@@ -465,21 +465,50 @@ body.bg-on .screen:not([data-screen='play'])::before {
   );
 }
 /* Text that sits straight on the background: Level Select's headings, the
-   version and links at the foot of Options, the note on Your Sky. Each gets a
-   veil its own size, and locked levels show a little more, or a busy scene (a
-   field of sunflowers, dark water) hides them. */
+   player ID, version and links at the end of Options, the note on Your Sky, how
+   many achievements are earned and words the Dictionary has, and what Global
+   Stats says when they can't be loaded. Each gets a veil its own size, or a busy
+   scene (a field of sunflowers, dark water, a moon) hides it. */
 body.bg-on .chapter-head,
 body.bg-on .sky-intro,
-body.bg-on .footer {
+body.bg-on .player-id,
+body.bg-on .footer,
+body.bg-on .achieve-count,
+body.bg-on .global-msg,
+body.bg-on .dict-page > .muted:not(:empty) {
   background: color-mix(in srgb, var(--bg) 80%, transparent);
   border-radius: 12px;
 }
+/* (some of the scene still shows through it, so its quiet words are a little less quiet) */
+body.bg-on :is(.chapter-head, .player-id, .footer) .muted,
+body.bg-on .footer a:not(:hover),
+body.bg-on .sky-intro,
+body.bg-on .achieve-count,
+body.bg-on .global-msg,
+body.bg-on .dict-page > .muted {
+  color: var(--muted-firm);
+}
 body.bg-on .chapter-head,
-body.bg-on .sky-intro {
+body.bg-on .sky-intro,
+body.bg-on .player-id,
+body.bg-on .achieve-count,
+body.bg-on .global-msg,
+body.bg-on .dict-page > .muted:not(:empty) {
   padding: 6px 10px;
 }
+/* (these are no wider than their words) */
+body.bg-on .player-id,
+body.bg-on .achieve-count,
+body.bg-on .global-msg {
+  align-self: center;
+}
+body.bg-on .dict-page > .muted {
+  align-self: flex-start;
+}
+/* locked levels are see-through, but not so far that the scene hides their numbers */
 body.bg-on .lvl-tile.locked {
-  opacity: 0.58;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  color: var(--muted-firm);
 }
 /* (the menu has no top bar: its title sits lower and has room) */
 body.bg-on .screen[data-screen='menu']::before {
@@ -511,31 +540,48 @@ body.bg-on .screen[data-screen='menu']::before {
   --v: color-mix(in srgb, var(--veil-color) 82%, transparent);
   background: radial-gradient(closest-side, var(--v), var(--v) 50%, transparent);
 }
-/* these have something pale behind the name on some screens (a glowing cap, a
-   crystal, a white cat, a snowy roof): it gets a dark edge there too */
-:root:is(
-    [data-theme='glowshrooms'],
-    [data-theme='crystal-cave'],
-    [data-theme='alleycat'],
-    [data-theme='constellations'],
-    [data-theme='fireworks'],
-    [data-theme='plum'],
-    [data-theme='winter-lights']
-  )
-  body.bg-on:not(.neon-everywhere)
-  .logo
-  h1 {
-  --dark: color-mix(in srgb, var(--bg) 70%, #000);
+/* The name has a soft edge in every theme, dark (or pale, in a light one), as
+   there's something of its own colour behind it on some screen or other: a
+   glowing cap, a white cat, a shelf of old books, the northern lights. Where
+   nothing is, the edge can't be seen. (:where() keeps this weak, so that a theme
+   with an edge or a glow of its own needn't say so any louder.) */
+:where(body.bg-on:not(.neon-everywhere)) .logo h1 {
+  --edge: color-mix(in srgb, var(--bg) 70%, #000);
   text-shadow:
-    0 1px 2px var(--dark),
-    0 0 5px var(--dark),
-    0 0 12px var(--dark);
+    0 1px 2px var(--edge),
+    0 0 5px var(--edge),
+    0 0 12px var(--edge);
 }
-/* a letter wheel you can see the background through (and toasts, which
-   look like it: style.css .toast) */
-body.bg-on .wheel,
-body.bg-on .toast {
+:where(:root[data-scheme='light'] body.bg-on:not(.neon-everywhere)) .logo h1 {
+  --edge: color-mix(in srgb, var(--bg) 60%, #fff);
+}
+/* With Neon Everywhere the light round it (css/style.css) does as much, but not where
+   what's behind is like the letters: snow, a big moon, a shelf of pale books, or
+   (in a light theme) a pair of sunglasses. So the light starts with a thin edge of
+   that kind, and is a little stronger for it. (:where() again, for the themes that
+   have a light of their own.) */
+:root[data-scheme='dark']:where(:not([data-theme^='neon'])) body:where(.bg-on).neon-everywhere .logo h1 {
+  --edge: color-mix(in srgb, var(--bg) 70%, #000);
+  text-shadow:
+    0 0 2px var(--edge),
+    0 0 9px var(--accent),
+    0 0 20px color-mix(in srgb, var(--accent-2) 55%, transparent);
+}
+:root[data-scheme='light']:where(:not([data-theme='meadow'])) body:where(.bg-on).neon-everywhere .logo h1 {
+  --edge: color-mix(in srgb, var(--bg) 60%, #fff);
+  text-shadow:
+    0 0 2px var(--edge),
+    0 0 10px var(--accent),
+    0 0 24px color-mix(in srgb, var(--accent-2) 70%, transparent);
+}
+/* a letter wheel you can see the background through; and toasts, which look like
+   it (style.css .toast), but less so: their words are small, and may be over the
+   crossword */
+body.bg-on .wheel {
   background: color-mix(in srgb, var(--wheel-bg) 72%, transparent);
+}
+body.bg-on .toast {
+  background: color-mix(in srgb, var(--wheel-bg) 90%, transparent);
 }
 
 /* Reduced motion: the background stays, perfectly still. Pieces that only

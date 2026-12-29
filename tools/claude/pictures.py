@@ -13,6 +13,7 @@ of what looks wrong: errors, sideways scrolling, text cut off or running off the
     python3 tools/claude/pictures.py --themes volcano --scene         its background with nothing on top
     python3 tools/claude/pictures.py --themes volcano --win 1500,2300 moments of its win (ms after it starts)
     python3 tools/claude/pictures.py --themes mint --click '#btn-bonus'     something tapped first
+    python3 tools/claude/pictures.py --themes light --screens menu --crop .logo     one part of it, in many themes
     python3 tools/claude/pictures.py --themes all --scene --still --against main
                                             each beside the same one on that branch, and how much
                                             of it differs (--still: or it's only moved)
@@ -74,6 +75,23 @@ async def start_swipe(page):
     await page.wait_for_timeout(700)
 
 
+async def part(page, selector):
+    """The part of the window that something on the page is in, with a little round it."""
+    box = await page.evaluate(
+        """(selector) => {
+            const found = [...document.querySelectorAll(selector)].find((e) => e.getClientRects().length);
+            if (!found) return null;
+            const r = found.getBoundingClientRect();
+            const [left, top] = [Math.max(0, r.left - 12), Math.max(0, r.top - 12)];
+            return { x: left, y: top, width: Math.min(innerWidth, r.right + 12) - left, height: Math.min(innerHeight, r.bottom + 12) - top };
+        }""",
+        selector,
+    )
+    if not box or min(box['width'], box['height']) <= 0:
+        raise SystemExit(f'Nothing on the screen is "{selector}"')
+    return box
+
+
 async def take(a, out, root=lib.REPO, more=''):
     """Take the pictures asked for, in the repo or another copy of it, and print what's wrong in each.
     Gives the files' names, which end with `more`.
@@ -111,7 +129,7 @@ async def take(a, out, root=lib.REPO, more=''):
                         parts = [theme, '' if bare else screen, f'{w}x{h}', a.lang if a.lang != 'en-US' else '', f'win{ms}' if ms else '', more]
                         name = '-'.join(part for part in parts if part)
                         files.append(out / f'{name}.png')
-                        await page.screenshot(path=files[-1])
+                        await page.screenshot(path=files[-1], clip=await part(page, a.crop) if a.crop else None)
                         for note in problems + ([] if bare else await page.evaluate(LOOK)):
                             print(f'{name}: {note}')
                         problems.clear()
@@ -148,6 +166,7 @@ options.add_argument('--win', help='only the background, this many ms into its w
 options.add_argument('--still', action='store_true', help='with Reduce Motion on')
 options.add_argument('--against', metavar='REF', help='also as it is on this branch, tag or commit')
 options.add_argument('--click', action='append', default=[], metavar='SELECTOR', help='tap this first (can be repeated)')
+options.add_argument('--crop', metavar='SELECTOR', help='only this part of the page')
 options.add_argument('--engine', default='chromium', help='chromium, firefox or webkit')
 options.add_argument('--scale', type=float, default=1, help='pixels to a CSS pixel in the pictures')
 options.add_argument('--wait', type=int, default=1800, help='ms from opening to the picture')

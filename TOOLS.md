@@ -47,6 +47,8 @@ measure it and check its own work: see [Tools for Claude](#tools-for-claude).
 | Add a theme to the Gallery, or change one there | see [The Gallery](#the-gallery) |
 | Take a theme out of the game, but keep it in the Gallery | see [Extras](#taking-a-theme-out-of-the-game-but-not-out-of-the-gallery) |
 | See the game in any theme, size, screen or language | `python3 tools/claude/pictures.py` (see [Tools for Claude](#tools-for-claude)) |
+| Find text that's hard to read, in any theme | `python3 tools/claude/readable.py` (see [Tools for Claude](#tools-for-claude)) |
+| Correct the numbers of themes and tokens in the docs | `node tools/claude/counts.mjs --fix` (see [Tools for Claude](#tools-for-claude)) |
 | Measure how smoothly it runs on a slow phone | `python3 tools/claude/speed.py` (see [Tools for Claude](#tools-for-claude)) |
 | Look for bugs in the whole game | see [Tools for Claude](#tools-for-claude): `situations.py`, `monkey.py`, `fits.py` and `server.py` |
 
@@ -605,6 +607,8 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | After changing | Run |
 |---|---|
 | Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in English and Spanish, and look at the pictures; and `fits.py` |
+| Text that's new or in another place, or a colour that text is in | `readable.py --themes all --only` that page (all the pages take two hours) |
+| A new theme, or its colours | `readable.py` for it, and `counts.mjs --fix` |
 | How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
 | A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --win`, `speed.py game` (and `cost.py` where that's slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
 | The Gallery page itself | `gallery.py behaves`, `gallery.py pages`, `apps.py` |
@@ -634,6 +638,7 @@ python3 tools/claude/pictures.py --themes mint --screens clue               a cl
 python3 tools/claude/pictures.py --themes volcano --scene                   its background alone
 python3 tools/claude/pictures.py --themes volcano --win 1500,2300           moments of its win
 python3 tools/claude/pictures.py --themes mint --click '#btn-bonus'         something tapped first
+python3 tools/claude/pictures.py --themes light --screens menu --crop .logo     one part of the page, in many themes
 python3 tools/claude/pictures.py --themes all --scene --still --against main
 ```
 
@@ -656,6 +661,31 @@ measures: text that's cut off, sticks out of its button, leaves the window or li
 over other text, and buttons over each other. Keeps a picture of each page where
 it finds something. Try Castle or Treasure and Newspaper too: they have fonts of
 their own.
+
+### readable.py: can everything be read?
+
+```
+python3 tools/claude/readable.py --themes haunted                   what's hard to read, on a phone
+python3 tools/claude/readable.py --themes dark --only achievements,dictionary --out /tmp/hard
+python3 tools/claude/readable.py --themes all --sizes 1280x800 --bare --save /tmp/wide.jsonl
+python3 tools/claude/readable.py --sum /tmp/wide.jsonl              that run's results again
+```
+
+Opens the same pages and pop-ups in each theme, and a few more (letters from hints,
+the bubble that a word is spelled in, an event, Global Stats with a stand-in for the
+server, the cards that are see-through while a win plays, the Android app's Shop,
+the Gallery, the Privacy page), and measures how far each letter stands out from
+what's right behind it, a scene included. It uses the web guidelines' scale: they ask
+for 4.5 to 1, or 3 to 1 for big text. For each place it says in how many themes the
+text there is weak (under that) or HARD to read (under two thirds of it), and which
+theme is the worst. `--bare` measures only what's right on a scene, `--out` keeps a
+picture of each that's HARD, and `--no-neon` leaves out the Neon Everywhere perk.
+
+Look at what it lists before changing it: bold white words on a bright button, say,
+are easier to read than their number says.
+
+What to do about it: give a word the colour made for it (`textColours` in
+`js/themes.js`), and what stands right on a scene a veil (`css/backgrounds.css`).
 
 ### reach.py: can a controller get everywhere?
 
@@ -715,7 +745,7 @@ away. The real server is never asked anything.
 ### speed.py: how smoothly it runs on a slow phone
 
 ```
-python3 tools/claude/speed.py game --themes reef,swamp       swiping, and the win
+python3 tools/claude/speed.py game --themes reef,swamp       swiping, and the win (behind Themes & Perks too)
 python3 tools/claude/speed.py game --themes dark --against main
 python3 tools/claude/speed.py gallery --themes reef          its page in the Gallery
 python3 tools/claude/speed.py game --themes reef --moments   and when its win's late frames came
@@ -982,6 +1012,17 @@ It needs PHP and Python if files of theirs were changed.
 animated classes that have the same name in two places in `css/`. All of the
 game's styles are on the page together, so the last one would be used for both.
 It should end with "no names used twice".
+
+### counts.mjs: the numbers of themes and tokens in the docs
+
+```
+node tools/claude/counts.mjs           what the code says, and each line that says otherwise
+node tools/claude/counts.mjs --fix     and puts the right numbers there
+```
+
+`README.md`, `FEATURES.md`, two comments and the desktop apps' description say how
+many themes there are, what they cost, and how many tokens that leaves. Every new
+theme changes them all. Run it after adding a theme or a perk, or merging one.
 
 ### unused.py: what a change left behind
 

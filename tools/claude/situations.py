@@ -1031,17 +1031,22 @@ PLUGINS = r"""(() => {
 })();"""
 
 
-async def android(o, check):
-    """What only the Android app has: reminders, the Shop, and Play Games."""
+async def from_google_play(page):
+    """Make a page of the Android app the build that's on Google Play, with stand-ins for the phone's parts: its Shop is there then."""
 
     async def store_build(route):
-        """The game as it's built for Google Play."""
+        """The game's settings, as they are in that build."""
         await route.fulfill(body=(lib.REPO / 'js/config.js').read_text().replace('PLAY_STORE_BUILD: false', 'PLAY_STORE_BUILD: true'), content_type='text/javascript')
 
+    await page.context.add_init_script(PLUGINS)
+    await page.context.route('**/js/config.js*', store_build)
+
+
+async def android(o, check):
+    """What only the Android app has: reminders, the Shop, and Play Games."""
     nine = datetime.datetime(2026, 12, 27, 9, tzinfo=datetime.timezone(datetime.timedelta(hours=-6)))
     async with lib.browser(o.engine, app='android', now=nine, zone='America/Chicago') as (page, problems):
-        await page.context.add_init_script(PLUGINS)
-        await page.context.route('**/js/config.js*', store_build)
+        await from_google_play(page)
         save = lib.save(level=30, stars=300, settings={'dailyReminder': True, 'reminderTime': '18:00', 'updateCheck': False})
         save['storePack'] = False
 

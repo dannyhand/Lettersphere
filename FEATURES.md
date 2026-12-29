@@ -363,6 +363,9 @@ goes away.
 - How to play page (`how-to-play/`, website only): rules, tips and questions
   in plain HTML, for new players and search engines; linked from the Options
   footer and in the sitemap.
+- Words can be read in every theme: quiet ones, links and what's switched off get
+  a colour worked out from the theme's own (`textColours` in `js/themes.js`), and
+  those right on a background get a soft veil behind them (`css/backgrounds.css`).
 - Layout fits every screen: phones from 280 px wide, landscape, tablets,
   desktops, foldables, split screen.
 - Text keeps the game's sizes whatever the phone's text size setting (Android

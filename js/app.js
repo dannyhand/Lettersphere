@@ -293,11 +293,6 @@ function placeShopTip() {
   // (the glowing button is drawn bigger, and the bubble with it: --shift is in the button's own pixels)
   const scale = at.width / tip.offsetWidth || 1;
   tip.style.setProperty('--shift', `${(shift / scale).toFixed(1)}px`);
-  // Its words are dark, as on the Hint button, unless the theme's glow colour
-  // is a dark one (Newspaper's red, Origami's blue): then white reads better.
-  // (0.2: the brightness below which white has more contrast than #1c1c1c)
-  const glow = getComputedStyle($('btn-shop-play').querySelector('svg')).color; // (the bag is drawn in it)
-  tip.style.setProperty('--ink', glow.startsWith('rgb') && brightness(glow) < 0.2 ? '#ffffff' : '#1c1c1c');
   // Where it'll be. It bobs 3px down and back, and was measured somewhere
   // along the way: that's taken off, and it's tested as low as it goes, so
   // the answer doesn't depend on the moment it was measured.
@@ -326,17 +321,6 @@ function placeShopTip() {
       tip.classList.add('gone');
     }, TIP_COVER_MS);
   }
-}
-/**
- * How bright a CSS "rgb(r, g, b)" colour is, from 0 (black) to 1 (white): the
- * measure contrast is worked out from.
- */
-function brightness(rgb) {
-  const [r, g, b] = rgb
-    .match(/[\d.]+/g)
-    .slice(0, 3)
-    .map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 let shopTipFrame = 0;
 /** placeShopTip, once the page has been laid out (any number of calls before then make one). */
