@@ -113,8 +113,9 @@ goes away.
   Shortwave (an old radio with glowing valves and a cat asleep on it, tuning
   from station to station, a lamp that says LETTERSPHERE in Morse code; win: it
   finds our station, and signals leap from city to city on a map of the world).
-  Museum (a T. rex skeleton that only moves while the guard's
-  flashlight is off it; win: it dances and the portraits clap) and Embroidery (silk
+  Museum (a T. rex skeleton that only moves while the guard's flashlight is off
+  it; the guard is a badger, and the portraits are two foxes, a hound, a goat and
+  a sheep; win: it dances and the portraits clap) and Embroidery (silk
   flowers and birds on black cloth, and a needle that sews; win: a peacock is
   sewn and fans its tail) have files of their own (`js/backgrounds-museum.js`,
   `js/backgrounds-embroidery.js`), and so do the last four, each with

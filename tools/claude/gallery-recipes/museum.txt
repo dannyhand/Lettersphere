@@ -1,8 +1,8 @@
 @@about
-A museum's great hall after closing: a T. rex's skeleton on its stage, portraits in gold frames, a suit of armor, a gramophone, moonlight through a tall window, and a guard whose flashlight goes round. The skeleton only moves while nobody's looking. It's all SVG, moved by CSS.
+A museum's great hall after closing: a T. rex's skeleton on its stage, portraits of animals in gold frames, a suit of armor, a gramophone, moonlight through a tall window, and a badger on guard, whose flashlight goes round. The skeleton only moves while nobody's looking. It's all SVG, moved by CSS.
 @@one portrait
-@@call portrait(240, 'hound')
-@@win The skeleton dances to the gramophone, the people in the paintings laugh and clap along, colored spotlights swing, and the guard's cap flies up.
+@@call portrait(240, 'vixen')
+@@win The skeleton dances to the gramophone, the animals in the paintings laugh and clap along, colored spotlights swing, and the guard's cap flies up.
 @@rename
 box block
 @@things
@@ -27,44 +27,11 @@ export function dance(place) {
   setTimeout(() => (music.innerHTML = ''), 4000);
 }
 
-/** The night guard, `size` px tall, his flashlight going round. */
-export function nightGuard(size) {
-  const k = (size * 0.94) / 176;
-  const [x, foot] = [size * 0.66, size * 0.98];
-  const frame = [-34, -170, 68, 174];
-  const [reach, q] = [size * 0.62, size * 0.13];
-  const lens = 58 * k;
-  return painted(
-    size,
-    size,
-    el(
-      'bu-guard',
-      { left: `${fx(x)}px`, top: `${fx(foot)}px` },
-      drawn(oval(0, 0, 26, '#000', 3, 0.45) + GUARD, frame, k) + drawn(GUARD_EYES, frame, k) + drawn(MOUSTACHE, frame, k) + drawn(CAP, frame, k)
-    ) +
-      el(
-        'bu-arm',
-        { left: `${fx(x - 15 * k)}px`, top: `${fx(foot - 98 * k)}px`, '--on': '-14deg', '--off': '44deg', '--mid': '26deg' },
-        `<svg viewBox="${fx(-reach - q)} ${fx(-q)} ${fx(reach + q + lens * 0.2)} ${fx(q * 2)}" style="left:${fx(-reach - q)}px;top:${fx(-q)}px;width:${fx(reach + q + lens * 0.2)}px;height:${fx(q * 2)}px">` +
-          `<defs><linearGradient id="bu-beam" gradientUnits="userSpaceOnUse" x1="${fx(-lens)}" y1="0" x2="${fx(-reach)}" y2="0"><stop offset="0" stop-color="#fff6d2" stop-opacity=".62"/><stop offset="1" stop-color="#ffecb4" stop-opacity=".06"/></linearGradient></defs>` +
-          area(`M${fx(-lens)} ${fx(-8 * k)}L${fx(-reach)} ${fx(-q * 0.96)}V${fx(q * 0.96)}L${fx(-lens)} ${fx(8 * k)}Z`, 'url(#bu-beam)') +
-          oval(-reach, 0, q * 0.8, 'url(#bu-spot)', q) +
-          put(GUARD_ARM, 0, 0, k) +
-          '</svg>'
-      )
-  );
-}
+/** The night guard, a badger, `size` px tall, its flashlight going round. */
+export const nightGuard = (size) => onWatch(size, GUARD + GUARD_EYES + GUARD_NOSE + put(CAP, 0, -1, 1.06), GUARD_PAW);
 
-/** A portrait in a gold frame, `size` px tall: 'lady', 'captain', 'scholar', 'hound' or 'duchess'. (`applaud` brings it to life.) */
-export function portrait(size, who = 'lady') {
-  const q = (size * 0.97) / 164;
-  const [x, y] = [size / 2, size * 0.485 - 62 * q];
-  return painted(
-    size,
-    size,
-    screen(put(painting(who), x - 50 * q, y, q)) + `<div class="museum-alive">${clapper([who, x, y, q], 0)}</div>`
-  );
-}
+/** A portrait in a gold frame, `size` px tall: 'vixen', 'seaFox', 'hound', 'goat' or 'ewe'. (`applaud` brings it to life.) */
+export const portrait = (size, who = 'vixen') => framed(size, SITTERS[who]);
 /** Somebody in a painting laughs and claps for four seconds: place is the element the portrait was put in. */
 export function applaud(place) {
   const alive = place.querySelector('.museum-alive');
@@ -105,10 +72,10 @@ export function gramophone(size) {
   return painted(size, size, out);
 }
 
-/** A pterosaur's skeleton hung on wires, `size` px across, gliding. */
-export function pterosaur(size) {
-  const k = (size * 0.98) / 304;
-  const up = (size * 0.5) / k;
+/** A pterosaur's skeleton hung on wires in a box of `w` x `h` px, gliding. */
+export function pterosaur(w, h = w) {
+  const k = Math.min((w * 0.91) / 304, h / 180);
+  const up = (h * 0.5) / k;
   /** One of its wings: `s` = -1 the left one, 1 the right. */
   const wing = (s) =>
     el(
@@ -117,11 +84,11 @@ export function pterosaur(size) {
       drawn(s > 0 ? WING : put(WING, 0, 0, -1, 1), [s > 0 ? -8 : -152, -26, 160, 70], k)
     );
   return painted(
-    size,
-    size,
+    w,
+    h,
     el(
       'bu-hung',
-      { left: `${fx(size / 2)}px`, top: '0' },
+      { left: `${fx(w / 2)}px`, top: '0' },
       drawn(line(`M-34 ${fx(up + 10)}L-60 0M34 ${fx(up + 10)}L60 0`, '#d9c59c', 0.8, 0.6), [-62, 0, 124, up + 14], k) + wing(-1) + wing(1) + drawn(put(PTERO, 0, up, 1), [-80, up - 58, 116, 142], k)
     )
   );
@@ -141,8 +108,8 @@ export function coolDown(place) {
   setTimeout(() => (nose.innerHTML = ''), 4000);
 }
 
-/** A slab of fossils in a frame, `size` px across: a trilobite, an ammonite, a fish and a fern. */
-export const fossils = (size) => painted(size, size, `<svg class="museum-whole" viewBox="-13 -53 176 176">${FOSSILS}</svg>`);
+/** A slab of fossils in a frame, in a box of `w` x `h` px: a trilobite, an ammonite, a fish and a fern. */
+export const fossils = (w, h = w) => painted(w, h, `<svg class="museum-whole" viewBox="-19 -19 188 108">${FOSSILS}</svg>`);
 
 /** A tall window with the moon outside, `size` px tall. */
 export const moonlitWindow = (size) => painted(size, size, screen(moonWindow(seeded(7), size * 0.24, size * 0.03, size * 0.52, size * 0.92)));
@@ -155,9 +122,318 @@ export function velvetRope(w, h) {
   for (const part of [ROPE, POST]) for (let i = -1; i <= n; i++) out += put(part, ((i + 0.5) * w) / n, h / 2 - 16 * u, u);
   return painted(w, h, screen(out), 'museum-cut');
 }
+@@extras
+// The people who were in the hall before the animals moved in.
+
+/** The night guard's colleague, a man with a great moustache, `size` px tall. */
+export const watchman = (size) => onWatch(size, UNIFORM + WATCHMAN + CAP, WATCHMAN_HAND);
+/** Somebody's portrait, as `portrait` draws the animals': 'lady', 'captain', 'scholar' or 'duchess'. */
+export const person = (size, who = 'lady') => framed(size, PEOPLE[who]);
+
+// How they're drawn.
+
+/**
+ * A face's features: the middle of the eyes at (50, y), `w` from there to each
+ * eye. Solemn, with heavy lids; or, when glad, laughing. `ink`: the colour of
+ * lashes and brows, `shade`: a darker skin, `lip`: the mouth.
+ */
+function features(y, w, { ink, shade, lip, iris = '#4a3020', brow = ink, chin = 13 }, glad) {
+  /** The same on both sides of the nose: `f` draws it for -1 (left) and 1 (right). */
+  const both = (f) => [-1, 1].map((s) => f(s)).join('');
+  const eyes = glad
+    ? line(
+        both((s) => `M${50 + s * w - 3.6} ${y + 0.8}q3.6-4.4 7.2 0`),
+        ink,
+        1.7
+      )
+    : both(
+        // (one eye: its white, its iris, and the lid over it)
+        (s) =>
+          area(`M${50 + s * w - 3.8} ${y}q3.8-3 7.6 0q-3.8 3.4-7.6 0Z`, '#fbf6ea') +
+          oval(50 + s * w + 0.6, y - 0.1, 1.55, iris) +
+          line(`M${50 + s * w - 4} ${y - 0.4}q4-3 8 0`, ink, 1.25)
+      );
+  const mouth = glad
+    ? area(
+        `M43.5 ${y + chin}Q50 ${y + chin + 1.5} 56.5 ${y + chin}Q55 ${y + chin + 8} 50 ${y + chin + 8}Q45 ${y + chin + 8} 43.5 ${y + chin}Z`,
+        '#6d1f22'
+      ) +
+      area(
+        `M44.6 ${y + chin + 0.4}Q50 ${y + chin + 1.6} 55.4 ${y + chin + 0.4}L54.7 ${y + chin + 2.4}Q50 ${y + chin + 3.2} 45.3 ${y + chin + 2.4}Z`,
+        '#ffffff'
+      ) +
+      area(
+        `M47 ${y + chin + 6.6}Q50 ${y + chin + 4.6} 53 ${y + chin + 6.6}Q51.5 ${y + chin + 8} 50 ${y + chin + 8}Q48.5 ${y + chin + 8} 47 ${y + chin + 6.6}Z`,
+        '#e08078'
+      )
+    : line(`M46.2 ${y + chin + 1}Q50 ${y + chin + 2} 53.8 ${y + chin + 0.6}`, lip, 1.7);
+  return (
+    line(
+      both((s) => `M${50 + s * (w - 4.2)} ${y - (glad ? 8 : 6)}q${s * 4}-2.8 ${s * 8.6} ${glad ? 0 : 0.8}`),
+      brow,
+      1.5
+    ) +
+    eyes +
+    line(`M50.5 ${y + 1}Q53.5 ${y + 7} 50 ${y + 8.2}Q48.5 ${y + 8.4} 47.8 ${y + 7.6}`, shade, 1.25) +
+    both((s) => oval(50 + s * (w + 2.2), y + 8.5, 3.6, '#e0705c', 2.4, glad ? 0.5 : 0.28)) +
+    mouth
+  );
+}
+
+/** A head: an oval of `skin`, `rx` x `ry` across to each side, its shaded side in `shade`, and the ears, all about (50, y). */
+const headOf = (y, rx, ry, skin, shade) =>
+  oval(50 - rx - 0.5, y + 1, 2.6, shade, 4) +
+  oval(50 + rx + 0.5, y + 1, 2.6, shade, 4) +
+  area(
+    `M${50 - rx} ${y - ry * 0.3}C${50 - rx} ${y - ry * 1.15} ${50 + rx} ${y - ry * 1.15} ${50 + rx} ${y - ry * 0.3}C${50 + rx} ${y + ry * 0.55} ${50 + rx * 0.45} ${y + ry} 50 ${y + ry}C${50 - rx * 0.45} ${y + ry} ${50 - rx} ${y + ry * 0.55} ${50 - rx} ${y - ry * 0.3}Z`,
+    skin
+  ) +
+  area(
+    `M${50 + rx * 0.35} ${y - ry * 0.92}C${50 + rx * 0.95} ${y - ry * 0.7} ${50 + rx} ${y - ry * 0.5} ${50 + rx} ${y - ry * 0.3}C${50 + rx} ${y + ry * 0.55} ${50 + rx * 0.45} ${y + ry} 50 ${y + ry}C${50 + rx * 0.75} ${y + ry * 0.4} ${50 + rx * 0.8} ${y - ry * 0.3} ${50 + rx * 0.35} ${y - ry * 0.92}Z`,
+    shade,
+    0.55
+  );
+
+/** A hand (`skin`: its colour and its shade). */
+const fingers = ([skin, shade]) =>
+  area('M0-14C1-18 4-18 5-15C6-19 9.5-19 10-15C11.5-17.5 14-16 14-12.5L15 2Q15 8 13 11H4Q0 6 0-2Z', skin) +
+  line('M5-14.5L5.5-4M9.7-14L9.7-4', shade, 1.1) +
+  area('M4 3C0 1-3-3-3.5-6C-3-8.5-.5-8.5 1-6L7-.5Z', skin) +
+  line('M-2.5-4.5Q0 1 4.5 3.2', shade, 0.9);
+
+// Who's in their portraits, in the same clothes as the animals.
+const PEOPLE = {
+  // a lady with a great ruff, pearls in her hair
+  lady: {
+    skin: ['#f3cdac', '#d9a27e'],
+    hand: fingers,
+    sleeve: '#2f6f68',
+    cuff: '#f6f0e2',
+    // her portrait (glad: does she smile, as in the win?)
+    art: (glad) =>
+      canvas('#2a2118') +
+      GOWN +
+      // the hair behind, then the ruff
+      area('M50 22C38 14 24 22 25 38C22 50 27 62 34 66H66C73 62 78 50 75 38C76 22 62 14 50 22Z', '#8f3d1f') +
+      RUFF +
+      headOf(53, 14.5, 20, '#f3cdac', '#d9a27e') +
+      // the hair in front: two waves, a widow's peak
+      area(
+        'M50 38C42 30 32 34 32 48C30 54 32 58 35 60C27 58 23 48 25 37C27 22 40 17 50 24C60 17 73 22 75 37C77 48 73 58 65 60C68 58 70 54 68 48C68 34 58 30 50 38Z',
+        '#b5532a'
+      ) +
+      line('M30 40Q32 28 44 27M70 40Q68 28 56 27', '#d9824a', 1.8) +
+      area(
+        [
+          [28, 34],
+          [32.5, 27.5],
+          [39, 23.5],
+          [61, 23.5],
+          [67.5, 27.5],
+          [72, 34],
+        ]
+          .map(([x, y]) => ring(x, y, 1.9))
+          .join(''),
+        '#fff8ea'
+      ) +
+      area(ring(50, 24, 3.2), '#e6b751') +
+      area(ring(50, 24, 1.8), '#b3283a') +
+      features(52, 6.4, { ink: '#5b2c18', shade: '#cf946e', lip: '#b8383f', iris: '#3f6b4a' }, glad) +
+      area(ring(34.5, 62, 2) + ring(65.5, 62, 2), '#fff8ea'),
+  },
+  // an old sea captain, his hat on
+  captain: {
+    skin: ['#80533a', '#5d3826'],
+    hand: fingers,
+    sleeve: '#234a5c',
+    cuff: '#e6b751',
+    // his portrait (glad: does he smile, as in the win?)
+    art: (glad) =>
+      canvas('#221f18') +
+      COAT +
+      CRAVAT +
+      // grey hair, curled at the sides
+      area('M32 40H68V64H32Z', '#d8d2c4') +
+      headOf(56, 15, 21, '#80533a', '#5d3826') +
+      [-1, 1]
+        // the three curls on this side of his head
+        .map((s) =>
+          [50, 58, 66]
+            .map(
+              (y) =>
+                oval(50 + s * 18.5, y, 4.8, '#efeadd', 4.2) +
+                line(`M${50 + s * 16} ${y}q${s * 2.5}-3 ${s * 5} 0`, '#b7b0a0', 1)
+            )
+            .join('')
+        )
+        .join('') +
+      features(
+        54,
+        6.6,
+        { ink: '#2a1a12', shade: '#5a3522', lip: '#4a2018', iris: '#2a1a12', brow: '#efeadd', chin: 14.5 },
+        glad
+      ) +
+      // a white moustache
+      area(
+        'M50 63.5C46 61.5 40 63.5 36.5 68.5C41 69.5 46 69 50 66.5C54 69 59 69.5 63.5 68.5C60 63.5 54 61.5 50 63.5Z',
+        '#f7f3e8'
+      ) +
+      // the hat
+      area(
+        'M14 42C24 20 38 14 50 14C62 14 76 20 86 42C74 35 62 33.5 50 33.5C38 33.5 26 35 14 42Z',
+        '#1b191d'
+      ) +
+      area(
+        'M14 42C26 35 38 33.5 50 33.5C62 33.5 74 35 86 42C74 38.5 62 37.5 50 37.5C38 37.5 26 38.5 14 42Z',
+        '#e6b751'
+      ) +
+      cockade(66, 26) +
+      line('M22 32Q34 19 48 17.5', '#4a4650', 1.8),
+  },
+  // a scholar with a long white beard
+  scholar: {
+    skin: ['#ecbf98', '#cd9268'],
+    hand: fingers,
+    sleeve: '#38543a',
+    cuff: '#b48a56',
+    // his portrait (glad: does he smile, as in the win?)
+    art: (glad) =>
+      canvas('#2b1c14') +
+      ROBE +
+      area('M32 46H68V66H32Z', '#e9e4d8') +
+      headOf(54, 15, 20, '#ecbf98', '#cd9268') +
+      // the beard, down to his chest
+      area(
+        'M34.5 56C33 72 34 92 42 106Q50 122 58 106C66 92 67 72 65.5 56C64 66 59 68 50 66.5C41 68 36 66 34.5 56Z',
+        '#f4f0e6'
+      ) +
+      line(
+        'M40 74Q41 92 47 106M46 78Q47 94 49.5 110M54 78Q54 94 51.5 110M60 74Q59 92 54 106',
+        '#cdc6b6',
+        1.3
+      ) +
+      features(
+        51,
+        6.6,
+        { ink: '#6b5140', shade: '#cb8f66', lip: '#a84a3a', iris: '#4a6a8a', brow: '#f4f0e6', chin: 14 },
+        glad
+      ) +
+      area(
+        'M50 62C45.5 60 40 62 38 67C42 68.5 47 67.5 50 65C53 67.5 58 68.5 62 67C60 62 54.5 60 50 62Z',
+        '#fffdf6'
+      ) +
+      // round spectacles
+      line(
+        ring(43.4, 51.2, 5.2) +
+          ring(56.6, 51.2, 5.2) +
+          'M48.6 50.5Q50 49.5 51.4 50.5M38 50L34.5 49M62 50L65.5 49',
+        '#c9973f',
+        1.3
+      ) +
+      // a soft red cap, fallen to one side, and its feather
+      area('M31 42C24 26 40 16 56 17C76 18 86 30 80 40C76 45 70 43 68 40Q50 34 31 42Z', '#a3302c') +
+      area('M80 40C86 30 76 18 56 17C70 22 76 32 68 40C70 43 76 45 80 40Z', '#7a1f20') +
+      line('M31.5 41.5Q50 34 69 40', '#6e1a1c', 3) +
+      line('M37 30Q44 21 56 21', '#d0584c', 1.8) +
+      area('M62 26C74 12 90 8 97 10C94 20 82 28 64 30Z', '#f1ead8') +
+      line('M64 28.5Q80 20 94 11.5', '#b7a684', 1.1),
+  },
+  // a duchess, her wig so tall that there's a ship sailing on it
+  duchess: {
+    skin: ['#c98a62', '#a3673f'],
+    hand: fingers,
+    sleeve: '#b8586e',
+    cuff: '#fbf7ec',
+    // her portrait (glad: does she smile, as in the win?)
+    art: (glad) =>
+      canvas('#232a30') +
+      dress('#c98a62') +
+      area('M43 80H57V97Q50 101 43 97Z', '#a3673f') +
+      line('M42.5 89Q50 93 57.5 89', '#1b191d', 3) +
+      area(ring(50, 92, 2.2), '#7fd0b5') +
+      // the wig: a cloud of white curls
+      TALL_HAIR +
+      headOf(63, 13.5, 18, '#c98a62', '#a3673f') +
+      area('M36 58C36 48 44 46 50 46C56 46 64 48 64 58C68 52 68 46 64 42H36C32 46 32 52 36 58Z', '#f7f4ec') +
+      line(
+        'M30 34Q36 28 42 33T54 32T68 34M27 44Q34 38 41 43T56 42T72 44M28 56Q31 50 34 53M72 56Q69 50 66 53M36 24Q43 19 50 23T64 24',
+        '#c2baa9',
+        1.6
+      ) +
+      [28, 72].map((x) => curl(x, 66) + curl(x, 75)).join('') +
+      features(
+        62,
+        6,
+        { ink: '#3a2118', shade: '#a3673f', lip: '#b3283a', iris: '#3a2118', chin: 11.5 },
+        glad
+      ) +
+      area(ring(58.5, 71, 0.9), '#2a1712') +
+      SHIP,
+  },
+};
+
+// The guard, all but the uniform: his other hand, his head, his eyes, and his moustache; and the hand that holds the flashlight.
+const WATCHMAN =
+  oval(18.5, -66.5, 4.6, '#eab68c', 4) +
+  // his head: ears, face, a great moustache
+  area('M-6-116H6V-107Q0-103-6-107Z', '#cf9468') +
+  oval(-13, -122, 2.8, '#cf9468', 3.8) +
+  oval(13, -122, 2.8, '#cf9468', 3.8) +
+  oval(0, -123, 13, '#eab68c', 13.5) +
+  area('M5-135.5Q13-133 13-123Q12-111 0-109.5Q9-115 9-124Q9-131 5-135.5Z', '#cf9468', 0.6) +
+  area('M-13-128Q-14-120-12-117L-10-123ZM13-128Q14-120 12-117L10-123Z', '#a4552a') +
+  oval(-7.5, -117, 3, '#dd7a5e', 2.2, 0.45) +
+  oval(7.5, -117, 3, '#dd7a5e', 2.2, 0.45) +
+  oval(-1.5, -119.5, 3.4, '#e39c74', 2.8) +
+  oval(-6, -124.5, 1.7, '#2a1a12', 2) +
+  oval(4, -124.5, 1.7, '#2a1a12', 2) +
+  line('M-9.5-128.5q3-1.8 5.5-.4M1.5-129q3-1.4 5.5 .4', '#8a4422', 1.5) +
+  area(
+    'M-1.5-116.5C-5-118.5-11-117-15-111.5C-10-111-5-111.5-1.5-113.5C2-111.5 7-111 12-111.5C8-117 2-118.5-1.5-116.5Z',
+    '#a4552a'
+  ) + line('M-2.5-115.5Q-8-116-12.5-112.5M-.5-115.5Q5-116 9.5-112.5', '#cf7c42', 1.2);
+const WATCHMAN_HAND =
+  oval(-34.5, 1, 5, '#eab68c', 5) + line('M-37-2.5V4M-34.5-3V4.5', '#cf9468', 1);
 @@helpers
 /** A box with the colors that shade the drawings in it. */
 const painted = (w, h, inside, cls) => box(w, h, defs(PAINT) + inside, cls);
+/** Somebody on guard at night, `size` px tall: `guard` is the drawing, all but the arm, and `hand` what holds the flashlight, which goes round. */
+function onWatch(size, guard, hand) {
+  const k = (size * 0.94) / 176;
+  const [x, foot] = [size * 0.66, size * 0.98];
+  const frame = [-34, -170, 68, 174];
+  const [reach, q] = [size * 0.62, size * 0.13];
+  const lens = 58 * k;
+  return painted(
+    size,
+    size,
+    el(
+      'bu-guard',
+      { left: `${fx(x)}px`, top: `${fx(foot)}px` },
+      drawn(oval(0, 0, 26, '#000', 3, 0.45) + guard, frame, k)
+    ) +
+      el(
+        'bu-arm',
+        { left: `${fx(x - 15 * k)}px`, top: `${fx(foot - 98 * k)}px`, '--on': '-14deg', '--off': '44deg', '--mid': '26deg' },
+        `<svg viewBox="${fx(-reach - q)} ${fx(-q)} ${fx(reach + q + lens * 0.2)} ${fx(q * 2)}" style="left:${fx(-reach - q)}px;top:${fx(-q)}px;width:${fx(reach + q + lens * 0.2)}px;height:${fx(q * 2)}px">` +
+          `<defs><linearGradient id="bu-beam" gradientUnits="userSpaceOnUse" x1="${fx(-lens)}" y1="0" x2="${fx(-reach)}" y2="0"><stop offset="0" stop-color="#fff6d2" stop-opacity=".62"/><stop offset="1" stop-color="#ffecb4" stop-opacity=".06"/></linearGradient></defs>` +
+          area(`M${fx(-lens)} ${fx(-8 * k)}L${fx(-reach)} ${fx(-q * 0.96)}V${fx(q * 0.96)}L${fx(-lens)} ${fx(8 * k)}Z`, 'url(#bu-beam)') +
+          oval(-reach, 0, q * 0.8, 'url(#bu-spot)', q) +
+          put(guardArm(hand), 0, 0, k) +
+          '</svg>'
+      )
+  );
+}
+/** Somebody's portrait (`sitter`: one of SITTERS) in a gold frame, `size` px tall, and the same one awake, out of sight. */
+function framed(size, sitter) {
+  const q = (size * 0.97) / 164;
+  const [x, y] = [size / 2, size * 0.485 - 62 * q];
+  return painted(
+    size,
+    size,
+    screen(put(painting(sitter), x - 50 * q, y, q)) + `<div class="museum-alive">${clapper(sitter, [x, y, q], 0)}</div>`
+  );
+}
 @@css
 /* a picture filling its place */
 .museum-whole {
@@ -226,16 +502,21 @@ const painted = (w, h, inside, cls) => box(w, h, defs(PAINT) + inside, cls);
 @@paper linear-gradient(#84393a, #4d1d1f)
 @@items
 { id: 'rex', name: { en: 'T. rex skeleton', es: 'Esqueleto de T. rex' }, fills: true, wide: true, draw: (w, h) => skeleton(w, h), win: dance },
-{ id: 'guard', name: { en: 'Night guard', es: 'Guardia nocturno' }, draw: (s) => nightGuard(s) },
+{ id: 'badger', name: { en: 'Badger on guard', es: 'Tejón de guardia' }, wide: true, draw: (s) => nightGuard(s) },
+{ id: 'vixen', name: { en: 'Fox with pearls', es: 'Zorro con perlas' }, draw: (s) => portrait(s, 'vixen'), win: applaud },
+{ id: 'sea-fox', name: { en: 'Fox captain', es: 'Zorro capitán' }, draw: (s) => portrait(s, 'seaFox'), win: applaud },
 { id: 'hound', name: { en: 'Noble hound', es: 'Perro noble' }, draw: (s) => portrait(s, 'hound'), win: applaud },
-{ id: 'lady', name: { en: 'Lady', es: 'Dama' }, draw: (s) => portrait(s, 'lady'), win: applaud },
-{ id: 'captain', name: { en: 'Captain', es: 'Capitán' }, draw: (s) => portrait(s, 'captain'), win: applaud },
 { id: 'armor', name: { en: 'Suit of armor', es: 'Armadura' }, draw: (s) => armor(s) },
 { id: 'gramophone', name: { en: 'Gramophone', es: 'Gramófono' }, draw: (s) => gramophone(s) },
-{ id: 'pterosaur', name: { en: 'Pterosaur', es: 'Pterosaurio' }, draw: (s) => pterosaur(s) },
-{ id: 'scholar', name: { en: 'Scholar', es: 'Sabio' }, draw: (s) => portrait(s, 'scholar'), win: applaud },
-{ id: 'duchess', name: { en: 'Duchess', es: 'Duquesa' }, draw: (s) => portrait(s, 'duchess'), win: applaud },
+{ id: 'pterosaur', name: { en: 'Pterosaur', es: 'Pterosaurio' }, fills: true, wide: true, draw: (w, h) => pterosaur(w, h) },
+{ id: 'goat', name: { en: 'Goat scholar', es: 'Cabra sabia' }, draw: (s) => portrait(s, 'goat'), win: applaud },
+{ id: 'ewe', name: { en: 'Sheep duchess', es: 'Oveja duquesa' }, draw: (s) => portrait(s, 'ewe'), win: applaud },
 { id: 'window', name: { en: 'Moonlit window', es: 'Ventana con luna' }, draw: (s) => moonlitWindow(s) },
 { id: 'bust', name: { en: 'Marble bust', es: 'Busto de mármol' }, draw: (s) => bust(s), win: coolDown },
-{ id: 'fossils', name: { en: 'Fossils', es: 'Fósiles' }, draw: (s) => fossils(s) },
+{ id: 'fossils', name: { en: 'Fossils', es: 'Fósiles' }, fills: true, wide: true, draw: (w, h) => fossils(w, h) },
 { id: 'rope', name: { en: 'Velvet rope', es: 'Cordón de terciopelo' }, fills: true, wide: true, draw: (w, h) => velvetRope(w, h) },
+{ id: 'guard', name: { en: 'Night guard', es: 'Guardia nocturno' }, draw: (s) => watchman(s) },
+{ id: 'lady', name: { en: 'Lady', es: 'Dama' }, draw: (s) => person(s, 'lady'), win: applaud },
+{ id: 'captain', name: { en: 'Captain', es: 'Capitán' }, draw: (s) => person(s, 'captain'), win: applaud },
+{ id: 'scholar', name: { en: 'Scholar', es: 'Sabio' }, draw: (s) => person(s, 'scholar'), win: applaud },
+{ id: 'duchess', name: { en: 'Duchess', es: 'Duquesa' }, draw: (s) => person(s, 'duchess'), win: applaud },
