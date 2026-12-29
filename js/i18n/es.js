@@ -1246,6 +1246,7 @@ export default {
   'theme.museum': 'Museo',
   'theme.codebreaker': 'Descifrador',
   'theme.embroidery': 'Seda bordada',
+  'theme.pharaoh': 'Faraón',
   'theme.dusk': 'Atardecer',
   'theme.sage': 'Salvia',
   'theme.clay': 'Arcilla',

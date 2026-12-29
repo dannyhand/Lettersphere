@@ -1225,6 +1225,7 @@ export default {
   'theme.museum': 'Museum',
   'theme.codebreaker': 'Codebreaker',
   'theme.embroidery': 'Embroidery',
+  'theme.pharaoh': 'Pharaoh',
   'theme.dusk': 'Dusk',
   'theme.sage': 'Sage',
   'theme.clay': 'Clay',

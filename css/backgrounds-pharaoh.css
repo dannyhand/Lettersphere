@@ -1,0 +1,496 @@
+/* Background of Pharaoh (built by js/backgrounds-pharaoh.js). Same rule as
+   css/backgrounds.css: only transform and opacity animate. */
+
+/* a row of the wall whose paintings move: they come and go at its edges */
+.bh-view {
+  position: absolute;
+  overflow: hidden;
+}
+.bh-view > *,
+.bh-march > *,
+.bh-sail > *,
+.bh-flight > *,
+.bh-swim > *,
+.bh-roll > * {
+  position: absolute;
+}
+.bh-march,
+.bh-sail,
+.bh-flight,
+.bh-swim,
+.bh-roll {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+/* ---------- the procession ---------- */
+/* everybody comes on together, and after one whole procession it starts again */
+.bh-march {
+  width: 100%;
+  height: 100%;
+  animation: bh-march var(--d) linear infinite;
+}
+@keyframes bh-march {
+  from {
+    transform: translateX(var(--by));
+  }
+}
+/* A row of legs, straight down from the hips. Leaning the row to and fro is a
+   step for everybody: the foot that's back on the ground keeps its place on the
+   wall, as it goes back just as fast as they all come on. */
+.bh-legs {
+  transform-origin: 0 0;
+  transform: skewX(calc(var(--a) * 0.4));
+  will-change: transform;
+  animation: bh-step var(--step) linear infinite alternate;
+}
+@keyframes bh-step {
+  from {
+    transform: skewX(var(--a));
+  }
+  to {
+    transform: skewX(calc(var(--a) * -1));
+  }
+}
+
+/* ---------- the river ---------- */
+.bh-sail,
+.bh-swim {
+  animation: bh-pass var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bh-pass {
+  to {
+    transform: translateX(var(--by));
+  }
+}
+/* the rowers lean to and fro, and their oars the other way */
+.bh-crew {
+  transform-origin: 0 90%;
+  will-change: transform;
+  animation: bh-pull 2.6s ease-in-out infinite alternate;
+}
+@keyframes bh-pull {
+  from {
+    transform: skewX(11deg);
+  }
+  to {
+    transform: skewX(-9deg);
+  }
+}
+.bh-oars {
+  transform-origin: 0 34%;
+  will-change: transform;
+  animation: bh-row 2.6s ease-in-out infinite alternate;
+}
+@keyframes bh-row {
+  from {
+    transform: skewX(-20deg);
+  }
+  to {
+    transform: skewX(20deg);
+  }
+}
+/* a duck: up out of the reeds and away */
+.bh-flight {
+  opacity: 0;
+  animation: bh-flight var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes bh-flight {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  6%,
+  58% {
+    opacity: 1;
+  }
+  64%,
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+.bh-beat {
+  transform-origin: 50% 97%;
+  will-change: transform;
+  animation: bh-beat 0.42s ease-in-out infinite alternate;
+}
+@keyframes bh-beat {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(-0.62);
+  }
+}
+
+/* ---------- the jokes ---------- */
+/* the lion picks up a piece, thinks, and puts it down again */
+.bh-move {
+  animation: bh-move 9s ease-in-out infinite;
+}
+@keyframes bh-move {
+  0%,
+  30%,
+  100% {
+    transform: none;
+  }
+  42%,
+  62% {
+    transform: rotate(-26deg);
+  }
+  52% {
+    transform: rotate(-20deg);
+  }
+  74% {
+    transform: rotate(6deg);
+  }
+}
+.bh-fan {
+  transform: rotate(16deg);
+  animation: bh-fan 1.9s ease-in-out infinite alternate;
+}
+@keyframes bh-fan {
+  from {
+    transform: rotate(4deg);
+  }
+  to {
+    transform: rotate(34deg);
+  }
+}
+
+/* ---------- on the floor ---------- */
+.bh-tail {
+  animation: bh-tail 7s ease-in-out infinite;
+}
+@keyframes bh-tail {
+  0%,
+  46%,
+  100% {
+    transform: none;
+  }
+  54%,
+  70% {
+    transform: rotate(9deg);
+  }
+  62%,
+  78% {
+    transform: rotate(-7deg);
+  }
+}
+.bh-ear {
+  animation: bh-ear 5.5s ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes bh-ear {
+  0%,
+  84%,
+  92%,
+  100% {
+    transform: none;
+  }
+  88%,
+  96% {
+    transform: rotate(-24deg) scaleY(0.8);
+  }
+}
+/* the coffin's eyes look to one side and the other, and blink */
+.bh-glance {
+  animation: bh-glance 13s ease-in-out infinite;
+}
+@keyframes bh-glance {
+  0%,
+  22%,
+  60%,
+  100% {
+    transform: none;
+  }
+  25%,
+  38% {
+    transform: translateX(calc(var(--by) * -1));
+  }
+  41%,
+  56% {
+    transform: translateX(var(--by));
+  }
+  79%,
+  81% {
+    transform: none;
+  }
+  80% {
+    transform: scaleY(0.1);
+  }
+}
+.bh-roll {
+  animation: bh-pass var(--d) linear var(--delay, 0s) infinite;
+}
+.bh-sun {
+  will-change: transform;
+  animation: bg-spin var(--d) linear infinite;
+}
+.bh-scuttle {
+  animation: bh-scuttle 0.32s ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bh-scuttle {
+  from {
+    transform: translateX(-6%);
+  }
+  to {
+    transform: translateX(6%);
+  }
+}
+
+/* ---------- the torches ---------- */
+.bh-halo {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 190, 92, 0.5),
+    rgba(255, 160, 60, 0.2) 38%,
+    rgba(255, 140, 40, 0.07) 68%,
+    transparent
+  );
+  animation: bh-halo 3.4s ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes bh-halo {
+  0%,
+  100% {
+    opacity: 0.94;
+  }
+  18% {
+    opacity: 0.78;
+  }
+  31% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 0.84;
+  }
+  70% {
+    opacity: 0.98;
+  }
+  83% {
+    opacity: 0.8;
+  }
+}
+.bh-flame {
+  will-change: transform;
+  animation: bh-flame var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bh-flame {
+  0% {
+    transform: rotate(calc(var(--lean) * -1)) scale(1.02, 0.94);
+  }
+  50% {
+    transform: rotate(calc(var(--lean) * 0.4)) scale(0.95, 1.07);
+  }
+  100% {
+    transform: rotate(var(--lean)) scale(1.03, 0.98);
+  }
+}
+.bh-spark {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffc65c;
+  opacity: 0;
+  animation: bh-spark var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes bh-spark {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* With motion turned off, whatever passes by waits where it can be seen (--rest:
+   how far along). */
+:root.reduce-motion #bg .bh-sail,
+:root.reduce-motion #bg .bh-swim,
+:root.reduce-motion #bg .bh-roll {
+  transform: translateX(calc(var(--by) * var(--rest)));
+}
+:root.reduce-motion #bg .bh-flight {
+  opacity: 1;
+  transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)));
+}
+
+/* ---------- the win ---------- */
+/* (in here go the signs in gold: behind what stands on the floor) */
+.bh-signs {
+  position: absolute;
+  inset: 0;
+}
+/* the dark lifts, a slice at a time from the floor up, and comes down again */
+.bh-gloom {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.bh-gloom:has(~ .bg-win) {
+  animation: bh-lift 4s ease-in-out backwards;
+  animation-delay: calc(var(--i) * 0.16s);
+}
+@keyframes bh-lift {
+  0%,
+  92%,
+  100% {
+    opacity: 1;
+  }
+  16%,
+  72% {
+    opacity: 0.2;
+  }
+}
+/* a slice of a column's signs, in gold */
+.bh-gild {
+  position: absolute;
+  opacity: 0;
+  animation: bh-gild 3.2s ease-in-out var(--t) both;
+}
+@keyframes bh-gild {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  34%,
+  58% {
+    opacity: 0.75;
+  }
+  46%,
+  72% {
+    opacity: 1;
+  }
+}
+/* the scarab: up from the floor, small, and there it opens its wings */
+.bh-scarab {
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: bh-ascend 4s cubic-bezier(0.2, 0.75, 0.3, 1) both;
+}
+.bh-scarab > *,
+.bh-side > *,
+.bh-wingbeat > *,
+.bh-rays > * {
+  position: absolute;
+}
+.bh-side,
+.bh-wingbeat,
+.bh-rays {
+  width: 0;
+  height: 0;
+}
+@keyframes bh-ascend {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--dy)) scale(0.12);
+  }
+  5% {
+    opacity: 1;
+  }
+  30%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.bh-wing {
+  animation: bh-unfold 0.95s cubic-bezier(0.25, 0.9, 0.35, 1.12) var(--t) both;
+}
+@keyframes bh-unfold {
+  from {
+    transform: rotate(var(--from)) scale(0.24, 0.42);
+  }
+}
+.bh-wingbeat {
+  transform-origin: 0 0;
+  animation: bh-wingbeat 1.15s ease-in-out 1.5s 2 alternate both;
+}
+@keyframes bh-wingbeat {
+  0% {
+    transform: none;
+  }
+  100% {
+    transform: rotate(-9deg);
+  }
+}
+/* the light round the sun it holds, and the sun's rays */
+.bh-dawn {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 224, 130, 0.95),
+    rgba(255, 190, 80, 0.5) 34%,
+    rgba(255, 170, 60, 0.16) 66%,
+    transparent
+  );
+  animation: bh-dawn 3.2s ease-in-out 0.7s both;
+}
+@keyframes bh-dawn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  35%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+.bh-ray {
+  animation: bh-ray 2.7s ease-in-out var(--t) both;
+}
+@keyframes bh-ray {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--a)) scale(0.1);
+  }
+  28%,
+  52%,
+  76% {
+    opacity: 0.8;
+    transform: rotate(calc(var(--a) - 2.4deg));
+  }
+  40%,
+  64% {
+    opacity: 0.8;
+    transform: rotate(calc(var(--a) + 2.4deg));
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a));
+  }
+}
+.bh-leaf {
+  position: absolute;
+  opacity: 0;
+  animation: bh-leaf 1.6s linear var(--t) both;
+}
+@keyframes bh-leaf {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--a));
+  }
+}

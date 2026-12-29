@@ -326,6 +326,22 @@ const FAMILIES = {
     ],
     step: 8,
   },
+  // hieroglyphs: signs floating up, and grains of gold
+  glyphs: {
+    colours: [ACCENT, ACCENT2, TEXT],
+    overLine: [ACCENT2, TEXT],
+    pick: [
+      piece('ankh', 'up', 2, [5.4, 7], [900, 1300], [8, 15], { spread: 8, sway: [1, 2.4], spin: [4, 16] }),
+      piece('wedjat', 'up', 2, [6, 7.6], [900, 1300], [8, 15], { spread: 8, sway: [1, 2.4], spin: [4, 14] }),
+      piece('dot', 'burst', 6, [0.8, 1.7], [440, 760], [7, 14], { s: [1, 0.3] }),
+    ],
+    move: [
+      piece('ankh', 'up', 1, [4, 5.2], [760, 1080], [3, 7], { spread: 2, spin: [4, 14] }),
+      piece('wedjat', 'up', 1, [4.6, 5.8], [760, 1080], [3, 7], { spread: 2, spin: [4, 12] }),
+      piece('reed', 'up', 1, [4, 5.2], [760, 1080], [3, 7], { spread: 2, spin: [4, 14] }),
+    ],
+    step: 7.6,
+  },
   // clockwork: little cogs
   gears: {
     colours: ['#e8be68', '#c99245', '#f4d894', ACCENT2],
@@ -471,6 +487,7 @@ const THEMES = {
   temple: ['crystals', ['#ff7b7b', '#ffd166', '#6cbcff', '#c3a6ff', '#7be08c']], // (stained glass)
   museum: ['glow', ['#fff1cf', '#ffd98a', '#e9ba5e']], // (dust in the flashlight's beam)
   embroidery: ['stitches', ['#fff4dc', '#ffcd55', '#46d6c6', '#ff86b0']], // (its silks)
+  pharaoh: 'glyphs',
   // special
   castle: ['pixels', ['#ffd84a', '#e0483a', '#5f9bea', '#ffffff']], // (its flags)
   treasure: ['pixels', ['#ffd84a', '#ffb52e', '#fff0a8']], // (coins)
@@ -723,6 +740,55 @@ const SHAPES = {
     c.moveTo(0.5, 0.03);
     c.bezierCurveTo(0.54, 0.24, 0.96, 0.27, 0.77, 0.63);
     c.bezierCurveTo(0.82, 0.42, 0.66, 0.35, 0.5, 0.32);
+    c.fill();
+  },
+  // three hieroglyphs: the sign for life
+  ankh(c, colour) {
+    c.strokeStyle = colour;
+    c.lineCap = 'round';
+    c.lineWidth = 0.13;
+    c.beginPath();
+    c.ellipse(0.5, 0.26, 0.145, 0.19, 0, 0, TAU);
+    c.moveTo(0.25, 0.54);
+    c.lineTo(0.75, 0.54);
+    c.moveTo(0.5, 0.48);
+    c.lineTo(0.5, 0.92);
+    c.stroke();
+  },
+  // the eye of Horus, painted round and with its tear
+  wedjat(c, colour) {
+    c.strokeStyle = colour;
+    c.lineCap = 'round';
+    c.lineWidth = 0.085;
+    c.beginPath();
+    c.moveTo(0.08, 0.26);
+    c.quadraticCurveTo(0.46, 0.05, 0.93, 0.25);
+    c.moveTo(0.07, 0.47);
+    c.quadraticCurveTo(0.48, 0.2, 0.93, 0.44);
+    c.quadraticCurveTo(0.5, 0.68, 0.07, 0.47);
+    c.moveTo(0.44, 0.62);
+    c.lineTo(0.44, 0.84);
+    c.moveTo(0.6, 0.6);
+    c.bezierCurveTo(0.64, 0.78, 0.82, 0.86, 0.9, 0.76);
+    c.bezierCurveTo(0.95, 0.68, 0.86, 0.6, 0.8, 0.67);
+    c.stroke();
+    c.beginPath();
+    c.arc(0.49, 0.44, 0.115, 0, TAU);
+    c.fill();
+  },
+  // and a reed leaf
+  reed(c, colour) {
+    c.strokeStyle = colour;
+    c.lineCap = 'round';
+    c.lineWidth = 0.07;
+    c.beginPath();
+    c.moveTo(0.5, 0.94);
+    c.lineTo(0.5, 0.7);
+    c.stroke();
+    c.beginPath();
+    c.moveTo(0.5, 0.78);
+    c.bezierCurveTo(0.3, 0.62, 0.3, 0.26, 0.46, 0.04);
+    c.bezierCurveTo(0.68, 0.22, 0.72, 0.58, 0.5, 0.78);
     c.fill();
   },
   // a cog: eight teeth round a hub with a hole

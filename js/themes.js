@@ -912,6 +912,20 @@ export const THEMES = [
     accent2: '#3fd0bf',
     cellEmpty: '#3a3031',
   }),
+  // a painted tomb by torchlight: friezes that move, a jackal on its shrine, a golden coffin
+  theme('pharaoh', 'Pharaoh', 'dark', {
+    premium: true,
+    bg: '#1b1109',
+    surface: '#17393a',
+    surface2: '#235250',
+    text: '#fbf2dc',
+    muted: '#c8bd9c',
+    accent: '#ffc440',
+    accentText: '#33210a',
+    accent2: '#4fd6c4',
+    cellEmpty: '#28605d',
+    shadow: '12, 6, 1',
+  }),
 
   // ---------------- special ----------------
   // Maximum contrast: pure black and white with yellow, plus outlines on
@@ -1252,6 +1266,7 @@ const THEME_CODES = {
   museum: '78',
   codebreaker: '79', // (one of EXTRAS now)
   embroidery: '80',
+  pharaoh: '81',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {
