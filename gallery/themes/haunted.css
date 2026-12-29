@@ -1,0 +1,687 @@
+/*! Haunted, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for haunted.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.haunted {
+  position: relative;
+}
+.haunted-scene,
+.haunted-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.haunted-scene {
+  background: #0f160f;
+}
+.haunted > * {
+  position: absolute;
+}
+.haunted svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.haunted-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a light comes on in one window after another, with somebody in it */
+.haunted-window {
+  opacity: 0;
+  animation: haunted-window 26s linear var(--delay) infinite;
+}
+@keyframes haunted-window {
+  0%,
+  13%,
+  100% {
+    opacity: 0;
+  }
+  1.6%,
+  3.4%,
+  9.6% {
+    opacity: 1;
+  }
+  2.4% {
+    opacity: 0.55;
+  }
+  11% {
+    opacity: 0.7;
+  }
+}
+
+.haunted-hall {
+  opacity: 0;
+}
+
+/* the bat on the weathervane turns with the wind */
+.haunted-vane {
+  animation: haunted-vane 9s ease-in-out infinite;
+}
+@keyframes haunted-vane {
+  0%,
+  30%,
+  100% {
+    transform: none;
+  }
+  44%,
+  56% {
+    transform: scaleX(-1);
+  }
+  74% {
+    transform: scaleX(0.35);
+  }
+}
+
+/* nobody sits in it */
+.haunted-rock {
+  animation: haunted-rock 1.5s ease-in-out infinite alternate;
+}
+@keyframes haunted-rock {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+
+.haunted-hang {
+  animation: haunted-hang 2.3s ease-in-out infinite alternate;
+}
+@keyframes haunted-hang {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+.haunted-swing {
+  animation: haunted-swing 2s ease-in-out infinite alternate;
+}
+@keyframes haunted-swing {
+  from {
+    transform: rotate(-17deg);
+  }
+  to {
+    transform: rotate(17deg);
+  }
+}
+
+.haunted-spider {
+  animation: haunted-spider 12s ease-in-out infinite;
+}
+@keyframes haunted-spider {
+  0%,
+  12%,
+  100% {
+    transform: translateY(-16%);
+  }
+  30%,
+  52% {
+    transform: translateY(var(--by));
+  }
+  41% {
+    transform: translateY(calc(var(--by) * 0.82));
+  }
+}
+
+/* eyes: they blink, and now and then they're gone */
+.haunted-eyes {
+  animation: haunted-eyes var(--d) linear var(--delay) infinite;
+}
+@keyframes haunted-eyes {
+  0%,
+  24%,
+  28%,
+  32%,
+  66% {
+    opacity: 1;
+    transform: none;
+  }
+  26%,
+  30%,
+  68% {
+    opacity: 1;
+    transform: scaleY(0.08);
+  }
+  68.5%,
+  94% {
+    opacity: 0;
+    transform: scaleY(0.08);
+  }
+  95% {
+    opacity: 1;
+    transform: scaleY(0.08);
+  }
+  97%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.haunted-loners {
+  position: absolute;
+  inset: 0;
+}
+
+.haunted-bat,
+.haunted-ghost,
+.haunted-float {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.haunted-bat > *,
+.haunted-ghost > *,
+.haunted-float > * {
+  position: absolute;
+}
+
+.haunted-bat {
+  animation: haunted-bat var(--d) linear var(--delay) infinite;
+}
+@keyframes haunted-bat {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  5% {
+    opacity: 1;
+  }
+  16% {
+    transform: translate(calc(var(--dx) * 0.27), calc(var(--dy) * 0.55));
+  }
+  33% {
+    transform: translate(calc(var(--dx) * 0.5), calc(var(--dy) * 0.2));
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.74), calc(var(--dy) * 0.7));
+  }
+  60% {
+    opacity: 1;
+  }
+  66%,
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* two pictures of its wings, in turn */
+.haunted-flap,
+.haunted-flap2 {
+  animation: haunted-flap var(--d) step-end infinite;
+}
+@keyframes haunted-flap {
+  0% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.haunted-flap2 {
+  animation-name: haunted-flap2;
+}
+@keyframes haunted-flap2 {
+  0% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.haunted-float {
+  animation: haunted-float var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes haunted-float {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(var(--up)) rotate(3deg);
+  }
+}
+
+.haunted-flame {
+  transform-origin: 50% 96%;
+  animation: haunted-flame 0.74s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes haunted-flame {
+  from {
+    transform: scale(1.06, 0.9) skewX(-4deg);
+  }
+  to {
+    transform: scale(0.94, 1.1) skewX(5deg);
+  }
+}
+
+/* a ghost: out through one wall and away through another */
+.haunted-ghost {
+  opacity: 0;
+  animation: haunted-ghost var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes haunted-ghost {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  10%,
+  66% {
+    opacity: 1;
+  }
+  78%,
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.haunted-bob {
+  animation: haunted-bob 2.6s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes haunted-bob {
+  from {
+    transform: translateY(-4%) rotate(-4deg);
+  }
+  to {
+    transform: translateY(4%) rotate(4deg);
+  }
+}
+
+.haunted-fog {
+  animation: haunted-fog var(--d) ease-in-out infinite alternate;
+}
+@keyframes haunted-fog {
+  to {
+    transform: translateX(var(--by));
+  }
+}
+
+/* Every window, from the ground up; they go out again together at the end. */
+.haunted-window:has(~ .haunted-win) {
+  animation: haunted-allon calc(3.95s - var(--t)) linear var(--t) both;
+}
+@keyframes haunted-allon {
+  0% {
+    opacity: 0;
+  }
+  3%,
+  10%,
+  88% {
+    opacity: 1;
+  }
+  6% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* the door opens on a lit hall */
+.haunted-hall:has(~ .haunted-win) {
+  animation: haunted-hall 3.95s linear both;
+}
+@keyframes haunted-hall {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  2%,
+  96% {
+    opacity: 1;
+  }
+}
+
+.haunted-door:has(~ .haunted-win) {
+  animation: haunted-open 3.95s ease-in-out both;
+}
+@keyframes haunted-open {
+  0%,
+  97%,
+  100% {
+    transform: none;
+  }
+  9%,
+  86% {
+    transform: scaleX(0.13) skewY(-9deg);
+  }
+}
+
+.haunted-pumpkin:has(~ .haunted-win) {
+  transform-origin: 50% 96%;
+  animation: haunted-hop 0.34s cubic-bezier(0.3, 0, 0.5, 1) var(--t) 10 alternate;
+}
+@keyframes haunted-hop {
+  from {
+    transform: scale(1.05, 0.93);
+  }
+  to {
+    transform: translateY(-26%) scale(0.98, 1.03);
+  }
+}
+
+/* those that were out by themselves have gone to the ball */
+.haunted-loners:has(~ .haunted-win) {
+  animation: haunted-away 4s linear;
+}
+@keyframes haunted-away {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  7%,
+  93% {
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.haunted-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: haunted-win 4s ease-in-out both;
+}
+@keyframes haunted-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.haunted-win > * {
+  position: absolute;
+}
+
+.haunted-warmth {
+  animation: haunted-warmth 3.6s ease-in-out 0.3s both;
+}
+@keyframes haunted-warmth {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  26%,
+  52%,
+  84% {
+    opacity: 1;
+  }
+  40%,
+  66% {
+    opacity: 0.72;
+  }
+}
+
+.haunted-out,
+.haunted-come,
+.haunted-tofro,
+.haunted-updown {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.haunted-out > *,
+.haunted-come > *,
+.haunted-tofro > *,
+.haunted-updown > * {
+  position: absolute;
+}
+
+.haunted-out {
+  animation: haunted-out 1.9s ease-in var(--t) both;
+}
+@keyframes haunted-out {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  8% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1.3);
+  }
+}
+
+.haunted-rise {
+  opacity: 0;
+  animation: haunted-rise 2.2s ease-in-out var(--t) both;
+}
+@keyframes haunted-rise {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  18%,
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(var(--by)) rotate(var(--a));
+  }
+}
+
+.haunted-note {
+  opacity: 0;
+  animation: haunted-note 1.8s ease-out var(--t) both;
+}
+@keyframes haunted-note {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  16%,
+  62% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--a));
+  }
+}
+
+.haunted-come {
+  animation: haunted-come 3.6s ease-out var(--t) both;
+}
+@keyframes haunted-come {
+  0% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.06);
+  }
+  6% {
+    opacity: 1;
+  }
+  26% {
+    transform: none;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+/* (a sine to and fro and one up and down, a quarter apart, make a ring) */
+.haunted-tofro {
+  animation: haunted-tofro var(--d) cubic-bezier(0.364, 0, 0.636, 1) var(--delay) infinite alternate;
+}
+@keyframes haunted-tofro {
+  from {
+    transform: translateX(calc(var(--by) * -1));
+  }
+  to {
+    transform: translateX(var(--by));
+  }
+}
+
+.haunted-updown {
+  animation: haunted-updown var(--d) cubic-bezier(0.364, 0, 0.636, 1) var(--delay) infinite alternate;
+}
+@keyframes haunted-updown {
+  from {
+    transform: translateY(calc(var(--by) * -1)) scale(0.72);
+  }
+  to {
+    transform: translateY(var(--by)) scale(1.22);
+  }
+}
+
+/* Two that go round each other, seen from in front: to one side, nearer (bigger,
+   lower), to the other side, and further away. */
+.haunted-partner {
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: haunted-partner var(--d) linear var(--delay) infinite;
+}
+@keyframes haunted-partner {
+  0%,
+  100% {
+    transform: translateX(var(--by)) rotate(3deg);
+  }
+  12.5% {
+    transform: translate(calc(var(--by) * 0.71), calc(var(--by) * 0.17)) scale(1.07) rotate(2deg);
+  }
+  25% {
+    transform: translate(0, calc(var(--by) * 0.24)) scale(1.1);
+  }
+  37.5% {
+    transform: translate(calc(var(--by) * -0.71), calc(var(--by) * 0.17)) scale(1.07) rotate(-2deg);
+  }
+  50% {
+    transform: translateX(calc(var(--by) * -1)) rotate(-3deg);
+  }
+  62.5% {
+    transform: translate(calc(var(--by) * -0.71), calc(var(--by) * -0.17)) scale(0.93) rotate(-2deg);
+  }
+  75% {
+    transform: translate(0, calc(var(--by) * -0.24)) scale(0.9);
+  }
+  87.5% {
+    transform: translate(calc(var(--by) * 0.71), calc(var(--by) * -0.17)) scale(0.93) rotate(2deg);
+  }
+}
+
+.haunted-partner > * {
+  position: absolute;
+}
+
+.haunted-before,
+.haunted-behind {
+  animation: haunted-before var(--d) step-end var(--delay) infinite;
+}
+@keyframes haunted-before {
+  0% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.haunted-behind {
+  animation-name: haunted-behind;
+}
+@keyframes haunted-behind {
+  0% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+.haunted-cut {
+  overflow: hidden;
+}
+.haunted-whole {
+  transform-origin: 50% 60%;
+}
+/* a mansion with a party in it */
+.haunted-party .haunted-window {
+  animation: haunted-allon calc(3.95s - var(--t)) linear var(--t) both;
+}
+.haunted-party .haunted-hall {
+  animation: haunted-hall 3.95s linear both;
+}
+.haunted-party .haunted-door {
+  animation: haunted-open 3.95s ease-in-out both;
+}
+.haunted-gourd {
+  position: absolute;
+  transform-origin: 50% 88%;
+}
+.haunted-glad {
+  animation: haunted-hop 0.34s cubic-bezier(0.3, 0, 0.5, 1) 6 alternate;
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .haunted * {
+    animation: none !important;
+  }
+  .haunted .haunted-window {
+    opacity: var(--rest);
+  }
+  .haunted .haunted-ghost {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)));
+  }
+  .haunted .haunted-bat {
+    transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)));
+  }
+  .haunted .haunted-flap2 {
+    opacity: 0;
+  }
+}
+.reduce-motion .haunted * {
+  animation: none !important;
+}
+.reduce-motion .haunted .haunted-window {
+  opacity: var(--rest);
+}
+.reduce-motion .haunted .haunted-ghost {
+  opacity: 1;
+  transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)));
+}
+.reduce-motion .haunted .haunted-bat {
+  transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)));
+}
+.reduce-motion .haunted .haunted-flap2 {
+  opacity: 0;
+}

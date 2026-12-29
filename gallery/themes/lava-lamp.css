@@ -1,0 +1,375 @@
+/*! Lava Lamp, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for lava-lamp.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.lava-lamp {
+  position: relative;
+}
+.lava-lamp-scene,
+.lava-lamp-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.lava-lamp-scene {
+  background: #43132e;
+}
+.lava-lamp > * {
+  position: absolute;
+}
+.lava-lamp svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lava-lamp-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a win's cluster of small things: one moving piece, its bits painted on the
+   sheet inside it (cluster in lava-lamp.js) */
+.lava-lamp-cluster > i {
+  position: absolute;
+  inset: 0;
+}
+
+/* What's more than half solid in here is wax. (The turn of the colours makes its red
+   pinker, and the glow in it orange.) */
+.lava-lamp-goo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  background: #000;
+  filter: contrast(11) hue-rotate(-24deg);
+}
+
+.lava-lamp-inside {
+  position: absolute;
+  left: 0;
+}
+
+.lava-lamp-inside > * {
+  position: absolute;
+}
+
+.lava-lamp-front {
+  position: absolute;
+}
+
+/* a pool of wax breathes */
+.lava-lamp-pool {
+  will-change: transform;
+  animation: lava-lamp-pool var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes lava-lamp-pool {
+  from {
+    transform: scale(0.98, 0.9);
+  }
+  to {
+    transform: scale(1.03, 1.12);
+  }
+}
+
+/* A blob: it waits in the pool below, swells out of it, rises, flattens against the
+   top while it cools, and sinks again on another way. (It's moved by `translate`, as a
+   `scale` on it, in the win, would make what `transform` moves it longer.) */
+.lava-lamp-blob {
+  will-change: translate, transform;
+  animation: lava-lamp-blob var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes lava-lamp-blob {
+  0%,
+  6% {
+    translate: 0 0;
+    transform: none;
+  }
+  16% {
+    translate: calc(var(--in) * 0.1) calc(var(--by) * 0.12);
+    transform: scale(0.94, 1.1);
+  }
+  30% {
+    translate: calc(var(--in) * 0.5) calc(var(--by) * 0.48);
+    transform: scale(1.04, 0.97);
+  }
+  44% {
+    translate: var(--in) calc(var(--by) * 0.9);
+    transform: scale(0.96, 1.08);
+  }
+  51%,
+  58% {
+    translate: var(--over) var(--by);
+    transform: scale(1.2, 0.8);
+  }
+  68% {
+    translate: var(--over) calc(var(--by) * 0.84);
+    transform: scale(0.94, 1.12);
+  }
+  84% {
+    translate: var(--back) calc(var(--by) * 0.4);
+    transform: scale(1.05, 0.95);
+  }
+  95% {
+    translate: var(--back) calc(var(--by) * 0.06);
+    transform: scale(0.96, 1.06);
+  }
+  100% {
+    translate: 0 0;
+    transform: none;
+  }
+}
+
+.lava-lamp-bead {
+  will-change: transform;
+  animation: lava-lamp-bead var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes lava-lamp-bead {
+  0%,
+  100% {
+    transform: none;
+  }
+  26% {
+    transform: translate(var(--over), calc(var(--by) * 0.5));
+  }
+  52% {
+    transform: translate(0, var(--by));
+  }
+  78% {
+    transform: translate(calc(var(--over) * -1), calc(var(--by) * 0.45));
+  }
+}
+
+/* A blob swells, and shrinks to nothing while its drops push out of it: the wax
+   tears by itself. At the end it grows again. */
+.lava-lamp-blob:has(~ .lava-lamp-win) {
+  animation:
+    lava-lamp-blob var(--d) ease-in-out var(--delay) infinite,
+    lava-lamp-burst 4s linear;
+}
+@keyframes lava-lamp-burst {
+  0%,
+  5% {
+    scale: 1;
+    animation-timing-function: ease-in;
+  }
+  10% {
+    scale: 1.3;
+    animation-timing-function: ease-in-out;
+  }
+  21%,
+  70% {
+    scale: 0;
+  }
+  92% {
+    scale: 1.07;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+.lava-lamp-pool:has(~ .lava-lamp-win) {
+  animation:
+    lava-lamp-pool var(--d) ease-in-out var(--delay) infinite alternate,
+    lava-lamp-boil 4s ease-in-out;
+}
+@keyframes lava-lamp-boil {
+  0%,
+  100% {
+    scale: 1;
+  }
+  16%,
+  40%,
+  64% {
+    scale: 1 1.4;
+  }
+  28%,
+  52%,
+  78% {
+    scale: 1 1.12;
+  }
+}
+
+/* the lamp rattles (its picture goes past the window's edges, so none of them shows) */
+.lava-lamp-front:has(~ .lava-lamp-win) {
+  animation: lava-lamp-rattle 0.13s linear 0.1s 11 alternate;
+}
+@keyframes lava-lamp-rattle {
+  from {
+    transform: translate(-2.5px, 1px) rotate(-0.16deg);
+  }
+  to {
+    transform: translate(2.5px, -1px) rotate(0.16deg);
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.lava-lamp-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: lava-lamp-win 4s ease-in-out both;
+}
+@keyframes lava-lamp-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.lava-lamp-win > * {
+  position: absolute;
+}
+
+.lava-lamp-spray {
+  opacity: 0;
+  animation: lava-lamp-spray 3.1s var(--t) both;
+}
+@keyframes lava-lamp-spray {
+  0% {
+    opacity: 0;
+    transform: scale(calc(var(--s) * 0.26));
+    animation-timing-function: cubic-bezier(0.12, 0.62, 0.35, 1);
+  }
+  1% {
+    opacity: 1;
+  }
+  34% {
+    transform: translateY(calc(var(--dy) * 0.12)) rotate(calc(var(--a) * 0.4)) scale(calc(var(--s) * 0.92));
+    animation-timing-function: ease-in-out;
+  }
+  66% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.3;
+    transform: translateY(var(--dy)) rotate(var(--a)) scale(calc(var(--s) * 1.12));
+  }
+}
+
+.lava-lamp-fizz {
+  opacity: 0;
+  animation: lava-lamp-fizz var(--d) ease-out var(--t) both;
+}
+@keyframes lava-lamp-fizz {
+  0% {
+    opacity: 1;
+    transform: scale(0.7);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.3;
+    transform: translate(var(--dx), var(--by));
+  }
+}
+
+.lava-lamp-heat {
+  animation: lava-lamp-heat 3.8s ease-in-out both;
+}
+@keyframes lava-lamp-heat {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  11% {
+    opacity: 1;
+  }
+  24%,
+  50% {
+    opacity: 0.6;
+  }
+  37% {
+    opacity: 0.82;
+  }
+}
+
+.lava-lamp-puff {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 232, 224, 0.6),
+    rgba(255, 220, 214, 0.3) 50%,
+    transparent
+  );
+  opacity: 0;
+  animation: lava-lamp-puff 1.15s ease-out var(--t) both;
+}
+@keyframes lava-lamp-puff {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1.7);
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+.lava-lamp-cut {
+  overflow: hidden;
+}
+.lava-lamp-glass {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* the light that wax by itself is seen in: what a lamp's glass does for its own */
+.lava-lamp-warm {
+  background: linear-gradient(
+    to top,
+    rgb(255 162 56 / 0.6),
+    rgb(238 85 64 / 0.52) 24%,
+    rgb(196 42 104 / 0.46) 60%,
+    rgb(140 26 99 / 0.48)
+  );
+}
+.lava-lamp-phone {
+  transform-origin: 50% 80%;
+}
+.lava-lamp-ringing {
+  animation: lava-lamp-ring 0.08s linear 20 alternate;
+}
+@keyframes lava-lamp-ring {
+  from {
+    transform: rotate(-2.4deg);
+  }
+  to {
+    transform: rotate(2.4deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .lava-lamp * {
+    animation: none !important;
+  }
+  .lava-lamp .lava-lamp-blob {
+    translate: calc(var(--in) * var(--rest)) calc(var(--by) * var(--rest));
+  }
+}
+.reduce-motion .lava-lamp * {
+  animation: none !important;
+}
+.reduce-motion .lava-lamp .lava-lamp-blob {
+  translate: calc(var(--in) * var(--rest)) calc(var(--by) * var(--rest));
+}

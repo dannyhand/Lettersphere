@@ -1,0 +1,627 @@
+/*! Pharaoh, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for pharaoh.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.pharaoh {
+  position: relative;
+}
+.pharaoh-scene,
+.pharaoh-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.pharaoh-scene {
+  background: #1b1109;
+}
+.pharaoh > * {
+  position: absolute;
+}
+.pharaoh svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pharaoh-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a row of the wall whose paintings move: they come and go at its edges */
+.pharaoh-view {
+  position: absolute;
+  overflow: hidden;
+}
+
+.pharaoh-view > *,
+.pharaoh-march > *,
+.pharaoh-sail > *,
+.pharaoh-flight > *,
+.pharaoh-swim > *,
+.pharaoh-roll > * {
+  position: absolute;
+}
+
+.pharaoh-march,
+.pharaoh-sail,
+.pharaoh-flight,
+.pharaoh-swim,
+.pharaoh-roll {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+/* everybody comes on together, and after one whole procession it starts again */
+.pharaoh-march {
+  width: 100%;
+  height: 100%;
+  animation: pharaoh-march var(--d) linear infinite;
+}
+@keyframes pharaoh-march {
+  from {
+    transform: translateX(var(--by));
+  }
+}
+
+/* A row of legs, straight down from the hips. Leaning the row to and fro is a
+   step for everybody: the foot that's back on the ground keeps its place on the
+   wall, as it goes back just as fast as they all come on. */
+.pharaoh-legs {
+  transform-origin: 0 0;
+  transform: skewX(calc(var(--a) * 0.4));
+  will-change: transform;
+  animation: pharaoh-step var(--step) linear infinite alternate;
+}
+@keyframes pharaoh-step {
+  from {
+    transform: skewX(var(--a));
+  }
+  to {
+    transform: skewX(calc(var(--a) * -1));
+  }
+}
+
+.pharaoh-sail,
+.pharaoh-swim {
+  animation: pharaoh-pass var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes pharaoh-pass {
+  to {
+    transform: translateX(var(--by));
+  }
+}
+
+/* the rowers lean to and fro, and their oars the other way */
+.pharaoh-crew {
+  transform-origin: 0 90%;
+  will-change: transform;
+  animation: pharaoh-pull 2.6s ease-in-out infinite alternate;
+}
+@keyframes pharaoh-pull {
+  from {
+    transform: skewX(11deg);
+  }
+  to {
+    transform: skewX(-9deg);
+  }
+}
+
+.pharaoh-oars {
+  transform-origin: 0 34%;
+  will-change: transform;
+  animation: pharaoh-row 2.6s ease-in-out infinite alternate;
+}
+@keyframes pharaoh-row {
+  from {
+    transform: skewX(-20deg);
+  }
+  to {
+    transform: skewX(20deg);
+  }
+}
+
+/* a duck: up out of the reeds and away */
+.pharaoh-flight {
+  opacity: 0;
+  animation: pharaoh-flight var(--d) linear var(--delay, 0s) infinite;
+}
+@keyframes pharaoh-flight {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  6%,
+  58% {
+    opacity: 1;
+  }
+  64%,
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.pharaoh-beat {
+  transform-origin: 50% 97%;
+  will-change: transform;
+  animation: pharaoh-beat 0.42s ease-in-out infinite alternate;
+}
+@keyframes pharaoh-beat {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(-0.62);
+  }
+}
+
+/* the lion picks up a piece, thinks, and puts it down again */
+.pharaoh-move {
+  animation: pharaoh-move 9s ease-in-out infinite;
+}
+@keyframes pharaoh-move {
+  0%,
+  30%,
+  100% {
+    transform: none;
+  }
+  42%,
+  62% {
+    transform: rotate(-26deg);
+  }
+  52% {
+    transform: rotate(-20deg);
+  }
+  74% {
+    transform: rotate(6deg);
+  }
+}
+
+.pharaoh-fan {
+  transform: rotate(16deg);
+  animation: pharaoh-fan 1.9s ease-in-out infinite alternate;
+}
+@keyframes pharaoh-fan {
+  from {
+    transform: rotate(4deg);
+  }
+  to {
+    transform: rotate(34deg);
+  }
+}
+
+.pharaoh-tail {
+  animation: pharaoh-tail 7s ease-in-out infinite;
+}
+@keyframes pharaoh-tail {
+  0%,
+  46%,
+  100% {
+    transform: none;
+  }
+  54%,
+  70% {
+    transform: rotate(9deg);
+  }
+  62%,
+  78% {
+    transform: rotate(-7deg);
+  }
+}
+
+.pharaoh-ear {
+  animation: pharaoh-ear 5.5s ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes pharaoh-ear {
+  0%,
+  84%,
+  92%,
+  100% {
+    transform: none;
+  }
+  88%,
+  96% {
+    transform: rotate(-24deg) scaleY(0.8);
+  }
+}
+
+/* the coffin's eyes look to one side and the other, and blink */
+.pharaoh-glance {
+  animation: pharaoh-glance 13s ease-in-out infinite;
+}
+@keyframes pharaoh-glance {
+  0%,
+  22%,
+  60%,
+  100% {
+    transform: none;
+  }
+  25%,
+  38% {
+    transform: translateX(calc(var(--by) * -1));
+  }
+  41%,
+  56% {
+    transform: translateX(var(--by));
+  }
+  79%,
+  81% {
+    transform: none;
+  }
+  80% {
+    transform: scaleY(0.1);
+  }
+}
+
+.pharaoh-roll {
+  animation: pharaoh-pass var(--d) linear var(--delay, 0s) infinite;
+}
+
+.pharaoh-sun {
+  will-change: transform;
+  animation: pharaoh-spin var(--d) linear infinite;
+}
+@keyframes pharaoh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pharaoh-scuttle {
+  animation: pharaoh-scuttle 0.32s ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes pharaoh-scuttle {
+  from {
+    transform: translateX(-6%);
+  }
+  to {
+    transform: translateX(6%);
+  }
+}
+
+.pharaoh-halo {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 190, 92, 0.5),
+    rgba(255, 160, 60, 0.2) 38%,
+    rgba(255, 140, 40, 0.07) 68%,
+    transparent
+  );
+  animation: pharaoh-halo 3.4s ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes pharaoh-halo {
+  0%,
+  100% {
+    opacity: 0.94;
+  }
+  18% {
+    opacity: 0.78;
+  }
+  31% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 0.84;
+  }
+  70% {
+    opacity: 0.98;
+  }
+  83% {
+    opacity: 0.8;
+  }
+}
+
+.pharaoh-flame {
+  will-change: transform;
+  animation: pharaoh-flame var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes pharaoh-flame {
+  0% {
+    transform: rotate(calc(var(--lean) * -1)) scale(1.02, 0.94);
+  }
+  50% {
+    transform: rotate(calc(var(--lean) * 0.4)) scale(0.95, 1.07);
+  }
+  100% {
+    transform: rotate(var(--lean)) scale(1.03, 0.98);
+  }
+}
+
+.pharaoh-spark {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffc65c;
+  opacity: 0;
+  animation: pharaoh-spark var(--d) ease-out var(--delay, 0s) infinite;
+}
+@keyframes pharaoh-spark {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* (in here go the signs in gold: behind what stands on the floor) */
+.pharaoh-signs {
+  position: absolute;
+  inset: 0;
+}
+
+/* the dark lifts, a slice at a time from the floor up, and comes down again */
+.pharaoh-gloom {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.pharaoh-gloom:has(~ .pharaoh-win) {
+  animation: pharaoh-lift 4s ease-in-out backwards;
+  animation-delay: calc(var(--i) * 0.16s);
+}
+@keyframes pharaoh-lift {
+  0%,
+  92%,
+  100% {
+    opacity: 1;
+  }
+  16%,
+  72% {
+    opacity: 0.2;
+  }
+}
+
+/* a slice of a column's signs, in gold */
+.pharaoh-gild {
+  position: absolute;
+  opacity: 0;
+  animation: pharaoh-gild 3.2s ease-in-out var(--t) both;
+}
+@keyframes pharaoh-gild {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  34%,
+  58% {
+    opacity: 0.75;
+  }
+  46%,
+  72% {
+    opacity: 1;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.pharaoh-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: pharaoh-win 4s ease-in-out both;
+}
+@keyframes pharaoh-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.pharaoh-win > * {
+  position: absolute;
+}
+
+/* the scarab: up from the floor, small, and there it opens its wings */
+.pharaoh-scarab {
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: pharaoh-ascend 4s cubic-bezier(0.2, 0.75, 0.3, 1) both;
+}
+@keyframes pharaoh-ascend {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--dy)) scale(0.12);
+  }
+  5% {
+    opacity: 1;
+  }
+  30%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pharaoh-scarab > *,
+.pharaoh-side > *,
+.pharaoh-wingbeat > *,
+.pharaoh-rays > * {
+  position: absolute;
+}
+
+.pharaoh-side,
+.pharaoh-wingbeat,
+.pharaoh-rays {
+  width: 0;
+  height: 0;
+}
+
+.pharaoh-wing {
+  animation: pharaoh-unfold 0.95s cubic-bezier(0.25, 0.9, 0.35, 1.12) var(--t) both;
+}
+@keyframes pharaoh-unfold {
+  from {
+    transform: rotate(var(--from)) scale(0.24, 0.42);
+  }
+}
+
+.pharaoh-wingbeat {
+  transform-origin: 0 0;
+  animation: pharaoh-wingbeat 1.15s ease-in-out 1.5s 2 alternate both;
+}
+@keyframes pharaoh-wingbeat {
+  0% {
+    transform: none;
+  }
+  100% {
+    transform: rotate(-9deg);
+  }
+}
+
+/* the light round the sun it holds, and the sun's rays */
+.pharaoh-dawn {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 224, 130, 0.95),
+    rgba(255, 190, 80, 0.5) 34%,
+    rgba(255, 170, 60, 0.16) 66%,
+    transparent
+  );
+  animation: pharaoh-dawn 3.2s ease-in-out 0.7s both;
+}
+@keyframes pharaoh-dawn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  35%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+.pharaoh-ray {
+  animation: pharaoh-ray 2.7s ease-in-out var(--t) both;
+}
+@keyframes pharaoh-ray {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--a)) scale(0.1);
+  }
+  28%,
+  52%,
+  76% {
+    opacity: 0.8;
+    transform: rotate(calc(var(--a) - 2.4deg));
+  }
+  40%,
+  64% {
+    opacity: 0.8;
+    transform: rotate(calc(var(--a) + 2.4deg));
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a));
+  }
+}
+
+.pharaoh-leaf {
+  position: absolute;
+  opacity: 0;
+  animation: pharaoh-leaf 1.6s linear var(--t) both;
+}
+@keyframes pharaoh-leaf {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--a));
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+.pharaoh-cut {
+  overflow: hidden;
+}
+/* the wall that the procession walks along, across the middle of its box */
+.pharaoh-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  overflow: hidden;
+}
+.pharaoh-strip > * {
+  position: absolute;
+}
+/* a scarab by itself: its wings beat slowly, and open again when it's asked */
+.pharaoh-at,
+.pharaoh-flap {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.pharaoh-at > *,
+.pharaoh-flap > * {
+  position: absolute;
+}
+.pharaoh-flap {
+  animation: pharaoh-wingbeat 1.6s ease-in-out infinite alternate;
+}
+.pharaoh-opening .pharaoh-feathers {
+  animation: pharaoh-unfold 0.95s cubic-bezier(0.25, 0.9, 0.35, 1.12) var(--t) both;
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .pharaoh * {
+    animation: none !important;
+  }
+  .pharaoh .pharaoh-sail,
+  .pharaoh .pharaoh-swim,
+  .pharaoh .pharaoh-roll {
+    transform: translateX(calc(var(--by) * var(--rest)));
+  }
+  .pharaoh .pharaoh-flight {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)));
+  }
+}
+.reduce-motion .pharaoh * {
+  animation: none !important;
+}
+.reduce-motion .pharaoh .pharaoh-sail,
+.reduce-motion .pharaoh .pharaoh-swim,
+.reduce-motion .pharaoh .pharaoh-roll {
+  transform: translateX(calc(var(--by) * var(--rest)));
+}
+.reduce-motion .pharaoh .pharaoh-flight {
+  opacity: 1;
+  transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest)));
+}

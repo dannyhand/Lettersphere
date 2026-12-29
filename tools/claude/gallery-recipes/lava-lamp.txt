@@ -1,0 +1,116 @@
+@@about
+Big soft blobs of wax rise, stretch, merge and sink again in a lava lamp: one that fills a tall box, or a row of them on a shelf in a wide one, in front of seventies wallpaper. The blobs are soft round gradients that only move; a contrast filter over them turns "more than half" into wax, so two that come close join with a neck. It's all SVG and CSS.
+@@one lamp
+@@call lamp(300, 'violet')
+@@win The lamp overheats: it glows and rattles, and each big blob bursts where it is into dozens of little ones.
+@@rename
+box block
+@@things
+/** A lava lamp, `size` px tall. tint: 'sunset', 'violet' or 'amber'. */
+export function lamp(size, tint = 'sunset') {
+  const i = ['sunset', 'violet', 'amber'].indexOf(tint);
+  const [y0, y1] = [size * 0.105, size * 0.735];
+  const one = { cx: size / 2, y0, y1, hw: (y1 - y0) * 0.33, foot: size * 0.965, flare: 0.94, tint, metal: tint === 'violet' ? 'plum' : 'copper' };
+  const glass = `clip-path:path('${glassOf(one)}')`;
+  return painted(
+    size,
+    size,
+    `<div class="lava-lamp-glass" style="${glass}">${waxBox(size, y0 - 4, y1 + 4, waxOf(seeded(i + 3), one, i, true))}</div>` +
+      `<svg class="lava-lamp-glass" viewBox="0 0 ${fx(size)} ${fx(size)}">${oval(one.cx, one.foot, one.hw * 1.05, '#000', size * 0.016, 0.35)}${lampFront(one, 0)}</svg>`
+  );
+}
+
+/** Wax with no lamp round it, in a box of `w` x `h` px: a pool below, one above, and blobs between them. */
+export function melted(w, h) {
+  const one = { cx: w / 2, y0: 0, y1: h, hw: w / 2 };
+  return painted(
+    w,
+    h,
+    waxBox(h, 0, h, waxOf(seeded(12), { ...one, hw: Math.min(w * 0.3, h * 0.6), cx: w * 0.27 }, 0, true) + waxOf(seeded(4), { ...one, hw: Math.min(w * 0.3, h * 0.6), cx: w * 0.73 }, 1, true)) +
+      `<div class="lava-lamp-glass lava-lamp-warm"></div>`,
+    'lava-lamp-cut'
+  );
+}
+
+/** Wallpaper from the seventies, across a box of `w` x `h` px. */
+export const wallpaper = (w, h) => painted(w, h, screen(block(0, 0, w, h, 'url(#ba-paper)')));
+
+/** A telephone with a dial, `size` px across. (`ringUp` makes it ring.) */
+export const telephone = (size) => standingThing(size, PHONE, 104, 78, 0.8, 'lava-lamp-phone');
+/** Make a telephone ring: place is the element it was put in. */
+export function ringUp(place) {
+  const phone = place.querySelector('.lava-lamp-phone');
+  if (!phone || phone.classList.contains('lava-lamp-ringing') || still()) return;
+  phone.classList.add('lava-lamp-ringing');
+  setTimeout(() => phone.classList.remove('lava-lamp-ringing'), 1700);
+}
+
+/** Two cassettes, `size` px across. */
+export const cassettes = (size) => standingThing(size, TAPES, 92, 58, 0.76);
+
+/** Sunglasses with hearts for lenses, `size` px across. */
+export const heartShades = (size) => standingThing(size, SHADES, 94, 36, 0.66);
+
+/** A cactus in bloom, in its pot, `size` px tall. */
+export const cactus = (size) => standingThing(size, CACTUS, 66, 94, 0.95);
+@@helpers
+/** A box with the colors that the drawings in it are painted with. */
+const painted = (w, h, inside, cls) => box(w, h, defs(PAINT + PAPERED) + inside, cls);
+/** The filter that makes wax of soft blobs, over the part from y0 to y1 of a box `h` px tall. */
+const waxBox = (h, y0, y1, blobs) =>
+  el('ba-goo', { top: `${fx(y0)}px`, height: `${fx(y1 - y0)}px` }, el('ba-inside', { top: `${fx(-y0)}px`, height: `${fx(h)}px`, width: '100%' }, blobs));
+/** A thing `wide` x `tall` units, in a box `size` px across. `at`: how far down it stands. */
+const standingThing = (size, art, wide, tall, at, cls = '') => {
+  const k = (size * 0.9) / Math.max(wide, tall);
+  return painted(size, size, screen(oval(size / 2, size * at, wide * 0.46 * k, '#1c0412', 5 * k, 0.4)) + sprite(cls, 0, 0, size, size, `0 0 ${size} ${size}`, put(art, size / 2, size * at, k)));
+};
+@@edit js
+<<<
+  const inside = document.querySelector('.lava-lamp-inside');
+===
+  const inside = layout.scene?.querySelector('.lava-lamp-inside');
+>>>
+<<<
+  Object.assign(layout, JSON.parse(scene.dataset.places)); // (where things are in this one)
+===
+  Object.assign(layout, JSON.parse(scene.dataset.places), { scene }); // (where things are in this one)
+>>>
+@@css
+.lava-lamp-cut {
+  overflow: hidden;
+}
+.lava-lamp-glass {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* the light that wax by itself is seen in: what a lamp's glass does for its own */
+.lava-lamp-warm {
+  background: linear-gradient(to top, rgb(255 162 56 / 0.6), rgb(238 85 64 / 0.52) 24%, rgb(196 42 104 / 0.46) 60%, rgb(140 26 99 / 0.48));
+}
+.lava-lamp-phone {
+  transform-origin: 50% 80%;
+}
+.lava-lamp-ringing {
+  animation: lava-lamp-ring 0.08s linear 20 alternate;
+}
+@keyframes lava-lamp-ring {
+  from {
+    transform: rotate(-2.4deg);
+  }
+  to {
+    transform: rotate(2.4deg);
+  }
+}
+@@paper linear-gradient(#7d2c50, #4a1433)
+@@items
+{ id: 'lamp', name: { en: 'Lava lamp', es: 'Lámpara de lava' }, draw: (s) => lamp(s) },
+{ id: 'violet', name: { en: 'Violet lamp', es: 'Lámpara violeta' }, draw: (s) => lamp(s, 'violet') },
+{ id: 'wax', name: { en: 'Melted wax', es: 'Cera derretida' }, fills: true, wide: true, draw: (w, h) => melted(w, h) },
+{ id: 'phone', name: { en: 'Telephone', es: 'Teléfono' }, draw: (s) => telephone(s), win: ringUp },
+{ id: 'amber', name: { en: 'Amber lamp', es: 'Lámpara ámbar' }, draw: (s) => lamp(s, 'amber') },
+{ id: 'wallpaper', name: { en: 'Wallpaper', es: 'Papel pintado' }, fills: true, wide: true, draw: (w, h) => wallpaper(w, h) },
+{ id: 'cassettes', name: { en: 'Cassettes', es: 'Casetes' }, draw: (s) => cassettes(s) },
+{ id: 'shades', name: { en: 'Heart sunglasses', es: 'Gafas de corazón' }, draw: (s) => heartShades(s) },
+{ id: 'cactus', name: { en: 'Cactus', es: 'Cactus' }, draw: (s) => cactus(s) },

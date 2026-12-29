@@ -208,6 +208,20 @@ export function lumps(pts) {
   return `${d}L${fx(last[0])} ${fx(last[1])}`;
 }
 
+/**
+ * The letters of the game's name, each a line about the middle of its place, 16 wide and 22 tall: for
+ * a scene that has LETTERSPHERE on something (an arch, a lamp).
+ */
+export const LETTERS = {
+  L: 'M-5-10V10H6',
+  E: 'M6-10H-5V10H6M-5 0H4',
+  T: 'M-7-10H7M0-10V10',
+  R: 'M-5 10V-10H1A5.6 5.6 0 0 1 1 1.2H-5M1 1.2L7 10',
+  S: 'M6-7C4-11.6-6-11.6-6-5C-6 1 6-1 6 5.4C6 11.6-5 11.6-7 6.4',
+  P: 'M-5 10V-10H1.6A6 6 0 0 1 1.6 2H-5',
+  H: 'M-6-10V10M6-10V10M-6 0H6',
+};
+
 /** An <img> of a picture already made (a blob or data URL), to put in place of the canvas it was painted on. */
 export function pictureOf(url) {
   const img = new Image();
@@ -241,6 +255,38 @@ export const outOfFocus = (W, H, n, inner) =>
   `<image width="${fx(W)}" height="${fx(H)}" href="data:image/svg+xml,${encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${fx(W)}" height="${fx(H)}"><filter id="f" filterUnits="userSpaceOnUse" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${fx(n)}"/></filter><g filter="url(#f)">${inner}</g></svg>`
   )}"/>`;
+/**
+ * The dark, for a CSS background: `colour` all over a box W x H px that starts `y` px down, but
+ * for pools of light. `lights`: [x, y, how far they reach, how bright (0 to 1), and `true` for one
+ * with an edge, as a flashlight's has] each. It's a picture of its own, so the browser works it out
+ * once: with a mask on the page, it does it again for every frame in which the dark fades or
+ * anything moves behind it.
+ */
+export function darkness(W, H, y, colour, alpha, lights) {
+  const pools = lights
+    .map(
+      ([x, ly, q, a, sharp]) =>
+        `<circle cx="${fx(x)}" cy="${fx(ly)}" r="${fx(q)}" fill="url(#${sharp ? 's' : 'p'})" fill-opacity="${a}"/>`
+    )
+    .join('');
+  const falls =
+    rad('p', [
+      [0, '#000'],
+      [0.3, '#000', 0.86],
+      [0.65, '#000', 0.36],
+      [1, '#000', 0],
+    ]) +
+    rad('s', [
+      [0, '#000'],
+      [0.88, '#000', 0.92],
+      [0.95, '#000', 0.8],
+      [1, '#000', 0],
+    ]);
+  const all = `y="${fx(y)}" width="${fx(W)}" height="${fx(H)}"`;
+  return `url('data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${fx(W)}" height="${fx(H)}" viewBox="0 ${fx(y)} ${fx(W)} ${fx(H)}"><defs>${falls}<mask id="m" maskUnits="userSpaceOnUse" x="0" ${all}><rect ${all} fill="#fff"/>${pools}</mask></defs><rect ${all} fill="${colour}" fill-opacity="${alpha}" mask="url(#m)"/></svg>`
+  )}') 0 0/100% 100%`;
+}
 /** An SVG that shows nothing itself: it holds the gradients (and clip paths) a design's other pictures use. */
 export const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>${inner}</defs></svg>`;
 /** A closed shape through `pts` ([x, y] each), as an SVG polygon. */

@@ -90,11 +90,11 @@ export const PETS = {
   // rainy days (and Airmail: snail mail)
   snail: ['storm', 'rainy-window', 'watercolor', 'airmail'],
   // the desert
-  snake: ['clay', 'dunes', 'canyon'],
+  snake: ['clay', 'dunes', 'canyon', 'pharaoh'],
   // fire (a hearth will do), castles and caves of gold
   dragon: ['ember', 'lantern', 'volcano', 'castle', 'treasure', 'tavern'],
   // caves, and a shop with a cauldron
-  bat: ['plum', 'stone', 'glowshrooms', 'crystal-cave', 'potion-shop'],
+  bat: ['plum', 'stone', 'glowshrooms', 'crystal-cave', 'potion-shop', 'haunted'],
   // the night sky, and a museum at night
   owl: ['midnight', 'dusk', 'cosmos', 'noir', 'ringworld', 'constellations', 'museum'],
   // the town, and things people made
@@ -111,6 +111,7 @@ export const PETS = {
     'porcelain',
     'sonata',
     'needlework',
+    'blanket-fort',
   ],
   // bright lights and colours
   parrot: [
@@ -126,6 +127,7 @@ export const PETS = {
     'theater',
     'shortwave',
     'embroidery',
+    'lava-lamp',
   ],
 };
 // The themes in no list (High contrast, Monochrome, Color-safe, Night Red, and

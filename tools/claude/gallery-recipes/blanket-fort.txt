@@ -1,0 +1,292 @@
+@@about
+The inside of a blanket fort: patchwork quilts at both sides, a crocheted roof, fairy lights, and a flashlight that throws a circle of light on the sheet at the back, where hands make the shadows of animals. It's all SVG, moved by CSS.
+@@one handShadow
+@@call handShadow(240, 'rabbit')
+@@win The shadows break loose from the sheet and chase each other all over the fort, the fairy lights blaze, and popcorn pops out of its bowl.
+@@rename
+box block
+@@things
+/** A hand shadow in a circle of light, `size` px across: 'rabbit', 'dog', 'bird', 'swan' or 'crocodile'. */
+export function handShadow(size, who = 'rabbit') {
+  const R = size * 0.49;
+  const q = R / 108;
+  const parts = HANDS[who]
+    .map(({ box: [x, y, w, tall], art, at, cls = '' }) =>
+      // (a part of it)
+      sprite(cls, x * q, y * q, w * q, tall * q, `${x} ${y} ${w} ${tall}`, art, {
+        ...(at && { 'transform-origin': `${fx((at[0] - x) * q)}px ${fx((at[1] - y) * q)}px` }),
+      })
+    )
+    .join('');
+  return painted(
+    size,
+    size,
+    screen(oval(size / 2, size / 2, R, 'url(#bk-light)')) +
+      `<div class="blanket-fort-circle" style="inset:${fx(size * 0.022)}px"><div class="blanket-fort-shade">${parts}</div></div>`
+  );
+}
+
+/** A teddy bear, `size` px tall. (`jump` makes it jump for joy.) */
+export const teddy = (size) => toy(size, TEDDY, 104, 130, 'blanket-fort-toy');
+
+/** A dinosaur of cloth, `size` px across. */
+export const clothDino = (size) => toy(size, DINO, 156, 92, 'blanket-fort-toy', 0.8);
+/** Make a toy jump for two seconds: place is the element it was put in. */
+export function jump(place) {
+  const one = place.querySelector('.blanket-fort-toy');
+  if (!one || one.classList.contains('blanket-fort-glad') || still()) return;
+  one.classList.add('blanket-fort-glad');
+  setTimeout(() => one.classList.remove('blanket-fort-glad'), 2100);
+}
+
+/** A bowl of popcorn, `size` px across. A mouse looks out from behind it now and then. (`pop` makes it pop.) */
+export function popcorn(size) {
+  const k = (size * 0.9) / 120;
+  const [x, foot] = [size * 0.47, size * 0.86];
+  /** Something in it, at (dx, dy) of its units. */
+  const part = (cls, art, dx, dy, s, [bx, by, bw, bh], vars = {}) =>
+    sprite(cls, x + (dx + bx * s) * k, foot + (dy + by * s) * k, bw * s * k, bh * s * k, `${bx} ${by} ${bw} ${bh}`, art, vars);
+  return painted(
+    size,
+    size,
+    screen(oval(x, foot, 48 * k, '#2a0716', 7 * k, 0.4)) +
+      part('bk-mouse', MOUSE, 28, -38, 0.86, [-26, -54, 52, 62], { '--by': `${fx(31 * k)}px` }) +
+      part('', BOWL, 0, 0, 0.94, [-60, -87, 120, 90]) +
+      `<div class="blanket-fort-pan" data-k="${fx(k)}" style="left:${fx(x)}px;top:${fx(foot)}px"></div>`
+  );
+}
+/** Pop a bowl of popcorn: place is the element it was put in. */
+export function pop(place) {
+  const pan = place.querySelector('.blanket-fort-pan');
+  if (!pan || pan.firstChild || still()) return;
+  const k = Number(pan.dataset.k);
+  let out = '';
+  for (let i = 0; i < 16; i++) {
+    const [dx, up, q] = [Math.random() * 2 - 1, 70 + Math.random() * 60, k * (0.7 + Math.random() * 0.4)];
+    out += sprite('bk-pop', dx * 26 * k - 12 * q, -62 * k - 12 * q, 24 * q, 24 * q, '-12 -12 24 24', KERNEL, {
+      '--dx': `${fx(dx * 62 * k)}px`,
+      '--up': `${fx(-up * k)}px`,
+      '--down': `${fx(66 * k)}px`,
+      '--a': deg(dx * 400),
+      '--t': `${fx(i * 0.09)}s`,
+    });
+  }
+  pan.innerHTML = out;
+  setTimeout(() => (pan.innerHTML = ''), 3000);
+}
+
+/** A mug of cocoa with marshmallows, `size` px tall, steaming. */
+export function cocoa(size) {
+  const k = (size * 0.94) / 96;
+  const [x, foot] = [size * 0.45, size * 0.96];
+  let out = screen(oval(x, foot, 26 * k, '#2a0716', 4 * k, 0.4) + put(MUG, x, foot, k));
+  for (let i = 0; i < 3; i++)
+    out += sprite('bk-steam', x + ((i - 1) * 9 - 12) * k, foot - 104 * k, 24 * k, 54 * k, '-12 -56 24 60', line('M0 0C-9-9 9-17 0-27C-8-36 7-43 1-52', '#ffeadb', 4.6, 0.6), { '--delay': `${-1.5 * i}s`, '--rest': 0.5 });
+  return painted(size, size, out);
+}
+
+/** A flashlight, `size` px tall, switched on. */
+export function flashlight(size) {
+  const k = (size * 0.76) / 108;
+  const [x, foot] = [size / 2, size * 0.97];
+  return painted(
+    size,
+    size,
+    `<svg class="blanket-fort-whole" viewBox="0 0 ${size} ${size}"><defs><linearGradient id="bk-out" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff0c4" stop-opacity=".75"/><stop offset="1" stop-color="#ffe6ae" stop-opacity="0"/></linearGradient></defs>` +
+      area(`M${fx(x - 18 * k)} ${fx(foot - 100 * k)}L${fx(x - size * 0.4)} 0H${fx(x + size * 0.4)}L${fx(x + 18 * k)} ${fx(foot - 100 * k)}Z`, 'url(#bk-out)') +
+      put(FLASHLIGHT, x, foot, k) +
+      '</svg>'
+  );
+}
+
+/** Two feet in striped socks, `size` px tall. They wiggle. */
+export function socks(size) {
+  const k = (size * 0.88) / 112;
+  return painted(
+    size,
+    size,
+    [-1, 1]
+      .map((s) =>
+        // (a foot)
+        sprite('bk-foot', size / 2 + (s * 34 - 32) * k, size - 112 * k, 64 * k, 114 * k, '-32 -106 64 114', put(sock(s > 0), 0, 0, s, 1), { '--a': deg(s * 7), '--delay': `${s > 0 ? -1.3 : 0}s` })
+      )
+      .join(''),
+    'blanket-fort-cut'
+  );
+}
+
+/** A patchwork quilt that hangs in folds, across a box of `w` x `h` px, with a word sewn on it, of the letters L, E, T, R, S, P and H. */
+export function patchwork(w, h, word = 'LETTER') {
+  const letters = [...word];
+  // (the word goes across it, or down it where that's longer)
+  const across = w > h;
+  const least = Math.min(across ? h / 3 : w / 3, (across ? w : h) / (letters.length + 0.4));
+  const rows = Math.max(1, Math.round(h / least));
+  const k = h / (rows * 40);
+  const n = Math.floor(w / (40 * k));
+  const edge = w - (w - n * 40 * k) / 2; // (the right side of the last patch that's whole)
+  return painted(
+    w,
+    h,
+    screen(
+      `<g transform="translate(${fx(edge + 80 * k)} 0) scale(${fx(k)})">${quilt(n + 5, rows + 1, [], 0, 3)}</g>` +
+        letters
+          .map((c, i) => {
+            // (a letter, on a patch of its own)
+            const col = across ? (n - letters.length) / 2 + i : Math.floor(n / 2);
+            const row = across ? Math.floor(rows / 2) : (rows - letters.length) / 2 + i;
+            const dark = i % 2;
+            return put(
+              block(-19, -19, 38, 38, dark ? '#a22d55' : '#efd8bd', 2) +
+                line(FELT[c], '#2a0716', 9.6, 0.3) +
+                put(line(FELT[c], dark ? CREAM : '#b12c59', 8.2) + stitches(FELT[c], dark ? BERRY : CREAM, 1), 0, -0.9, 1),
+              edge - (n - 0.5 - col) * 40 * k,
+              (row + 0.5) * 40 * k,
+              k
+            );
+          })
+          .join('')
+    ),
+    'blanket-fort-cut'
+  );
+}
+
+/** A crocheted blanket, across a box of `w` x `h` px. */
+export function crochet(w, h) {
+  const n = Math.max(2, Math.round(h / (Math.min(w, h) / 3)));
+  const g = h / n;
+  let out = '';
+  for (let i = 0; i * g < w; i++)
+    for (let j = 0; j < n; j++) out += put(granny(YARNS[(i * 2 + j * 3 + ((i * j) % 2)) % YARNS.length]), i * g, j * g, g / 40);
+  return painted(w, h, screen(out), 'blanket-fort-cut');
+}
+
+/** A string of fairy lights across a box of `w` x `h` px, shining in turn. */
+export function stringLights(w, h) {
+  const n = Math.max(5, Math.round(w / (h * 0.24)));
+  const b = h * 0.009;
+  const spots = Array.from({ length: n }, (_, i) => {
+    // (a bulb hangs here: the string sags twice)
+    const t = (i + 0.5) / n;
+    return [t * w, h * (0.24 + 0.34 * Math.abs(Math.sin(t * Math.PI * 2)))];
+  });
+  const string = `M0 ${fx(h * 0.22)}${spots.map(([x, y]) => `L${fx(x)} ${fx(y)}`).join('')}L${fx(w)} ${fx(h * 0.22)}`;
+  let out = screen(
+    line(string, '#2f1a2c', h * 0.018) + spots.map(([x, y]) => oval(x, y + 12 * b, h * 0.2, 'url(#bk-glow)', h * 0.2, 0.55) + put(BULB, x, y, b)).join('')
+  );
+  for (let j = 0; j < 3; j++)
+    out += `<div class="bk-shine blanket-fort-whole" style="--d:${3 + j * 0.8}s;--delay:${-j * 1.3}s">${screen(
+      spots
+        .filter((_, i) => i % 3 === j)
+        .map(([x, y]) => oval(x, y + 12 * b, h * 0.32, 'url(#bk-glow)', h * 0.32, 0.8) + oval(x, y + 12 * b, 3.2 * b, '#fffdf2', 6.4 * b))
+        .join('')
+    )}</div>`;
+  return painted(w, h, out, 'blanket-fort-cut');
+}
+
+/** Shadows that have got loose, chasing each other across a box of `w` x `h` px, again and again. */
+export function chase(w, h) {
+  const s = (h * 0.62) / 116;
+  const secs = 5.6;
+  const out = ['rabbit', 'dog', 'crocodile', 'swan']
+    .map((who, i) => {
+      // (one of them)
+      const { box: [x, y, bw, bh], run } = RUNNERS[who];
+      const [high, one] = [[52, 0.44], [20, 0.36], [5, 0.3], [9, 0.28]][i];
+      return el(
+        'blanket-fort-by',
+        { left: `${fx(-170 * s)}px`, top: `${fx(h * 0.9)}px`, '--by': `${fx(w + 340 * s)}px`, '--d': `${secs}s`, '--delay': `${fx(-secs * (0.62 - i * 0.21))}s` },
+        el(
+          'bk-hop',
+          { '--h': `${fx(-high * s * 0.6)}px`, '--d': `${one}s` },
+          run
+            // (one of the two pictures of it running)
+            .map((art, j) => sprite(j ? 'bk-frame2' : 'bk-frame', x * s, y * s, bw * s, bh * s, `${x} ${y} ${bw} ${bh}`, loose(art), { '--d': `${one}s` }))
+            .join('')
+        )
+      );
+    })
+    .join('');
+  return painted(w, h, out, 'blanket-fort-cut');
+}
+
+/** A cushion, `size` px across, in one of the fort's cloths: 'dots', 'gingham', 'stars', 'stripes', 'flowers', 'hearts', 'plaid', 'waves', 'leaves' or 'moons'. */
+export const pillow = (size, cloth = 'stars') => {
+  const k = (size * 0.92) / 126;
+  return painted(size, size, screen(oval(size / 2, size * 0.8, 56 * k, '#2a0716', 7 * k, 0.35) + put(cushion(`blanket-fort-${cloth}`, 118, 82, cloth === 'stars' || cloth === 'moons' ? GOLD : BERRY), size / 2, size * 0.8, k)));
+};
+@@helpers
+/** A box with the colors and cloths that the drawings in it are made of. */
+const painted = (w, h, inside, cls) => box(w, h, defs(PAINT + WOVEN) + inside, cls);
+/** A toy `wide` x `tall` units, standing in a box `size` px across. `at`: how far down its feet are. */
+const toy = (size, art, wide, tall, cls, at = 0.96) => {
+  const k = (size * 0.92) / Math.max(wide, tall);
+  return painted(size, size, screen(oval(size / 2, size * at, wide * 0.46 * k, '#2a0716', 6 * k, 0.4)) + sprite(cls, 0, 0, size, size, `0 0 ${size} ${size}`, put(art, size / 2, size * at, k)));
+};
+@@css
+.blanket-fort-cut {
+  overflow: hidden;
+}
+.blanket-fort-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* a hand shadow stops at the edge of its circle of light */
+.blanket-fort-circle {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.blanket-fort-shade {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+.blanket-fort-shade > * {
+  position: absolute;
+}
+.blanket-fort-glad {
+  animation: bk-joy 0.29s cubic-bezier(0.3, 0, 0.5, 1) 7 alternate;
+}
+/* where popcorn pops from */
+.blanket-fort-pan {
+  position: absolute;
+}
+.blanket-fort-pan > * {
+  position: absolute;
+}
+/* a shadow that runs by, over and over */
+.blanket-fort-by {
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: blanket-fort-by var(--d) linear var(--delay) infinite;
+}
+.blanket-fort-by > * {
+  position: absolute;
+}
+@keyframes blanket-fort-by {
+  to {
+    transform: translateX(var(--by));
+  }
+}
+@@paper linear-gradient(#a5506f, #6d2a4a)
+@@items
+{ id: 'rabbit', name: { en: 'Rabbit shadow', es: 'Sombra de conejo' }, draw: (s) => handShadow(s, 'rabbit') },
+{ id: 'dog', name: { en: 'Dog shadow', es: 'Sombra de perro' }, draw: (s) => handShadow(s, 'dog') },
+{ id: 'chase', name: { en: 'Shadow chase', es: 'Persecución de sombras' }, fills: true, wide: true, draw: (w, h) => chase(w, h) },
+{ id: 'teddy', name: { en: 'Teddy bear', es: 'Osito de peluche' }, draw: (s) => teddy(s), win: jump },
+{ id: 'popcorn', name: { en: 'Popcorn', es: 'Palomitas' }, draw: (s) => popcorn(s), win: pop },
+{ id: 'quilt', name: { en: 'Patchwork quilt', es: 'Edredón de retazos' }, fills: true, wide: true, draw: (w, h) => patchwork(w, h) },
+{ id: 'bird', name: { en: 'Bird shadow', es: 'Sombra de pájaro' }, draw: (s) => handShadow(s, 'bird') },
+{ id: 'dino', name: { en: 'Cloth dinosaur', es: 'Dinosaurio de tela' }, draw: (s) => clothDino(s), win: jump },
+{ id: 'lights', name: { en: 'Fairy lights', es: 'Lucecitas' }, fills: true, wide: true, draw: (w, h) => stringLights(w, h) },
+{ id: 'swan', name: { en: 'Swan shadow', es: 'Sombra de cisne' }, draw: (s) => handShadow(s, 'swan') },
+{ id: 'crocodile', name: { en: 'Crocodile shadow', es: 'Sombra de cocodrilo' }, draw: (s) => handShadow(s, 'crocodile') },
+{ id: 'crochet', name: { en: 'Crochet blanket', es: 'Manta de ganchillo' }, fills: true, wide: true, draw: (w, h) => crochet(w, h) },
+{ id: 'cocoa', name: { en: 'Hot cocoa', es: 'Chocolate caliente' }, draw: (s) => cocoa(s) },
+{ id: 'socks', name: { en: 'Striped socks', es: 'Calcetines a rayas' }, draw: (s) => socks(s) },
+{ id: 'flashlight', name: { en: 'Flashlight', es: 'Linterna' }, draw: (s) => flashlight(s) },
+{ id: 'cushion', name: { en: 'Cushion', es: 'Cojín' }, draw: (s) => pillow(s, 'moons') },

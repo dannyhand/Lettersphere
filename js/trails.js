@@ -326,6 +326,52 @@ const FAMILIES = {
     ],
     step: 8,
   },
+  // hieroglyphs: signs floating up, and grains of gold
+  glyphs: {
+    colours: [ACCENT, ACCENT2, TEXT],
+    overLine: [ACCENT2, TEXT],
+    pick: [
+      piece('ankh', 'up', 2, [5.4, 7], [900, 1300], [8, 15], { spread: 8, sway: [1, 2.4], spin: [4, 16] }),
+      piece('wedjat', 'up', 2, [6, 7.6], [900, 1300], [8, 15], { spread: 8, sway: [1, 2.4], spin: [4, 14] }),
+      piece('dot', 'burst', 6, [0.8, 1.7], [440, 760], [7, 14], { s: [1, 0.3] }),
+    ],
+    move: [
+      piece('ankh', 'up', 1, [4, 5.2], [760, 1080], [3, 7], { spread: 2, spin: [4, 14] }),
+      piece('wedjat', 'up', 1, [4.6, 5.8], [760, 1080], [3, 7], { spread: 2, spin: [4, 12] }),
+      piece('reed', 'up', 1, [4, 5.2], [760, 1080], [3, 7], { spread: 2, spin: [4, 14] }),
+    ],
+    step: 7.6,
+  },
+  // the blanket fort: popcorn, and patches of cloth
+  patches: {
+    colours: [ACCENT2, '#c9476f', '#e3a548', '#5f9a9a'],
+    pick: [piece('popcorn', 'burst', 5, [4.2, 6], [600, 950], [8, 16], { spin: [60, 260], s: [0.6, 1] })],
+    move: [piece('patch', 'twinkle', 1, [3.8, 5.2], [650, 980], 0, { spin: [6, 28] })],
+    step: 6.6,
+  },
+  // the haunted house: little ghosts floating up, and bats
+  spooks: {
+    colours: [ACCENT2, '#ffc588', ACCENT2],
+    pick: [
+      piece('spook', 'up', 2, [5.4, 7], [900, 1300], [8, 15], { spread: 8, sway: [1, 2.8], spin: [4, 16] }),
+      piece('bat', 'burst', 3, [4.6, 6.2], [560, 900], [9, 17], { spin: [4, 24], s: [0.5, 1] }),
+    ],
+    move: [
+      piece('spook', 'up', 1, [4, 5.4], [760, 1100], [4, 8], { spread: 2, sway: [0.6, 1.8], spin: [4, 14] }),
+      piece('spook', 'up', 1, [4, 5.4], [760, 1100], [4, 8], { spread: 2, sway: [0.6, 1.8], spin: [4, 14] }),
+      piece('bat', 'up', 1, [3.8, 5], [640, 940], [4, 9], { spread: 3, spin: [4, 20] }),
+    ],
+    step: 7.6,
+  },
+  // the lava lamp: drops of warm wax, rising
+  wax: {
+    colours: ['#ff2f78', '#ff4a5e', '#f0257f'],
+    pick: [piece('wax', 'up', 6, [2.4, 5.4], [900, 1400], [7, 17], { spread: 8, sway: [1, 3], s: [1, 0.7] })],
+    move: [
+      piece('wax', 'up', 1, [2.2, 4.4], [800, 1200], [4, 9], { spread: 2, sway: [0.8, 2.2], s: [1, 0.7] }),
+    ],
+    step: 5.6,
+  },
   // clockwork: little cogs
   gears: {
     colours: ['#e8be68', '#c99245', '#f4d894', ACCENT2],
@@ -435,7 +481,6 @@ const THEMES = {
   aurora: ['stars', ['#7dffb2', '#c9a8ff', '#ffffff']],
   storm: 'ripples',
   lantern: ['glow', ['#ffd27a', '#ffae5c', '#ff8c5a']],
-  temple: ['crystals', ['#ff7b7b', '#ffd166', '#6cbcff', '#c3a6ff', '#7be08c']], // (stained glass)
   swamp: ['bubbles', ['#d6f7b0', '#a5e284', '#f1ffd9']],
   plumage: ['leaves', ['#ffd24a', '#ffb000', '#ffe9a0']], // (feathers)
   autumn: ['leaves', ['#f5a742', '#f2c14e', '#e2603a', '#d98b3a']],
@@ -450,6 +495,7 @@ const THEMES = {
   burrow: 'crumbs',
   needlework: ['stitches', ['#ffc64a', '#ff8d9c', '#7cc6f5', '#8fe08a', '#fff0da']], // (its threads)
   shortwave: 'signals',
+  'lava-lamp': 'wax',
   // dark
   midnight: 'stars',
   graphite: 'drafting',
@@ -469,8 +515,12 @@ const THEMES = {
   campfire: 'embers',
   fireworks: 'fireworks',
   'crystal-cave': 'crystals',
+  temple: ['crystals', ['#ff7b7b', '#ffd166', '#6cbcff', '#c3a6ff', '#7be08c']], // (stained glass)
   museum: ['glow', ['#fff1cf', '#ffd98a', '#e9ba5e']], // (dust in the flashlight's beam)
   embroidery: ['stitches', ['#fff4dc', '#ffcd55', '#46d6c6', '#ff86b0']], // (its silks)
+  pharaoh: 'glyphs',
+  'blanket-fort': 'patches',
+  haunted: 'spooks',
   // special
   castle: ['pixels', ['#ffd84a', '#e0483a', '#5f9bea', '#ffffff']], // (its flags)
   treasure: ['pixels', ['#ffd84a', '#ffb52e', '#fff0a8']], // (coins)
@@ -723,6 +773,151 @@ const SHAPES = {
     c.moveTo(0.5, 0.03);
     c.bezierCurveTo(0.54, 0.24, 0.96, 0.27, 0.77, 0.63);
     c.bezierCurveTo(0.82, 0.42, 0.66, 0.35, 0.5, 0.32);
+    c.fill();
+  },
+  // three hieroglyphs: the sign for life
+  ankh(c, colour) {
+    c.strokeStyle = colour;
+    c.lineCap = 'round';
+    c.lineWidth = 0.13;
+    c.beginPath();
+    c.ellipse(0.5, 0.26, 0.145, 0.19, 0, 0, TAU);
+    c.moveTo(0.25, 0.54);
+    c.lineTo(0.75, 0.54);
+    c.moveTo(0.5, 0.48);
+    c.lineTo(0.5, 0.92);
+    c.stroke();
+  },
+  // the eye of Horus, painted round and with its tear
+  wedjat(c, colour) {
+    c.strokeStyle = colour;
+    c.lineCap = 'round';
+    c.lineWidth = 0.085;
+    c.beginPath();
+    c.moveTo(0.08, 0.26);
+    c.quadraticCurveTo(0.46, 0.05, 0.93, 0.25);
+    c.moveTo(0.07, 0.47);
+    c.quadraticCurveTo(0.48, 0.2, 0.93, 0.44);
+    c.quadraticCurveTo(0.5, 0.68, 0.07, 0.47);
+    c.moveTo(0.44, 0.62);
+    c.lineTo(0.44, 0.84);
+    c.moveTo(0.6, 0.6);
+    c.bezierCurveTo(0.64, 0.78, 0.82, 0.86, 0.9, 0.76);
+    c.bezierCurveTo(0.95, 0.68, 0.86, 0.6, 0.8, 0.67);
+    c.stroke();
+    c.beginPath();
+    c.arc(0.49, 0.44, 0.115, 0, TAU);
+    c.fill();
+  },
+  // and a reed leaf
+  reed(c, colour) {
+    c.strokeStyle = colour;
+    c.lineCap = 'round';
+    c.lineWidth = 0.07;
+    c.beginPath();
+    c.moveTo(0.5, 0.94);
+    c.lineTo(0.5, 0.7);
+    c.stroke();
+    c.beginPath();
+    c.moveTo(0.5, 0.78);
+    c.bezierCurveTo(0.3, 0.62, 0.3, 0.26, 0.46, 0.04);
+    c.bezierCurveTo(0.68, 0.22, 0.72, 0.58, 0.5, 0.78);
+    c.fill();
+  },
+  // a piece of popcorn (always its own colour), with an edge that shows on a line as pale as it is
+  popcorn(c) {
+    const lobes = [
+      [0.3, 0.62, 0.23],
+      [0.7, 0.66, 0.22],
+      [0.3, 0.33, 0.24],
+      [0.68, 0.32, 0.25],
+      [0.5, 0.52, 0.24],
+    ];
+    // (each lobe three times: first all their edges, then their shaded sides, then what's in the light)
+    for (const [colour, grow, up] of [
+      ['#8a4f1c', 0.035, 0],
+      ['#f0c06a', 0, 0],
+      ['#fff3d4', -0.03, 0.035],
+    ]) {
+      c.fillStyle = colour;
+      for (const [x, y, q] of lobes) {
+        c.beginPath();
+        c.arc(x, y - up, q + grow, 0, TAU);
+        c.fill();
+      }
+    }
+  },
+  // a patch of cloth, with its stitches
+  patch(c) {
+    c.fillRect(0.08, 0.08, 0.84, 0.84);
+    c.lineJoin = 'round';
+    c.lineWidth = 0.07;
+    c.strokeStyle = 'rgba(30,4,16,0.5)';
+    c.strokeRect(0.07, 0.07, 0.86, 0.86);
+    c.lineWidth = 0.075;
+    c.strokeStyle = 'rgba(255,250,240,0.95)';
+    c.setLineDash([0.13, 0.09]);
+    c.strokeRect(0.19, 0.19, 0.62, 0.62);
+    c.setLineDash([]);
+  },
+  // a little ghost (always pale), with an edge that shows on a line as pale as it is
+  spook(c) {
+    c.beginPath();
+    c.moveTo(0.5, 0.05);
+    c.bezierCurveTo(0.78, 0.05, 0.86, 0.3, 0.86, 0.5);
+    c.lineTo(0.9, 0.88);
+    c.quadraticCurveTo(0.8, 0.98, 0.7, 0.86);
+    c.quadraticCurveTo(0.6, 0.76, 0.5, 0.88);
+    c.quadraticCurveTo(0.4, 1, 0.3, 0.86);
+    c.quadraticCurveTo(0.2, 0.76, 0.1, 0.88);
+    c.lineTo(0.14, 0.5);
+    c.bezierCurveTo(0.14, 0.3, 0.22, 0.05, 0.5, 0.05);
+    c.lineJoin = 'round';
+    c.lineWidth = 0.09;
+    c.strokeStyle = 'rgba(8,22,13,0.55)';
+    c.stroke();
+    c.fillStyle = '#e9ffea';
+    c.fill();
+    c.fillStyle = '#16251b';
+    for (const [x, y, w, h] of [
+      [0.37, 0.38, 0.075, 0.11],
+      [0.63, 0.38, 0.075, 0.11],
+      [0.5, 0.58, 0.06, 0.07],
+    ]) {
+      c.beginPath();
+      c.ellipse(x, y, w, h, 0, 0, TAU);
+      c.fill();
+    }
+  },
+  // a bat, its wings out
+  bat(c) {
+    c.beginPath();
+    c.moveTo(0.5, 0.7);
+    c.quadraticCurveTo(0.42, 0.6, 0.36, 0.66);
+    c.quadraticCurveTo(0.26, 0.52, 0.17, 0.62);
+    c.quadraticCurveTo(0.14, 0.42, 0.01, 0.3);
+    c.quadraticCurveTo(0.24, 0.2, 0.41, 0.44);
+    c.lineTo(0.42, 0.28);
+    c.lineTo(0.47, 0.35);
+    c.lineTo(0.53, 0.35);
+    c.lineTo(0.58, 0.28);
+    c.lineTo(0.59, 0.44);
+    c.quadraticCurveTo(0.76, 0.2, 0.99, 0.3);
+    c.quadraticCurveTo(0.86, 0.42, 0.83, 0.62);
+    c.quadraticCurveTo(0.74, 0.52, 0.64, 0.66);
+    c.quadraticCurveTo(0.58, 0.6, 0.5, 0.7);
+    c.fill();
+  },
+  // a drop of wax, glowing in its middle
+  wax(c, colour) {
+    const g = c.createRadialGradient(0.5, 0.56, 0, 0.5, 0.5, 0.5);
+    g.addColorStop(0, '#ffc057');
+    g.addColorStop(0.4, '#ff8a45');
+    g.addColorStop(0.72, colour);
+    g.addColorStop(1, colour);
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(0.5, 0.5, 0.5, 0, TAU);
     c.fill();
   },
   // a cog: eight teeth round a hub with a hole

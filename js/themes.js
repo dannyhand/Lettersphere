@@ -458,19 +458,6 @@ export const THEMES = [
     accent2: '#ffe08a',
     cellEmpty: '#54476a',
   }),
-  // a great hall at twilight: stained glass, its colours on the floor, candles
-  theme('temple', 'Temple', 'semi', {
-    premium: true,
-    bg: '#1a1735',
-    surface: '#252046',
-    surface2: '#332c5b',
-    text: '#f1edff',
-    muted: '#a9a2d1',
-    accent: '#7fd8ff',
-    accentText: '#06202c',
-    accent2: '#ff9ee0',
-    cellEmpty: '#2a2450',
-  }),
   // a swamp at dusk: lily pads, bubbles, mist and fireflies
   theme('swamp', 'Swamp', 'semi', {
     premium: true,
@@ -659,6 +646,19 @@ export const THEMES = [
     accent2: '#8df0a8',
     cellEmpty: '#6d714c',
     shadow: '17, 18, 6',
+  }),
+  theme('lava-lamp', 'Lava Lamp', 'semi', {
+    premium: true,
+    bg: '#43132e',
+    surface: '#5e1f40',
+    surface2: '#7a2b50',
+    text: '#fff2ea',
+    muted: '#e6b6bf',
+    accent: '#ffa552',
+    accentText: '#451126',
+    accent2: '#ff7cb0',
+    cellEmpty: '#7c3153',
+    shadow: '28, 4, 16',
   }),
 
   // ---------------- dark ----------------
@@ -886,6 +886,19 @@ export const THEMES = [
     accent2: '#c79bff',
     cellEmpty: '#2c3a78',
   }),
+  // a great hall at twilight: stained glass, its colours on the floor, candles
+  theme('temple', 'Temple', 'dark', {
+    premium: true,
+    bg: '#1a1735',
+    surface: '#252046',
+    surface2: '#332c5b',
+    text: '#f1edff',
+    muted: '#a9a2d1',
+    accent: '#7fd8ff',
+    accentText: '#06202c',
+    accent2: '#ff9ee0',
+    cellEmpty: '#2a2450',
+  }),
   // a museum after closing: a T. rex's skeleton, portraits, a night guard and his flashlight
   theme('museum', 'Museum', 'dark', {
     premium: true,
@@ -911,6 +924,46 @@ export const THEMES = [
     accentText: '#2b0503',
     accent2: '#3fd0bf',
     cellEmpty: '#3a3031',
+  }),
+  // a painted tomb by torchlight: friezes that move, a jackal on its shrine, a golden coffin
+  theme('pharaoh', 'Pharaoh', 'dark', {
+    premium: true,
+    bg: '#1b1109',
+    surface: '#17393a',
+    surface2: '#235250',
+    text: '#fbf2dc',
+    muted: '#c8bd9c',
+    accent: '#ffc440',
+    accentText: '#33210a',
+    accent2: '#4fd6c4',
+    cellEmpty: '#28605d',
+    shadow: '12, 6, 1',
+  }),
+  theme('blanket-fort', 'Blanket Fort', 'dark', {
+    premium: true,
+    bg: '#240c19',
+    surface: '#4a1b34',
+    surface2: '#642a49',
+    text: '#fff0e2',
+    muted: '#d9b3b8',
+    accent: '#ffdc9e',
+    accentText: '#48182c',
+    accent2: '#ff8fb0',
+    cellEmpty: '#6a2d4d',
+    shadow: '14, 3, 9',
+  }),
+  theme('haunted', 'Haunted', 'dark', {
+    premium: true,
+    bg: '#0f160f',
+    surface: '#24301f',
+    surface2: '#35452e',
+    text: '#f1f8e9',
+    muted: '#adbfa3',
+    accent: '#a4f5b8',
+    accentText: '#10291a',
+    accent2: '#ff9f45',
+    cellEmpty: '#3b4c35',
+    shadow: '3, 7, 3',
   }),
 
   // ---------------- special ----------------
@@ -1252,6 +1305,10 @@ const THEME_CODES = {
   museum: '78',
   codebreaker: '79', // (one of EXTRAS now)
   embroidery: '80',
+  pharaoh: '81',
+  'blanket-fort': '82',
+  haunted: '83',
+  'lava-lamp': '84',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {
