@@ -721,6 +721,7 @@ python3 tools/claude/speed.py gallery --themes reef          its page in the Gal
 python3 tools/claude/speed.py game --themes reef --moments   and when its win's late frames came
 python3 tools/claude/speed.py trace --themes autumn          what takes the time in its win
 python3 tools/claude/speed.py idle --themes autumn           and while nothing happens
+python3 tools/claude/speed.py start --themes autumn          what its win's first moment costs
 python3 tools/claude/speed.py layers --themes autumn         the pictures the browser keeps for it
 python3 tools/claude/speed.py making --themes dark           how long the code takes to make each
 ```
@@ -843,10 +844,15 @@ Afterwards: `gallery-previews.py`, `check-gallery.mjs` and `gallery.py compare`.
 python3 tools/claude/film.py volcano                    its scene, then its win (a .gif)
 python3 tools/claude/film.py volcano --out volcano.mp4
 python3 tools/claude/film.py reef --thing crab          one of its things in the Gallery
+python3 tools/claude/film.py tavern --thing dice --tap  what it does when it's tapped
+python3 tools/claude/film.py tavern --out hop.png --before 0 --fps 16 --from 1000 --seconds 2.2 --part 0,660,200,870
+                                                        a movement, step by step
 ```
 
 To show someone how something moves. It's smooth however slow the computer is.
-Needs `ffmpeg`.
+Needs `ffmpeg`. A `.png` is for looking at a movement yourself: all the pictures
+on one sheet, each with its moment in ms. `--part` keeps to one corner of the
+window, and `--from` leaves out what comes before.
 
 ### icon.py: the app's icon, as players see it
 

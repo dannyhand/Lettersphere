@@ -17,6 +17,9 @@
 .tavern > * {
   position: absolute;
 }
+.tavern * {
+  box-sizing: border-box; /* (sizes include the border) */
+}
 .tavern svg {
   display: block;
   overflow: visible;
@@ -213,6 +216,12 @@
   }
 }
 
+/* a place for a part of the win: behind the table, or behind what stands at its near edge */
+.tavern-aisle {
+  position: absolute;
+  inset: 0;
+}
+
 /* the cat, asleep: its side rises and falls */
 .tavern-breathe {
   transform-origin: 50% 100%;
@@ -222,6 +231,436 @@
 @keyframes tavern-breathe {
   45% {
     transform: scale(1.006, 1.035);
+  }
+}
+
+/* the win. (Everything in it comes and goes by itself, so its layers don't fade in and out as a whole:
+   the fireworks' in the window, the two between the scene's things, and the one over it all.) */
+.tavern-pane > .tavern-win,
+.tavern-aisle > .tavern-win,
+.tavern-aisle ~ .tavern-win {
+  animation: none;
+}
+
+/* ...the mugs jump, lean back and clink in the air: three times, and there's a little hop at the end.
+   (--m: which way the mug it meets is, 1 or -1; --gap: how far it goes to that side; --up: how high
+   it jumps at most; --t: when it starts. They meet on the beat that the splashes keep to: onTheBeat
+   in js/backgrounds.js) */
+.tavern-mug {
+  transform-origin: 50% 97.5%;
+}
+
+.tavern-mug > svg {
+  display: block;
+}
+
+.tavern-mug:has(~ .tavern-win),
+.tavern-guest > .tavern-mug {
+  animation: tavern-leap 3.75s var(--t) both;
+}
+@keyframes tavern-leap {
+  0% {
+    transform: none;
+    animation-timing-function: ease-in-out;
+  }
+  4% {
+    transform: scale(1.09, 0.87);
+    animation-timing-function: ease-in;
+  }
+  6.4% {
+    transform: scale(0.95, 1.07);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  13% {
+    transform: translate(calc(var(--m) * (var(--gap) - var(--up) * 0.08)), calc(var(--up) * -0.58))
+      rotate(calc(var(--m) * -8deg));
+    animation-timing-function: ease-in;
+  }
+  /* (the first: at 0.625 s) */
+  16.7% {
+    transform: translate(calc(var(--m) * var(--gap)), calc(var(--up) * -0.62)) rotate(calc(var(--m) * 12deg));
+    animation-timing-function: ease-out;
+  }
+  19.2% {
+    transform: translate(calc(var(--m) * (var(--gap) - var(--up) * 0.03)), calc(var(--up) * -0.58))
+      rotate(calc(var(--m) * -3deg));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.4);
+  }
+  26.6% {
+    transform: scale(1.08, 0.88);
+    animation-timing-function: ease-in-out;
+  }
+  30.6% {
+    transform: scale(1.12, 0.83);
+    animation-timing-function: ease-in;
+  }
+  33% {
+    transform: scale(0.92, 1.1);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  43% {
+    transform: translate(calc(var(--m) * (var(--gap) - var(--up) * 0.12)), calc(var(--up) * -0.97))
+      rotate(calc(var(--m) * -12deg));
+    animation-timing-function: ease-in;
+  }
+  /* (the highest: at 1.75 s) */
+  46.7% {
+    transform: translate(calc(var(--m) * var(--gap)), calc(var(--up) * -1)) rotate(calc(var(--m) * 14deg));
+    animation-timing-function: ease-out;
+  }
+  49.7% {
+    transform: translate(calc(var(--m) * (var(--gap) - var(--up) * 0.04)), calc(var(--up) * -0.97))
+      rotate(calc(var(--m) * -5deg));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.4);
+  }
+  58.7% {
+    transform: scale(1.12, 0.84);
+    animation-timing-function: ease-in-out;
+  }
+  62.5% {
+    transform: scale(0.94, 1.07);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  69.8% {
+    transform: translate(calc(var(--m) * (var(--gap) - var(--up) * 0.09)), calc(var(--up) * -0.67))
+      rotate(calc(var(--m) * -9deg));
+    animation-timing-function: ease-in;
+  }
+  /* (the last: at 2.75 s) */
+  73.3% {
+    transform: translate(calc(var(--m) * var(--gap)), calc(var(--up) * -0.7)) rotate(calc(var(--m) * 12deg));
+    animation-timing-function: ease-out;
+  }
+  76.2% {
+    transform: translate(calc(var(--m) * (var(--gap) - var(--up) * 0.03)), calc(var(--up) * -0.66))
+      rotate(calc(var(--m) * -3deg));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.4);
+  }
+  84.4% {
+    transform: scale(1.09, 0.88);
+    animation-timing-function: ease-out;
+  }
+  88.8% {
+    transform: translateY(calc(var(--up) * -0.09)) scale(0.99, 1.02);
+    animation-timing-function: ease-in;
+  }
+  92.8% {
+    transform: scale(1.03, 0.96);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ...one more comes sliding along the table to join in (--far: from how far away), and goes again; its
+   shadow stays on the table */
+.tavern-shade {
+  border-radius: 50%;
+  background: rgba(42, 20, 7, 0.5);
+  animation: tavern-slide 4s both;
+}
+@keyframes tavern-slide {
+  0% {
+    transform: translateX(var(--far)) rotate(-7deg);
+    animation-timing-function: cubic-bezier(0.3, 0.55, 0.45, 1);
+  }
+  9% {
+    transform: rotate(5deg);
+    animation-timing-function: ease-out;
+  }
+  12%,
+  88% {
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateX(var(--far)) rotate(6deg);
+  }
+}
+
+.tavern-guest {
+  animation: tavern-slide 4s both;
+}
+
+.tavern-guest > .tavern-mug {
+  position: absolute;
+}
+
+/* ...a crown of foam is thrown up where they meet, and sinks back... */
+.tavern-crown {
+  transform-origin: 50% 85%;
+  animation: tavern-crown 0.62s var(--t) both;
+}
+@keyframes tavern-crown {
+  0% {
+    transform: scale(0.4, 0);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1);
+  }
+  40% {
+    transform: scale(1);
+    animation-timing-function: ease-in;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(45%) scale(1.15, 0.12);
+    opacity: 0;
+  }
+}
+
+/* ...and drops fly out of it and fall (--fall: how far down) */
+.tavern-spray {
+  animation: tavern-spray 1.1s var(--t) both;
+}
+@keyframes tavern-spray {
+  0% {
+    transform: scale(0.1);
+    opacity: 0;
+    animation-timing-function: linear;
+  }
+  6% {
+    opacity: 1;
+  }
+  25% {
+    transform: translateY(calc(var(--fall) * 0.06)) scale(0.62);
+    animation-timing-function: linear;
+  }
+  50% {
+    transform: translateY(calc(var(--fall) * 0.25)) scale(0.88);
+    animation-timing-function: linear;
+  }
+  75% {
+    transform: translateY(calc(var(--fall) * 0.56)) scale(0.98);
+    opacity: 1;
+    animation-timing-function: linear;
+  }
+  100% {
+    transform: translateY(var(--fall)) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ...bubbles float up from there, swaying, and burst. (They go round and round a little circle, --dx
+   from its middle to its edge, which itself goes up: --rise.) */
+.tavern-bead {
+  border: 1px solid rgba(255, 231, 176, 0.9);
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 22% 15% at 33% 24%, #fff 70%, transparent),
+    radial-gradient(circle at 72% 74%, rgba(255, 255, 255, 0.85) 6%, transparent 11%),
+    radial-gradient(circle, transparent 52%, rgba(255, 214, 130, 0.4) 70%);
+  animation: tavern-bead 2.1s linear var(--t) both;
+}
+@keyframes tavern-bead {
+  0% {
+    transform: translateY(0) rotate(0deg) translateX(var(--dx)) rotate(0deg) scale(0);
+    opacity: 1;
+  }
+  9% {
+    transform: translateY(calc(var(--rise) * 0.05)) rotate(48deg) translateX(var(--dx)) rotate(-48deg)
+      scale(1);
+  }
+  95% {
+    transform: translateY(var(--rise)) rotate(510deg) translateX(var(--dx)) rotate(-510deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--rise)) rotate(520deg) translateX(var(--dx)) rotate(-520deg) scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* ...the bread and the cheese jump when the mugs land */
+.tavern-jolt,
+.tavern-die {
+  transform-origin: 50% 90%;
+}
+
+.tavern-jolt:has(~ .tavern-win) {
+  animation: tavern-jolt 1.06s 0.94s 3 both;
+}
+@keyframes tavern-jolt {
+  0%,
+  36%,
+  100% {
+    transform: none;
+  }
+  16% {
+    transform: translateY(-26%) rotate(-4deg);
+  }
+}
+
+/* ...and so do the dice. The second time they spin, and the one with the three comes down on a six,
+   until the next time. (--m: which way one spins, 1 or -1; --high: how high it goes, in parts of its
+   own height) */
+.tavern-die {
+  transform-origin: 46% 58%;
+}
+
+.tavern-die > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tavern-die > svg + svg {
+  opacity: 0;
+}
+
+.tavern-die:has(~ .tavern-win) {
+  animation: tavern-dice 4s both;
+}
+@keyframes tavern-dice {
+  0%,
+  24% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+  }
+  28% {
+    transform: translateY(-28%) rotate(calc(var(--m) * 9deg));
+    animation-timing-function: ease-in;
+  }
+  32%,
+  52% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+  }
+  59% {
+    transform: translate(calc(var(--m) * 14%), calc(var(--high, 2.1) * -100%)) rotate(calc(var(--m) * 210deg));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  66% {
+    transform: rotate(calc(var(--m) * 360deg));
+    animation-timing-function: ease-out;
+  }
+  68% {
+    transform: translateY(-14%) rotate(calc(var(--m) * 366deg));
+    animation-timing-function: ease-in;
+  }
+  70%,
+  79% {
+    transform: rotate(calc(var(--m) * 360deg));
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+  }
+  85% {
+    transform: translate(calc(var(--m) * 9%), calc(var(--high, 2.1) * -62%)) rotate(calc(var(--m) * 540deg));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  91%,
+  100% {
+    transform: rotate(calc(var(--m) * 720deg));
+  }
+}
+
+.tavern-die:has(~ .tavern-win) > svg + svg {
+  animation: tavern-six 4s steps(1) both;
+}
+@keyframes tavern-six {
+  59% {
+    opacity: 1;
+  }
+  85%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.tavern-glint > svg,
+.tavern-shell > svg,
+.tavern-crown > svg,
+.tavern-spray > svg,
+.tavern-note > svg {
+  display: block;
+}
+
+/* ...the fish on the wall sings: its head and its tail come off the board in turn */
+.tavern-board {
+  animation: tavern-board 4s both;
+}
+@keyframes tavern-board {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  5%,
+  95% {
+    opacity: 1;
+  }
+}
+
+.tavern-board > svg {
+  display: block;
+  overflow: hidden; /* (each half of the fish is cut off where the other goes on) */
+}
+
+.tavern-head > svg {
+  --a: 11deg;
+  transform-origin: 98.8% 50.95%;
+  animation: tavern-flap 0.42s ease-in-out 0.4s 8 alternate both;
+}
+@keyframes tavern-flap {
+  from {
+    transform: none;
+  }
+  to {
+    transform: rotate(var(--a));
+  }
+}
+
+.tavern-tail > svg {
+  --a: -17deg;
+  transform-origin: 23.5% 50.95%;
+  animation: tavern-flap 0.42s ease-in-out 0.61s 8 alternate both;
+}
+
+/* ...and the notes float off (--rise, --x: how far up, and to the side), swaying as the bubbles do */
+.tavern-note {
+  animation: tavern-note 1.7s linear var(--t) both;
+}
+@keyframes tavern-note {
+  0% {
+    transform: translate(0, 0) rotate(0deg) translateX(var(--dx)) rotate(0deg) scale(0);
+    opacity: 1;
+  }
+  11% {
+    transform: translate(calc(var(--x) * 0.08), calc(var(--rise) * 0.08)) rotate(60deg) translateX(var(--dx))
+      rotate(-52deg) scale(1);
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--rise)) rotate(460deg) translateX(var(--dx)) rotate(-460deg) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ...and fireworks open in the sky outside, hang there, and sink */
+.tavern-shell {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--glow), 0.32), transparent);
+  animation: tavern-shell 1.3s var(--t) both;
+}
+@keyframes tavern-shell {
+  0% {
+    transform: scale(0.05);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.05, 0.75, 0.3, 1);
+  }
+  8% {
+    opacity: 1;
+  }
+  45% {
+    transform: scale(1);
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateY(10%) scale(1.04);
+    opacity: 0;
   }
 }
 
@@ -247,7 +686,7 @@
   position: absolute;
 }
 
-/* the win: the fire's light swells over the room */
+/* ...the fire's light swells over the room */
 .tavern-blaze {
   border-radius: 50%;
   background: radial-gradient(
@@ -294,86 +733,114 @@
   }
 }
 
-/* ...sparks fly up, spreading */
-.tavern-burst {
-  opacity: 0;
-  animation: tavern-burst 1.7s cubic-bezier(0.15, 0.6, 0.4, 1) var(--t) both;
+/* ...the cat's eyes open, and follow the mugs */
+.tavern-awake {
+  animation: tavern-awake 4s steps(1) both;
 }
-@keyframes tavern-burst {
+@keyframes tavern-awake {
   0% {
-    transform: scale(calc(var(--s) * 0.08));
     opacity: 0;
   }
-  8% {
+  15% {
     opacity: 1;
   }
-  65% {
-    opacity: 0.9;
-  }
+  93%,
   100% {
-    transform: translateY(var(--rise)) scale(var(--s));
     opacity: 0;
   }
 }
 
-/* ...a mug is raised, clinks with the one beside it, and again (--m: which
-   side of the pair it's on, 1 or -1) */
-.tavern-toast {
-  animation: tavern-toast 4s ease-in-out var(--t) both;
-}
-@keyframes tavern-toast {
-  0% {
-    transform: translate(calc(var(--m) * 24%), 110%) rotate(calc(var(--m) * 16deg));
-  }
-  21% {
-    transform: translate(calc(var(--m) * 6%), 0) rotate(calc(var(--m) * 7deg));
-  }
-  29% {
-    transform: translate(0, -1%) rotate(calc(var(--m) * -1deg));
-  }
-  35% {
-    transform: translate(calc(var(--m) * 3%), 0) rotate(calc(var(--m) * 4deg));
-  }
-  50% {
-    transform: translate(calc(var(--m) * 6%), 1%) rotate(calc(var(--m) * 7deg));
-  }
-  59% {
-    transform: translate(0, -2%) rotate(calc(var(--m) * -1deg));
-  }
-  66% {
-    transform: translate(calc(var(--m) * 3%), 0) rotate(calc(var(--m) * 4deg));
-  }
-  100% {
-    transform: translate(calc(var(--m) * 8%), 4%) rotate(calc(var(--m) * 8deg));
-  }
-}
-
-.tavern-toast > svg {
+.tavern-awake > svg {
   display: block;
 }
 
-/* ...and foam flies up and drops */
-.tavern-splash {
-  opacity: 0;
-  animation: tavern-splash 1.1s ease-out var(--t) both;
+.tavern-looks > svg {
+  animation: tavern-looks 4s ease-in-out both;
 }
-@keyframes tavern-splash {
+@keyframes tavern-looks {
+  0%,
+  17% {
+    transform: translate(-1.1%, -0.8%);
+  }
+  22%,
+  28% {
+    transform: translate(1.1%, -0.6%);
+  }
+  40%,
+  46% {
+    transform: translate(-1.1%, -1.4%);
+  }
+  50%,
+  57% {
+    transform: translate(1.1%, -1.4%);
+  }
+  63%,
+  66% {
+    transform: translate(0, 1%);
+  }
+  70%,
+  74% {
+    transform: translate(-1.1%, -1%);
+  }
+  78%,
+  82% {
+    transform: translate(1.1%, -1%);
+  }
+  90%,
+  100% {
+    transform: none;
+  }
+}
+
+/* ...embers stream up all over the room (--rise, --x: how far up, and to the side), swaying as the bubbles do */
+.tavern-ember {
+  opacity: 0;
+  animation: tavern-ember 2.2s linear var(--t) both;
+}
+@keyframes tavern-ember {
   0% {
-    transform: scale(calc(var(--s) * 0.25));
+    transform: translate(0, 0) rotate(0deg) translateX(var(--dx)) scale(calc(var(--s) * 0.15));
     opacity: 0;
   }
-  5% {
-    opacity: 1;
-  }
-  45% {
-    transform: scale(var(--s));
-  }
-  62% {
+  10%,
+  70% {
     opacity: 1;
   }
   100% {
-    transform: translateY(var(--fall)) scale(calc(var(--s) * 1.08));
+    transform: translate(var(--x), var(--rise)) rotate(500deg) translateX(var(--dx))
+      scale(calc(var(--s) * 1.2));
     opacity: 0;
+  }
+}
+
+/* ...every candle flares up, a star of light round its flame */
+.tavern-glint {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 226, 150, 0.85),
+    rgba(255, 186, 90, 0.25) 45%,
+    transparent
+  );
+  animation: tavern-glint var(--d) ease-in-out var(--t) both;
+}
+@keyframes tavern-glint {
+  0%,
+  100% {
+    transform: scale(0.2) rotate(-30deg);
+    opacity: 0;
+  }
+  28% {
+    transform: scale(1.15) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.8) rotate(12deg);
+    opacity: 0.8;
+  }
+  70% {
+    transform: scale(1) rotate(24deg);
+    opacity: 0.9;
   }
 }
 
@@ -388,14 +855,26 @@
 .tavern-plaster {
   background: #7d5c3e;
 }
+/* (what a tap starts doesn't fade in and out as a whole) */
+.tavern-win.tavern-party {
+  animation: none;
+}
+/* the dice don't jump as high as on the inn's table, and don't wait for the mugs there to land */
+.tavern-low {
+  --high: 0.8;
+}
+.tavern-low .tavern-die,
+.tavern-low .tavern-die > svg + svg {
+  animation-delay: -0.9s;
+}
 /* the cat's open eyes, over its shut ones for a moment */
-.tavern-awake {
+.tavern-peeks {
   opacity: 0;
   animation:
     tavern-breathe 4.6s ease-in-out infinite,
-    tavern-awake 11s steps(1) infinite;
+    tavern-peeks 11s steps(1) infinite;
 }
-@keyframes tavern-awake {
+@keyframes tavern-peeks {
   0% {
     opacity: 0;
   }
@@ -413,50 +892,109 @@
     opacity: 0;
   }
 }
-/* mugs clinked again and again (--m: which side of the pair one is on, 1 or -1), and the foam that flies */
-.tavern-cheers {
+/* mugs that jump and clink again and again (as in the win), and the foam that flies */
+.tavern-jump {
   will-change: transform;
-  animation: tavern-cheers 2.8s ease-in-out infinite;
+  animation: tavern-jump 2.8s infinite;
 }
-.tavern-cheers > svg {
-  display: block;
-}
-@keyframes tavern-cheers {
+@keyframes tavern-jump {
   0%,
-  8%,
+  12% {
+    transform: none;
+    animation-timing-function: ease-in-out;
+  }
+  17% {
+    transform: scale(1.1, 0.85);
+    animation-timing-function: ease-in;
+  }
+  20% {
+    transform: scale(0.93, 1.09);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  34% {
+    transform: translate(calc(var(--m) * var(--up) * -0.12), calc(var(--up) * -0.97))
+      rotate(calc(var(--m) * -12deg));
+    animation-timing-function: ease-in;
+  }
+  39% {
+    transform: translateY(calc(var(--up) * -1)) rotate(calc(var(--m) * 14deg));
+    animation-timing-function: ease-out;
+  }
+  43% {
+    transform: translate(calc(var(--m) * var(--up) * -0.04), calc(var(--up) * -0.97))
+      rotate(calc(var(--m) * -5deg));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.4);
+  }
+  54% {
+    transform: scale(1.1, 0.86);
+    animation-timing-function: ease-in-out;
+  }
+  60% {
+    transform: scale(0.98, 1.03);
+  }
+  65%,
   100% {
-    transform: translate(calc(var(--m) * 13%), 3%) rotate(calc(var(--m) * 9deg));
-  }
-  30% {
-    transform: translate(0, 0) rotate(calc(var(--m) * -1deg));
-  }
-  42% {
-    transform: translate(calc(var(--m) * 4%), 0) rotate(calc(var(--m) * 4deg));
+    transform: none;
   }
 }
-.tavern-spill {
+.tavern-foam,
+.tavern-drops {
   opacity: 0;
   will-change: transform, opacity;
-  animation: tavern-spill 2.8s ease-out infinite;
 }
-@keyframes tavern-spill {
+.tavern-foam {
+  transform-origin: 50% 85%;
+  animation: tavern-foam 2.8s infinite;
+}
+@keyframes tavern-foam {
   0%,
-  28% {
-    transform: scale(calc(var(--s) * 0.25));
+  38.9% {
+    transform: scale(0.4, 0);
     opacity: 0;
   }
-  31% {
+  39% {
+    transform: scale(0.4, 0);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1);
+  }
+  48% {
+    transform: scale(1);
+    animation-timing-function: ease-in;
+  }
+  58% {
     opacity: 1;
   }
-  45% {
-    transform: scale(var(--s));
-  }
-  52% {
-    opacity: 1;
-  }
-  64%,
+  61%,
   100% {
-    transform: translateY(var(--fall)) scale(calc(var(--s) * 1.08));
+    transform: translateY(45%) scale(1.15, 0.12);
+    opacity: 0;
+  }
+}
+.tavern-drops {
+  animation: tavern-drops 2.8s linear infinite;
+}
+@keyframes tavern-drops {
+  0%,
+  39% {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  41% {
+    opacity: 1;
+  }
+  48.5% {
+    transform: translateY(calc(var(--fall) * 0.06)) scale(0.62);
+  }
+  58% {
+    transform: translateY(calc(var(--fall) * 0.25)) scale(0.88);
+  }
+  67.5% {
+    transform: translateY(calc(var(--fall) * 0.56)) scale(0.98);
+    opacity: 1;
+  }
+  77%,
+  100% {
+    transform: translateY(var(--fall)) scale(1);
     opacity: 0;
   }
 }

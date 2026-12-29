@@ -122,6 +122,12 @@ const PAINT =
     [0, '#7a4c26'],
     [1, '#a56d3a'],
   ]) +
+  // a candle flaring up, in the tavern's win
+  rad('br-star', [
+    [0, '#ffffff'],
+    [0.3, '#fffdf2'],
+    [1, '#ffe3a0'],
+  ]) +
   // the theater's: a fold of velvet, and the footlights' light on the curtain
   lin(
     'br-fold',
@@ -289,14 +295,12 @@ const LUTE =
 
 // The landlord's big fish, on a board: 128 x 56. (Lying to the left.)
 const FISH_BODY = 'M9 29C18 17 38 10 62 12C82 13.5 96 20 106 26L106 33C96 38 82 44 62 45C38 46 18 41 9 29Z';
-const FISH =
+const FISH_BOARD =
   area('M14 0H114Q128 0 128 14V42Q128 56 114 56H14Q0 56 0 42V14Q0 0 14 0Z', '#4a2a17') +
   area('M15 3H113Q125 3 125 15V41Q125 53 113 53H15Q3 53 3 41V15Q3 3 15 3Z', '#7d4f2b') +
-  line('M12 12H70M40 8H112M16 48H60M70 50H110M96 44H118', '#5f3a1e', 1, 0.8) +
-  // tail and fins
-  area('M104 29L121 13Q117 29 121 46Z', '#5c7450') +
-  line('M107 28L118 18M107 29.5H117M107 31L118 41', '#3d5138', 1) +
-  area('M52 13Q62 2 78 8L74 14ZM46 44Q52 53 62 51L60 44ZM80 43Q84 50 92 48L90 40Z', '#5c7450') +
+  line('M12 12H70M40 8H112M16 48H60M70 50H110M96 44H118', '#5f3a1e', 1, 0.8);
+// (its front and its back are apart, as it bends between them, at (80, 28.8), when it sings in a win)
+const FISH_SKIN =
   area(FISH_BODY, '#6f8a5c') +
   area('M9 29C18 41 38 46 62 45C82 44 96 38 106 33L106 30C92 34 78 36 60 36C38 36 22 33 9 29Z', '#e2d6a8') +
   area(
@@ -309,13 +313,27 @@ const FISH =
       ring(47, 25, 1.2) +
       ring(94, 26, 1.1),
     '#3d5138'
-  ) +
+  );
+const FISH_BACK =
+  area('M104 29L121 13Q117 29 121 46ZM80 43Q84 50 92 48L90 40Z', '#5c7450') +
+  line('M107 28L118 18M107 29.5H117M107 31L118 41', '#3d5138', 1) +
+  FISH_SKIN;
+const FISH_FRONT =
+  area('M52 13Q62 2 78 8L74 14ZM46 44Q52 53 62 51L60 44Z', '#5c7450') +
+  FISH_SKIN +
   // gill, eye, mouth, a fin at its side
   line('M31 16.5Q38 28 30 42', '#4a6040', 1.5) +
   oval(21, 25, 3.3, '#f6e7b0') +
   oval(20.7, 25, 1.7, '#1c1a14') +
   line('M9 29Q14 31.5 19 31', '#4a6040', 1.3) +
   area('M38 30Q48 28 54 34Q46 39 39 35Z', '#54694a');
+const FISH = FISH_BOARD + FISH_BACK + FISH_FRONT;
+
+// Notes of music in gold, about 20 tall, the middle of each one's foot at (0, 0): one with a tail, and two joined.
+const NOTES = [
+  'M-4.6 1.7C-5.6-.7-2.6-3.7.6-3.8C1.6-3.9 2.5-3.6 3.1-3.1V-20.5H4.9C5.4-15.8 11.4-13.8 9.4-6.4C9-10.6 6.8-11.6 4.9-12V-1.4C5 1.4 1.4 3.7-1.4 3.7C-3 3.7-4.2 2.9-4.6 1.7Z',
+  'M-10.2 1.9C-11-.4-8.2-3-5.4-3.1C-4.6-3.1-3.9-2.9-3.4-2.5V-17.6L11.4-20.8V-3.6C11.4-1 8.2 1 5.8 1C4.3 1 3.3.3 3-.8C2.2-3 5-5.6 7.8-5.7C8.5-5.7 9.1-5.6 9.6-5.3V-15.1L-1.6-12.7V-.6C-1.6 1.8-4.8 3.7-7.2 3.7C-8.7 3.7-9.8 3-10.2 1.9Z',
+].map((d) => line(d, '#5f3513', 3) + area(d, '#ffe3a0'));
 
 // The tavern's cat, curled up asleep: 120 x 60.
 const CAT =
@@ -1168,11 +1186,13 @@ function shelves(x, y, w, step, n) {
 
 /**
  * What hangs on the tavern's wall and stands along it, and where its window
- * and candles went: { art, pane: [x, y, scale] of the window }.
+ * and candles went: { art, pane: [x, y, scale] of the window, song: where the
+ * lute is that plays by itself in a win, on a screen that isn't wide }.
  */
 function tavernThings({ M, W, wide, cx, hw, fy, mantel, beam, rail, left, right }) {
   let art = '';
   let pane;
+  let song;
   /** Hang things from the beam at x, one after another, `gap` apart. */
   const hang = (names, x, gap) =>
     names.map((n, i) => put(LARDER[n], x + i * gap, beam - M * 0.004, (M * 0.155) / 60)).join('');
@@ -1233,7 +1253,11 @@ function tavernThings({ M, W, wide, cx, hw, fy, mantel, beam, rail, left, right 
       art += put(NOTICES, mid - board * 52, y, board);
       y += board * 80 + M * 0.06;
     }
-    if (room > M * 1.12) art += put(LUTE, mid - M * 0.055, y, (M * 0.3) / 176);
+    if (room > M * 1.12) {
+      const k = (M * 0.3) / 176;
+      art += put(LUTE, mid - M * 0.055, y, k);
+      song = [mid - M * 0.055 + 31 * k, y + 118 * k];
+    }
     const n = Math.min(5, Math.floor((room - M * 0.32) / (M * 0.135)));
     const sw = col * 0.84;
     if (n > 0) art += shelves(W - col * 0.5 - sw / 2, beam + M * 0.31, sw, M * 0.135, n);
@@ -1251,7 +1275,7 @@ function tavernThings({ M, W, wide, cx, hw, fy, mantel, beam, rail, left, right 
       put(CASK, kx, fy + M * 0.036 - 82 * cw, cw) +
       put(CROCKERY.jug, kx + cw * 25, fy + M * 0.036 - 76 * cw, (M * 0.085) / 48);
   }
-  return { art, pane };
+  return { art, pane, song };
 }
 
 /** What stands on the mantel: [drawing, where along it (parts of its length, from the middle), size (parts of M, its height), its height in units]. */
@@ -1263,10 +1287,42 @@ const ON_MANTEL = [
   [mug('clay'), 0.34, 0.066, 60],
 ];
 
+/** A mug full to the brim, standing on (0, 0), 60 tall without its foam. */
+const full = (kind) => put(MUGS[kind] + put(FOAM, 1, 2, 1), -26, -60, 1);
+
+/**
+ * A full mug as a piece of its own, its foot at (x, foot), `tall` px high without its foam. In a win
+ * it jumps and clinks with another one: see .br-mug in css/backgrounds-rooms.css. m: which way that
+ * one is, 1 (to its right) or -1; its handle is on the other side. vars: more for the CSS, cls: more
+ * classes for it.
+ */
+const mugOf = (kind, x, foot, tall, m, vars, cls = '') => {
+  const k = tall / 60;
+  return sprite(
+    `br-mug ${cls}`,
+    x - 48 * k,
+    foot - 78 * k,
+    96 * k,
+    80 * k,
+    '-48 -78 96 80',
+    m > 0 ? put(full(kind), 0, 0, -1, 1) : full(kind),
+    { '--m': m, ...vars }
+  );
+};
+/** How far apart two mugs stand for their rims to touch as they lean over. talls: px, both their heights together. */
+const armsLength = (talls) => talls * 0.55;
+
+// A place in the tavern for a part of its win. There are two: behind the table, for the fire and the
+// cat, and on it, for one more mug that comes sliding along.
+const AISLE = '<div class="br-aisle"></div>';
+
 /**
  * The long table in front, right across the screen (t0: its far edge, t1: its
  * near one), and what's on it: mugs at both ends, dice, bread and cheese, a
- * candle in a bottle.
+ * candle in a bottle. Returns { art: the table, with the shadows on it; things:
+ * what stands on it, which jumps in a win; flame: where the candle burns }, and
+ * for the win: { mugs: where they stand; up: how high they jump; guest: one more,
+ * to go beside the last; dice: the top of both }.
  */
 function tavernTable(r, { W, H, M, table: [t0, t1], wide }) {
   const edge = M * 0.022;
@@ -1285,81 +1341,119 @@ function tavernTable(r, { W, H, M, table: [t0, t1], wide }) {
     line(`M0 ${fx(t0)}H${W}`, '#d09a5c', M * 0.003, 0.7) +
     box(0, t1, W, edge, '#6a4120') +
     box(0, t1, W, edge * 0.2, '#c98f52');
-  /**
-   * Something (`g`) standing on the table, its foot at (x, y), `tall` px high (`units` in its own
-   * box), with its shadow. wideness: how far the shadow goes to each side, in parts of its height.
-   */
-  const stand = (g, x, y, tall, units, wideness = 0.4) =>
-    oval(x + tall * 0.05, y, tall * wideness, '#2a1407', tall * 0.07, 0.5) + put(g, x, y, tall / units);
+  /** The shadow of something `tall` px high that stands at (x, y). wideness: how far it goes to each side, in parts of that height. */
+  const shade = (x, y, tall, wideness = 0.4) =>
+    oval(x + tall * 0.05, y, tall * wideness, '#2a1407', tall * 0.07, 0.5);
   const [far, near] = [t0 + (t1 - t0) * 0.36, t0 + (t1 - t0) * 0.86];
-  /** A mug with foam on it, standing on (0, 0). */
-  const full = (kind) => put(MUGS[kind] + put(FOAM, 1, 2, 1), -26, -60, 1);
   const m = M * (wide ? 0.13 : 0.135);
   const s = wide ? M * 0.12 : 0; // (in from the sides on a wide screen)
-  art +=
-    stand(full('clay'), s + M * 0.235, far, m * 0.92, 60) +
-    stand(full('oak'), s + M * 0.095, near, m, 60) +
-    (W > M * 1.5 ? stand(CROCKERY.loaf, W - s - M * 0.32, far, M * 0.062, 28, 1) : '') +
-    stand(full('pewter'), W - s - M * 0.105, near, m, 60) +
-    stand(CROCKERY.cheese, W - s - M * 0.235, near, M * 0.055, 26, 1);
-  // the dice, by the middle
-  const dx = W / 2 - M * (wide ? 0.02 : 0);
-  art += put(DICE, dx, near, (M * 0.05) / 20);
+  // the mugs: [what it's made of, where it stands, its foot, how tall it is]
+  const mugs = {
+    clay: ['clay', s + M * 0.235, far, m * 0.92],
+    oak: ['oak', s + M * 0.115, near, m],
+    pewter: ['pewter', W - s - M * 0.105, near, m],
+  };
+  const cheese = [W - s - M * 0.235, near, M * 0.055];
+  const loaf = [W - s - M * 0.32, far, M * 0.062];
+  for (const [, ...at] of Object.values(mugs)) art += shade(...at);
+  art += shade(...cheese, 1) + (W > M * 1.5 ? shade(...loaf, 1) : '');
   // the candle in a bottle, wax run down it (clear of the irons that hold the fire)
   const cx = W / 2 - M * (wide ? 0.19 : 0.155);
-  const cy = far;
   const tall = M * (wide ? 0.13 : 0.1);
-  art += stand(CANDLE_BOTTLE, cx, cy, tall, 60, 0.25);
-  return { art, flame: [cx, cy - tall * (79 / 60)] };
+  art += shade(cx, far, tall, 0.25) + put(CANDLE_BOTTLE, cx, far, tall / 60);
+  // the dice, near the middle (they jump in a win: not in front of the cat's face)
+  const d = (M * 0.05) / 20;
+  const dx = W / 2 + M * (wide ? -0.07 : 0.085);
+  art += DICE.map(([x, y]) => put(oval(x + 5, y, 15, '#2a1407', 2.6, 0.5), dx, near, d)).join('');
+  // how high the mugs jump in a win
+  const up = M * (wide ? 0.25 : 0.2);
+  // (--gap: how far to the side each of the first two goes, so that they meet)
+  const gap = (mugs.clay[1] - mugs.oak[1] - armsLength(m * 1.92)) / 2;
+  const first = { '--up': `${fx(up)}px`, '--gap': `${fx(gap)}px`, '--t': '0s' };
+  const second = { '--up': `${fx(up)}px`, '--gap': '0px', '--t': '0.25s' };
+  /** Food on the table, `units` tall in its own box and up to 40 to each side. */
+  const food = (g, [x, y, high], units) => {
+    const k = high / units;
+    return sprite('br-jolt', x - 40 * k, y - 34 * k, 80 * k, 38 * k, '-40 -34 80 38', g);
+  };
+  const things =
+    mugOf(...mugs.clay, -1, first) +
+    (W > M * 1.5 ? food(CROCKERY.loaf, loaf, 28) : '') +
+    AISLE +
+    mugOf(...mugs.oak, 1, first) +
+    mugOf(...mugs.pewter, -1, second) +
+    food(CROCKERY.cheese, cheese, 26) +
+    diceAt(dx, near, d);
+  return {
+    art,
+    things,
+    flame: [cx, far - tall * (79 / 60)],
+    mugs,
+    up,
+    guest: mugOf('clay', 0, 0, m * 0.92, 1, second),
+    dice: [dx + 13 * d, near - 19 * d],
+  };
 }
 
-// Two dice, 20 or so to a side, standing on (0, 0): one shows a six, the other a three.
+// The spots on a die's face, about its middle, and on its top, for the numbers the dice show.
+const SPOTS = {
+  6: [
+    [-4, -4],
+    [4, -4],
+    [-4, 0],
+    [4, 0],
+    [-4, 4],
+    [4, 4],
+  ],
+  3: [
+    [-4, -4],
+    [0, 0],
+    [4, 4],
+  ],
+  1: [[0, 0]],
+  2: [
+    [-3, 0],
+    [3, 0],
+  ],
+};
+// Two dice, 20 or so to a side: [where one stands, its face, its top] each.
 const DICE = [
-  [
-    0,
-    0,
-    [
-      [-4, -4],
-      [4, -4],
-      [-4, 4],
-      [4, 4],
-      [-4, 0],
-      [4, 0],
-    ],
-    [[0, 0]],
-  ],
-  [
-    25,
-    2,
-    [
-      [-4, -4],
-      [0, 0],
-      [4, 4],
-    ],
-    [
-      [-3, 0],
-      [3, 0],
-    ],
-  ],
-]
-  .map(
-    ([x, y, front, up]) =>
-      oval(x + 5, y, 15, '#2a1407', 2.6, 0.5) +
-      put(
-        area('M-9-17H9Q10-17 10-16V-1Q10 0 9 0H-9Q-10 0-10-1V-16Q-10-17-9-17Z', '#f7ecd2') +
-          area('M-9-17L-4-22.5H13.5L10-17Z', '#fffaf0') +
-          area('M10-17L13.5-22.5V-6L10 0Z', '#cdb68c') +
-          area(
-            front.map(([a, b]) => ring(a, b - 8.5, 1.5)).join('') +
-              up.map(([a, b]) => ring(a + 2, b - 19.7, 1)).join(''),
-            '#3a2010'
-          ),
-        x,
-        y,
-        1
-      )
-  )
-  .join('');
+  [0, 0, SPOTS[6], SPOTS[1]],
+  [25, 2, SPOTS[3], SPOTS[2]],
+];
+/** A die standing on (0, 0), with these spots on its face and on its top. */
+const die = (front, up) =>
+  area('M-9-17H9Q10-17 10-16V-1Q10 0 9 0H-9Q-10 0-10-1V-16Q-10-17-9-17Z', '#f7ecd2') +
+  area('M-9-17L-4-22.5H13.5L10-17Z', '#fffaf0') +
+  area('M10-17L13.5-22.5V-6L10 0Z', '#cdb68c') +
+  area(
+    front.map(([a, b]) => ring(a, b - 8.5, 1.5)).join('') +
+      up.map(([a, b]) => ring(a + 2, b - 19.7, 1)).join(''),
+    '#3a2010'
+  );
+
+/**
+ * The dice, each a piece of its own, the first standing on (x, foot), `k` px to a unit. In a win they
+ * jump and spin: see .br-die in css/backgrounds-rooms.css.
+ */
+const diceAt = (x, foot, k) =>
+  // one of them
+  DICE.map(([dx, dy, front, up], i) =>
+    el(
+      'br-die',
+      {
+        left: `${fx(x + (dx - 12) * k)}px`,
+        top: `${fx(foot + (dy - 25) * k)}px`,
+        width: `${fx(28 * k)}px`,
+        height: `${fx(28 * k)}px`,
+        '--m': i ? 1 : -1,
+      },
+      // (the one that doesn't show a six has another face, which the win turns up)
+      [[front, up], ...(i ? [[SPOTS[6], SPOTS[1]]] : [])]
+        .map(([a, b]) => `<svg viewBox="-12 -25 28 28">${die(a, b)}</svg>`)
+        .join('')
+    )
+  ).join('');
 
 // A candle stuck in an old bottle: 60 tall without the candle, standing on (0, 0).
 const CANDLE_BOTTLE =
@@ -1527,8 +1621,7 @@ function tavern(r) {
   const p = tavernPlan();
   const { W, H, M, wide, cx, hw, fy, ow, mantel, beam } = p;
   const things = tavernThings(p);
-  const table = tavernTable(r, p);
-  layout.tavern = p;
+  const { art: table, things: onTable, flame, ...laid } = tavernTable(r, p);
   // the candles on the mantel: [x, how tall]
   const mw = hw * 1.1;
   const candles = [
@@ -1540,12 +1633,18 @@ function tavern(r) {
     [cx, fy - M * 0.08, M * 0.95, 0.95],
     [cx, fy + M * 0.05, M * 0.6, 0.6],
     ...candles.map(([x]) => [x, mantel - M * 0.09, M * 0.3, 0.5]),
-    [table.flame[0], table.flame[1], M * 0.35, 0.6],
+    [...flame, M * 0.35, 0.6],
   ];
   if (wide) for (const side of [-1, 1]) lights.push([cx + side * M * 0.3, beam + M * 0.11, M * 0.42, 0.6]);
   else lights.push([cx, beam + M * 0.16, M * 0.78, 0.62]);
   if (things.pane)
     lights.push([things.pane[0] + things.pane[2] * 62, things.pane[1] + things.pane[2] * 80, M * 0.26, 0.5]);
+  // (the fish clear of what's on the mantel, however low the ceiling)
+  const fish = [
+    cx - M * (wide ? 0.115 : 0.16),
+    wide ? beam + M * 0.03 : Math.min(beam + (mantel - beam) * 0.6, mantel - M * 0.25),
+    (M * (wide ? 0.23 : 0.32)) / 128,
+  ];
   const mantelpiece =
     ON_MANTEL.map(([g, at, tall, units]) => put(g, cx + mw * at, mantel + 1, (M * tall) / units)).join('') +
     candles
@@ -1555,13 +1654,7 @@ function tavern(r) {
           put(wax(8, (tall * 8) / (M * 0.019)), x, mantel, (M * 0.019) / 8)
       )
       .join('') +
-    // (the fish clear of what's on the mantel, however low the ceiling)
-    put(
-      FISH,
-      cx - M * (wide ? 0.115 : 0.16),
-      wide ? beam + M * 0.03 : Math.min(beam + (mantel - beam) * 0.6, mantel - M * 0.25),
-      (M * (wide ? 0.23 : 0.32)) / 128
-    );
+    put(FISH, ...fish);
   let h =
     defs(PAINT) +
     screen(
@@ -1605,25 +1698,28 @@ function tavern(r) {
   });
   h += hearthFire(r, cx, fy - M * 0.004, ow * 0.76, M);
   h += candles.map(([x, tall]) => candleLight(r, x, mantel - tall - M * 0.009, (M * 0.026) / 15)).join('');
+  // where all the flames are, for the win: [x, y, how large they flare up]
+  const flames = candles.map(([x, tall]) => [x, mantel - tall - M * 0.02, M * 0.13]);
+  flames.push([flame[0], flame[1] - M * 0.013, M * 0.14]);
   if (wide) {
-    for (const x of [cx - M * 0.3, cx + M * 0.3])
-      h += hung(r, x, beam - 2, [20, 20, 60], (M * 0.15) / 62, TAVERN_LAMP, [], { turn: 1.4, secs: 6 });
+    const k = (M * 0.15) / 62;
+    for (const x of [cx - M * 0.3, cx + M * 0.3]) {
+      h += hung(r, x, beam - 2, [20, 20, 60], k, TAVERN_LAMP, [], { turn: 1.4, secs: 6 });
+      flames.push([x, beam - 2 + 36 * k, M * 0.17]);
+    }
   } else if (mantel - beam > M * 0.5) {
-    const [g, flames] = cartwheel();
-    h += hung(r, cx, beam - 2, [104, 104, 118], (M * 0.54) / 200, g, flames);
+    const k = (M * 0.54) / 200;
+    const [g, lit] = cartwheel();
+    h += hung(r, cx, beam - 2, [104, 104, 118], k, g, lit);
+    for (const [x, y] of lit) flames.push([cx + x * k, beam - 2 + (y - 7) * k, M * 0.13]);
   }
   // the cat on the rug, breathing
   const cw = M * 0.27;
-  h += sprite(
-    'br-breathe',
-    cx - M * (wide ? -0.03 : 0.06),
-    fy + (p.table[0] - fy) * 0.9 - cw * 0.5,
-    cw,
-    cw * 0.51,
-    '0 0 120 61',
-    CAT
-  );
-  h += strip(table.art, table.flame[1]) + candleLight(r, table.flame[0], table.flame[1], (M * 0.03) / 15);
+  const cat = [cx - M * (wide ? -0.03 : 0.06), fy + (p.table[0] - fy) * 0.9 - cw * 0.5, cw, cw * 0.51];
+  h += sprite('br-breathe', ...cat, '0 0 120 61', CAT) + AISLE;
+  h += strip(table, flame[1]) + onTable + candleLight(r, ...flame, (M * 0.03) / 15);
+  flames.sort((a, b) => a[0] - b[0]);
+  layout.tavern = { ...p, laid, pane: things.pane, song: things.song, fish, flames, cat };
   return h;
 }
 
@@ -1640,82 +1736,266 @@ const CAT_AWAKE =
   oval(32.4, 42.4, 6.4, '#fbe6c6', 5) +
   oval(19.5, 32.5, 5, '#fff6d8', 5.4) +
   oval(35.5, 32.5, 5, '#fff6d8', 5.4) +
+  area('M25 38.2H30L27.5 41Z', '#d9756b') +
+  line('M27.5 41V43M27.5 43Q25 45.2 22.8 44M27.5 43Q30 45.2 32.2 44', '#7c4a2c', 0.9) +
+  line('M18 42L6 40M18 44L7 45.5M37 42L49 40M37 44L48 45.5', '#fff3dc', 0.7, 0.8);
+// ...and what it looks round with.
+const CAT_EYES =
   oval(19.7, 31.8, 4, '#8fbf4a', 4.6) +
   oval(35.3, 31.8, 4, '#8fbf4a', 4.6) +
   oval(19.7, 31.4, 2.3, '#1c1208', 3.7) +
   oval(35.3, 31.4, 2.3, '#1c1208', 3.7) +
   oval(18.7, 29.7, 1.1, '#ffffff') +
-  oval(34.3, 29.7, 1.1, '#ffffff') +
-  area('M25 38.2H30L27.5 41Z', '#d9756b') +
-  line('M27.5 41V43M27.5 43Q25 45.2 22.8 44M27.5 43Q30 45.2 32.2 44', '#7c4a2c', 0.9) +
-  line('M18 42L6 40M18 44L7 45.5M37 42L49 40M37 44L48 45.5', '#fff3dc', 0.7, 0.8);
+  oval(34.3, 29.7, 1.1, '#ffffff');
 
 /**
- * A mug held up in somebody's hand (the mug's box is 0 0 74 60, its handle at
- * the right; the arm goes down out of the picture): `skin`: the hand's colour
- * and its shade; `sleeve`: the sleeve's, its shade and its cuff's.
+ * The splash where two mugs meet: a crown of foam, with the ale thrown up behind it, 100 or so wide
+ * and 70 tall, standing on (0, 0). Each finger of it ends in a drop.
  */
-const raised = (kind, [skin, shade], [sleeve, dark, cuff]) =>
-  // the arm, from the wrist down
-  area('M56 44C62 40 72 41 77 47L88 74L66 82Z', skin) +
-  area('M56 44L57.5 49C64 53 72 51 77 47L88 74L79 77.5C76 66 71 56 64 53L58 51.5Z', shade, 0.75) +
-  area('M62 73L92 62C104 88 116 140 119 230H60C67 150 67 105 62 73Z', sleeve) +
-  area('M92 62C104 88 116 140 119 230H96C99 150 93 98 80 66.5Z', dark) +
-  line('M72 96Q82 100 90 94M74 120Q86 126 98 118', dark, 2.5, 0.8) +
-  area('M59.5 70L91 57.5Q95 61 95.5 66.5L63 80Q59 75 59.5 70Z', cuff) +
-  line('M62.5 77.5L94.5 64.5', dark, 1.6, 0.8) +
-  MUGS[kind] +
-  put(FOAM, 1, 2, 1) +
-  // the fingers round the handle, the thumb along the top of it
-  area(
-    'M54 16C56 10 66 9 71 13C78 18 80 30 78 42C76 50 66 53 58 50C53 48 52 44 53 38C51 32 51 22 54 16Z',
-    skin
-  ) +
-  line('M53.5 24.5H69M52.5 32.5H70M53 40.5H69', shade, 1.7) +
-  area('M70 13.5C78 18 80 30 78 42C76.5 48 71 51 65 51.3C72 44 74 24 70 13.5Z', shade, 0.7) +
-  area('M52 14C48 9 52 4.5 58 6C65 7.5 71 10.5 72 15C72 19.5 66 20.5 61 18.5C57 17.5 54 16.5 52 14Z', skin) +
-  line('M54.5 15.5Q60 19.8 66 19.5', shade, 1.3);
-
-// Who raises the mugs: their hands, and their sleeves.
-const HANDS = [
-  ['#f0c39a', '#c98f66'],
-  ['#8c5a3a', '#5f3a24'],
-  ['#d9a373', '#a87148'],
-  ['#5e3b28', '#3e2518'],
-];
-const SLEEVES = [
-  ['#5d7f45', '#40592e', '#d9c08a'],
-  ['#b8453a', '#7f2c25', '#efe0c2'],
-  ['#e6d6b4', '#b9a37c', '#7a4a28'],
-  ['#48719c', '#2f4c6d', '#c9973f'],
-];
-
-/** Bits of foam for a `cluster`: `n` of them within `q` px, up from where the mugs met; `up`: how much higher than wide they fly. */
-function foamBits(r, n, q, up, size) {
-  const bits = [];
-  for (let i = 0; i < n; i++) {
-    const a = between(r, -75, 75);
-    const [x, y] = go(0, 0, a, q * between(r, 0.25, 1));
-    bits.push([x, y * up, size * between(r, 0.5, 1.4), dot('#fffdf4', '255, 240, 208', 0.95)]);
-  }
-  return bits;
+function splashCrown(r) {
+  /** `n` fingers side by side, up to `reach` high: [their shapes, and the drops that have come off them]. */
+  const fingers = (n, reach, wide) => {
+    let [d, loose] = ['', ''];
+    for (let i = 0; i < n; i++) {
+      const at = (i / (n - 1)) * 2 - 1; // (-1 at the left to 1 at the right)
+      const a = at * 58 + between(r, -5, 5);
+      const len = reach * (1 - 0.4 * at * at) * between(r, 0.72, 1.05);
+      const w = wide * between(r, 0.8, 1.15);
+      const [bx, by] = [at * 22, 3];
+      const q = w * between(r, 0.5, 0.72); // the drop at its end
+      const [tx, ty] = go(bx, by, a, len);
+      const [lx, ly] = go(tx, ty, a - 145, q);
+      const [rx, ry] = go(tx, ty, a + 145, q);
+      const [mx, my] = go(bx, by, a * 0.72, len * 0.55); // (it bends outwards)
+      d +=
+        `M${fx(bx - w)} ${fx(by)}Q${fx(mx - w * 0.3)} ${fx(my)} ${fx(lx)} ${fx(ly)}` +
+        `A${fx(q)} ${fx(q)} 0 1 1 ${fx(rx)} ${fx(ry)}Q${fx(mx + w * 0.3)} ${fx(my)} ${fx(bx + w)} ${fx(by)}Z`;
+      const [ox, oy] = go(tx, ty, a + between(r, -8, 8), q * between(r, 2.4, 3.6));
+      if (i % 2) loose += ring(ox, oy, q * between(r, 0.4, 0.7));
+    }
+    return [d, loose];
+  };
+  const [ale, aleDrops] = fingers(6, 50, 7);
+  const [back, backDrops] = fingers(8, 60, 7.5);
+  const [front, frontDrops] = fingers(7, 44, 8.5);
+  return (
+    area(ale + aleDrops, '#f3b045') +
+    area(back + backDrops, '#f1d9a9') +
+    oval(0, 2, 27, '#fffaf0', 9) +
+    area(front + frontDrops, '#fffaf0')
+  );
 }
 
-/** The win: the fire roars up, mugs are raised and clinked, foam flies, and the cat wakes to see what the noise is. */
+/**
+ * Drops of foam and ale flying out from (0, 0), where two mugs met: `n` of them, up to `q` from
+ * there, some drawn out along their way. Grown from nothing and pulled down, they move as thrown
+ * drops do.
+ */
+function splashDrops(r, n, q) {
+  const [foam, ale] = [
+    ['', ''],
+    ['', ''],
+  ];
+  for (let i = 0; i < n; i++) {
+    const a = between(r, -86, 86);
+    const [x, y] = go(0, 0, a, q * between(r, 0.3, 1));
+    const s = q * between(r, 0.018, 0.052);
+    const lot = i % 3 ? foam : ale;
+    if (i % 2) lot[0] += ring(x, y, s);
+    else {
+      const [tx, ty] = go(x, y, a + 180, s * between(r, 2.4, 4));
+      const [lx, ly] = go(x, y, a - 90, s);
+      const [rx, ry] = go(x, y, a + 90, s);
+      lot[0] += `M${fx(tx)} ${fx(ty)}L${fx(lx)} ${fx(ly)}A${fx(s)} ${fx(s)} 0 0 1 ${fx(rx)} ${fx(ry)}Z`;
+    }
+    lot[1] += ring(x - s * 0.3, y - s * 0.3, s * 0.32);
+  }
+  return (
+    area(ale[0], '#f0a83c') + area(ale[1], '#ffe6ac') + area(foam[0], '#fff3d8') + area(foam[1], '#ffffff')
+  );
+}
+
+// A star of light, as a candle seen through half-shut eyes: 40 across, about (0, 0).
+const GLINT = area(
+  'M0-20C1.2-5 5-1.2 20 0C5 1.2 1.2 5 0 20C-1.2 5-5 1.2-20 0C-5-1.2-1.2-5 0-20Z',
+  'url(#br-star)'
+);
+
+// The colours of the fireworks outside: a burst's, its stars', and the glow's round it.
+const ROCKETS = [
+  ['#ffc75a', '#fff2c4', '255, 190, 90'],
+  ['#ff7488', '#ffd9dc', '255, 110, 130'],
+  ['#6fe3b4', '#dcfff0', '100, 230, 180'],
+  ['#86bdff', '#e3f0ff', '120, 180, 255'],
+  ['#c795ff', '#f0e2ff', '190, 140, 255'],
+];
+
+/** A firework's burst, 100 across about (0, 0): two rings of trails, a star at the end of each. */
+function shellBurst(r, [trail, star]) {
+  let d = '';
+  let stars = '';
+  for (const [n, q, from] of [
+    [18, 46, 12],
+    [11, 27, 7],
+  ]) {
+    const turn = r() * 360;
+    for (let i = 0; i < n; i++) {
+      const a = turn + ((i + between(r, -0.2, 0.2)) / n) * 360;
+      const [x, y] = go(0, 0, a, q * between(r, 0.86, 1.04));
+      d += `M${go(0, 0, a, from).map(fx).join(' ')}L${fx(x)} ${fx(y)}`;
+      stars += ring(x, y, 1.7);
+    }
+  }
+  return line(d, trail, 1.3, 0.9) + area(stars, star);
+}
+
+/** The fireworks of a win, over the snow outside the window: they go in its pane, `k` px to a unit of WINTER. */
+const fireworksOutside = (r, k) =>
+  // [the middle of a burst, how large it is, when, and which of ROCKETS]
+  [
+    [32, 40, 0.86, 0.25, 0],
+    [68, 58, 0.7, 0.75, 2],
+    [50, 26, 1.02, 1.25, 4],
+    [28, 62, 0.66, 1.75, 2],
+    [66, 34, 0.94, 2.25, 4],
+    [42, 50, 0.8, 2.75, 1],
+  ]
+    .map(([x, y, size, t, kind]) => {
+      const q = 100 * k * size;
+      return sprite(
+        'br-shell',
+        x * k - q / 2,
+        y * k - q / 2,
+        q,
+        q,
+        '-50 -50 100 100',
+        shellBurst(r, ROCKETS[kind]),
+        { '--t': `${t}s`, '--glow': ROCKETS[kind][2] }
+      );
+    })
+    .join('');
+
+/** One more mug, that comes sliding along the table in a win and jumps with the last one on it. */
+function guestMug({ W, M, laid: { mugs, guest } }) {
+  const [, last, , tall] = mugs.pewter;
+  const [x, foot] = [last - armsLength(tall * 1.92), mugs.clay[2]];
+  const from = { '--far': `${fx(W - x + M * 0.12)}px` };
+  return (
+    el('br-shade', {
+      left: `${fx(x - tall * 0.36)}px`,
+      top: `${fx(foot - tall * 0.06)}px`,
+      width: `${fx(tall * 0.76)}px`,
+      height: `${fx(tall * 0.13)}px`,
+      ...from,
+    }) +
+    // (this slides, and the mug in it jumps)
+    el('br-guest', { left: `${fx(x)}px`, top: `${fx(foot)}px`, width: 0, height: 0, ...from }, guest)
+  );
+}
+
+/** What flies up in a win wherever two mugs meet, three times for each pair: foam, and bubbles that float away. */
+function splashes(r, { M, wide, laid: { mugs, up } }) {
+  const { oak, clay, pewter } = mugs;
+  let h = '';
+  // [the middle of the pair, their foot, how much later it is there]
+  for (const [x, foot, later] of [
+    [(oak[1] + clay[1]) / 2, oak[2], 0],
+    [pewter[1] - armsLength(pewter[3] * 0.96), pewter[2], 0.25],
+  ]) {
+    // [when they meet, how high (in parts of `up`), how large the splash is]: see br-leap
+    for (const [t, high, size] of [
+      [0.625, 0.62, 0.8],
+      [1.75, 1, 1.25],
+      [2.75, 0.7, 0.9],
+    ]) {
+      const q = M * (wide ? 0.17 : 0.15) * size;
+      const y = foot - up * high - pewter[3] * 0.9; // (their rims)
+      const when = `${later + t}s`;
+      h +=
+        sprite('br-crown', x - q * 0.6, y - q * 0.85, q * 1.2, q, '-60 -85 120 100', splashCrown(r), {
+          '--t': when,
+        }) +
+        sprite('br-spray', x - q, y - q, q * 2, q * 2, '-100 -100 200 200', splashDrops(r, 26, 96), {
+          '--t': when,
+          '--fall': `${fx(q * 1.5)}px`,
+        });
+      for (let i = 0; i < 4; i++) {
+        const b = M * between(r, 0.02, i ? 0.045 : 0.07);
+        h += el('br-bead', {
+          left: `${fx(x + M * between(r, -0.1, 0.1) - b / 2)}px`,
+          top: `${fx(y - b)}px`,
+          width: `${fx(b)}px`,
+          height: `${fx(b)}px`,
+          '--t': `${fx(later + t - 0.05 + i * 0.13)}s`,
+          '--rise': `${fx(-(y - b) * between(r, 0.45, 0.95))}px`,
+          '--dx': `${fx(M * between(r, 0.015, 0.045) * (i % 2 ? 1 : -1))}px`,
+        });
+      }
+    }
+  }
+  return h;
+}
+
+/** The music of a win: on a wide screen the landlord's fish sings, on others the lute plays by itself (if there's room for it). */
+function tavernMusic(r, { M, wide, fish: [x, y, k], song }) {
+  let h = '';
+  if (wide) {
+    /** A piece of the fish that turns by itself: what's between `x0` and `x1`. */
+    const half = (cls, x0, x1, inner) => {
+      const w = x1 - x0;
+      return sprite(`br-board ${cls}`, x + x0 * k, y - 14 * k, w * k, 84 * k, `${x0} -14 ${w} 84`, inner);
+    };
+    h +=
+      sprite('br-board', x, y, 128 * k, 56 * k, '0 0 128 56', FISH_BOARD) +
+      // (the back starts where the fish bends, on a round piece as high as the fish is there, which
+      // shows where the two come apart)
+      half(
+        'br-tail',
+        64,
+        132,
+        oval(80, 28.8, 13.8, '#6f8a5c') +
+          `<svg x="79" y="-14" width="53" height="84" viewBox="79 -14 53 84" style="overflow:hidden">${FISH_BACK}</svg>` +
+          area('M67.7 35A13.8 13.8 0 0 0 92.3 35Z', '#e2d6a8')
+      ) +
+      half(
+        'br-head',
+        -4,
+        81,
+        FISH_FRONT + area('M8.4 28.6Q14 28 19.5 30.6Q15 34 10.5 35.4Q8.6 33 10.6 31.4Z', '#6d2f2a')
+      );
+  }
+  const from = wide ? [x + 8 * k, y + 24 * k] : song;
+  for (let i = 0; from && i < 6; i++) {
+    const q = M * between(r, 0.042, 0.06);
+    h += sprite('br-note', from[0] - q / 2, from[1] - q / 2, q, q, '-13 -23 26 28', NOTES[i % 2], {
+      '--t': `${fx(0.45 + i * 0.42)}s`,
+      '--rise': `${fx(-M * (wide ? between(r, 0.02, 0.13) : between(r, 0.3, 0.5)))}px`,
+      '--x': `${fx(M * (wide ? between(r, -0.34, -0.12) : between(r, -0.02, 0.06)))}px`,
+      '--dx': `${fx(M * (i % 2 ? 0.02 : -0.02))}px`,
+    });
+  }
+  return h;
+}
+
+/**
+ * The win: the tavern has a party of its own. The mugs on the table jump up and clink, one more comes
+ * sliding along to join them, and the dice come down on two sixes (what was on the table already moves
+ * by css/backgrounds-rooms.css: see tavernTable). The fire roars, every candle flares up, fireworks go
+ * off outside the window, there's music, and the cat wakes to see what the noise is.
+ */
 function tavernWin(r, W, H) {
   const p = layout.tavern;
   if (!p) return '';
-  const { M, wide, cx, fy, ow } = p;
-  const y = fy - M * 0.004;
-  const w = ow * 0.76;
-  let h = '';
+  const { M, cx, fy, ow, laid, pane, flames, cat } = p;
   // the fire's light swells, and flames leap up
-  h += el('br-blaze', {
+  let room = el('br-blaze', {
     left: `${fx(cx - M * 0.85)}px`,
     top: `${fx(fy - M * 1.0)}px`,
     width: `${fx(M * 1.7)}px`,
     height: `${fx(M * 1.35)}px`,
   });
+  const y = fy - M * 0.004;
+  const w = ow * 0.76;
   [
     [1, -0.26, 0.4, 0.72, -5, '#e2491c', 1.1, 0.25],
     [2, 0.27, 0.42, 0.8, 5, '#e2491c', 1.05, 0.1],
@@ -1724,7 +2004,7 @@ function tavernWin(r, W, H) {
     [1, -0.14, 0.32, 0.6, -3, '#ffb13f', 0.85, 0.3],
     [0, 0.04, 0.28, 0.48, 1, '#ffe08a', 0.8, 0.15],
   ].forEach(([shape, dx, fw, fh, tilt, fill, d, t]) => {
-    h += el(
+    room += el(
       'br-roar',
       {
         left: `${fx(cx + dx * w - (fw * w) / 2)}px`,
@@ -1736,77 +2016,43 @@ function tavernWin(r, W, H) {
       tongue(shape, (fw * w) / 2, fh * w, fw * w, fh * w, tilt, fill, d, -t)
     );
   });
-  // sparks burst up out of it
-  for (let i = 0; i < 4; i++) {
+  // the cat wakes, and looks from one pair of mugs to the other
+  room +=
+    sprite('br-awake', ...cat, '0 0 120 61', CAT_AWAKE) +
+    sprite('br-awake br-looks', ...cat, '0 0 120 61', CAT_EYES);
+  // embers stream up out of the fire, in front of everything
+  let h = '';
+  for (let i = 0; i < 14; i++) {
     const bits = [];
-    for (let j = 0; j < 16; j++) {
-      const [bx, by] = go(0, 0, between(r, -38, 38), M * between(r, 0.12, 0.5));
+    for (let j = 0; j < 10; j++) {
+      const [bx, by] = go(0, 0, r() * 360, M * 0.14 * Math.sqrt(r()));
       bits.push([
         bx,
-        by * 1.25,
-        M * between(r, 0.006, 0.014),
-        dot(pick(r, ['#fff0bf', '#ffd27a', '#ffab4a']), '255, 138, 53', 0.9),
+        by * 1.3,
+        M * between(r, 0.009, j % 4 ? 0.016 : 0.027),
+        dot(pick(r, ['#fff6d8', '#ffe29a', '#ffc25e']), '255, 150, 60', 0.8),
       ]);
     }
-    h += cluster('br-burst', cx + M * 0.05 * (i - 1.5), y - w * 0.3, bits, {
-      '--t': `${fx(0.35 + i * 0.6)}s`,
-      '--rise': `${fx(-M * 0.16)}px`,
+    const side = i % 2 ? 1 : -1;
+    h += cluster('br-ember', cx + between(r, -0.18, 0.18) * w, y - w * 0.4, bits, {
+      '--t': `${fx(0.15 + i * 0.13)}s`,
+      '--rise': `${fx(-(y - w * 0.4) * between(r, 0.82, 1.08))}px`,
+      '--x': `${fx(side * Math.min(W * 0.4, M * 0.62) * between(r, 0.15, 1))}px`,
+      '--dx': `${fx(side * M * between(r, 0.03, 0.08))}px`,
     });
   }
-  // the cat looks up
-  const cw = M * 0.27;
-  h += sprite(
-    'br-still',
-    cx - M * (wide ? -0.03 : 0.06),
-    fy + (p.table[0] - fy) * 0.9 - cw * 0.5,
-    cw,
-    cw * 0.51,
-    '0 0 120 61',
-    CAT_AWAKE
-  );
-  // two pairs of mugs, brought together: [the middle of the pair, its height, when they meet]
-  // (at the sides, clear of the win card and of the cat)
-  const k = (M * (wide ? (W > M * 2 ? 0.165 : 0.2) : 0.14)) / 60;
-  const at = wide ? Math.max(W * 0.15, k * 84) : W * 0.2;
-  const my = wide ? H * 0.68 : H * 0.89;
-  const pairs = [
-    [at, my, 0, ['oak', 'pewter']],
-    [W - at, my + M * 0.015, 0.4, ['clay', 'oak']],
-  ];
-  pairs.forEach(([x, foot, t, kinds], i) => {
-    const [bw, bh] = [140 * k, 252 * k];
-    for (const side of [-1, 1]) {
-      const who = i * 2 + (side > 0 ? 1 : 0);
-      const g = raised(kinds[side > 0 ? 1 : 0], HANDS[who], SLEEVES[who]);
-      // (the mug on the left of the pair is the mirror of the one on the right:
-      // each has its handle, and its arm, on the outside)
-      h += sprite(
-        'br-toast',
-        side > 0 ? x : x - bw,
-        foot - 84 * k,
-        bw,
-        bh,
-        '-1 -24 140 252',
-        side > 0 ? g : put(g, 138, 0, -1, 1),
-        { '--m': side, '--t': `${fx(t)}s`, 'transform-origin': side > 0 ? '45% 100%' : '55% 100%' }
-      );
-    }
-    // foam flies up from where they meet, twice
-    for (const [when, n] of [
-      [1.16, 15],
-      [2.36, 11],
-    ]) {
-      h += cluster('br-splash', x, foot - 58 * k, foamBits(r, n, k * 62, 1.1, k * 9), {
-        '--t': `${fx(t + when)}s`,
-        '--fall': `${fx(k * 34)}px`,
-      });
-      h += cluster('br-splash', x, foot - 58 * k, foamBits(r, 12, k * 34, 1.3, k * 13), {
-        '--t': `${fx(t + when - 0.03)}s`,
-        '--fall': `${fx(k * 16)}px`,
-      });
-    }
-  });
-  return h;
+  // the candles flare up, one after another from the left; and a glint on the dice, when both show a six
+  const glints = flames.map(([gx, gy, q], i) => [gx, gy, q, 1 + (i / flames.length) * 0.9, 1.5]);
+  glints.push([...laid.dice, M * 0.1, 2.625, 0.625]);
+  for (const [gx, gy, q, t, d] of glints) {
+    h += sprite('br-glint', gx - q / 2, gy - q / 2, q, q, '-20 -20 40 40', GLINT, {
+      '--t': `${fx(t)}s`,
+      '--d': `${d}s`,
+    });
+  }
+  h += splashes(r, p) + tavernMusic(r, p);
+  // (each lot in its place: see tavern in ROOM_WINS)
+  return [pane ? fireworksOutside(r, pane[2]) : '', room, guestMug(p), h];
 }
 
 // ======================================================================
@@ -4407,7 +4653,7 @@ function potionShopWin(r, W, H) {
 
 export const ROOM_DESIGNS = { tavern, theater, 'potion-shop': potionShop };
 export const ROOM_WINS = {
-  tavern: { speed: 2, draw: tavernWin },
+  tavern: { speed: 2, draw: tavernWin, into: ['.br-pane', '.br-aisle', '.br-aisle ~ .br-aisle'] },
   theater: { speed: 2.5, draw: theaterWin },
   'potion-shop': { speed: 2.5, draw: potionShopWin },
 };

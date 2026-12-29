@@ -9,6 +9,7 @@ slowed down 4 times, which is about a mid-range Android phone of 2020.
     python3 tools/claude/speed.py game --themes reef --moments          and when its win's late frames came
     python3 tools/claude/speed.py trace --themes autumn         what the browser is busy with in a win
     python3 tools/claude/speed.py idle --themes autumn          the same, while nothing happens
+    python3 tools/claude/speed.py start --themes autumn         the win's first moment, when its pieces are made
     python3 tools/claude/speed.py layers --themes autumn        the pictures it keeps for a background
     python3 tools/claude/speed.py making --themes dark          how long the code takes to make one
 
@@ -17,7 +18,8 @@ longest one, and the tasks that held the page up for over 50 ms; what's worth a 
 trace and idle print how long each kind of work takes. Much time in style, layout or paint means
 that something other than transform and opacity is animated, or too many pieces are; much in raster
 or drawing means that what moves is too big. In layers, anything big that moves by itself, or that
-stands in front of something that does, is a picture of its own: put together what can be.
+stands in front of something that does, is a picture of its own: put together what can be. In start,
+"held up" is the one long frame that a win begins with: 25 to 45 ms in most themes.
 
 Two runs of the same thing can differ by several frames per second, as other work on the computer
 gets in the way. So run nothing else meanwhile, and compare two versions with --against, which takes
@@ -165,6 +167,44 @@ async def trace(a, copies):
         print(f'{theme:14s}{name:9s}{moving} animations, {drawn} frames, {ms[whole] / drawn:.1f} ms each ({kinds}); in all: {others}', flush=True)
 
 
+START = {
+    'FunctionCall': 'scripts', 'ParseHTML': 'reading its HTML', 'UpdateLayoutTree': 'style', 'Layout': 'layout',
+    'PrePaint': 'before paint', 'Paint': 'paint', 'Layerize': 'layers', 'Commit': 'commit',
+}
+
+
+def by_itself(events):
+    """How many ms each kind of work (START) took in one thread's events, without the work that was done inside it."""
+    ms, inside = collections.Counter(), []  # (inside: what the event at hand is a part of, as [when it ends, its name])
+    for e in sorted(events, key=lambda e: (e['ts'], -e.get('dur', 0))):
+        while inside and inside[-1][0] <= e['ts']:
+            inside.pop()
+        if e['name'] in START:
+            if inside:
+                ms[inside[-1][1]] -= e['dur'] / 1000
+            ms[e['name']] += e['dur'] / 1000
+            inside.append([e['ts'] + e['dur'], e['name']])
+    return ms
+
+
+async def start(a, copies):
+    """The first moment of each theme's win, when all of its pieces are made at once: the longest time that
+    the page was held up in the first 400 ms, and how many ms of each kind of work there were in all.
+    """
+    async for theme, name, page in each(a, copies):
+        await lib.open_game(page, lib.save(theme, level=300), 'play', 2500)
+        cdp = await lib.slow_down(page, a.rate)
+        kinds = 'devtools.timeline,disabled-by-default-devtools.timeline'
+        events = await lib.traced(cdp, kinds, lambda: lib.frames(page, 400, lambda: lib.play_win(page, theme)))
+        main = [(e['pid'], e['tid']) for e in events if e.get('name') == 'thread_name' and e['args']['name'] == 'CrRendererMain']
+        did = [e for e in events if e.get('ph') == 'X' and (e['pid'], e['tid']) in main]
+        longest = max((e['dur'] / 1000 for e in did if e['name'] == 'RunTask'), default=0)
+        ms = by_itself(did)
+        kinds = ', '.join(f'{say} {ms[what]:.0f}' for what, say in START.items())
+        pieces = await page.evaluate("document.querySelectorAll('#bg .bg-win *').length")
+        print(f'{theme:14s}{name:9s}held up for {longest:3.0f} ms at most; in all: {kinds}; {pieces} elements', flush=True)
+
+
 # ---------------- what a background is made of ----------------
 
 
@@ -227,12 +267,12 @@ def main(a):
     if a.against:
         copies.insert(0, (a.against[:8], lib.old_copy(a.against)))
         a.times = max(a.times, 2)
-    parts = dict(game=game, gallery=gallery, trace=trace, idle=trace, layers=layers, making=making)
+    parts = dict(game=game, gallery=gallery, trace=trace, idle=trace, start=start, layers=layers, making=making)
     asyncio.run(parts[a.what](a, copies))
 
 
 options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-options.add_argument('what', choices=['game', 'gallery', 'trace', 'idle', 'layers', 'making'])
+options.add_argument('what', choices=['game', 'gallery', 'trace', 'idle', 'start', 'layers', 'making'])
 options.add_argument('--themes', default='all', help='ids, or light, semi-dark, dark, special, all')
 options.add_argument('--against', metavar='REF', help='a branch, tag or commit to compare with, taking turns')
 options.add_argument('--times', type=int, default=1, help='measure each this many times')
