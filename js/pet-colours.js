@@ -117,6 +117,7 @@ const THEMES = {
 
 // Where the rule above would make two parts that touch the same colour, the part
 // it loses is given one by hand: { theme: { pet: { its own colour: the one here } } }.
+// A thing to wear goes by its kind and whose it is ('hat/otter'), on any pet.
 const BY_HAND = {
   contrast: {
     // a black cap, a yellow body and a white wing
@@ -132,6 +133,13 @@ const BY_HAND = {
     snake: { '#e4dda2': '#ffe600', '#96a820': '#000000', '#70853b': '#ffe600' },
     // a white belly, and feet that are the body's yellow all over
     otter: { '#b68d76': '#ffffff', '#a87f6a': '#ffffff', '#765247': '#ffe600', '#6e4d44': '#ffe600' },
+    // (its things have two colours each, as they must show on yellow, white and black pets) a yellow
+    // hat with a white brim, and black under it
+    'hat/otter': { '#a6b76f': '#ffffff', '#75854a': '#000000', '#7f8f52': '#000000' },
+    // white seashells with black lines
+    'eyes/otter': { '#ffa28f': '#ffffff', '#e0574a': '#000000' },
+    // a black scarf with white fish
+    'scarf/otter': { '#17998f': '#000000' },
     // white, so that a yellow scarf shows on it
     goat: { '#b68859': '#ffffff' },
   },
@@ -147,16 +155,18 @@ const done = {}; // drawings already recoloured: { 'owl/mono': svg }
 
 /**
  * A drawing (its SVG text) in the colours of palette `name`; as it is when
- * there's none. `id`: what it's called, a pet's name for a pet; with none, the
- * result isn't kept for the next time.
+ * there's none. `id`: what it's called, a pet's name for a pet, and for a thing
+ * to wear its kind, whose it is and who wears it ('hat/otter/goat'); with none,
+ * the result isn't kept for the next time.
  */
 export function recolour(id, svg, name) {
   if (!name) return svg;
+  const byHand = BY_HAND[name]?.[id.split('/', 2).join('/')];
   const made =
     done[`${id}/${name}`] ||
     svg.replace(
       /#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi,
-      (c) => BY_HAND[name]?.[id]?.[c.toLowerCase()] ?? THEMES[name](toLch(parse(c)))
+      (c) => byHand?.[c.toLowerCase()] ?? THEMES[name](toLch(parse(c)))
     );
   if (id) done[`${id}/${name}`] = made;
   return made;
