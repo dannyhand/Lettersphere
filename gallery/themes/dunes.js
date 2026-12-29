@@ -24,7 +24,8 @@
 //
 // What's in it: background, win, fennec, camel, oasis, pricklyPear,
 // camelCaravan, palmTree, longTent, roundTent, mudBrickTown, sandDunes,
-// desertFlowers, rollingTumbleweed, sun, bird, dryGrass, sandOnTheWind.
+// desertFlowers, rollingTumbleweed, sun, bird, dryGrass, sandOnTheWind,
+// camelRider.
 
 // ---------------- the whole background ----------------
 
@@ -402,11 +403,9 @@ function drawWin(r, W, H) {
 /** A fennec, the little fox of the desert, `size` px tall: its tail swishes, and now and then it turns an ear. */
 export const fennec = (size) => box(size, size, sitting(size * 0.48, size * 0.97, size * 0.98));
 
-/** A camel, `size` px long, walking where it is. cloth: which cloth it wears (1 to 3), or 0 for one with a rider. */
+/** A camel, `size` px long, walking where it is. cloth: which cloth it wears (0 to 3). */
 export const camel = (size, cloth = 1) =>
-  cloth
-    ? box(size, size, camelAt(0, size * 0.12, size * 0.75, 1.7, 0, cloth))
-    : box(size, size, camelAt(size * 0.08, size * 0.3, size * 0.64, 1.7, 0, 0));
+  box(size, size, camelAt(0, size * 0.12, size * 0.75, 1.7, 0, cloth));
 
 /** An oasis: a pool with palms and tents by it, filling a box of `w` x `h` px. */
 export function oasis(w, h, seed = 12) {
@@ -1081,17 +1080,13 @@ const CLOTHS = [
   ['#8b4a7e', '#f0c765'],
 ];
 
-// A rider up on the first one, holding its rope, in the camel's own 40 x 30 box (and out of the top of it).
-const RIDER =
-  '<path d="M15.200 5.500C14.600 1 15.600-3.400 18.600-4.200C21.600-3.600 23 .8 22.600 5.600L24.400 11.500H20.800L19.400 6.500Z" style="fill:#fff1d8"/><path d="M19.800-1.200C22.500 1 24 3 26.400 3.600" style="fill:none;stroke:#e9d5b5;stroke-width:1.700;stroke-linecap:round"/><path d="M26.400 3.600C29 5.800 32 6 34.600 4.900" style="fill:none;stroke:#6d4631;stroke-width:.4"/><circle cx="19.200" cy="-6.400" r="2.100" style="fill:#8f5a3c"/><path d="M16.700-6.800C16.500-9.600 21.500-10.200 21.700-7.200C20-7.800 18.500-7.600 16.700-6.800ZM17-7C16-5 16-3.500 16.600-2.500L18-4.500Z" style="fill:#1f93a0"/>';
-
-/** One camel, `ch` px tall, its left and top at (x, y), taking a step every `pace` seconds, `late` seconds into it. cloth: which of CLOTHS it wears; the first has a rider. */
+/** One camel, `ch` px tall, its left and top at (x, y), taking a step every `pace` seconds, `late` seconds into it. cloth: which of CLOTHS it wears. */
 function camelAt(x, y, ch, pace, late, cloth = 0) {
   const legs = CAMEL_LEGS.map(
     (d, pair) =>
       `<svg class="dunes-leg" viewBox="0 0 40 30" style="--a:${CAMEL_SWING}deg;--hip:${fx(CAMEL_HIP * 100)}%;--d:${fx(pace)}s;--delay:${fx(-late - pair * pace * 0.5)}s"><path d="${d}" style="fill:${pair ? '#9b6b4c' : '#7c513a'}"/></svg>`
   );
-  return `<i class="dunes-camel" style="left:${fx(x)}px;top:${fx(y)}px;width:${fx((ch * 40) / 30)}px;height:${fx(ch)}px"><svg viewBox="0 0 40 30" style="overflow:visible"><ellipse cx="22" cy="29.300" rx="17" ry="1.500" style="fill:#8f5a30;fill-opacity:.32"/></svg>${legs[0]}<svg viewBox="0 0 40 30" style="overflow:visible">${camelArt(CLOTHS[cloth % 4])}${cloth ? '' : RIDER}</svg>${legs[1]}</i>`;
+  return `<i class="dunes-camel" style="left:${fx(x)}px;top:${fx(y)}px;width:${fx((ch * 40) / 30)}px;height:${fx(ch)}px"><svg viewBox="0 0 40 30" style="overflow:visible"><ellipse cx="22" cy="29.300" rx="17" ry="1.500" style="fill:#8f5a30;fill-opacity:.32"/></svg>${legs[0]}<svg viewBox="0 0 40 30">${camelArt(CLOTHS[cloth % 4])}</svg>${legs[1]}</i>`;
 }
 
 /** n camels in a line, `ch` px tall, crossing `W` px in `cross` seconds with their feet at y. M: 100cqmin in px. */
@@ -1298,6 +1293,25 @@ const leaning = (size, w, h, view, art) =>
 const box = (w, h, inside, cls = '') =>
   own(`<div class="dunes ${cls}" style="width:${fx(w)}px;height:${fx(h)}px">${inside}</div>`);
 
+// ---------------- extras ----------------
+// (These aren't in the scene, and nothing above needs them. To do without them, delete this part, the
+// one at the end of dunes.css, and their lines in the list of items below.)
+
+// A rider sitting up on a camel and holding its rope, in the camel's own 40 x 30 box (and out of the top of it).
+const RIDER =
+  '<path d="M15.200 5.500C14.600 1 15.600-3.400 18.600-4.200C21.600-3.600 23 .8 22.600 5.600L24.400 11.500H20.800L19.400 6.500Z" style="fill:#fff1d8"/><path d="M19.800-1.200C22.500 1 24 3 26.400 3.600" style="fill:none;stroke:#e9d5b5;stroke-width:1.700;stroke-linecap:round"/><path d="M26.400 3.600C29 5.800 32 6 34.600 4.900" style="fill:none;stroke:#6d4631;stroke-width:.4"/><circle cx="19.200" cy="-6.400" r="2.100" style="fill:#8f5a3c"/><path d="M16.700-6.800C16.500-9.600 21.500-10.200 21.700-7.200C20-7.800 18.500-7.600 16.700-6.800ZM17-7C16-5 16-3.500 16.600-2.500L18-4.500Z" style="fill:#1f93a0"/>';
+
+/** A camel with a rider on it, `size` px long, walking where it is. */
+export function camelRider(size) {
+  const [x, y, k] = [size * 0.08, size * 0.3, (size * 0.64) / 30];
+  return box(
+    size,
+    size,
+    camelAt(x, y, k * 30, 1.7, 0, 0) +
+      sprite('dunes-shape', x, y - k * 12, k * 40, k * 42, '0 -12 40 42', RIDER)
+  );
+}
+
 // ---------------- for Lettersphere's Gallery page ----------------
 // (not needed in a project of your own)
 
@@ -1319,7 +1333,6 @@ export const items = [
     draw: (w, h) => camelCaravan(w, h),
   },
   { id: 'palm', name: { en: 'Date palm', es: 'Palmera datilera' }, draw: (s) => palmTree(s) },
-  { id: 'rider', name: { en: 'Camel rider', es: 'Jinete en camello' }, draw: (s) => camel(s, 0) },
   { id: 'town', name: { en: 'Mud-brick town', es: 'Pueblo de adobe' }, draw: (s) => mudBrickTown(s) },
   {
     id: 'dunes',
@@ -1340,4 +1353,6 @@ export const items = [
     fills: true,
     draw: (w, h) => sandOnTheWind(w, h),
   },
+  // (the extras: they aren't in the scene)
+  { id: 'rider', name: { en: 'Camel rider', es: 'Jinete en camello' }, draw: (s) => camelRider(s) },
 ];
