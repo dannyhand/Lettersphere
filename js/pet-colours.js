@@ -130,6 +130,10 @@ const BY_HAND = {
       '#feba02': '#ffe600',
     },
     snake: { '#e4dda2': '#ffe600', '#96a820': '#000000', '#70853b': '#ffe600' },
+    // a white belly, and feet that are the body's yellow all over
+    otter: { '#b68d76': '#ffffff', '#a87f6a': '#ffffff', '#765247': '#ffe600', '#6e4d44': '#ffe600' },
+    // white, so that a yellow scarf shows on it
+    goat: { '#b68859': '#ffffff' },
   },
 };
 

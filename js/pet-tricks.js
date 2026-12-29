@@ -13,7 +13,20 @@
 //
 // Everything is on the pet's 128-unit square, and the pets face left.
 import { shape, line, oval, dot, box, put, part, prop, starPath, heartPath, n2 } from './pet-draw.js';
-import { rock, along, smooth, bob, hold, step, shut, float, oneThenOther, shuffleX } from './pet-moves.js';
+import { ART } from './pet-art.js';
+import {
+  rock,
+  along,
+  smooth,
+  bob,
+  hold,
+  step,
+  shut,
+  float,
+  oneThenOther,
+  shuffleX,
+  snore,
+} from './pet-moves.js';
 
 // ---------- timing ----------
 /** Hidden before its first step and after its last, and in sight between. */
@@ -92,6 +105,17 @@ const juggled = (k, n, [x1, y1], [x2, y2], high, flights, a, b) =>
 /** The whole pet turned about its middle (`mid` above its feet), `up` in the air. */
 const turned = (up, deg, mid) =>
   `translateY(${n2(-up)}px) translateY(${-mid}px) rotate(${n2(deg)}deg) translateY(${mid}px)`;
+/**
+ * The whole pet turned by `deg` about the point (x, y) of its drawing, a paw it stands on, and then
+ * moved by (dx, dy). foot: how far down the drawing its feet are.
+ */
+const tipped = (x, y, foot, deg, dx = 0, dy = 0) => {
+  const a = (deg * Math.PI) / 180;
+  const [fx, fy] = [x - 64, y - foot]; // (a part turns about the middle of its feet)
+  const left = fx - (fx * Math.cos(a) - fy * Math.sin(a)) + dx;
+  const down = fy - (fx * Math.sin(a) + fy * Math.cos(a)) + dy;
+  return `translate(${n2(left)}px,${n2(down)}px) rotate(${n2(deg)}deg)`;
+};
 /**
  * Going out of sight and back: the pet is hidden from `a` to `b`, squeezed small as it goes. ease:
  * how long it takes to go, and to come back.
@@ -290,6 +314,45 @@ const OWL_STARS = [
   [64, -16],
   [52, -22],
   [42, -44],
+];
+
+/** Where the otter's water slide is, `u` of the way down it (0 to 1): [x, y]. */
+const CHUTE = (u) => {
+  const v = 1 - u;
+  const at = [
+    [140, 16],
+    [96, 14],
+    [98, 108],
+    [2, 112],
+  ];
+  const share = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u];
+  return [0, 1].map((k) => at.reduce((sum, spot, i) => sum + spot[k] * share[i], 0));
+};
+// the otter's friend is a little greyer: { the otter's colour: the friend's }
+const FRIEND = {
+  '#875b4e': '#a48676',
+  '#6a493b': '#80665a',
+  '#6e4d44': '#8b7065',
+  '#765247': '#927668',
+  '#50362d': '#66503f',
+  '#52322a': '#6b5548',
+  '#b68d76': '#cdb3a3',
+  '#a87f6a': '#c0a494',
+  '#9c7464': '#b59a8c',
+};
+/** How far from where it stands the skunk is, `u` of the way round its flight: [across, up or down]. */
+const LOOP = (u) => {
+  const w = u * Math.PI * 2;
+  return [-62 * Math.sin(w), -50 * (1 - Math.cos(w))];
+};
+/** And how big: the higher it is, the farther away it looks. */
+const FAR = (u) => 1 - 0.42 * Math.sin(Math.PI * u);
+// the goat's way up its mountain: three ledges and the top
+const LEDGES = [
+  [131, 88],
+  [34, 65],
+  [103, 49],
+  [68, 8],
 ];
 
 export const TRICKS = {
@@ -3014,6 +3077,1017 @@ export const TRICKS = {
                   line('M-10 102v3', '#5c3415', 1.8)
               ),
           ],
+        ];
+      },
+    },
+  ],
+
+  otter: [
+    {
+      // finds something in its shell that isn't lunch
+      name: 'pearl',
+      ms: 4200,
+      parts: {
+        clam: popUp(0.03, 0.95),
+        lid: [
+          [0, 'none'],
+          [0.13, 'none'],
+          [0.16, 'rotate(5deg)'],
+          [0.2, 'rotate(-5deg)'],
+          [0.24, 'rotate(4deg)'],
+          [0.28, 'none'],
+          [0.36, 'scaleY(-.46)'],
+          [0.4, 'scaleY(-.38)'],
+          [0.82, 'scaleY(-.4)'],
+          [0.89, 'none'],
+          [1, 'none'],
+        ],
+        pearl: [
+          [0, 'scale(.7)', 0],
+          [0.29, 'scale(.7)', 0],
+          [0.3, 'scale(.7)', 1],
+          [0.42, 'none', 1],
+          [0.52, 'translateY(-26px) scale(1.35)', 1],
+          [0.6, 'translateY(-23px) scale(1.35)', 1],
+          [0.68, 'translateY(-26px) scale(1.35)', 1],
+          [0.76, 'translateY(-24px) scale(1.35)', 1],
+          [0.84, 'none', 1],
+          [0.88, 'scale(.7)', 0],
+          [1, 'scale(.7)', 0],
+        ],
+        glow: smooth([
+          [0, 'scale(.3)', 0],
+          [0.44, 'scale(.3)', 0],
+          [0.54, 'rotate(12deg)', 1],
+          [0.76, 'rotate(40deg)', 1],
+          [0.82, 'rotate(48deg) scale(.4)', 0],
+          [1, 'scale(.3)', 0],
+        ]),
+        t1: burst(0.5, 0.16),
+        t2: burst(0.58, 0.16),
+        t3: burst(0.66, 0.16),
+        eyes: oneThenOther(hold('scale(1.3)', 0.34, 0.6, 0.04), shut(0.62, 0.84)),
+        head: hold('rotate(7deg)', 0.34, 0.9, 0.08),
+        footA: rock(4, -10, 0.54, 0.96),
+        footB: rock(4, 10, 0.54, 0.96),
+        tail: rock(3, 8, 0.5, 0.98),
+      },
+      /** The shell: its back half, the light, the pearl, its front half, and three sparkles. */
+      props: () => [
+        [
+          'front',
+          prop(
+            'clam',
+            80,
+            84,
+            put(80, 66, 0, 1.75, scallop('#ffd9cc', '#e59a88')) +
+              prop('glow', 80, 42, rays(80, 42, 30, 12, '#ffe27a', 0.62)) +
+              prop(
+                'pearl',
+                80,
+                68,
+                dot(80, 68, 9, '#fdf6ff', 'stroke="#cdb7e0" stroke-width="1.4"') +
+                  shape('M86 61.5A9 9 0 0 1 73.5 74.2C80 75 87 70 86 61.5Z', '#e3d3f2') +
+                  dot(76.8, 64.6, 2.7, '#ffffff')
+              ) +
+              part('lid', 80, 83, put(80, 66, 0, 1.75, scallop('#ff9f8f', '#d9574c')))
+          ),
+        ],
+        [
+          'over',
+          sparkle('t1', 116, 26, 12) +
+            sparkle('t2', 56, 14, 11, '#ffffff') +
+            sparkle('t3', 118, 62, 10, '#d9a8ff'),
+        ],
+      ],
+    },
+    {
+      // up to the top, and down on its back
+      name: 'slide',
+      ms: 5600,
+      parts: (() => {
+        /** Where the otter is with its back at (x, y), turned by `turn` degrees, as small as it is there. */
+        const on = ([x, y], turn = 0, size = 0.54) =>
+          `translate(${n2(x - 64)}px,${n2(y - 118)}px) rotate(${n2(turn)}deg) scale(${size})`;
+        /** A hop from one place to another, from `a` to `b`, that many times as big at the start and the end. */
+        const hop = ([x1, y1], [x2, y2], high, s1, s2, a, b) =>
+          // (`u` of the way there: up in an arc, and growing or shrinking on the way)
+          along(
+            (u) =>
+              on(
+                [x1 + (x2 - x1) * u, y1 + (y2 - y1) * u - 4 * high * u * (1 - u)],
+                0,
+                n2(s1 + (s2 - s1) * u)
+              ),
+            a,
+            b,
+            8
+          );
+        const top = CHUTE(0);
+        const pool = [-16, 119];
+        return {
+          chute: popUp(0.01, 0.97),
+          side: fade(0.27, 0.8, 0.015),
+          all: [
+            [0, 'none'],
+            [0.08, 'none'],
+            [0.1, 'scale(1.06,.88)'],
+            ...hop([64, 118], [top[0], top[1] - 3], 34, 1, 0.54, 0.12, 0.25),
+            [0.29, on([top[0], top[1] - 3], 7)],
+            [0.33, on([top[0], top[1] - 3], -5)],
+            // (slowly at first, then faster and faster)
+            ...along(
+              (u) => {
+                const v = u ** 1.7;
+                const [x, y] = CHUTE(v);
+                const [x2, y2] = CHUTE(Math.min(1, v + 0.02));
+                const [x1, y1] = CHUTE(Math.max(0, v - 0.02));
+                return on([x, y - 3], (-Math.atan2(y2 - y1, x1 - x2) * 180) / Math.PI);
+              },
+              0.35,
+              0.55,
+              14
+            ),
+            [0.585, on([-8, 126], 6)],
+            [0.63, on([pool[0], 114], -5)],
+            [0.68, on([pool[0], 120], 4)],
+            [0.73, on([pool[0], 116], -4)],
+            [0.78, on(pool)],
+            ...hop(pool, [64, 118], 26, 0.54, 1, 0.8, 0.9),
+            [0.94, 'scale(1.1,.86)'],
+            [1, 'none'],
+          ],
+          eyes: oneThenOther(hold('scale(1.35)', 0.26, 0.56, 0.03), shut(0.62, 0.78)),
+          footA: rock(6, 11, 0.36, 0.78),
+          footB: rock(6, -11, 0.36, 0.78),
+          tail: rock(4, 9, 0.36, 0.78),
+          splash: burst(0.565, 0.2, 1.15),
+          pool: rock(5, 0.07, 0.56, 0.84, (v) => `scale(${n2(1 + v)},${n2(1 - v)})`),
+        };
+      })(),
+      /** The slide with its ladder and pool behind the otter; the slide's near side, the water and the splash in front. */
+      props: () => {
+        // (25 places along it, joined up)
+        const way = Array.from({ length: 25 }, (_, i) =>
+          CHUTE(i / 24)
+            .map(n2)
+            .join(' ')
+        );
+        /** The slide's own line, `down` lower. */
+        const bed = (down) => `<g transform="translate(0 ${down})">`;
+        return [
+          [
+            'under',
+            prop(
+              'chute',
+              64,
+              118,
+              line('M131 24L137 118M151 24L157 118', '#8c98ad', 3.6) +
+                line(
+                  'M132.5 42H152.5M133.6 58H153.6M134.7 74H154.7M135.8 90H155.8M137 106H157',
+                  '#aab4c6',
+                  2.8
+                ) +
+                line('M97 34L101 118', '#8c98ad', 3.6) +
+                box(124, 18, 34, 5.6, 2.6, '#ff8a2a') +
+                line('M126 18V2H156V18', '#ff8a2a', 3) +
+                line(`M${way.join('L')}`, '#1f6fc0', 19) +
+                line(`M${way.join('L')}`, '#6cc3f7', 12) +
+                line(`M${way.join('L')}`, '#d8f1ff', 2, 'stroke-dasharray="7 11"') +
+                part('pool', -16, 118, oval(-16, 117, 36, 8, '#2f8fe0') + oval(-16, 116, 31, 5.6, '#6cc3f7'))
+            ),
+          ],
+          [
+            'over',
+            prop(
+              'side',
+              64,
+              118,
+              `${bed(8.4)}${line(`M${way.join('L')}`, '#2f8fe0', 4.6)}</g>` +
+                part(
+                  'pool',
+                  -16,
+                  118,
+                  shape(
+                    'M-52 117C-46 112-40 121-30 118-20 114-12 121-2 118 6 114 14 119 20 116 21 122 4 127-16 127S-53 122-52 117Z',
+                    '#4fb0f2'
+                  ) + line('M-40 120.5c5-2 8-2 12 0M-6 121c5 2 10 1 14-1', '#d8f1ff', 1.8)
+                )
+            ) +
+              prop(
+                'splash',
+                -14,
+                112,
+                [
+                  [-34, 84, -34],
+                  [-22, 70, -16],
+                  [-8, 64, 4],
+                  [6, 72, 22],
+                  [16, 86, 40],
+                  [-44, 98, -58],
+                ]
+                  // (a drop at each place, flying the way it's turned)
+                  .map(([x, y, turn]) =>
+                    put(
+                      x,
+                      y,
+                      turn,
+                      1,
+                      shape(
+                        'M0-8C4-2 5.5 1 5.5 4A5.5 5.5 0 0 1-5.5 4C-5.5 1-4-2 0-8Z',
+                        '#8fd3ff',
+                        'stroke="#ffffff" stroke-width="1.2"'
+                      )
+                    )
+                  )
+                  .join('')
+              ),
+          ],
+        ];
+      },
+    },
+    {
+      // sea otters hold paws while they sleep, so they don't drift apart
+      name: 'paws',
+      ms: 8200,
+      parts: (() => {
+        /** Rocking on the water at `x`, small, from `a` to `b`. way: -1 for the one that faces right. */
+        const afloat = (x, a, b, way = 1) =>
+          along(
+            (u) =>
+              `translate(${x}px,${n2(-18 - 2.5 * Math.sin(u * Math.PI * 8))}px) rotate(${n2(way * 3 * Math.sin(u * Math.PI * 8 + 0.9))}deg) scale(${n2(way * 0.6)},.6)`,
+            a,
+            b,
+            24
+          );
+        return {
+          sea: [
+            [0, 'translateY(16px)', 0],
+            [0.02, 'translateY(16px)', 0],
+            [0.08, 'none', 1],
+            ...[0.2, 0.32, 0.44, 0.56, 0.68, 0.8].map((a, i) => [a, `translateX(${i % 2 ? -7 : 7}px)`, 1]),
+            [0.92, 'none', 1],
+            [0.97, 'translateY(16px)', 0],
+            [1, 'translateY(16px)', 0],
+          ],
+          all: [
+            [0, 'none'],
+            [0.03, 'none'],
+            [0.09, 'translate(41px,-18px) scale(.6)'],
+            ...afloat(41, 0.1, 0.9),
+            [0.92, 'translate(41px,-18px) scale(.6)'],
+            [0.98, 'none'],
+            [1, 'none'],
+          ],
+          pal: [
+            [0, 'translate(-150px,-15px) scale(-.6,.6)', 0],
+            [0.08, 'translate(-150px,-15px) scale(-.6,.6)', 0],
+            [0.12, 'translate(-124px,-18px) rotate(4deg) scale(-.6,.6)', 1],
+            [0.23, 'translate(-41px,-18px) scale(-.6,.6)', 1],
+            ...afloat(-41, 0.24, 0.8, -1).map(([when, how]) => [when, how, 1, 'linear']),
+            [0.92, 'translate(-124px,-18px) rotate(-4deg) scale(-.6,.6)', 1],
+            [0.96, 'translate(-150px,-15px) scale(-.6,.6)', 0],
+            [1, 'translate(-150px,-15px) scale(-.6,.6)', 0],
+          ],
+          hold: fade(0.24, 0.8, 0.02),
+          eyes: shut(0.36, 0.74),
+          eyesTwo: shut(0.34, 0.76),
+          h1: float(0.25, 0.42, -10, -34),
+          h2: float(0.29, 0.46, 9, -40),
+          h3: float(0.75, 0.92, 0, -38),
+          ...snore(0.4, 0.76),
+          // (goodbye)
+          footATwo: rock(5, 13, 0.8, 0.96),
+          pawA: hold('rotate(9deg)', 0.8, 0.96, 0.05),
+          tail: rock(4, 8, 0.1, 0.95),
+          tailTwo: rock(4, -8, 0.1, 0.95),
+        };
+      })(),
+      /** The sea behind and in front, the friend (another otter, a little greyer), their paws, and three hearts. */
+      props: () => {
+        const friend = Object.entries(FRIEND).reduce(
+          (svg, [from, to]) => svg.replaceAll(from, to),
+          ART.otter.svg.replace(/class="p-(\w+)"/g, 'class="p-$1Two"')
+        );
+        const wave =
+          'M-56 119C-48 111-36 111-26 116-14 122 0 112 12 116 26 121 40 112 52 116 66 121 80 112 92 116 106 121 120 112 132 116 146 121 162 111 176 116 188 120 188 134 174 134H-44C-58 134-62 126-56 119Z';
+        return [
+          ['under', prop('sea', 64, 124, `<g transform="translate(9 -20)">${shape(wave, '#2f8fe0')}</g>`)],
+          [
+            'over',
+            prop('pal', 64, 118, friend) +
+              prop(
+                'hold',
+                64,
+                75,
+                line('M46 82Q54 73 63.5 75', '#a48676', 6.6) +
+                  line('M82 82Q74 73 64.5 75', '#875b4e', 6.6) +
+                  line('M61 71.5Q64 69 67 71.5', '#6a493b', 1.6)
+              ) +
+              prop(
+                'sea',
+                64,
+                124,
+                `<g transform="translate(0 -15)">${shape(wave, '#4fb0f2')}${line('M-34 121c6-4 12-4 18-1M30 122c8 3 14 1 22-2M112 122c7-4 13-4 20-1', '#d8f1ff', 2)}</g>`
+              ) +
+              [
+                ['h1', 60],
+                ['h2', 68],
+                ['h3', 64],
+              ]
+                // (three hearts, each with a move of its own)
+                .map(([name, x]) =>
+                  prop(
+                    name,
+                    x,
+                    42,
+                    shape(
+                      heartPath(x, 42, 8),
+                      '#ff5a7a',
+                      'stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"'
+                    )
+                  )
+                )
+                .join(''),
+          ],
+        ];
+      },
+    },
+  ],
+
+  skunk: [
+    {
+      // three puffs of its favourite perfume, to be on the safe side
+      name: 'perfume',
+      ms: 4400,
+      parts: {
+        bottle: popUp(0.02, 0.9),
+        ...Object.fromEntries(
+          // (three puffs of it, one after another, each drifting off)
+          [0.2, 0.34, 0.48].map((a, i) => [
+            `m${i}`,
+            [
+              [0, 'scale(.15)', 0],
+              [a, 'scale(.15)', 0],
+              [a + 0.03, 'translateX(6px) scale(.5)', 1],
+              [a + 0.13, `translate(${34 + i * 10}px,${4 - i * 9}px) scale(1.5)`, 0.85],
+              [a + 0.26, `translate(${62 + i * 12}px,${-6 - i * 16}px) scale(2.1)`, 0],
+              [1, 'scale(.15)', 0],
+            ],
+          ])
+        ),
+        bulb: [
+          [0, 'none'],
+          // (squeezed for each puff)
+          ...[0.2, 0.34, 0.48].flatMap((a) => [
+            [a - 0.03, 'none'],
+            [a, 'scale(.72,.86)'],
+            [a + 0.04, 'none'],
+          ]),
+          [1, 'none'],
+        ],
+        eyes: shut(0.22, 0.7),
+        head: [
+          [0, 'none'],
+          [0.18, 'none'],
+          [0.24, 'rotate(9deg)'],
+          [0.6, 'rotate(11deg)'],
+          [0.72, 'none'],
+          [1, 'none'],
+        ],
+        nose: bob(5, 1.3, 0.28, 0.66),
+        tail: rock(4, 13, 0.36, 0.98),
+        h1: float(0.5, 0.8, 8, -30),
+        h2: float(0.6, 0.9, -6, -34),
+        h3: float(0.68, 0.98, 12, -28),
+        all: [
+          [0, 'none'],
+          [0.74, 'none'],
+          [0.78, 'scale(1.05,.92)'],
+          [0.85, 'translateY(-12px) scale(.98,1.03)'],
+          [0.92, 'scale(1.05,.93)'],
+          [1, 'none'],
+        ],
+      },
+      /** The bottle with its rubber bulb, three clouds of perfume, and three hearts. */
+      props: () => [
+        [
+          'over',
+          prop(
+            'bottle',
+            -18,
+            122,
+            shape(
+              'M-34 100C-34 90-28 86-21 86H-15C-8 86-2 90-2 100V113C-2 119-6 122-12 122H-24C-30 122-34 119-34 113Z',
+              '#e4d0ff',
+              'stroke="#8e5bc4" stroke-width="2"'
+            ) +
+              shape(
+                'M-32.8 101C-26 98-14 104-3.2 100V113C-3.2 118-7 120.8-12 120.8H-24C-29 120.8-32.8 118-32.8 113Z',
+                '#b48cff'
+              ) +
+              shape(heartPath(-18, 109, 5), '#ffffff') +
+              line('M-29.5 97V106', '#ffffff', 2, 'opacity=".8"') +
+              box(-24, 78, 12, 8.6, 2, '#ffcf4a') +
+              line('M-18 75H-6', '#e09a12', 5) +
+              part(
+                'bulb',
+                -30,
+                75,
+                line('M-20 75C-26 75-28 74-31 75', '#8e5bc4', 2.8) +
+                  oval(-38, 75, 8.6, 7, '#ff8fb8') +
+                  oval(-40.5, 72.5, 2.6, 1.8, '#ffd0e2')
+              )
+          ) +
+            [0, 1, 2].map((i) => prop(`m${i}`, 0, 74, cloud(0, 74, 10, '#ffe0ef', '#ffb9d8'))).join('') +
+            [
+              ['h1', 60, 40, '#ff8fb8'],
+              ['h2', 40, 62, '#ff5a7a'],
+              ['h3', 84, 26, '#b48cff'],
+            ]
+              // (three hearts, each with a move of its own)
+              .map(([name, x, y, colour]) =>
+                prop(
+                  name,
+                  x,
+                  y,
+                  shape(
+                    heartPath(x, y, 7),
+                    colour,
+                    'stroke="#ffffff" stroke-width="2" stroke-linejoin="round"'
+                  )
+                )
+              )
+              .join(''),
+        ],
+      ],
+    },
+    {
+      // walks on its front paws, as spotted skunks can
+      name: 'handstand',
+      ms: 4200,
+      parts: {
+        all: [
+          [0, 'none'],
+          [0.07, 'scale(1.05,.9)'],
+          [0.17, tipped(45, 121, 122, -70, 0, -9)],
+          [0.22, tipped(45, 121, 122, -58, 0, -8)],
+          ...along(
+            (u) =>
+              tipped(45, 121, 122, -62 + 4 * Math.sin(u * Math.PI * 8), -20 * Math.sin(u * Math.PI * 2), -8),
+            0.26,
+            0.78,
+            18
+          ),
+          [0.82, tipped(45, 121, 122, -52, 0, -7)],
+          [0.89, 'scale(1.09,.86)'],
+          [0.94, 'scale(.97,1.04)'],
+          [1, 'none'],
+        ],
+        // (its head stays the right way up)
+        head: [
+          [0, 'none'],
+          [0.07, 'none'],
+          [0.18, 'rotate(56deg)'],
+          [0.82, 'rotate(54deg)'],
+          [0.9, 'none'],
+          [1, 'none'],
+        ],
+        legA: rock(8, 9, 0.24, 0.8),
+        legB: rock(8, -9, 0.24, 0.8),
+        legC: [
+          [0, 'none'],
+          [0.12, 'none'],
+          ...[0.2, 0.32, 0.44, 0.56, 0.68, 0.8].map((a, i) => [a, `rotate(${i % 2 ? -46 : -20}deg)`]),
+          [0.9, 'none'],
+          [1, 'none'],
+        ],
+        tail: [
+          [0, 'none'],
+          [0.18, 'rotate(20deg)'],
+          ...[0.3, 0.42, 0.54, 0.66, 0.78].map((a, i) => [a, `rotate(${i % 2 ? 26 : 10}deg)`]),
+          [0.9, 'rotate(-8deg)'],
+          [1, 'none'],
+        ],
+        p1: burst(0.88, 0.12),
+        p2: burst(0.9, 0.1),
+      },
+      /** Two sparkles for the landing. */
+      props: () => [['over', sparkle('p1', 2, 70, 11) + sparkle('p2', 124, 66, 12, '#ff8fc0')]],
+    },
+    {
+      // is it a bird? No, birds smell better
+      name: 'hero',
+      ms: 6400,
+      /** All of its parts, while it's in the air and before and after. */
+      parts: (() => {
+        const [from, to] = [0.24, 0.72]; // when it's in the air
+        return {
+          cape: rock(12, 6, 0.06, 0.96, (v) => `skewY(${v}deg) scaleX(${n2(1 + Math.abs(v) * 0.008)})`),
+          suit: popUp(0.03, 0.97),
+          jet: [
+            [0, 'scale(.1)', 0],
+            [0.15, 'scale(.1)', 0],
+            [0.17, 'scale(.5,.8)', 1],
+            [0.19, 'scale(.3)', 1],
+            [0.21, 'scale(.8,1)', 1],
+            // (it flickers all the way round)
+            ...Array.from({ length: 17 }, (_, i) => [
+              from + ((to - from) * i) / 17,
+              i % 2 ? 'scale(1.15,.92)' : 'scale(.9,1.1)',
+              1,
+            ]),
+            [to, 'scale(.4)', 1],
+            [to + 0.02, 'scale(.1)', 0],
+            [1, 'scale(.1)', 0],
+          ],
+          all: [
+            [0, 'none'],
+            [0.1, 'none'],
+            [0.15, 'scale(1.07,.86)'],
+            [0.18, 'translateX(-3px) scale(1.03,.93)'],
+            [0.21, 'translateX(3px) scale(1.07,.88)'],
+            // up, over, and home again
+            ...along(
+              (u) =>
+                `translate(${n2(LOOP(u)[0])}px,${n2(LOOP(u)[1] - 50)}px) scale(${n2(FAR(u))}) rotate(${n2(360 * u)}deg) translateY(50px)`,
+              from,
+              to,
+              24
+            ),
+            [to + 0.001, 'none'],
+            [to + 0.05, 'scale(1.14,.82)'],
+            [to + 0.1, 'scale(.97,1.05)'],
+            [to + 0.15, 'none'],
+            [1, 'none'],
+          ],
+          ...Object.fromEntries(
+            // (the clouds it leaves behind: each comes as it passes, and spreads out)
+            Array.from({ length: 8 }, (_, i) => {
+              const a = from + ((to - from) * (i + 0.7)) / 8;
+              return [
+                `c${i}`,
+                [
+                  [0, 'scale(.2)', 0],
+                  [a, 'scale(.2)', 0],
+                  [a + 0.025, 'scale(1)', 0.95],
+                  [a + 0.14, 'scale(1.35)', 0.6],
+                  [a + 0.22, 'scale(1.5)', 0],
+                  [1, 'scale(.2)', 0],
+                ],
+              ];
+            })
+          ),
+          tail: oneThenOther(hold('rotate(26deg)', 0.2, to, 0.05), rock(3, 10, to + 0.06, 0.98)),
+          head: hold('rotate(8deg)', to + 0.06, 0.98, 0.05),
+          legA: hold('rotate(24deg)', 0.22, to, 0.04),
+          legB: hold('rotate(24deg)', 0.22, to, 0.04),
+          legC: hold('rotate(-30deg)', 0.22, to, 0.04),
+          p1: burst(to + 0.05, 0.16),
+          p2: burst(to + 0.08, 0.16),
+        };
+      })(),
+      /** The cape and the mask, the jet, the clouds it leaves on its way round, and two sparkles. */
+      props: () => {
+        const trail = Array.from({ length: 8 }, (_, i) => {
+          // where its back end is as it passes: out from its middle, turned as it is there
+          const u = (i + 0.4) / 8;
+          const w = u * Math.PI * 2;
+          const [x, y] = LOOP(u);
+          const [back, low] = [34 * FAR(u), 14 * FAR(u)];
+          return [
+            64 + x + back * Math.cos(w) - low * Math.sin(w),
+            72 + y + back * Math.sin(w) + low * Math.cos(w),
+            FAR(u),
+          ];
+        });
+        return [
+          [
+            'under',
+            trail
+              .map(([x, y, r], i) => prop(`c${i}`, x, y, cloud(x, y, 13 * r, '#cbe78a', '#93c644')))
+              .join(''),
+          ],
+          [
+            'back',
+            prop(
+              'jet',
+              82,
+              88,
+              // (green gas, coming out like the flames of a rocket)
+              shape(
+                'M76 74C92 64 108 64 124 68 118 72 120 75 128 76 140 78 152 83 164 92 150 91 142 94 138 97 130 95 126 97 128 103 114 110 94 111 76 102Z',
+                '#8cc63f',
+                'fill-opacity=".92"'
+              ) +
+                shape(
+                  'M76 80C90 74 100 74 110 79 118 81 128 85 138 91 124 91 118 94 112 98 100 102 88 101 76 97Z',
+                  '#e6f7b4'
+                )
+            ),
+          ],
+          [
+            'front',
+            prop(
+              'suit',
+              60,
+              80,
+              part(
+                'cape',
+                40,
+                80,
+                shape(
+                  'M39 80C46 68 58 60 74 62 90 64 104 65 124 56 119 66 117 76 110 87 99 84 88 92 76 91 64 90 52 94 44 90Z',
+                  '#e4483f'
+                ) +
+                  shape(
+                    'M39 80C42 86 52 86 64 83 82 79 98 80 115 74 113.5 79 112 83 110 87 99 84 88 92 76 91 64 90 52 94 44 90Z',
+                    '#b92f28'
+                  )
+              ) + line('M38.5 80.5C40 86 42 90 46 93', '#ffcf4a', 4)
+            ),
+          ],
+          [
+            'head',
+            prop(
+              'suit',
+              24,
+              88,
+              shape(
+                'M10 83C13 77 21 78 24.5 83.5 30 79.5 38 83 39.5 89 38 97 28 98.5 24 92.5 18.5 93.5 11 91 10 83Z',
+                '#2f6fe0'
+              ) +
+                oval(30.6, 90, 3.5, 3.7, '#ffffff') +
+                oval(16.8, 84.4, 3, 3.3, '#ffffff') +
+                dot(29.8, 90, 1.8, '#141414') +
+                dot(16.2, 84.4, 1.6, '#141414')
+            ),
+          ],
+          ['over', sparkle('p1', 0, 54, 13) + sparkle('p2', 126, 40, 13, '#7fd6ff')],
+        ];
+      },
+    },
+  ],
+
+  goat: [
+    {
+      // some goats go stiff and fall over when they're startled. It doesn't hurt them
+      name: 'faint',
+      ms: 5200,
+      parts: {
+        boo: popUp(0.03, 0.2),
+        all: [
+          [0, 'none'],
+          [0.05, 'none'],
+          [0.09, 'translateY(-15px) scale(.97,1.05)'],
+          [0.13, 'none'],
+          [0.21, 'none'],
+          // (over it goes, stiff as a board)
+          [0.27, 'translate(-6px,-3px) rotate(8deg)'],
+          [0.31, 'translate(-6px,-2px) rotate(5deg)'],
+          [0.41, 'translate(-50px,-46px) rotate(90deg)'],
+          [0.45, 'translate(-50px,-52px) rotate(84deg)'],
+          [0.49, 'translate(-50px,-46px) rotate(90deg)'],
+          [0.76, 'translate(-50px,-46px) rotate(90deg)'],
+          [0.8, 'translate(-46px,-44px) rotate(78deg)'],
+          [0.89, 'scale(1.03,.93)'],
+          [0.94, 'none'],
+          [1, 'none'],
+        ],
+        eyes: [
+          [0, 'none', 1],
+          [0.05, 'none', 1],
+          [0.08, 'scale(1.4)', 1],
+          [0.4, 'scale(1.4)', 1],
+          [0.41, 'scale(1.4)', 0],
+          [0.79, 'none', 0],
+          [0.8, 'none', 1],
+          [1, 'none', 1],
+        ],
+        out: fade(0.4, 0.8, 0.01),
+        legA: hold('rotate(16deg)', 0.08, 0.86, 0.03),
+        legB: hold('rotate(5deg)', 0.08, 0.86, 0.03),
+        legC: hold('rotate(-16deg)', 0.08, 0.86, 0.03),
+        tail: hold('rotate(-16deg)', 0.08, 0.86, 0.03),
+        ...Object.fromEntries(
+          // (three stars going round its head)
+          [0, 1, 2].map((k) => [
+            `o${k}`,
+            shown(
+              along(
+                (u) => {
+                  // (three times round, on a ring seen from the side: the near half of it is bigger)
+                  const w = (u * 3 + k / 3) * Math.PI * 2;
+                  return `translate(${n2(96 + 30 * Math.cos(w))}px,${n2(27 + 9 * Math.sin(w))}px) scale(${n2(1 + 0.25 * Math.sin(w))})`;
+                },
+                0.45,
+                0.76,
+                30
+              )
+            ),
+          ])
+        ),
+        head: rock(4, 7, 0.88, 0.99),
+        beard: rock(4, 9, 0.88, 0.99),
+      },
+      /** What startled it, its eye when it's out, and the stars it sees. */
+      props: () => [
+        [
+          'over',
+          prop(
+            'boo',
+            64,
+            -14,
+            shape(
+              starPath(64, -16, 21, 0.62, 10),
+              '#ffd34d',
+              'stroke="#e58a12" stroke-width="2" stroke-linejoin="round"'
+            ) +
+              line('M64-26V-15', '#24304a', 5) +
+              dot(64, -7, 2.8, '#24304a')
+          ) +
+            [0, 1, 2]
+              // (a star each)
+              .map((k) =>
+                prop(
+                  `o${k}`,
+                  0,
+                  0,
+                  shape(
+                    starPath(0, 0, 7.5, 0.48),
+                    '#ffd34d',
+                    'stroke="#e58a12" stroke-width="1.4" stroke-linejoin="round"'
+                  )
+                )
+              )
+              .join(''),
+        ],
+        ['head', prop('out', 51.7, 47.6, line('M47 43L56.4 52.2M56.4 43L47 52.2', '#2e2e2e', 3.2))],
+      ],
+    },
+    {
+      // eats the last word the player found, a letter at a time, and something disagrees with it
+      name: 'words',
+      ms: 6000,
+      says: true,
+      parts: {
+        strip: [
+          [0, 'translateX(-14px)', 0],
+          [0.03, 'translateX(-14px)', 0],
+          [0.09, 'none', 1],
+          [0.17, 'none', 1],
+          // (eight bites: it moves on into the goat's mouth, and waits)
+          ...[0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => [
+            [0.2 + i * 0.07, `translateX(${14.5 * (i + 1)}px)`, 1],
+            [0.24 + i * 0.07, `translateX(${14.5 * (i + 1)}px)`, 1],
+          ]),
+          [0.76, 'translateX(118px)', 0],
+          [1, 'translateX(118px)', 0],
+        ],
+        crumb: [
+          [0, 'none', 0],
+          // (some crumbs fall at every bite)
+          ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => [
+            [0.195 + i * 0.07, 'scale(.4)', 0],
+            [0.205 + i * 0.07, 'scale(.6)', 1],
+            [0.258 + i * 0.07, 'translateY(9px) scale(1.2)', 0],
+          ]),
+          [1, 'none', 0],
+        ],
+        mouth: shuffleX(8, 2.2, 0.18, 0.8),
+        beard: rock(8, 8, 0.18, 0.8),
+        head: [
+          [0, 'none'],
+          [0.14, 'rotate(-3deg)'],
+          // (a nod to every bite)
+          ...[0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => [
+            [0.19 + i * 0.07, 'rotate(-5deg)'],
+            [0.225 + i * 0.07, 'rotate(1deg)'],
+          ]),
+          [0.8, 'none'],
+          [0.84, 'rotate(13deg)'],
+          [0.87, 'rotate(-7deg)'],
+          [0.93, 'none'],
+          [1, 'none'],
+        ],
+        eyes: oneThenOther(shut(0.5, 0.78), hold('scale(1.35)', 0.8, 0.96, 0.03)),
+        all: [
+          [0, 'none'],
+          [0.8, 'none'],
+          [0.84, 'scale(.95,1.06)'],
+          [0.87, 'translateX(5px) scale(1.06,.94)'],
+          [0.93, 'none'],
+          [1, 'none'],
+        ],
+        earA: rock(6, 7, 0.2, 0.76),
+        // (one letter comes back up)
+        hic: [
+          [0, 'scale(.2)', 0],
+          [0.85, 'scale(.2)', 0],
+          [0.865, 'translate(-4px,-3px) scale(.6)', 1, 'linear'],
+          [0.9, 'translate(-24px,-22px) rotate(-90deg)', 1, 'linear'],
+          [0.94, 'translate(-44px,-10px) rotate(-200deg)', 1, 'linear'],
+          [0.98, 'translate(-58px,38px) rotate(-320deg)', 0],
+          [1, 'scale(.2)', 0],
+        ],
+      },
+      /** The word on a row of tiles, which go out of sight at the goat's mouth, crumbs, and the letter that comes back. */
+      props: (word) => {
+        const letters = [...word];
+        const size = Math.min(26, 112 / Math.max(1, letters.length));
+        const [right, y] = [20, 57];
+        const mid = right - (letters.length * size) / 2;
+        /** A tile with a letter on it, its middle at (x, y), `r` across. */
+        const tile = (letter, x, r = size) =>
+          box(
+            x - r / 2 + 0.6,
+            y - r / 2,
+            r - 1.2,
+            r,
+            r * 0.2,
+            '#fff6df',
+            'stroke="#24304a" stroke-width="1.6"'
+          ) +
+          `<text x="${n2(x)}" y="${n2(y + r * 0.27)}" font-size="${n2(r * 0.76)}" font-weight="800" text-anchor="middle" fill="#24304a">${letter}</text>`;
+        return [
+          [
+            'over',
+            `<defs><clipPath id="~e1"><path d="M-160 0H23V128H-160Z"/></clipPath></defs><g clip-path="url(#~e1)">` +
+              prop(
+                'strip',
+                right,
+                y,
+                `<g class="same-way" style="transform-origin:${n2(mid)}px ${y}px">${letters.map((letter, i) => tile(letter, right - (letters.length - i - 0.5) * size)).join('')}</g>`
+              ) +
+              '</g>' +
+              prop(
+                'crumb',
+                20,
+                66,
+                [
+                  [16, 66],
+                  [22, 70],
+                  [11, 71],
+                  [18, 75],
+                ]
+                  .map(([cx, cy]) => dot(cx, cy, 1.9, '#fff6df', 'stroke="#24304a" stroke-width=".8"'))
+                  .join('')
+              ) +
+              prop(
+                'hic',
+                right,
+                y,
+                `<g class="same-way" style="transform-origin:${right}px ${y}px">${tile(letters[0] || '', right, 22)}</g>`
+              ),
+          ],
+        ];
+      },
+    },
+    {
+      // it's what mountain goats are for
+      name: 'summit',
+      ms: 8000,
+      /** The climb, from ledge to ledge, and all that goes with it. */
+      parts: (() => {
+        const SMALL = 0.42;
+        /** The goat with its feet at (x, y), that small; way: 1 facing left, -1 right. */
+        const on = ([x, y], way = 1, size = SMALL) =>
+          `translate(${n2(x - 64)}px,${n2(y - 123)}px) scale(${n2(way * size)},${n2(size)})`;
+        const [one, two, three, peak] = LEDGES;
+        /** A hop from one place to the next, from `a` to `b`. */
+        const hop = ([x1, y1], [x2, y2], a, b, way = 1, s1 = SMALL, s2 = SMALL) =>
+          along(
+            (u) =>
+              on([x1 + (x2 - x1) * u, y1 + (y2 - y1) * u - 4 * 20 * u * (1 - u)], way, s1 + (s2 - s1) * u),
+            a,
+            b,
+            7
+          );
+        const down = 132; // how far the mountain goes into the ground
+        return {
+          rock: [
+            [0, `translateY(${down}px)`],
+            [0.02, `translateY(${down}px)`],
+            [0.13, 'translateY(-4px)'],
+            [0.15, 'none'],
+            [0.82, 'none'],
+            [0.92, `translateY(${down}px)`],
+            [1, `translateY(${down}px)`],
+          ],
+          all: [
+            [0, 'none'],
+            [0.03, 'scale(1.06,.9)'],
+            ...hop([64, 123], one, 0.06, 0.17, 1, 1, SMALL),
+            [0.21, on(one)],
+            ...hop(one, two, 0.22, 0.31),
+            [0.345, on(two)],
+            [0.35, on(two, -1)],
+            ...hop(two, three, 0.36, 0.44, -1),
+            [0.475, on(three, -1)],
+            [0.48, on(three)],
+            ...hop(three, peak, 0.49, 0.58),
+            [0.6, on(peak, 1, SMALL * 0.94)],
+            [0.62, on(peak)],
+            [0.82, on(peak)],
+            // (down again with the mountain, and the last bit by itself)
+            [0.905, on([peak[0], 112])],
+            [0.93, 'translateY(-26px) scale(.72)'],
+            [0.965, 'scale(1.08,.88)'],
+            [1, 'none'],
+          ],
+          flag: [
+            [0, 'scale(.1)', 0],
+            [0.6, 'translateY(-14px) scale(.6)', 0],
+            [0.625, 'translateY(2px)', 1],
+            [0.64, 'none', 1],
+            [0.82, 'none', 1],
+            [0.86, 'translateY(40px)', 0],
+            [1, 'scale(.1)', 0],
+          ],
+          banner: rock(6, 9, 0.62, 0.84, (v) => `skewY(${v}deg)`),
+          sun: [
+            [0, 'translateY(40px) scale(.6)', 0],
+            [0.56, 'translateY(40px) scale(.6)', 0],
+            [0.66, 'none', 1],
+            [0.8, 'rotate(24deg)', 1],
+            [0.86, 'translateY(40px) scale(.6)', 0],
+            [1, 'translateY(40px) scale(.6)', 0],
+          ],
+          mistA: shown([
+            [0.16, 'translateX(-24px)', 0],
+            [0.24, 'translateX(-14px)', 0.95],
+            [0.76, 'translateX(14px)', 0.95],
+            [0.84, 'translateX(24px)', 0],
+          ]),
+          mistB: shown([
+            [0.2, 'translateX(24px)', 0],
+            [0.28, 'translateX(12px)', 0.95],
+            [0.74, 'translateX(-14px)', 0.95],
+            [0.82, 'translateX(-24px)', 0],
+          ]),
+          baa: [
+            [0, 'scale(.4)', 0],
+            [0.66, 'scale(.4)', 0],
+            [0.69, 'scale(.8)', 1],
+            [0.78, 'scale(1.3)', 1],
+            [0.8, 'scale(1.4)', 0],
+            [1, 'scale(.4)', 0],
+          ],
+          head: hold('rotate(14deg)', 0.64, 0.82, 0.03),
+          eyes: shut(0.67, 0.8),
+          beard: rock(6, 9, 0.66, 0.8),
+          tail: rock(8, 11, 0.1, 0.9),
+        };
+      })(),
+      /** The sun, the mountain, a flag for its top, and two banks of mist. */
+      props: () => {
+        const [, , , [px, py]] = LEDGES;
+        return [
+          [
+            'under',
+            prop('sun', px, 4, rays(px, 4, 44, 14, '#ffd34d', 0.68) + dot(px, 4, 25, '#ffe27a')) +
+              // (it comes up out of the ground: nothing of it shows below that)
+              `<defs><clipPath id="~e1"><path d="M-160-200H290V123H-160Z"/></clipPath></defs><g clip-path="url(#~e1)">` +
+              part(
+                'rock',
+                64,
+                124,
+                shape(
+                  'M-26 126L-10 100 4 96 14 70 24 65H48L54 34 60 11 68 7 78 11 86 32 92 49H112L118 66 124 84 144 91 158 126Z',
+                  '#8f98ad'
+                ) +
+                  shape(
+                    'M68 7L78 11 86 32 92 49H112L118 66 124 84 144 91 158 126H96L104 100 88 84 92 62 76 46Z',
+                    '#727c94'
+                  ) +
+                  shape('M54 34L60 11 68 7 78 11 86 32 79 27 72 36 65 28 58 38Z', '#ffffff') +
+                  shape('M68 7L78 11 86 32 79 27 74.5 32.8Z', '#dbe4f2') +
+                  LEDGES.slice(0, 3)
+                    // (grass on each ledge)
+                    .map(([x, y]) =>
+                      shape(
+                        `M${x - 17} ${y - 0.5}Q${x} ${y - 4} ${x + 17} ${y - 0.5}L${x + 13} ${y + 5}Q${x} ${y + 2} ${x - 13} ${y + 5}Z`,
+                        '#6fae5a'
+                      )
+                    )
+                    .join('')
+              ) +
+              '</g>' +
+              prop(
+                'flag',
+                px + 17,
+                py + 2,
+                line(`M${px + 17} ${py + 2}V${py - 34}`, '#6a4a30', 2.6) +
+                  part(
+                    'banner',
+                    px + 17,
+                    py - 28,
+                    shape(`M${px + 18} ${py - 35}L${px + 42} ${py - 28}L${px + 18} ${py - 20}Z`, '#e4483f') +
+                      shape(starPath(px + 25, py - 27.5, 4, 0.48), '#ffffff')
+                  )
+              ),
+          ],
+          ['over', prop('mistA', 18, 48, cloud(14, 50, 17)) + prop('mistB', 112, 26, cloud(118, 30, 15))],
         ];
       },
     },

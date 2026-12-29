@@ -83,12 +83,16 @@
 }
 /* (High contrast, Monochrome, Color-safe, Night Red and Newspaper have a few
    colours of their own, and their pets are drawn in them: js/pet-colours.js) */
-/* High contrast: a white line round the pet, like the one round the squares, so
-   its black parts show on the black page. The soft light isn't needed then. */
-:root[data-theme='contrast'] .pet-svg {
+/* High contrast and Night Red: a line round the pet, so its black parts show on
+   the black page (a top hat, a moustache). High contrast's is white, like the one
+   round the squares, and the soft light isn't needed then; Night Red's is dim. */
+:root:is([data-theme='contrast'], [data-theme='night-red']) .pet-svg {
   --line: #fff;
   filter: drop-shadow(1px 0 0 var(--line)) drop-shadow(-1px 0 0 var(--line)) drop-shadow(0 1px 0 var(--line))
     drop-shadow(0 -1px 0 var(--line));
+}
+:root[data-theme='night-red'] .pet-svg {
+  --line: #6b1a13;
 }
 :root[data-theme='contrast'] .pet-turn::before {
   display: none;
@@ -409,11 +413,21 @@
   box-shadow: inset 0 0 0 2.5px var(--accent);
   color: var(--text);
 }
+/* (four in a row, or eight on a wide card: the empty square and the 15 pets' things
+   fill the rows, with none left over) */
+.pet-closet {
+  container-type: inline-size;
+}
 .pet-things {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(58px, 22%), 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   width: 100%;
+}
+@container (min-width: 420px) {
+  .pet-things {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
 }
 .pet-thing {
   aspect-ratio: 1;

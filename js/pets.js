@@ -48,10 +48,9 @@
 // meanwhile would have given it anyway. (The other debug mode, for tokens, is in
 // js/unlocks.js. Neither knows about the other.)
 //
-// Adding a pet: a line in PETS (with its home's themes), its drawing and moves
-// (js/pet-art.js, js/pet-moves.js), its hat, glasses, scarf, ride and three
-// tricks, how the others' fit it (js/pet-wear.js, js/pet-rides.js), and its words
-// in js/i18n/ (pet.<id>...). A new theme goes in the list of the home it suits.
+// Adding a pet: "Adding a pet" in TOOLS.md lists all that it needs, step by step,
+// and tools/check-pets.mjs says what's missing. A new theme goes in the list of the
+// home it suits.
 
 import { CONFIG } from './config.js';
 import { Store } from './storage.js';
@@ -67,24 +66,13 @@ const DEBUG_ON = 'petDebug'; // is pet debug mode on? (true, or not there)
 /** Each pet and the themes that are its home, in the order the Pets page shows them. */
 export const PETS = {
   // the sea
-  octopus: ['coral', 'seaside', 'deep-sea', 'reef', 'lighthouse'],
+  octopus: ['coral', 'deep-sea', 'reef'],
   // ice and snow
   penguin: ['glacier', 'aurora', 'winter-lights'],
   // the woods
-  hedgehog: ['sage', 'forest', 'autumn', 'campfire', 'burrow'],
-  // gardens and fields
-  rabbit: [
-    'daylight',
-    'mint',
-    'blossom',
-    'sunflower',
-    'meadow',
-    'lavender',
-    'lilac',
-    'greenhouse',
-    'picnic',
-    'citrus',
-  ],
+  hedgehog: ['sage', 'forest', 'autumn', 'burrow'],
+  // gardens
+  rabbit: ['daylight', 'mint', 'greenhouse'],
   // ponds
   turtle: ['lagoon', 'swamp', 'prehistoric'],
   // rainy days (and Airmail: snail mail)
@@ -130,6 +118,12 @@ export const PETS = {
     'lava-lamp',
     'mardi-gras',
   ],
+  // the water's edge: a river, a beach, a harbor and a lake
+  otter: ['blossom', 'seaside', 'lighthouse', 'campfire'],
+  // sweet smells, for once
+  skunk: ['lilac', 'lavender', 'citrus'],
+  // the farm (and somebody's picnic)
+  goat: ['sunflower', 'meadow', 'picnic'],
 };
 // The themes in no list (High contrast, Monochrome, Color-safe, Night Red, and
 // any new one not given a home yet) are home to all of them: a player who needs
