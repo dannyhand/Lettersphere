@@ -619,38 +619,48 @@ export function bottle(size, which = 'heart') {
   );
 }
 
-/** Crooked shelves of potions across a box of `w` x `h` px. Another `seed` puts others on them. */
-export function potionShelves(w, h, seed = 1) {
-  const r = seeded(seed);
-  const m = Math.min(w, h);
-  const n = Math.max(1, Math.round(h / (m * (h > w ? 0.42 : 0.5))));
-  const step = h / n;
-  const k = (step * 0.8) / 66;
-  const queue = [...POTIONS];
-  for (let i = queue.length - 1; i > 0; i--) {
+/**
+ * Crooked shelves of potions across a box of `w` x `h` px. The shop has too many potions for one
+ * set of shelves, so there are three (`set`: 1, 2 or 3), and every potion is on one of them.
+ */
+export function potionShelves(w, h, set = 1) {
+  const r = seeded(1);
+  const all = [...POTIONS];
+  for (let i = all.length - 1; i > 0; i--) {
     const j = Math.floor(r() * (i + 1));
-    [queue[i], queue[j]] = [queue[j], queue[i]];
+    [all[i], all[j]] = [all[j], all[i]];
   }
-  const curios = Object.keys(CURIOS);
+  const [from, more] = SETS[set - 1];
+  const potions = all.slice(from, SETS[set]?.[0]);
+  const others = [...more];
+  // how much wall is left free above and below them: none in a tile, and in a big place, enough for the
+  // Gallery's buttons (at the top and the bottom, or on a phone on its side, all at the top)
+  const [top, foot] = h < 300 ? [0, 0] : [60, h <= 480 && w >= 640 ? 8 : 80];
+  const high = h - top - foot;
+  // on as many shelves as let the potions be as big as they can
+  let [k, rows] = [0, []];
+  for (let n = 1; n <= potions.length; n++) {
+    const dealt = dealOut(potions, n);
+    const fits = Math.min(((high / n) * 0.8) / 66, (w * 0.96) / Math.max(...dealt.map(lengthOf)));
+    if (fits > k) [k, rows] = [fits, dealt];
+  }
+  const step = high / rows.length;
   let [wood, glass] = ['', ''];
-  for (let i = 0; i < n; i++) {
-    /**
-     * What goes on this shelf next, as number `at` and no wider than `room`: a potion, or now and
-     * then something else.
-     */
-    const next = (at, room) => {
-      const odd = curios[(i * 3 + seed) % curios.length];
-      if (at === (i % 2 ? 1 : 3) && CURIOS[odd][1] <= room) return odd;
-      const it = queue.find((q) => breadth(q) <= room);
-      if (!it) return null;
-      queue.splice(queue.indexOf(it), 1);
-      queue.push(it);
-      return it;
-    };
-    const shelf = brewShelf(w * 0.02, (i + 0.88) * step, w * 0.96, k, between(r, -0.8, 0.8), next);
+  rows.forEach((row, i) => {
+    // (something else among them, where there's room)
+    if (others.length && lengthOf([...row, others[0]]) * k <= w * 0.96)
+      row.splice(i % 2 ? 1 : 3, 0, others.shift());
+    const shelf = brewShelf(
+      w * 0.02,
+      top + (i + 0.88) * step,
+      w * 0.96,
+      k,
+      between(r, -0.8, 0.8),
+      (at) => row[at]
+    );
     wood += shelf.wood;
     glass += shelf.glass;
-  }
+  });
   return painted(w, h, screen(wood + glass), 'potion-shop-cut potion-shop-wall');
 }
 
@@ -2501,6 +2511,27 @@ function go(x, y, a, d) {
 
 /** A box with the colors that shade the drawings in it. */
 const painted = (w, h, inside, cls) => box(w, h, defs(PAINT + POTION_PAINT) + inside, cls);
+// The shop's three sets of shelves (potionShelves): where the potions of each begin, in the order
+// they're put up in, and what else can stand among them (from CURIOS).
+const SETS = [
+  [0, ['hourglass', 'crystals']],
+  [13, ['books', 'mushrooms']],
+  [31, ['bell', 'inkpot', 'mortar']],
+];
+/** How long a row of things on a shelf is, in their units, with a little air beside each. */
+const lengthOf = (row) => row.reduce((sum, it) => sum + breadth(it) + 5, 0);
+/** Things dealt out in order onto `n` shelves at most, so that the longest row is as short as it can be. */
+function dealOut(things, n) {
+  for (let longest = lengthOf(things) / n; ; longest++) {
+    const rows = [[]];
+    for (const it of things) {
+      const row = rows[rows.length - 1];
+      if (lengthOf([...row, it]) <= longest) row.push(it);
+      else rows.push([it]);
+    }
+    if (rows.length <= n) return rows;
+  }
+}
 
 /** The box one thing comes in. */
 const box = (w, h, inside, cls = '') =>
@@ -2525,6 +2556,13 @@ export const items = [
   },
   { id: 'raven', name: { en: 'Raven', es: 'Cuervo' }, draw: (s) => raven(s) },
   { id: 'ball', name: { en: 'Crystal ball', es: 'Bola de cristal' }, draw: (s) => crystalBall(s) },
+  {
+    id: 'more-potions',
+    name: { en: 'More potions', es: 'Más pociones' },
+    fills: true,
+    wide: true,
+    draw: (w, h) => potionShelves(w, h, 2),
+  },
   { id: 'skull', name: { en: 'Skull potion', es: 'Poción de calavera' }, draw: (s) => bottle(s, 'skull') },
   { id: 'window', name: { en: 'Round window', es: 'Ventana redonda' }, draw: (s) => roundWindow(s) },
   {
@@ -2536,6 +2574,13 @@ export const items = [
   },
   { id: 'eyes', name: { en: 'Jar of eyes', es: 'Frasco de ojos' }, draw: (s) => bottle(s, 'eyes') },
   { id: 'still', name: { en: 'Still', es: 'Alambique' }, draw: (s) => alembic(s) },
+  {
+    id: 'even-more-potions',
+    name: { en: 'Even more potions', es: 'Aún más pociones' },
+    fills: true,
+    wide: true,
+    draw: (w, h) => potionShelves(w, h, 3),
+  },
   { id: 'moon', name: { en: 'Moon potion', es: 'Poción de luna' }, draw: (s) => bottle(s, 'moon') },
   {
     id: 'toadstools',

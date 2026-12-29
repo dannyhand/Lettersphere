@@ -22,8 +22,8 @@
 // (Open the page from a web server: browsers don't load modules from a file.)
 //
 // What's in it: background, win, sleepingCat, hearth, foamingMug, cheers,
-// snowyWindow, chandelier, lute, barrels, shipInABottle, candleInABottle, dice,
-// breadAndCheese, larder, innShelves, stoneWall.
+// snowyWindow, chandelier, lute, barrels, shipInABottle, mountedFish,
+// candleInABottle, dice, breadAndCheese, larder, innShelves, stoneWall.
 
 // ---------------- the whole background ----------------
 
@@ -436,6 +436,22 @@ export const shipInABottle = (size) =>
     size,
     `<svg class="tavern-whole" viewBox="-32 -46 72 72">${oval(0, 0.4, 28, '#1a0c05', 2, 0.45)}${SHIP}</svg>`
   );
+
+/** The landlord's big fish on its board, hung on a wall of old stones, filling a box of `w` x `h` px. */
+export function mountedFish(w, h) {
+  const k = Math.min((w * 0.84) / 128, (h * 0.68) / 56);
+  const [x, y] = [w / 2 - 64 * k, h / 2 - 28 * k];
+  return painted(
+    w,
+    h,
+    screen(
+      masonry(seeded(12), [-6, -4, w + 12, h + 8], Math.min(w, h) * 0.2, HEARTH_STONES, '#2c231c') +
+        block(x - 1.5 * k, y + 3 * k, 128 * k, 57 * k, '#140904', 14 * k, 0.5) +
+        put(FISH, x, y, k)
+    ),
+    'tavern-cut'
+  );
+}
 
 /** A candle burning in an old bottle, `size` px tall. */
 export function candleInABottle(size) {
@@ -2194,6 +2210,13 @@ export const items = [
   },
   { id: 'barrels', name: { en: 'Barrels', es: 'Barriles' }, draw: (s) => barrels(s) },
   { id: 'ship', name: { en: 'Ship in a bottle', es: 'Barco en una botella' }, draw: (s) => shipInABottle(s) },
+  {
+    id: 'fish',
+    name: { en: 'Mounted fish', es: 'Pez disecado' },
+    fills: true,
+    wide: true,
+    draw: (w, h) => mountedFish(w, h),
+  },
   { id: 'candle', name: { en: 'Candle', es: 'Vela' }, draw: (s) => candleInABottle(s) },
   { id: 'bread', name: { en: 'Bread and cheese', es: 'Pan y queso' }, draw: (s) => breadAndCheese(s) },
   {

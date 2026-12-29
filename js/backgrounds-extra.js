@@ -1442,23 +1442,23 @@ const CAT_COATS = [
   { O: '#6b5140', B: '#e6d3b3', S: '#c9ae8a', L: '#fff6e4', W: '#9fe8ff' }, // cream
   { O: '#36465f', B: '#6c83a6', S: '#54698a', L: '#c9d7ea', W: '#ffd84a' }, // smoky blue
 ];
-// the win: a neon cat's head that flickers on, and paw prints
+// the win: a neon cat's head that flickers on (D: the dark board behind it), and paw prints
 const NEON_CAT = [
   '....X...............X....',
   '....XX.............XX....',
-  '....X.X...........X.X....',
-  '....X..X.........X..X....',
-  '....X...XXXXXXXXX...X....',
-  '...X.................X...',
-  '...X.................X...',
-  '..X....YY.......YY....X..',
-  '..X....YY.......YY....X..',
-  '..X...................X..',
-  'WWX.........P.........XWW',
-  '..X........P.P........X..',
-  'WWWX....P.......P....XWWW',
-  '....X....PPPPPPP....X....',
-  '.....XX...........XX.....',
+  '....XDX...........XDX....',
+  '....XDDX.........XDDX....',
+  '....XDDDXXXXXXXXXDDDX....',
+  '...XDDDDDDDDDDDDDDDDDX...',
+  '...XDDDDDDDDDDDDDDDDDX...',
+  '..XDDDDYYDDDDDDDYYDDDDX..',
+  '..XDDDDYYDDDDDDDYYDDDDX..',
+  '..XDDDDDDDDDDDDDDDDDDDX..',
+  'WWXDDDDDDDDDPDDDDDDDDDXWW',
+  '..XDDDDDDDDPDPDDDDDDDDX..',
+  'WWWXDDDDPDDDDDDDPDDDDXWWW',
+  '....XDDDDPPPPPPPDDDDX....',
+  '.....XXDDDDDDDDDDDXX.....',
   '.......XXXXXXXXXXX.......',
 ];
 const PAW = ['.X.X.', 'X...X', '.XXX.', 'XXXXX', '.XXX.'];
@@ -4613,11 +4613,7 @@ function alleycatWin(r, W, H) {
 
 /** The neon cat's head, 25 x 16 pixels of q px, on a dark board of its own shape. */
 const neonCat = (q) =>
-  pixelArt(
-    NEON_CAT.map((row) => row.replace(/X.*X/, (inside) => inside.replaceAll('.', 'D'))),
-    { X: '#ff4f9a', P: '#ff4f9a', Y: '#3fe0d0', W: '#ffd84a', D: '#0b0d15' },
-    q
-  );
+  pixelArt(NEON_CAT, { X: '#ff4f9a', P: '#ff4f9a', Y: '#3fe0d0', W: '#ffd84a', D: '#0b0d15' }, q);
 
 // ---------------- Circuit ----------------
 // The parts of a circuit board, each drawn about (0, 0) with 10 units to a step
