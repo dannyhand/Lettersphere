@@ -846,10 +846,10 @@
   background: radial-gradient(closest-side, var(--v), var(--v) 45%, transparent);
 }
 
-/* With Neon Everywhere (css/style.css) the names on Museum and Embroidery glow in
-   front of gold frames and flowers. So the glow gets some dark of its own to show
-   on, in the letters' shape and wider than it. */
-:root:is([data-theme='museum'], [data-theme='embroidery'])
+/* With Neon Everywhere (css/style.css) the names on Museum, Embroidery and Blanket
+   Fort glow in front of gold frames, flowers and a flashlight's beam. So the glow gets
+   some dark of its own to show on, in the letters' shape and wider than it. */
+:root:is([data-theme='museum'], [data-theme='embroidery'], [data-theme='blanket-fort'])
   body.bg-on.neon-everywhere
   :is(.logo h1, .play-topbar h2) {
   --dark: color-mix(in srgb, var(--bg) 80%, #000);
