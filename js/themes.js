@@ -1197,6 +1197,22 @@ export const THEMES = [
     wheelBg: '#1a2c4e',
     scheme: 'dark',
   }),
+  // A night parade in purple, green and gold: every word found takes one of the
+  // three, and the wheel has a string of beads round it.
+  theme('mardi-gras', 'Mardi Gras', 'special', {
+    premium: true,
+    bg: '#1c0c3a',
+    surface: '#30175f',
+    surface2: '#47267f',
+    text: '#fcf6ff',
+    muted: '#c6b0e8',
+    accent: '#2fce7b',
+    accentText: '#0a2417',
+    accent2: '#ffc531',
+    cellEmpty: '#43247f',
+    wheelBg: '#291257',
+    scheme: 'dark',
+  }),
 ];
 
 /**
@@ -1309,6 +1325,7 @@ const THEME_CODES = {
   'blanket-fort': '82',
   haunted: '83',
   'lava-lamp': '84',
+  'mardi-gras': '85',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {

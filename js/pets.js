@@ -128,6 +128,7 @@ export const PETS = {
     'shortwave',
     'embroidery',
     'lava-lamp',
+    'mardi-gras',
   ],
 };
 // The themes in no list (High contrast, Monochrome, Color-safe, Night Red, and

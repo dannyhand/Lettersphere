@@ -432,7 +432,7 @@ function change(code) {
     .replace(NAMES, rename)
     .replace(/(?<=[\d})])v(min|max|w|h)\b/g, 'cq$1')
     .replace(/(?<!function |\.|\w)(strip|band)\(/g, '$1(W, H, ')
-    .replace(/css\/backgrounds(-\w+)?\.css/g, `${id}.css`)
+    .replace(/css\/backgrounds(-\w+)*\.css/g, `${id}.css`)
     .replace(/js\/bg-kit\.js: (\w+)/g, `see ${id}.js: $1`)
     .replace(/js\/bg-kit\.js/g, `${id}.js`)
     .replace(/window\.innerWidth/g, 'W')
