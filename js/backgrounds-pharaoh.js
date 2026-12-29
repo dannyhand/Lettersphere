@@ -46,6 +46,7 @@ const INK = '#4a2413'; // the thin red-brown line round pale things
  * colour c, with thin lines on it in k. Birds and beasts look to the left.
  */
 const SIGNS = {
+  // a reed leaf
   reed: {
     w: 13,
     h: 40,
@@ -55,27 +56,34 @@ const SIGNS = {
       line('M6.5 32V39', c, 2.2) +
       line('M5.4 6C7 14 7 24 6.5 32', k, 0.9),
   },
+  // a loaf of bread
   loaf: { w: 18, h: 9, colour: OCHRE, draw: (c) => area('M0 9A9 8.6 0 0 1 18 9Z', c) },
+  // an open mouth
   mouth: {
     w: 32,
     h: 10,
     colour: RED,
     draw: (c, k) => area('M0 5Q16-6 32 5Q16 16 0 5Z', c) + line('M5 5H27', k, 1.3),
   },
+  // a folded cloth
   cloth: { w: 12, h: 36, colour: BLUE, draw: (c) => line('M3 34.5V6.2A3.5 3.5 0 0 1 10 6.2V18', c, 3.4) },
+  // a reed mat
   mat: {
     w: 16,
     h: 16,
     colour: GREEN,
     draw: (c, k) => box(0, 0, 16, 16, c, 1) + line('M3 5.4H13M3 10.6H13', k, 1.1),
   },
+  // a shelter of reeds, from above
   shelter: { w: 26, h: 18, colour: BLUE, draw: (c) => line('M1.7 16.4V1.7H24.3V16.3H9.5V8.7H17', c, 3.2) },
+  // ripples of water
   water: {
     w: 40,
     h: 8,
     colour: BLUE,
     draw: (c) => line('M1.5 6L5 2L8.5 6L12 2L15.5 6L19 2L22.5 6L26 2L29.5 6L33 2L36.5 6L38.5 3.7', c, 2.4),
   },
+  // a lion lying down
   lion: {
     w: 46,
     h: 25,
@@ -89,6 +97,7 @@ const SIGNS = {
       line('M13 3.2C17.4 8 17 15 12.6 19.4M28 21C28 16.4 32 13.6 36.4 15.4', k, 1.2) +
       oval(6.4, 6.8, 0.9, k),
   },
+  // an owl, which looks out at you
   owl: {
     w: 26,
     h: 38,
@@ -105,6 +114,7 @@ const SIGNS = {
       oval(13.2, 7.4, 1.1, c) +
       line('M9.8 9L9.8 12M16 15C16 22 18 28 22 34', k, 1.1),
   },
+  // a quail chick
   chick: {
     w: 25,
     h: 33,
@@ -118,6 +128,7 @@ const SIGNS = {
       oval(7, 5.6, 1, k) +
       line('M10 17.4C12 22 17 23.6 21.6 21.8', k, 1.1),
   },
+  // a falcon
   falcon: {
     w: 28,
     h: 38,
@@ -131,6 +142,7 @@ const SIGNS = {
       oval(7.6, 5.6, 1.1, k) +
       line('M7.4 8.4C6.8 10 7.4 11.4 9 12M11 15C10.4 22 13.6 28.6 20 31.4', k, 1.2),
   },
+  // the eye of Horus, which protects
   eye: {
     w: 40,
     h: 29,
@@ -142,6 +154,7 @@ const SIGNS = {
       line('M17 20V27.4', c, 2.8) +
       line('M24 19.4C26 25 31.6 28 35.4 25.4C37.6 23.4 36 20.4 33.6 22', c, 2.3),
   },
+  // the sign for life
   ankh: {
     w: 20,
     h: 37,
@@ -151,6 +164,7 @@ const SIGNS = {
       line('M2.2 19.8H17.8', c, 3.8) +
       line('M10 19V35', c, 3.8),
   },
+  // a pillar: the sign for lasting
   djed: {
     w: 18,
     h: 36,
@@ -160,6 +174,7 @@ const SIGNS = {
       [2, 6.2, 10.4, 14.6].map((y) => box(1.4, y, 15.2, 3, c, 1)).join('') +
       line('M4 34H14', k, 1),
   },
+  // a scepter with an animal's head
   scepter: {
     w: 16,
     h: 40,
@@ -168,6 +183,7 @@ const SIGNS = {
       line('M9.4 9V34.4M9.4 34.4L6.4 38.4M9.4 34.4L12.4 38.4', c, 2.4) +
       area('M10.8 9.6L14.8 4.6C12.6 1.4 8.4.2 5.2 2L1 8.2L5.6 7.4L8.4 9.8Z', c),
   },
+  // a scarab beetle
   beetle: {
     w: 24,
     h: 31,
@@ -178,7 +194,9 @@ const SIGNS = {
       oval(12, 8, 5.4, c, 4.2) +
       line('M12 12V28M5 13.4Q12 10.4 19 13.4', k, 1.1),
   },
+  // the sun
   sun: { w: 17, h: 17, colour: RED, draw: (c, k) => oval(8.5, 8.5, 8, c) + oval(8.5, 8.5, 2.4, k) },
+  // a horned viper
   viper: {
     w: 42,
     h: 15,
@@ -189,6 +207,7 @@ const SIGNS = {
       oval(6.4, 8, 4.4, c, 3) +
       oval(5, 7.4, 0.8, k),
   },
+  // a leg and its foot
   leg: {
     w: 17,
     h: 34,
@@ -199,6 +218,7 @@ const SIGNS = {
         c
       ),
   },
+  // a basket with a handle
   basket: {
     w: 34,
     h: 14,
@@ -208,7 +228,9 @@ const SIGNS = {
       area('M0 1.6H28C27 9.4 21 13.8 14 13.8C7 13.8 1 9.4 0 1.6Z', c) +
       line('M4 5H24M7.4 8.6H20.6', k, 0.9),
   },
+  // a house, from above
   house: { w: 28, h: 16, colour: BLUE, draw: (c) => line('M10 14.3H1.7V1.7H26.3V14.3H18', c, 3.2) },
+  // a tall vase
   vase: {
     w: 15,
     h: 37,
@@ -219,6 +241,7 @@ const SIGNS = {
         c
       ) + line('M3 14.4H12', k, 1),
   },
+  // a star
   star: {
     w: 21,
     h: 20,
@@ -226,6 +249,7 @@ const SIGNS = {
     draw: (c) =>
       line('M10.5 10.6V1.6M10.5 10.6L19.4 8M10.5 10.6L16 18.4M10.5 10.6L5 18.4M10.5 10.6L1.6 8', c, 3),
   },
+  // the feather of truth
   feather: {
     w: 13,
     h: 39,
@@ -234,6 +258,7 @@ const SIGNS = {
       area('M4 39V11C4 3.6 8.4-.6 12 2.4C13 5.4 10.4 7.4 9.4 9.6C10.2 19 9 30 6.4 38.6Z', c) +
       line('M6.6 36C6.6 26 6.6 18 6.4 10', k, 0.9),
   },
+  // a man sitting down
   man: {
     w: 22,
     h: 32,
