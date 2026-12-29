@@ -126,7 +126,10 @@
 
 /* pictures that are the inside of a piece that moves */
 .lilac-vsway > svg,
-.lilac-gust > svg {
+.lilac-gust > svg,
+.lilac-scent > svg,
+.lilac-ride > svg,
+.lilac-rush > svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -143,6 +146,108 @@
   }
   to {
     transform: rotate(var(--turn));
+  }
+}
+
+/* the lamp in the gazebo: its light, which breathes a little */
+.lilac-gazebo-light {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 220, 164, 0.5),
+    rgba(255, 203, 146, 0.2) 48%,
+    transparent
+  );
+  will-change: transform, opacity;
+  animation: lilac-gazebo-light 4.5s ease-in-out infinite alternate;
+}
+@keyframes lilac-gazebo-light {
+  from {
+    opacity: 0.6;
+  }
+}
+
+/* the breeze, wafting a little as a whole */
+.lilac-breeze {
+  inset: 0;
+  will-change: transform;
+  animation: lilac-waft 7s ease-in-out infinite alternate;
+}
+@keyframes lilac-waft {
+  from {
+    transform: translate(calc(var(--waft) * -1), var(--waft));
+  }
+  to {
+    transform: translate(var(--waft), calc(var(--waft) * -1));
+  }
+}
+
+/* its ribbon, drawn three times: each fades into the next */
+.lilac-scent {
+  position: absolute;
+  opacity: var(--rest);
+  will-change: opacity;
+  animation: lilac-scent 12s linear var(--delay) infinite;
+}
+@keyframes lilac-scent {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  33.33%,
+  66.67% {
+    opacity: 0;
+  }
+}
+
+/* the flowers and petals that ride on it: along its way at a steady pace, and from side to
+   side as it bends (the times and the easing are those of breezeWay) */
+.lilac-ride {
+  position: absolute;
+  will-change: transform;
+  animation:
+    lilac-along var(--d) linear var(--delay) infinite,
+    lilac-bends var(--d) cubic-bezier(0.37, 0, 0.63, 1) var(--delay) infinite;
+}
+@keyframes lilac-along {
+  to {
+    translate: var(--ax) var(--ay);
+  }
+}
+@keyframes lilac-bends {
+  0% {
+    opacity: 0;
+  }
+  5%,
+  96% {
+    opacity: 1;
+  }
+  36% {
+    transform: translate(var(--x1), var(--y1)) rotate(calc(var(--spin) * 0.36));
+  }
+  62% {
+    transform: translate(var(--x2), var(--y2)) rotate(calc(var(--spin) * 0.62));
+  }
+  100% {
+    transform: translate(var(--x3), var(--y3)) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+/* the win: the dusk brightens, the lamp lights up the hill, and ribbons and flowers stream
+   across on the wind */
+.lilac-gazebo-light:has(~ .lilac-win) {
+  animation: lilac-gazebo-light-up 4s ease-in-out both;
+}
+@keyframes lilac-gazebo-light-up {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+  25%,
+  70% {
+    transform: scale(3);
+    opacity: 1;
   }
 }
 
@@ -168,7 +273,22 @@
   position: absolute;
 }
 
-/* the win: the dusk brightens, and flowers stream across on the wind */
+.lilac-rush {
+  opacity: 0;
+  will-change: transform;
+  animation: lilac-rush var(--d) cubic-bezier(0.35, 0.3, 0.6, 0.8) var(--t) both;
+}
+@keyframes lilac-rush {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 1;
+  }
+}
+
 .lilac-dusk {
   inset: 0;
   background: radial-gradient(
@@ -306,10 +426,16 @@
   .lilac .lilac-fall {
     translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
   }
+  .lilac .lilac-ride {
+    transform: translate(var(--rx), var(--ry)) rotate(var(--spin));
+  }
 }
 .reduce-motion .lilac * {
   animation: none !important;
 }
 .reduce-motion .lilac .lilac-fall {
   translate: 0 calc(var(--y0) + (var(--y1) - var(--y0)) * var(--rs, 0.5));
+}
+.reduce-motion .lilac .lilac-ride {
+  transform: translate(var(--rx), var(--ry)) rotate(var(--spin));
 }

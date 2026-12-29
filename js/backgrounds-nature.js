@@ -7,7 +7,8 @@
 // The six are a player's first themes, so each is one simple scene in its
 // own colours, with only a few moving parts: calmer than the token themes.
 // The scenes keep to the edges and the bottom of the screen, where the
-// buttons, the crossword and the wheel leave room.
+// buttons, the crossword and the wheel leave room. (What goes behind the
+// crossword, as Lilac's breeze does, is faint.)
 // Styles: css/backgrounds-nature.css (classes start with bv-); drifting leaves
 // and petals use the shared drifter (js/backgrounds-extra.js).
 //
@@ -18,6 +19,7 @@
 // js/backgrounds.js.
 
 import {
+  seeded,
   fx,
   oval,
   el,
@@ -1360,12 +1362,12 @@ function lilacBush(r, { rx, ry, lean, heads, kinds, big, leaves, pieces, deep })
 }
 
 /**
- * The bushes far off, for <defs>, each drawn once and used many times (lilacHill):
- * three for the nearer hill (bv-near0 to 2), and two with less detail for the one
- * behind it (bv-far0 and 1).
+ * The bushes far off, for <defs>, each drawn once: three for the nearest hill (bv-near0 to
+ * 2), two with less detail for the one behind it (bv-far0 and 1), and two with less again
+ * for the ones behind that (bv-tiny0 and 1).
  */
 function lilacBushes(r) {
-  /** What the bushes of one hill share. rows: how many rows of florets a head has. */
+  /** What the bushes of one size share. rows: how many rows of florets a head has. */
   const detail = (heads, rows, leaves, deep) => ({
     heads,
     leaves,
@@ -1376,6 +1378,7 @@ function lilacBushes(r) {
   });
   const near = detail(17, 6, 0.9, 3);
   const far = detail(12, 5, 0.45, 2);
+  const tiny = detail(9, 4, 0.32, 2);
   const round = { rx: 55, ry: 40, lean: 0 };
   const tall = { rx: 47, ry: 48, lean: 0.05 };
   const wide = { rx: 62, ry: 35, lean: -0.05 };
@@ -1385,111 +1388,528 @@ function lilacBushes(r) {
     'bv-near2': { ...wide, ...near },
     'bv-far0': { ...round, ...far },
     'bv-far1': { ...tall, ...far },
+    'bv-tiny0': { ...round, ...tiny },
+    'bv-tiny1': { ...tall, ...tiny },
   })
     .map(([id, looks]) => `<g id="${id}">${lilacBush(r, looks)}</g>`)
     .join('');
 }
 
-// The bushes' colours on the nearer hill, and on the one behind it, paler in the
-// dusk: [the wood, the leaves, the flowers, those of a pinker kind of lilac], each from
-// the shade to the light.
-const NEAR_LILACS = [
-  '#2f2740',
-  ['#2b3448', '#354259', '#43556b', '#58707f'],
-  ['#4a3f78', '#584b8c', '#6a5ba2', '#7d6db8', '#9281ca', '#a998da', '#c3b3e6'],
-  ['#513b73', '#624886', '#77599c', '#8d6cb1', '#a281c3', '#b799d3', '#cdb5e0'],
+// The bushes' colours on the nearest hill, on the one behind it, and further off, paler in
+// the dusk each time: the wood, the leaves, the flowers, and those of a pinker kind of
+// lilac, each from the shade to the light.
+const NEAR_LILACS = {
+  wood: '#2f2740',
+  leaves: ['#2b3448', '#354259', '#43556b', '#58707f'],
+  violet: ['#4a3f78', '#584b8c', '#6a5ba2', '#7d6db8', '#9281ca', '#a998da', '#c3b3e6'],
+  pink: ['#513b73', '#624886', '#77599c', '#8d6cb1', '#a281c3', '#b799d3', '#cdb5e0'],
+};
+const FAR_LILACS = {
+  wood: '#453b5e',
+  leaves: ['#424a68', '#4a5472', '#56627e', '#66738c'],
+  violet: ['#5d528a', '#675b95', '#7366a2', '#8174b0', '#9084bc', '#a295c8', '#b8a8d2'],
+  pink: ['#634f87', '#705a92', '#7f67a0', '#8f76ad', '#9f87b9', '#af9ac5', '#c2aed0'],
+};
+const TINY_LILACS = {
+  wood: '#564a6e',
+  leaves: ['#535675', '#595d7d', '#626886', '#6f7591'],
+  violet: ['#685c8f', '#6f6297', '#796ba1', '#8375ac', '#8f82b5', '#9c8fbe', '#ad9dc6'],
+  pink: ['#6c598d', '#766295', '#826ca0', '#8e77aa', '#9a84b3', '#a692bc', '#b5a2c4'],
+};
+// What the bushes on a hill can look like: [the bush (lilacBushes), its colours, the kind
+// of flowers, and the ids of its markers (lilacsOn), lit from the left and from the right].
+const NEAR_LOOKS = [
+  ['bv-near0', NEAR_LILACS, 'violet', ['bv-nearlit0', 'bv-nearlit1']],
+  ['bv-near2', NEAR_LILACS, 'pink', ['bv-nearlit2', 'bv-nearlit3']],
+  ['bv-near1', NEAR_LILACS, 'violet', ['bv-nearlit4', 'bv-nearlit5']],
+  ['bv-near2', NEAR_LILACS, 'violet', ['bv-nearlit6', 'bv-nearlit7']],
+  ['bv-near0', NEAR_LILACS, 'violet', ['bv-nearlit0', 'bv-nearlit1']],
 ];
-const FAR_LILACS = [
-  '#453b5e',
-  ['#424a68', '#4a5472', '#56627e', '#66738c'],
-  ['#5d528a', '#675b95', '#7366a2', '#8174b0', '#9084bc', '#a295c8', '#b8a8d2'],
-  ['#634f87', '#705a92', '#7f67a0', '#8f76ad', '#9f87b9', '#af9ac5', '#c2aed0'],
+const FAR_LOOKS = [
+  ['bv-far0', FAR_LILACS, 'violet', ['bv-farlit0', 'bv-farlit1']],
+  ['bv-far1', FAR_LILACS, 'violet', ['bv-farlit2', 'bv-farlit3']],
+  ['bv-far0', FAR_LILACS, 'pink', ['bv-farlit4', 'bv-farlit5']],
+];
+const TINY_LOOKS = [
+  ['bv-tiny0', TINY_LILACS, 'violet', ['bv-tinylit0', 'bv-tinylit1']],
+  ['bv-tiny1', TINY_LILACS, 'violet', ['bv-tinylit2', 'bv-tinylit3']],
+  ['bv-tiny0', TINY_LILACS, 'pink', ['bv-tinylit4', 'bv-tinylit5']],
 ];
 
 /**
- * The bushes on a hill, with their shadows on the ground. spots: for each, from the
- * furthest to the nearest, [x, y, how tall, its number along the hill]; then their
- * colours, as above (every fourth is a pinker one); kinds: the ids of the bushes
- * (lilacBushes) for this hill, which take turns, so that no two of a kind stand side by
- * side. The moon, at mx, lights them from its side, and warms the ones within `glow` px.
+ * The bushes on a hill, with their shadows on the ground. spots: [x, y, how tall] each,
+ * from the furthest to the nearest; looks: what they can look like (above), which they take
+ * in turns, so that no two of a kind stand side by side. The moon, at mx, lights them from
+ * its side. The ids of the markers they need are added to `used`, for lilacMarkers.
+ *
+ * Each is a line that goes nowhere, with the bush as the marker at its start. With a copy
+ * (<use>) for every bush, the browser works out the look of every shape in every copy, which
+ * is a lot for a whole valley of them; with markers it does that once for each look.
  */
-function lilacHill(spots, [wood, leaves, violet, pink], kinds, mx, glow) {
+function lilacsOn(spots, looks, mx, used) {
   let shadows = '';
   let bushes = '';
-  for (const [x, y, s, n] of spots) {
-    const side = x < mx ? -1 : 1;
-    const warm = Math.max(0, 1 - Math.abs(x - mx) / glow) * 0.3;
-    /** A list of colours as variables (--g0, --g1...), the light ones warmed by the moon: `much` of it. */
-    const vars = (name, list, much) =>
-      list
-        .map((c, i) => `;--${name}${i}:${mix(c, '#ffd3c6', (much * warm * i) / (list.length - 1))}`)
-        .join('');
-    const k = s / 100;
-    shadows += oval(x + side * s * 0.12, y + s * 0.01, s * 0.52, s * 0.06);
-    bushes += `<use href="#${kinds[n % kinds.length]}" transform="translate(${fx(x)} ${fx(y)}) scale(${(side * k).toFixed(3)} ${k.toFixed(3)})" style="--wood:${wood}${vars('g', leaves, 0.4)}${vars('f', n % 4 === 1 ? pink : violet, 1)}"/>`;
-  }
+  // each bush: its shadow, and the line that shows it
+  spots.forEach(([x, y, s], n) => {
+    const left = x < mx; // (of the moon: so its light comes from the right)
+    const id = looks[n % looks.length][3][left ? 1 : 0];
+    used.add(id);
+    shadows += oval(x + (left ? -0.12 : 0.12) * s, y + s * 0.01, s * 0.52, s * 0.06);
+    // (a marker's size goes by its line's width)
+    bushes += `<path d="M${fx(x)} ${fx(y)}h0" style="stroke-width:${(s / 100).toFixed(3)};marker-start:url(#${id})"/>`;
+  });
   return `<path d="${shadows}" style="fill:#2a2540;fill-opacity:.42"/>${bushes}`;
 }
 
+/** The bushes as markers, for <defs>: the ones whose ids are in `used` (lilacsOn), in their colours. */
+function lilacMarkers(used) {
+  /** A list of colours as variables: --g0, --g1 and so on. */
+  const vars = (name, list) => list.map((c, i) => `;--${name}${i}:${c}`).join('');
+  const made = new Map(); // (id -> marker: a look can be in a list more than once)
+  for (const [bush, colours, flowers, ids] of [...NEAR_LOOKS, ...FAR_LOOKS, ...TINY_LOOKS])
+    // each look twice: lit from the left, and from the right (the same bush, the other way round)
+    ids.forEach((id, side) => {
+      if (used.has(id))
+        made.set(
+          id,
+          `<marker id="${id}" markerWidth="1" markerHeight="1" style="overflow:visible;--wood:${colours.wood}${vars('g', colours.leaves)}${vars('f', colours[flowers])}"><use href="#${bush}"${side ? ' transform="scale(-1 1)"' : ''}/></marker>`
+        );
+    });
+  return [...made.values()].join('');
+}
+
 /**
- * Lilac: branches of lilac in flower hanging into the top of a dusky sky and
- * standing at the bottom, the moon coming up between far-off hills, and petals
- * drifting down.
+ * Where the bushes on a hill stand, for lilacsOn: in groups, with open grass between them.
+ * top(x): how high the hill is there; s: how tall a bush is; rows: how far down the hill
+ * the rows of groups are; most: how many there may be in a group; apart: how far it is to
+ * the next group (in parts of s: at least, and at most); free(x, y, s): whether there's room
+ * there for one that tall.
+ */
+function lilacGroups(r, W, { top, s, rows, most, apart }, free) {
+  const spots = [];
+  for (const down of rows) {
+    let x = s * between(r, -1.5, 0.5);
+    while (x < W + s * 0.6) {
+      // (those in a group are close enough to touch)
+      for (let n = 1 + Math.floor(r() * most); n > 0; n--) {
+        const tall = s * between(r, 0.76, 1.2);
+        const y = top(x) + down * between(r, 0.8, 1.2) + tall * 0.28;
+        if (free(x, y, tall)) spots.push([x, y, tall]);
+        x += s * between(r, 0.72, 1.15);
+      }
+      x += s * between(r, ...apart);
+    }
+  }
+  return spots.sort((p, q) => p[1] - q[1]);
+}
+
+/**
+ * The line along the top of a hill right across the screen: { pts, for `land`: points about
+ * `apart` px apart, up to `rough` px above or below y; top(x): how high the hill is there,
+ * on the same curve through the points as `lumps` draws; high, low: the highest of them, and
+ * the lowest }.
+ */
+function hillLine(r, W, y, apart, rough) {
+  const n = Math.round(W / apart) + 2;
+  const pts = Array.from({ length: n + 1 }, (_, i) => [(W * i) / n, y + between(r, -rough, rough)]);
+  /** The height of point `i` (past either end: of the last one there). */
+  const point = (i) => pts[Math.min(n, Math.max(0, i))][1];
+  /** How high the hill is at x. */
+  const top = (x) => {
+    const i = Math.floor((x / W) * n + 0.5);
+    const t = (x / W) * n + 0.5 - i;
+    return (point(i - 1) * (1 - t) ** 2 + point(i) * (1 + 2 * t - 2 * t * t) + point(i + 1) * t * t) / 2;
+  };
+  const heights = pts.map((p) => p[1]);
+  return { pts, top, high: Math.min(...heights), low: Math.max(...heights) };
+}
+
+/**
+ * The part of a path that goes up over one hill: from (x0, y0), w0 wide, to where it goes
+ * over the top (as hillLine's) at x1, w1 wide, swinging `aside` px on the way. Returns
+ * { art: its shape, as a path's d; under(x, y, s): whether a bush at (x, y), s tall, would
+ * stand on it }.
+ */
+function pathOver([x0, y0, w0], [x1, w1], top, aside) {
+  const y1 = top(x1);
+  /** Its middle and how wide it is, `t` of the way up (more of the way when it's further off). */
+  const at = (t) => {
+    const up = t ** 0.8;
+    return [
+      x0 + (x1 - x0) * t + Math.sin(t * Math.PI * 1.7) * aside * (1 - t / 2),
+      y0 + (y1 - y0) * up,
+      w0 + (w1 - w0) * up ** 0.8,
+    ];
+  };
+  // its two sides, and across the top along the hill's edge (which no part of it goes over)
+  const left = [];
+  const right = [];
+  for (let i = 0; i <= 20; i++) {
+    const [x, y, w] = at(i / 20);
+    left.push([x - w / 2, Math.max(y, top(x - w / 2))]);
+    right.unshift([x + w / 2, Math.max(y, top(x + w / 2))]);
+  }
+  const over = [0, 1, 2, 3, 4].map((i) => x1 + w1 * (i / 4 - 0.5));
+  /** A line through `pts`, going on from where the outline has got to. */
+  const goOn = (pts) => lumps(pts).replace('M', 'L');
+  return {
+    art: `${lumps(left)}${goOn(over.map((x) => [x, top(x)]))}${goOn(right)}Z`,
+    /** Whether a bush at (x, y), `s` tall, would stand on it. */
+    under(x, y, s) {
+      const t = Math.max(0, (y0 - y) / (y0 - y1)) ** 1.25;
+      if (t > 1.1) return false;
+      const [px, , w] = at(Math.min(1, t));
+      return Math.abs(px - x) < w * 0.6 + s * 0.45;
+    },
+  };
+}
+
+/**
+ * The gazebo in the valley, on (0, 0), 106 tall to the tip of its roof and 82 wide: lit by the
+ * moon from the left, and by a lamp inside.
+ */
+const GAZEBO_SIZE = 0.2; // (the size of 100 of those, in parts of M)
+const GAZEBO = (() => {
+  /** Its posts at each x, `w` wide. */
+  const posts = (list, w) => list.map((x) => `M${x - w / 2} -9V-58h${w}V-9Z`).join('');
+  /** The crossed bars under a rail, from x = a to b. */
+  const bars = (a, b) => {
+    let d = `M${a} -25H${b}M${a} -13.5H${b}`;
+    for (let i = 0; i < 4; i++) {
+      const x = a + (i * (b - a)) / 4;
+      d += `M${x} -25l${(b - a) / 4} 11.5M${x} -13.5l${(b - a) / 4} -11.5`;
+    }
+    return d;
+  };
+  /** The curved piece between a post, at x, and the roof. w: how far it reaches (less than 0: to the left). */
+  const brace = (x, w) => `M${x} -46Q${x + w * 0.12} -55 ${x + w} -57H${x}Z`;
+  return (
+    // the lamp's light round it
+    '<circle cy="-40" r="62" style="fill:url(#bv-lamplight)"/>' +
+    // the steps
+    '<path d="M-37 0L-35-4.5H35L37 0Z" style="fill:#8b7ca6"/><path d="M-34-4.5L-32.5-9H32.5L34-4.5Z" style="fill:#a797c0"/>' +
+    '<path d="M-13 0V-9H13V0Z" style="fill:#b9a9cf"/><path d="M-13-4.5H13" style="stroke:#8b7ca6"/>' +
+    // the far side of it, in the lamp's light
+    '<path d="M-31-9V-58H31V-9Z" style="fill:#ffcf96;fill-opacity:.26"/>' +
+    `<path d="${posts([-17, 0, 17], 2)}M-31-24.6H31V-23.4H-31ZM-31-14.6H31V-13.4H-31Z" style="fill:#8a7a9c"/>` +
+    // the lamp
+    '<path d="M0-58V-51" style="stroke:#5a4c74"/><circle cy="-46" r="17" style="fill:url(#bv-lamplight)"/><path d="M-3-51H3L4-43Q0-40-4-43Z" style="fill:#fff0cc"/>' +
+    // the near side
+    `<path d="${bars(-31, -12)}${bars(12, 31)}" style="stroke:#d9cce6;stroke-width:1.1"/>` +
+    `<path d="${posts([-31, -12, 12, 31], 3)}${brace(-29.5, 7)}${brace(-13.5, -7)}${brace(-10.5, 9)}${brace(10.5, -9)}${brace(13.5, 7)}${brace(29.5, -7)}" style="fill:#e4d8ee"/>` +
+    // the roof, in three sides, and the ball on top
+    '<path d="M-40-57Q-22-64-11-80Q-5.5-88 0-95Q5.5-88 11-80Q22-64 40-57Z" style="fill:#7a6b99"/>' +
+    '<path d="M-40-57Q-22-64-11-80Q-5.5-88 0-95Q-4-84-8-74Q-11-65-14-57Z" style="fill:#b3a2cf"/>' +
+    '<path d="M0-95Q-4-84-8-74Q-11-65-14-57H14Q11-65 8-74Q4-84 0-95Z" style="fill:#9686b5"/>' +
+    '<path d="M-41-58.5H41V-55.5H-41Z" style="fill:#cbbddc"/>' +
+    '<path d="M0-106V-97" style="stroke:#e4d8ee;stroke-width:1.2;stroke-linecap:round"/><circle cy="-97" r="2.4" style="fill:#e4d8ee"/>'
+  );
+})();
+
+// The light round the gazebo.
+const LAMPLIGHT = rad('bv-lamplight', [
+  [0, '#ffd59a', 0.5],
+  [0.45, '#ffc58e', 0.2],
+  [1, '#ffc58e', 0],
+]);
+// The evening's haze over the hills further off: more of it lower down.
+const HAZE = lin('bv-haze', [
+  [0, '#8f7c9f', 0],
+  [0.4, '#93809f', 0.72],
+  [1, '#a28fb0', 1],
+]);
+// The valley's hills, from the furthest, with sizes in parts of M:
+// - y: how far down the screen its top is, on a wide one and on a tall one (parts of H)
+// - step, rough: how far apart the points along its top are, and how far they go up or down
+// - haze: how much of the evening's haze lies over it
+// - looks, s: what its bushes look like, and how tall they are
+// - rows: how far down the hill the rows of them are
+// - most, apart: as for lilacGroups
+// - seed: random numbers of its own, so that it keeps its shape whatever is done to the
+//   others (chosen for where the bushes come)
+const HILLS = [
+  {
+    y: [0.555, 0.6],
+    step: 0.3,
+    rough: 0.03,
+    colour: '#77688f',
+    haze: 0.46,
+    seed: 31,
+    looks: TINY_LOOKS,
+    s: 0.038,
+    rows: [0, 0.032, 0.062],
+    most: 5,
+    apart: [1, 3.4],
+  },
+  {
+    y: [0.625, 0.655],
+    step: 0.26,
+    rough: 0.035,
+    colour: '#685c84',
+    haze: 0.3,
+    seed: 32,
+    looks: TINY_LOOKS,
+    s: 0.06,
+    rows: [0.016, 0.066],
+    most: 5,
+    apart: [1.2, 4],
+  },
+  {
+    y: [0.72, 0.735],
+    step: 0.2,
+    rough: 0.04,
+    colour: '#5a5077',
+    haze: 0.24,
+    seed: 33,
+    looks: FAR_LOOKS,
+    s: 0.088,
+    rows: [0.02, 0.085],
+    most: 3,
+    apart: [2, 5],
+  },
+  {
+    y: [0.85, 0.845],
+    step: 0.13,
+    rough: 0.045,
+    colour: '#474064',
+    haze: 0,
+    seed: 15,
+    looks: NEAR_LOOKS,
+    s: 0.14,
+    rows: [0.03, 0.12],
+    most: 2,
+    apart: [2.2, 6],
+  },
+];
+
+/**
+ * The valley: hills with groups of lilacs on them, the moon coming up behind, and a path
+ * winding up to a gazebo with its lamp lit. Returns { behind, before: its two pictures (the
+ * moon and the furthest hill, and the rest), for what's between them; hidden: how far down
+ * the screen anything between them is out of sight (px); lamp: where the lamp is, [x, y] }.
+ */
+function lilacValley({ W, H, M, wide }) {
+  const tall = wide ? 0 : 1;
+  // (with each one's random numbers, and the line along its top)
+  const hills = HILLS.map((hill) => {
+    const r = seeded(hill.seed);
+    return { ...hill, r, ...hillLine(r, W, H * hill.y[tall], M * hill.step, M * hill.rough) };
+  });
+  const [gx, gs] = [W * (wide ? 0.665 : 0.745), M * GAZEBO_SIZE];
+  const gy = hills[1].top(gx) + M * 0.014;
+  // the path to the gazebo from the bottom of the screen: over each hill, [x at its foot and
+  // at the top (parts of W), how wide it is at each, how far it swings aside (parts of M)]
+  const way = wide
+    ? [
+        [0.44, 0.5, 0.2, 0.09, 0.05],
+        [0.5, 0.6, 0.092, 0.056, -0.055],
+        [0.6, gx / W, 0.056, 0.042, 0.03],
+      ]
+    : [
+        [0.44, 0.56, 0.2, 0.095, 0.06],
+        [0.55, 0.69, 0.098, 0.058, -0.06],
+        [0.685, gx / W, 0.058, 0.042, 0.03],
+      ];
+  // (each piece starts a little below the edge of the hill in front of it)
+  way.forEach(([x0, x1, w0, w1, aside], i) => {
+    const hill = hills[3 - i];
+    const next = hills[4 - i];
+    const foot = next ? next.top(W * x0) + M * 0.03 : H + 4;
+    hill.path = pathOver([W * x0, foot, M * w0], [W * x1, M * w1], hill.top, M * aside);
+  });
+  const [mx, my, mr] = [W * (wide ? 0.36 : 0.33), H * HILLS[0].y[tall] - M * 0.045, M * 0.082];
+  const used = new Set();
+  // each hill: its ground, the path over it, the gazebo on the second one, its bushes, and
+  // the haze over it all
+  const [furthest, ...rest] = hills.map((hill, i) => {
+    const { path } = hill;
+    const [before, next] = [hills[i - 1], hills[i + 1]];
+    /**
+     * Whether there's room for a bush at (x, y), `s` tall: where it's seen (one that's nearly
+     * all behind the next hill would only leave scraps along its top), and not on the path, in
+     * front of the path on the hill behind, or in front of the gazebo.
+     */
+    const free = (x, y, s) =>
+      (!next || next.top(x) > y - s * 0.4) &&
+      !path?.under(x, y, s) &&
+      ![0.3, 0.6, 0.9].some((up) => before?.path?.under(x, y - s * up, s * 0.85)) &&
+      !(i === 1 && y > gy && Math.abs(x - gx) < gs * 0.4 + s * 0.5);
+    const spots = lilacGroups(
+      hill.r,
+      W,
+      { ...hill, s: M * hill.s, rows: hill.rows.map((down) => M * down) },
+      free
+    );
+    const foot = next ? next.low : H; // (what's further down is behind the next hill)
+    const high = hill.high - M * (i ? 0.03 : 0.07); // (the haze starts above the bushes on top)
+    return (
+      land(hill.pts, W, foot, hill.colour) +
+      (path ? `<path d="${path.art}" style="fill:#a08ea2;fill-opacity:${next ? 0.5 : 0.34}"/>` : '') +
+      (i === 1 ? put(GAZEBO, gx, gy, gs / 100) : '') +
+      lilacsOn(spots, hill.looks, mx, used) +
+      (hill.haze
+        ? `<rect y="${fx(high)}" width="${fx(W)}" height="${fx(foot - high + 4)}" style="fill:url(#bv-haze);fill-opacity:${hill.haze}"/>`
+        : '')
+    );
+  });
+  const glow = mr * 2.6;
+  const hidden = hills[1].low + 4;
+  return {
+    behind: strip(
+      `<defs>${MOONLIGHT}${LAMPLIGHT}${HAZE}${lilacBushes(seeded(92))}${lilacMarkers(used)}</defs>` +
+        `<circle cx="${fx(mx)}" cy="${fx(my)}" r="${fx(glow)}" style="fill:url(#bv-moonlight)"/>${moonDisc(mx, my, mr)}${furthest}`,
+      my - glow,
+      hidden
+    ),
+    before: strip(rest.join(''), Math.min(gy - gs * 1.1, hills[1].high - M * 0.08)),
+    hidden,
+    lamp: [gx, gy - gs * 0.42],
+  };
+}
+
+// The breeze: it carries the lilacs' scent up out of the valley, as a thin ribbon that
+// twists on its way, with flowers and petals riding on it. How far along its way it is at
+// the start, at its two bends and at the end (the same times as in bv-bends, in the css):
+const BENDS = [0, 0.36, 0.62, 1];
+
+/**
+ * Where the breeze is, as at(t): [x, y] when it's `t` of the way (0 to 1). It goes along one
+ * way at a steady pace, and from side to side the other way, easing into each bend and out
+ * of it: up a tall screen in an S, and across a wide one in waves.
+ */
+function breezeWay({ W, H, wide }) {
+  const [from, to, sides] = wide
+    ? [-0.03, 1.04, [0.7, 0.31, 0.385, 0.17]]
+    : [0.74, 0.17, [0.3, 0.88, 0.2, 1.08]];
+  // (i: which part of the way `t` is in, from one bend to the next; u: how far along that)
+  return (t) => {
+    const i = t < BENDS[1] ? 0 : t < BENDS[2] ? 1 : 2;
+    const u = (t - BENDS[i]) / (BENDS[i + 1] - BENDS[i]);
+    const along = from + (to - from) * t;
+    const side = sides[i] + ((sides[i + 1] - sides[i]) * (1 - Math.cos(Math.PI * u))) / 2;
+    return wide ? [along * W, side * H] : [side * W, along * H];
+  };
+}
+
+/**
+ * A see-through ribbon along a way (at(t), t from 0 to 1), up to `half` px above and below
+ * it: a thin sheet between two edges, which cross over wherever it's turned side-on, and a
+ * line along the inside. turns: how many half turns there are in it; phase: how far into one
+ * it starts (radians); paint: the id of its gradient.
+ */
+function ribbonOf(at, half, turns, phase, paint) {
+  const N = 44;
+  /** A line along it, `side` of the way from its middle to one edge (1) or the other (-1). */
+  const line = (side) =>
+    // (w: how far the edge is from the middle there: nothing at both ends, and where it's side-on)
+    Array.from({ length: N + 1 }, (_, i) => {
+      const [x, y] = at(i / N);
+      const w = half * Math.sin((Math.PI * i) / N) ** 0.6 * Math.cos((Math.PI * turns * i) / N + phase);
+      return [tenth(x), tenth(y + w * side)];
+    });
+  const [one, other] = [lumps(line(1)), lumps(line(-1))];
+  return (
+    `<path d="${one}${lumps(line(-1).reverse()).replace('M', 'L')}Z" style="fill:url(#${paint});fill-opacity:.36"/>` +
+    `<path d="${lumps(line(0.2))}" style="stroke:url(#${paint});stroke-opacity:.35"/>` +
+    `<path d="${one}${other}" style="stroke:url(#${paint});stroke-opacity:.85;stroke-width:1.8;stroke-linecap:round"/>`
+  );
+}
+
+/** A single flower of lilac about (0, 0), 22 across, turned `a` degrees: its petals and its heart. */
+const looseFlower = (colour, a) =>
+  `<path d="${floret(0, 0, 20, a)}" style="fill:${colour}"/><circle r="1.9" style="fill:#fff3cf"/>`;
+/** A single petal about (0, 0), 14 long. */
+const loosePetal = (colour) => `<path d="M0 7Q-8.5 0 0-7Q8.5 0 0 7Z" style="fill:${colour}"/>`;
+
+/**
+ * The breeze over the valley, for between its two pictures; hidden: how far down the screen
+ * (px) it's all behind the nearer hills. The ribbon is drawn three times, a third of a turn
+ * on from each other, and each fades into the next: so it seems to turn as it goes.
+ */
+function breeze(r, { W, H, M, wide }, hidden) {
+  const at = breezeWay({ W, H, wide });
+  const [x0, y0] = at(0);
+  const [x1, y1] = at(1);
+  const top = Math.floor(H * 0.12); // (all of the ribbon is below this)
+  const tall = Math.ceil(hidden) - top;
+  let h = '';
+  for (let i = 0; i < 3; i++) {
+    const art = ribbonOf(at, M * 0.066, wide ? 3.4 : 3.7, 0.5 + (i * Math.PI) / 3, 'bv-scent');
+    const paint = i ? '' : `<defs>${lin('bv-scent', BREEZE, wide ? [0, 0, 1, 0] : [0, 1, 0, 0])}</defs>`;
+    h += sprite('bv-scent', 0, top, W, tall, `0 ${top} ${fx(W)} ${tall}`, paint + art, {
+      '--rest': i ? 0 : 1,
+      '--delay': `${-i * 4}s`,
+    });
+  }
+  // what rides on it. Along its way it goes from (x0, y0) by --ax and --ay at a steady pace,
+  // and by --x1, --y1 and so on at each bend and the end from side to side.
+  const count = wide ? 11 : 9;
+  for (let i = 0; i < count; i++) {
+    const s = M * between(r, 0.034, 0.056);
+    const start = (i + between(r, 0.1, 0.9)) / count; // (where on its way it is to begin with)
+    const [ox, oy] = [M * between(r, -0.03, 0.03), M * between(r, -0.045, 0.045)];
+    const d = between(r, 30, 36);
+    const [rx, ry] = at(start);
+    const colour = pick(r, LILAC.slice(1));
+    h += sprite(
+      'bv-ride',
+      x0 + ox - s / 2,
+      y0 + oy - s / 2,
+      s,
+      s,
+      '-13 -13 26 26',
+      i % 5 < 3 ? looseFlower(colour, r() * 90) : loosePetal(colour),
+      {
+        '--spin': deg(between(r, 180, 420) * (r() < 0.5 ? -1 : 1)),
+        '--d': `${fx(d)}s`,
+        '--delay': `${fx(-start * d)}s`,
+        '--rx': `${fx(rx - x0)}px`,
+        '--ry': `${fx(ry - y0)}px`,
+      }
+    );
+  }
+  const way = wide
+    ? { '--ax': `${fx(x1 - x0)}px`, '--ay': '0px' }
+    : { '--ax': '0px', '--ay': `${fx(y1 - y0)}px` };
+  // (from side to side, by each bend and by the end)
+  BENDS.slice(1).forEach((t, i) => {
+    const [x, y] = at(t);
+    way[`--x${i + 1}`] = wide ? '0px' : `${fx(x - x0)}px`;
+    way[`--y${i + 1}`] = wide ? `${fx(y - y0)}px` : '0px';
+  });
+  return el('bv-breeze', { ...way, '--waft': `${fx(M * 0.007)}px` }, h);
+}
+// The ribbon's colours along its way: hardly there at the start and the end.
+const BREEZE = [
+  [0, '#e9cdf6', 0.1],
+  [0.2, '#e9cdf6', 0.55],
+  [0.75, '#cdb8ff', 0.6],
+  [1, '#cdb8ff', 0.1],
+];
+
+/**
+ * Lilac: branches of lilac in flower hanging into the top of a dusky sky and standing at the
+ * bottom. Between them a valley of lilacs, with the moon coming up behind its hills and a path
+ * winding up to a gazebo with its lamp lit. The scent goes up from it on the breeze, a ribbon
+ * that carries flowers, and petals drift down.
  */
 function lilac(r) {
   const { W, H, M, wide } = view();
+  const horizon = wide ? 56 : 60; // (where the sky is lightest, in % of the way down)
   let h = el('bg-glow', {
-    background:
-      'radial-gradient(ellipse 90% 26% at 50% 74%, rgba(255, 196, 150, 0.2), transparent), linear-gradient(#3b3555, #4a4467 34%, #675b84 66%, #5a5077 80%, #3e3858)',
+    background: `radial-gradient(ellipse 100% 24% at 42% ${horizon}%, rgba(255, 196, 150, 0.27), transparent), linear-gradient(#3b3555, #4a4467 26%, #6a5d86 52%, #6d6089 62%, #3e3858)`,
   });
-  // the moon coming up behind two rows of hills, with lilac bushes far off on them
-  const [mx, my, mr] = [W * (wide ? 0.4 : 0.37), H * 0.745, M * 0.08];
-  let far =
-    `<circle cx="${fx(mx)}" cy="${fx(my)}" r="${fx(mr * 2.4)}" style="fill:url(#bv-moonlight)"/>` +
-    moonDisc(mx, my, mr);
-  // the hills, the further one first: [how far down, its colour, its bushes' colours,
-  // which of them (lilacBushes), their size, how far apart they are, how far down the
-  // hill they go]
-  const hills = [
-    [0.79, '#574e74', FAR_LILACS, ['bv-far0', 'bv-far1'], 0.085, 0.13, 0.07],
-    [0.87, '#474064', NEAR_LILACS, ['bv-near0', 'bv-near1', 'bv-near2'], 0.135, 0.19, 0.12],
-  ].map(([y, ...rest]) => {
-    const n = Math.round(W / (M * 0.13)) + 2;
-    const pts = Array.from({ length: n + 1 }, (_, i) => [(W * i) / n, H * y + M * between(r, -0.05, 0.05)]);
-    /** The height of point `i` (past either end: of the last one there). */
-    const point = (i) => pts[Math.min(n, Math.max(0, i))][1];
-    /** How high the hill is at x: on the same curve through its points as `lumps` draws. */
-    const top = (x) => {
-      const i = Math.floor((x / W) * n + 0.5);
-      const t = (x / W) * n + 0.5 - i;
-      return (point(i - 1) * (1 - t) ** 2 + point(i) * (1 + 2 * t - 2 * t * t) + point(i + 1) * t * t) / 2;
-    };
-    return [pts, top, ...rest];
+  // (the breeze comes up from behind the hill that the gazebo is on)
+  const valley = lilacValley({ W, H, M, wide });
+  h += valley.behind + breeze(seeded(5), { W, H, M, wide }, valley.hidden) + valley.before;
+  // the lamp's light, in the gazebo
+  const [[lx, ly], glow] = [valley.lamp, M * GAZEBO_SIZE * 0.88];
+  h += el('bv-gazebo-light', {
+    left: `${fx(lx - glow / 2)}px`,
+    top: `${fx(ly - glow / 2)}px`,
+    width: `${fx(glow)}px`,
+    height: `${fx(glow)}px`,
   });
-  hills.forEach(([pts, top, colour, lilacs, kinds, size, apart, down], i) => {
-    // a bush here and there, some with a smaller one beside them; further down the
-    // hill they're nearer to us, so bigger
-    const spots = [];
-    for (let x = M * between(r, -0.06, 0.06); x < W + M * 0.08; x += M * apart * between(r, 0.75, 1.45)) {
-      const low = r();
-      const s = M * size * (0.85 + low * 0.35) * between(r, 0.88, 1.12);
-      spots.push([x, top(x) + M * (0.035 + down * low), s, spots.length]);
-      if (r() < 0.4) {
-        const beside = x + s * between(r, 0.55, 0.85) * (r() < 0.5 ? -1 : 1);
-        spots.push([
-          beside,
-          top(beside) + M * (0.03 + down * low * 0.8),
-          s * between(r, 0.55, 0.75),
-          spots.length,
-        ]);
-      }
-    }
-    // (one that's nearly all behind the next hill would only leave scraps along its top)
-    const seen = spots.filter(([x, y, s]) => !hills[i + 1] || hills[i + 1][1](x) > y - s * 0.4);
-    seen.sort((p, q) => p[1] - q[1]);
-    far += land(pts, W, H, colour) + lilacHill(seen, lilacs, kinds, mx, M * 0.75);
-  });
-  h += screen(`<defs>${MOONLIGHT}${lilacBushes(r)}</defs>${far}`);
   // a branch: twigs, leaves and clusters, drawn about its foot (0, 0).
   // items: [distance along (x), how far down (y), kind, size, angle]
   // (three clusters are made, 100 long, and three more in the shade; each place
@@ -1585,9 +2005,8 @@ function lilac(r) {
     `<g transform="scale(${-k * 0.88} ${k * 0.88})">${bunch(foot.map(([x, y, kind, s, a]) => [x * 0.9, y + 0.02, kind, s * 0.94, a - 4]))}</g>`,
     { turn: 1.1, secs: 7.6, delay: 4 }
   );
-  layout.lilac = true;
   // petals
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 6; i++) {
     h += drifter(
       r,
       {
@@ -1606,10 +2025,47 @@ function lilac(r) {
   return h;
 }
 
-/** Win: the wind gets up: whole flowers and petals stream across, glowing. */
+/** Win: the wind gets up: ribbons of scent rush across, and whole flowers and petals stream along with them, glowing. */
 function lilacWin(r, W, H) {
   const M = Math.min(W, H);
   let h = el('bv-dusk', {});
+  // the ribbons, longer than the screen is wide: [how far down it is (parts of H), when it
+  // comes and how long it takes (s), and where in its waves it starts]
+  const L = W + M * 0.5;
+  h += `<svg style="position:absolute;width:0;height:0"><defs>${lin(
+    'bv-gale',
+    [
+      [0, '#f0d4ff', 0],
+      [0.3, '#f0d4ff', 0.75],
+      [0.8, '#d9c8ff', 0.8],
+      [1, '#d9c8ff', 0],
+    ],
+    [0, 0, 1, 0]
+  )}</defs></svg>`;
+  for (const [y, t, d, phase] of [
+    [0.24, 0.05, 2.5, 0.4],
+    [0.52, 0.45, 2.3, 1.6],
+    [0.72, 1.05, 2.4, 2.7],
+  ]) {
+    const [wave, half] = [M * 0.09, M * 0.075];
+    /** Along the ribbon, in a box as long as it is: two waves, higher at the end that goes first. */
+    const at = (u) => [L * u, wave * 2 + Math.sin(u * Math.PI * 4 + phase) * wave * (0.4 + u * 0.6)];
+    h += sprite(
+      'bv-rush',
+      -L,
+      H * y - wave * 2,
+      L,
+      wave * 4,
+      `0 0 ${fx(L)} ${fx(wave * 4)}`,
+      ribbonOf(at, half, 5, phase, 'bv-gale'),
+      {
+        '--dx': `${fx(L + W)}px`,
+        '--dy': `${fx(H * between(r, -0.08, 0.02))}px`,
+        '--d': `${d}s`,
+        '--t': `${t}s`,
+      }
+    );
+  }
   for (let i = 0; i < 12; i++) {
     const s = M * between(r, 0.1, 0.17);
     let f = '';
