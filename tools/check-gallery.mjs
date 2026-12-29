@@ -13,6 +13,8 @@
 //   - its classes and animations all start with its id, so they can't touch
 //     the page they're put in, or another theme's art on the same page;
 //   - two drawings on one page don't use the same id="".
+//   - its cards (gallery/cards/<id>-cards.js) are there and work by themselves too, unless
+//     it's in WITHOUT_CARDS in gallery/gallery.js.
 // Exit code 1 if anything is wrong, so the release can run it.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,6 +22,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const THEMES = path.join(ROOT, 'gallery', 'themes');
+const CARDS = path.join(ROOT, 'gallery', 'cards');
 const problems = new Set();
 /** Print something that's wrong (once), and remember it. */
 function bad(id, msg) {
@@ -168,12 +171,46 @@ async function checkTheme(id) {
     const sizes = item.fills ? WINDOWS : SIZES.map((size) => [size]);
     checkDrawings(id, `"${item.id}"`, sizes, item.draw, styled, taken);
   }
+  const cards = await checkCards(id, seen, taken);
   if (problems.size === before)
-    console.log(`  ✓ ${id}: ${art.items.length} things, and the whole background`);
+    console.log(`  ✓ ${id}: ${art.items.length} things, ${cards} cards, and the whole background`);
+}
+
+/**
+ * Check a theme's cards, which come from Atmospheric Solitaire. seen: the ids of its things, taken: the ids
+ * in its drawings (the cards are on the same page). Gives how many cards there are.
+ */
+async function checkCards(id, seen, taken) {
+  const name = `${id}-cards.js`;
+  const file = path.join(CARDS, name);
+  if (withoutCards.includes(id)) {
+    if (fs.existsSync(file)) bad(id, 'has cards, so it can go from WITHOUT_CARDS in gallery/gallery.js');
+    return 0;
+  }
+  if (!fs.existsSync(file)) {
+    bad(id, `no gallery/cards/${name}: make it (TOOLS.md), or add the theme to WITHOUT_CARDS`);
+    return 0;
+  }
+  const text = fs.readFileSync(file, 'utf8');
+  if (/^\s*import\b|\bimport\s*\(/m.test(text.replace(/^\s*\/\/.*$/gm, '')))
+    bad(id, `${name} imports something`);
+  if (!/MIT License\. Copyright/.test(text)) bad(id, `${name} doesn't start with its license`);
+  const { items } = await import(pathToFileURL(file).href);
+  for (const item of items) {
+    if (seen.has(item.id)) bad(id, `a card and a thing are both called "${item.id}"`);
+    for (const lang of languages) if (!item.name?.[lang]) bad(id, `"${item.id}" has no name in "${lang}"`);
+    // (no class is known: a card has no stylesheet)
+    for (const suit of item.suit ? ['spades', 'hearts', 'clubs', 'diamonds'] : [undefined])
+      checkDrawings(id, `"${item.id}"`, [[172], [760]], (size) => item.draw(size, suit), new Set(), taken);
+  }
+  return items.length;
 }
 
 const page = fs.readFileSync(path.join(ROOT, 'gallery', 'gallery.js'), 'utf8');
 const ready = [...page.match(/const READY = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+const withoutCards = [...page.match(/const WITHOUT_CARDS = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map(
+  (m) => m[1]
+);
 const game = fs.readFileSync(path.join(ROOT, 'js', 'themes.js'), 'utf8');
 const known = new Set([...game.matchAll(/\btheme\(\s*'([^']+)'/g)].map((m) => m[1]));
 const inFolder = fs.readdirSync(THEMES).map((f) => f.replace(/\.\w+$/, ''));

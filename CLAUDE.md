@@ -195,7 +195,9 @@ change, or a new one is added.
   recipe, not the files. Those two files must work by themselves in anyone's
   project: they import nothing, and their class names start with the theme's id.
   `TOOLS.md` says how to add a theme. (An Extra, like Codebreaker, is only in the
-  Gallery: its two files there are the only copy, with no recipe.)
+  Gallery: its two files there are the only copy, with no recipe.) The cards
+  below a theme's art (`gallery/cards/`) are made by a tool in the
+  AtmosphericSolitaire repo: never change those by hand either.
 - **The icon** is drawn in `icon.svg`, and more plainly in `favicon.svg` for
   browser tabs. After changing one: `python3 tools/make-images.py icons`, and a
   higher number after the `?` on the icons in `manifest.webmanifest` and `sw.js`,

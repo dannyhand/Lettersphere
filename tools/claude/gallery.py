@@ -17,7 +17,7 @@ the quick check, which the release runs; this one opens them in a browser.
     python3 tools/claude/gallery.py behaves reef          does the page do what it should? (a list of
                                                           ✓ and ✗, tried on that theme)
 
-pages and grid: --sizes, --lang es, --engine firefox. pages says when a name is cut off, a page scrolls
+pages --cards: only its cards, and each of them opened big. pages and grid: --sizes, --lang es, --engine firefox. pages says when a name is cut off, a page scrolls
 sideways or the bars run into each other. compare: the two should match to a few hundredths of
 a percent; where they don't, it saves both pictures and a third with the differences lit up.
 "all" is every theme in the Gallery. Pictures go in --out. Needs what lib.py needs.
@@ -80,6 +80,11 @@ LOOK = """() => {
   for (const n of document.querySelectorAll('.g-name')) if (n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 1) found.push(`cut off: "${n.textContent}"`);
   const name = document.querySelector('.g-caption')?.getBoundingClientRect(), back = document.querySelector('.g-look .g-back')?.getBoundingClientRect();
   if (name && (name.left < 0 || name.right > innerWidth || name.bottom > innerHeight)) found.push('the name runs off the screen');
+  const suits = document.querySelector('.g-suits')?.getBoundingClientRect(), card = document.querySelector('.g-one svg[viewBox="0 0 88 128"]')?.getBoundingClientRect();
+  /** Do these two lie over each other? */
+  const over = (a, b) => a && b && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  if (over(card, suits) || over(card, name) || over(card, back) || over(suits, name) || over(suits, back)) found.push('a card, its suits, its name and the back button are not clear of each other');
+  if (suits && (suits.left < 0 || suits.right > innerWidth || suits.bottom > innerHeight)) found.push('the suits run off the screen');
   if (name && name.left < back.right && name.top < back.bottom) found.push('the name is on top of the back button');
   return found;
 }"""
@@ -117,11 +122,28 @@ async def grid(a):
                     await page.evaluate(f'scrollTo(0, {y})')  # (a thing is drawn when it comes near the window)
                     await page.wait_for_timeout(120)
                 shots.append(a.out / f'{theme}-grid-{w}x{h}.png')
-                await page.locator('.g-grid').screenshot(path=shots[-1])
+                await page.locator('.g-grid').first.screenshot(path=shots[-1])
                 columns, empty = await page.evaluate(PLACES)
                 print(f'{theme} {w}x{h}: {columns} columns, {f"{empty} EMPTY" if empty else "all full"}')
                 report(theme, problems)
             print(lib.sheet(shots, a.out / f'{theme}-grid.png', len(shots), 0.7, names=True))
+
+
+async def cards(page, shot):
+    """The theme's cards on its page, and each one big; the last in each suit."""
+    await page.evaluate("scrollTo(0, document.documentElement.scrollHeight)")
+    await page.wait_for_timeout(500)
+    await shot('page')
+    await page.evaluate("document.querySelector('[data-item=\"card-back\"]').click()")
+    for thing in ('back', 'ace', 'jack', 'queen', 'king'):
+        await page.wait_for_timeout(600)
+        await shot(thing)
+        if thing != 'king':
+            await page.click('.g-look [data-step="1"]')
+    for suit in ('spades', 'hearts', 'clubs'):
+        await page.click(f'.g-suits [data-suit="{suit}"]')
+        await page.wait_for_timeout(350)
+        await shot(suit)
 
 
 async def pages(a):
@@ -142,6 +164,10 @@ async def pages(a):
                     problems.clear()
 
                 await shot('scene')
+                if a.cards:
+                    await cards(page, shot)
+                    print(lib.sheet(shots, a.out / f'{theme}-{w}x{h}-cards.png', 8 if w < h else 4, 0.5))
+                    continue
                 await page.mouse.click(w / 2, h * 0.4)
                 await page.wait_for_timeout(1500)
                 await shot('win')
@@ -352,7 +378,7 @@ async def behaves(a):
         check('in the colours that the game had', await page.evaluate('document.documentElement.dataset.theme') == 'reef')
         await page.click(f'.g-theme[data-id="{theme}"]')
         await at()
-        check('a theme has its two files to download', await page.evaluate("[...document.querySelectorAll('a[download]')].map((a) => a.getAttribute('href')).join(' ')") == f'themes/{theme}.js themes/{theme}.css')
+        check('a theme has its two files to download, and its cards', await page.evaluate("[...document.querySelectorAll('a[download]')].map((a) => a.getAttribute('href')).join(' ')") == f'themes/{theme}.js themes/{theme}.css cards/{theme}-cards.js')
         await page.click('.g-back')
         await at()
         await page.click('.g-leave')
@@ -427,6 +453,32 @@ async def behaves(a):
         check('a thing opens by its address', (where := await at()) == two, where)
         await page.click('.g-look .g-back')
         check('and goes up to its theme', (where := await at()) == f'#/{theme}', where)
+        # its cards
+        suit = "document.querySelector('.g-suits [aria-pressed=\"true\"]').dataset.suit"
+        shown = "document.querySelector('.g-one svg').innerHTML.replace(/card-\\d+/g, '')"
+        await page.click('[data-item="card-queen"]')
+        await page.wait_for_selector('.g-look')  # (Safari's engine takes its time over the first one)
+        check('a card opens big', (where := await at()) == f'#/{theme}/card-queen big', where)
+        was, first = await page.evaluate(suit), await page.evaluate(shown)
+        await page.click('.g-one')
+        await page.wait_for_timeout(400)
+        check('a tap on it changes its suit', await page.evaluate(suit) != was and await page.evaluate(shown) != first, was)
+        await page.click('.g-suits [data-suit="hearts"]')
+        await page.click('.g-look [data-step="1"]')
+        await at()
+        check('a chosen suit is kept on the next card', await page.evaluate(suit) == 'hearts')
+        await page.mouse.move(120, 400)
+        await page.mouse.down()
+        await page.mouse.move(300, 405, steps=4)
+        await page.mouse.up()
+        check('a swipe goes to the card before, and leaves the suit alone', (where := await at()) == f'#/{theme}/card-queen big' and await page.evaluate(suit) == 'hearts', where)
+        await page.click('.g-look [data-step="1"]')
+        await at()
+        await page.click('.g-look [data-step="1"]')
+        check('after the last card comes the first thing', (where := await at()) == one, where)
+        await page.click('.g-look .g-back')
+        await at()
+
         for size in ((883, 412), (1280, 800), (412, 883)):
             await page.set_viewport_size(dict(width=size[0], height=size[1]))
             await page.wait_for_timeout(700)
@@ -448,6 +500,12 @@ async def behaves(a):
         await page.click(f'.g-theme[data-id="{theme}"]')
         check('and opens when they do', (where := await at()) == f'#/{theme}', where)
 
+        await page.goto(lib.SITE + 'empty.html')
+        await page.route(f'**/gallery/cards/{theme}-cards.js*', lambda route: route.abort())
+        await page.goto(f'{home}#/{theme}')
+        check('a theme whose cards don\'t come opens without them', (where := await at()) == f'#/{theme}' and not await page.locator('.g-cards').count(), where)
+        await page.unroute(f'**/gallery/cards/{theme}-cards.js*')
+
         for how in ('the game\'s switch', 'the device'):
             await page.goto(lib.SITE + 'empty.html')
             await page.evaluate("(on) => localStorage.setItem('lettersphere:settings', JSON.stringify({ reduceMotion: on }))", how != 'the device')
@@ -458,7 +516,7 @@ async def behaves(a):
             await page.wait_for_timeout(300)
             moving = await page.evaluate("document.getAnimations().filter((a) => a.playState === 'running').length")
             check(f'nothing moves when {how} asks for less motion', not moving and not await wins(), f'{moving} animations, {await wins()} win layers')
-        problems = [p for p in problems if f'{theme}.js' not in p]  # (the one that was stopped on purpose)
+        problems = [p for p in problems if f'{theme}.js' not in p and f'{theme}-cards.js' not in p]  # (those that were stopped on purpose)
         check('no errors', not problems, problems)
     check.end()
 
@@ -479,6 +537,7 @@ options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.
 options.add_argument('what', choices=['things', 'big', 'pages', 'grid', 'wins', 'repaints', 'compare', 'example', 'behaves'])
 options.add_argument('themes', help='one or more ids, with commas between, or all')
 options.add_argument('ids', nargs='*', help='big: which things')
+options.add_argument('--cards', action='store_true', help='pages: only its cards')
 options.add_argument('--sizes', help=f'windows, in CSS pixels, or any of: {" ".join(lib.SIZES)} all (pages: 412x883; compare: 412x883,1280x800,256x560)')
 options.add_argument('--lang', default='en-US', help='en-US or es')
 options.add_argument('--engine', default='chromium', help='chromium, firefox or webkit')

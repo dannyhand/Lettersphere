@@ -338,8 +338,9 @@ accessories and tricks; your own pets come back afterwards.
 - **Gallery** (in Themes & Perks, or `/gallery/`): the themes' art up close. Each
   theme there is one JS and one CSS file in `gallery/themes/` that work by
   themselves, free to use in your own project (how is at the top of each). The
-  website has links to download them; the apps don't. Codebreaker, under Extras,
-  is only there, not in the game.
+  website has links to download them; the apps don't. Each theme's playing cards
+  from [Atmospheric Solitaire](https://atmosolitaire.com) are there too.
+  Codebreaker, under Extras, is only there, not in the game.
 - **Sound** isn't in yet: `FEATURES.audio` in `js/config.js` is off (see
   `audio/README.md`).
 
@@ -566,7 +567,7 @@ data/
 api/                    the server: leaderboard.php, cloud.php (and cloud-saves.php, shared with admin.php), admin.php
 admin/                  the moderation page
 solutions/              every level shown solved, and the answer-word ranking
-gallery/                the themes' art to look at, and to copy: themes/ has two files for each
+gallery/                the themes' art to look at, and to copy: themes/ has two files for each, cards/ its playing cards
 how-to-play/, privacy/  plain pages: about the game, and the privacy policy
 native/                 Java and Swift that go into the Android and iOS apps
 desktop/                the desktop apps (Tauri)

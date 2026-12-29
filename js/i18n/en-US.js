@@ -252,6 +252,13 @@ export default {
   'gallery.whole': '{theme}: the whole background. Tap to play its win animation.',
   'gallery.previous': 'Previous',
   'gallery.next': 'Next',
+  'gallery.cards': 'Cards',
+  'gallery.cardsAbout': 'This theme’s cards in {game}, a game with the same themes.',
+  'gallery.nextSuit': '{theme}. Tap to change its suit.',
+  'gallery.spades': 'Spades',
+  'gallery.hearts': 'Hearts',
+  'gallery.clubs': 'Clubs',
+  'gallery.diamonds': 'Diamonds',
   'gallery.use': 'Free to use in your own projects (MIT license):',
   'gallery.failed': "{theme} didn't load. Check your connection and try again.",
   // ---- Options ----

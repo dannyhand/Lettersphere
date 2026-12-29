@@ -254,6 +254,13 @@ export default {
   'gallery.whole': '{theme}: el fondo completo. Toca para ver su animación de victoria.',
   'gallery.previous': 'Anterior',
   'gallery.next': 'Siguiente',
+  'gallery.cards': 'Cartas',
+  'gallery.cardsAbout': 'Las cartas de este tema en {game}, un juego con los mismos temas.',
+  'gallery.nextSuit': '{theme}. Toca para cambiar de palo.',
+  'gallery.spades': 'Picas',
+  'gallery.hearts': 'Corazones',
+  'gallery.clubs': 'Tréboles',
+  'gallery.diamonds': 'Diamantes',
   'gallery.use': 'Puedes usarlo gratis en tus propios proyectos (licencia MIT):',
   'gallery.failed': '{theme}: no se pudo cargar. Revisa tu conexión e inténtalo de nuevo.',
   // ---- Opciones ----
