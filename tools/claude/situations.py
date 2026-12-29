@@ -22,6 +22,7 @@ comes of it is checked: a list of ✓ and ✗.
   tokens     a theme tried and unlocked, a perk, and the tokens taken back; and the tokens that a
              player gets when an update has more of them
   unlocked   every level unlocked in Options, and locked again
+  pets       tricks that need floor beside the pet, on narrow and wide words, and on the menu
   end        the last level there is
   leaving    the level left at once, before its win card is up
   android    what only the Android app has: reminders, the Shop, and Play Games (with stand-ins)
@@ -938,6 +939,110 @@ async def unlocked(o, check):
         check('no errors', not problems, problems)
 
 
+# Taps each pet on the screen (`where`: #board or #menu-pets) until it has done everything it can twice, and
+# says what it did of the tricks that put something on the ground, and where there's ground beside it. (First
+# it waits until the crossword has had the same size for a while, with the pets on their squares.)
+TAPPED = """async (where) => {
+  const NEEDS = { goat: { rock: 'both' }, otter: { sea: 'both', chute: 'both' }, skunk: { bottle: 'front' } };
+  for (let same = 0, was = ''; same < 12; ) {
+    const now = [...document.querySelectorAll('#board .cell, .pet')].map((e) => [e.offsetLeft, e.offsetTop, e.offsetWidth]).join(' ');
+    same = now === was ? same + 1 : 0;
+    was = now;
+    await new Promise(requestAnimationFrame);
+  }
+  const cells = [...document.querySelectorAll('#board .cell:not(.void)')].map((e) => ({ key: e.dataset.key, x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth }));
+  return [...document.querySelectorAll(`${where} .pet`)].map((pet) => {
+    const id = pet.className.match(/pet-(\\w+)/)[1];
+    const right = !!pet.querySelector('.pet-turn.right');
+    let floor, own;
+    if (where === '#menu-pets') floor = { left: !pet.matches('.at-left'), right: !pet.matches('.at-right') };
+    else {
+      const middle = pet.offsetLeft + pet.offsetWidth / 2, foot = pet.offsetTop + parseFloat(pet.style.getPropertyValue('--foot-n')) * pet.offsetHeight;
+      own = cells.find((c) => Math.abs(c.x + c.w / 2 - middle) < 3 && Math.abs(c.y - foot) < c.w * 0.2);
+      const pitch = Math.min(...cells.map((c) => Math.max(Math.abs(c.x - own.x), Math.abs(c.y - own.y))).filter((d) => d > own.w * 0.9));
+      /** Is there a square this many to the side of its own, and this many up? */
+      const at = (dx, dy) => cells.some((c) => Math.abs(c.x - own.x - dx * pitch) < 4 && Math.abs(c.y - own.y + dy * pitch) < 4);
+      floor = { left: at(-1, 0) && !at(-1, 1), right: at(1, 0) && !at(1, 1) };
+    }
+    const seen = new Set();
+    for (let i = 0; i < 18; i++) {
+      pet.click();
+      for (const part of Object.keys(NEEDS[id])) if (pet.querySelector(`.p-${part}`)) seen.add(part);
+    }
+    return Object.entries(NEEDS[id]).map(([part, need]) => {
+      const fits = need === 'both' ? floor.left && floor.right : right ? floor.right : floor.left;
+      return { id, on: own?.key, part, fits, done: seen.has(part) };
+    });
+  }).flat();
+}"""
+
+
+# Hops the pets on the crossword from place to place, and has them pick what to do next, many times over (at
+# once: nothing is played). Counts the picks, those with no floor for them, the same one twice in a row, and
+# the hops with such a trick next in line where a wide place was free, and how many of them went to one.
+HOPS = """async () => {
+  const { __peek } = await import('/js/pet-places.js');
+  const onBoard = __peek('onBoard'), out = { picks: 0, bad: 0, twice: 0, could: 0, went: 0 };
+  for (let i = 0; i < 300; i++) for (const it of onBoard) {
+    it.pet.halt();
+    it.pet.busyUntil = 0;
+    const name = it.pet.pick();
+    out.picks++;
+    if (!it.pet.fits(name)) out.bad++;
+    if (name === it.pet.last) out.twice++;
+    it.pet.last = name;
+    const wide = __peek('choose')(onBoard.length).list.filter((s) => s.floor.left && s.floor.right && s.key !== it.spot.key &&
+      onBoard.every((o) => o === it || Math.hypot(o.spot.r - s.r, o.spot.c - s.c) >= 1.5));
+    const could = it.pet.needsRoom && wide.length > 0;
+    __peek('hop')(it);
+    __peek('faceIn')(it);
+    if (could) { out.could++; if (it.spot.floor.left && it.spot.floor.right) out.went++; }
+  }
+  return out;
+}"""
+
+
+async def pets(o, check):
+    """Tricks that put something on the ground (a mountain, the sea) only where there's ground for it, and pets
+    that hop to where there is when one of those comes next.
+    """
+    three = ['goat', 'otter', 'skunk']
+    async with lib.browser(o.engine) as (page, problems):
+        said = []
+        levels = [3, 21, 57, 101, 188, 240, 333, 512, 777, 1204, 1350, 1500, 1777, 1900]
+        for level in levels:
+            await lib.open_game(page, lib.save('midnight', 'en-US', level, pets=three, out=three, perks=['secondPet', 'thirdPet']), 'play', 600)
+            said += [(f'level {level}', one) for one in await page.evaluate(TAPPED, '#board')]
+        wrong = [f"{where}: {one}" for where, one in said if one['fits'] != one['done']]
+        narrow = sum(not one['fits'] for _, one in said)
+        # (where they stand is up to chance, so it can be only a few of the 56 that have room)
+        check(f'on {len(levels)} crosswords: {len(said) - narrow} tricks had room and were done, {narrow} had none and were left out', not wrong and 0 < narrow < len(said), wrong[:3])
+        for order in (three, three[1:] + three[:1], three[2:] + three[:2]):
+            await lib.open_game(page, lib.save('midnight', pets=three, out=order, perks=['secondPet', 'thirdPet']), 'menu', 900)
+            said = await page.evaluate(TAPPED, '#menu-pets')
+            check(f'on the menu, {" ".join(order)}: only the one in the middle has room on both sides', len(said) == 4 and all(one['fits'] == one['done'] for one in said), said)
+        # on its own page there's room for everything
+        for pet, parts in (('goat', ['rock']), ('otter', ['sea', 'chute']), ('skunk', ['bottle'])):
+            await go(page, 'pets')
+            await lib.open_pet(page, pet)
+            seen = await page.evaluate(
+                '(parts) => { const seen = new Set(); for (const b of document.querySelectorAll(".pet-trick")) { b.click(); for (const p of parts) if (document.querySelector(`.pet-hero .p-${p}`)) seen.add(p); } return [...seen]; }',
+                parts,
+            )
+            check(f'on the {pet}\'s own page all of its tricks can be done', sorted(seen) == sorted(parts), seen)
+        check('no errors', not problems, problems[:3])
+    # many hops and picks in a moment, from inside js/pet-places.js
+    got = {}
+    async with lib.browser(o.engine, changes=lib.way_in('js/pet-places.js')) as (page, problems):
+        for level in [57, 188, 512, 1500]:
+            await lib.open_game(page, lib.save('midnight', 'en-US', level, pets=three, out=three, perks=['secondPet', 'thirdPet']), 'play', 600)
+            for key, value in (await page.evaluate(HOPS)).items():
+                got[key] = got.get(key, 0) + value
+        check('many picks later: none without room for it, none twice in a row', not got['bad'] and not got['twice'] and got['picks'] > 3000, got)
+        check('with such a trick next, they hop to where there is room for it', got['could'] == got['went'] and got['could'] > 50, got)
+        check('no errors in the hops', not problems, problems[:3])
+
+
 async def end(o, check):
     """The last level there is: nothing comes after it, the menu says that all are done, Play leads to Level
     Select, and the pages that count levels and stars still open.
@@ -1258,7 +1363,7 @@ async def damaged(o, check):
             check(f'{n}: {what}', not wrong and not problems, f'{wrong} {problems[:3]}')
 
 
-SITUATIONS = [keys, mouse, clues, glow, controller, again, backup, tabs, storage, late, offline, clock, popups, tokens, unlocked, end, leaving, android, release, damaged]
+SITUATIONS = [keys, mouse, clues, glow, controller, again, backup, tabs, storage, late, offline, clock, popups, tokens, unlocked, pets, end, leaving, android, release, damaged]
 
 
 async def main(o):

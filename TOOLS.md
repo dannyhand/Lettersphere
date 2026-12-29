@@ -489,7 +489,10 @@ python3 tools/claude/pets.py shapes goat         the same, with a picture: the e
    it), `pets.py clothes all --items <id>` (its things, on everyone) and
    `pets.py moves all --only ride --ride <id>`.
 4. The three tricks it learns, in `js/pet-tricks.js`. `pets.py reach <id>` says
-   whether any of its moves are cut off on its page.
+   whether any of its moves are cut off on its page, and how far what they put on
+   the ground goes. One that puts something wide there needs `floor`, or it hangs
+   in the air over a short word: `pets.py moves <id> --only <trick> --blocks 1,2,3`
+   shows it. Name it in `NEEDS` in `situations.py`, for its test there.
 5. Its home in `js/pets.js`: a theme can be home to only one pet, so its themes
    come off the others' lists.
 6. Its words in `js/i18n/`: `pet.<id>`, `pet.<id>.home`, `item.<kind>.<id>` for
@@ -655,7 +658,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
 | The code that all the wins share (`js/backgrounds.js`) | `wins.py`: every theme's win should be the same as on main |
 | The swipe's line, trails or light (`js/trails.js`, Neon Everywhere), or a new theme's | `swipes.py` |
-| A pet: its drawing, moves, clothes or tricks | `check-pets.mjs`, `pets.py` (and look at the pictures), `fits.py --only pet`; `counts.mjs --fix` for a new one |
+| A pet: its drawing, moves, clothes or tricks | `check-pets.mjs`, `pets.py` (and look at the pictures), `fits.py --only pet`, `situations.py pets`; `counts.mjs --fix` for a new one |
 | The Gallery page itself | `gallery.py behaves`, `gallery.py pages`, `apps.py` |
 | How the game works: levels, saving, pop-ups, the pages around them | `situations.py`, in all three browsers, and `monkey.py` |
 | Something new to tap, or a page or pop-up laid out in another way | `reach.py`, so that a controller gets to all of it |
@@ -779,7 +782,8 @@ python3 tools/claude/situations.py damaged --tries 200 --first 40
 Makes each one in a real browser, and prints a ✓ or ✗ for each thing that should
 come of it: the keyboard, a controller, other mouse buttons, clues, the light round a
 swipe's line, a reset in the middle of a level, two tabs, a browser that saves nothing, a slow connection or none, midnight and
-New Year, several pop-ups at once, every level unlocked, the last level, leaving
+New Year, several pop-ups at once, every level unlocked, pets' tricks that need
+room beside them, the last level, leaving
 a level the moment it's won, what only the Android app has, a new release, and
 damaged saves. `--help` lists them. When a bug turns up that isn't covered, add
 it here: the check should fail before the fix and pass after.
@@ -930,12 +934,14 @@ how, and how fast. It also sees whether anything stays behind afterwards.
 ```
 python3 tools/claude/pets.py moves goat                     everything it does, a row each, moment by moment
 python3 tools/claude/pets.py moves goat --only faint,ride --frames 18 --across 9
+python3 tools/claude/pets.py moves otter --only paws --at .2,.5,.85 --size 330    three moments of it, big
+python3 tools/claude/pets.py moves goat --only summit --blocks 1,2,3   on words one, two and three letters wide
 python3 tools/claude/pets.py moves all --only ride --ride otter      everyone on the otter's ride
 python3 tools/claude/pets.py clothes all --items otter,skunk         their things, on every pet
 python3 tools/claude/pets.py clothes goat                   everything there is to wear, on the goat
 python3 tools/claude/pets.py parts goat                     each part turned both ways: is there a gap?
 python3 tools/claude/pets.py items all                      every thing by itself
-python3 tools/claude/pets.py reach all                      how far each move goes, and is it cut off?
+python3 tools/claude/pets.py reach all                      how far each move goes: cut off, or in the air?
 python3 tools/claude/pets.py shapes goat                    an emoji's shapes, for a new pet
 ```
 
@@ -944,7 +950,9 @@ Puts them on one picture. `--theme contrast` shows them in that theme's colours,
 parrot and the goat, and `--engine firefox` or `webkit` in another browser. `reach`
 gives numbers instead: how far beyond the pet's own square each move goes, in
 units of the drawing (128 across), with a ✗ where that's more than its page has
-room for (a firework or an umbrella that comes from above may be). For how smooth
+room for (a firework or an umbrella that comes from above may be). It also says how
+far what a trick puts on the ground goes from the pet's middle: a letter goes 58 to
+each side, or 46 where the pets are big (`--big 1.4` with `--blocks`). For how smooth
 a move is, watch it in the game: 937 in the Player ID box has every pet and trick.
 
 ### drawings.py: one thing of a scene, up close
@@ -954,9 +962,9 @@ python3 tools/claude/drawings.py js/backgrounds-mardi-gras.js "gator()" "heron()
 python3 tools/claude/drawings.py js/backgrounds-cozy.js "0 0 60 80 | jar(30, 70, 20, 30, '#c33', '#fff')"
 ```
 
-For drawing a new scene: each drawing is a bit of JavaScript that can use any name
-in the file, exported or not. It prints where each one begins and ends, which helps
-to put it in its place.
+For drawings that are in the game's code already (`sketch.py` is for those that aren't yet):
+each is a bit of JavaScript that can use any name in the file, exported or not. It prints
+where each one begins and ends, which helps to put it in its place.
 
 ### gallery.py: the Gallery's themes
 
@@ -1044,6 +1052,7 @@ python3 tools/claude/film.py reef --before 6 --seconds 6 --part 40%,50%,85%,70% 
 python3 tools/claude/film.py tavern --thing dice --tap  what it does when it's tapped
 python3 tools/claude/film.py meadow --pet goat          a pet there: the tricks it learns, and its ride
 python3 tools/claude/film.py meadow --pet goat --moves bleat,words --wear otter
+python3 tools/claude/film.py meadow --pet goat --level 57   on that level's crossword, as small as it is there
 python3 tools/claude/film.py tavern --out hop.png --before 0 --fps 16 --from 1000 --seconds 2.2 --part 0,660,200,870
                                                         a movement, step by step
 ```
@@ -1087,8 +1096,8 @@ python3 tools/claude/present.py goat --on meadow        a pet: with the player, 
 python3 tools/claude/present.py otter,skunk,goat --on blossom,lavender,meadow
 ```
 
-Makes the pictures (with `pictures.py`) and the video (with `film.py`), and puts
-them together. `--win 2300` picks another moment of the win.
+Makes the pictures (with `pictures.py` and `show.py`) and the video (with `film.py`) in
+one go. `--win 2300` picks another moment of the win.
 
 ### icon.py: the app's icon, as players see it
 
@@ -1222,7 +1231,8 @@ What they share: `browser()` opens a page (`app='android'` or `'desktop'` for th
 game as it is in that app; `now` and `zone` for another day, or another place in
 the world), `save()` makes a player's save,
 `open_game()` goes to a screen with it, `swipe()` or `typed()` plays a word (typing
-is surer: a straight swipe can pass over other letters), `Pad` is a stand-in for a
+is surer: a straight swipe can pass over other letters), `way_in()` gives a test a way
+in to what one of the game's files keeps to itself, `Pad` is a stand-in for a
 controller (nothing here can press a real one's buttons), `slow_down()` and
 `frames()` measure, `old_copy()` gets an older version, `hold_at()` stops a scene at
 a moment, `changed_code()` tries another value in the code without changing a file,

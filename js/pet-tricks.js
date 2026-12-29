@@ -10,6 +10,8 @@
 //
 //   ground   this far down, the pet goes out of sight (into a hole, or a hat)
 //   says     props(word) is given a word to say
+//   floor    it puts something on the ground beside the pet, and is only done where
+//            there's floor for that: 'front' (on the side it faces), or 'both' sides
 //
 // Everything is on the pet's 128-unit square, and the pets face left.
 import { shape, line, oval, dot, box, put, part, prop, starPath, heartPath, n2 } from './pet-draw.js';
@@ -3164,6 +3166,7 @@ export const TRICKS = {
     {
       // up to the top, and down on its back
       name: 'slide',
+      floor: 'both',
       ms: 5600,
       parts: (() => {
         /** Where the otter is with its back at (x, y), turned by `turn` degrees, as small as it is there. */
@@ -3309,17 +3312,33 @@ export const TRICKS = {
     {
       // sea otters hold paws while they sleep, so they don't drift apart
       name: 'paws',
+      floor: 'both',
       ms: 8200,
       parts: (() => {
         /** Rocking on the water at `x`, small, from `a` to `b`. way: -1 for the one that faces right. */
         const afloat = (x, a, b, way = 1) =>
           along(
             (u) =>
-              `translate(${x}px,${n2(-18 - 2.5 * Math.sin(u * Math.PI * 8))}px) rotate(${n2(way * 3 * Math.sin(u * Math.PI * 8 + 0.9))}deg) scale(${n2(way * 0.6)},.6)`,
+              `translate(${x}px,${n2(-18 - 2.5 * Math.sin(u * Math.PI * 8))}px) rotate(${n2(way * (6 + 2.5 * Math.sin(u * Math.PI * 8 + 0.9)))}deg) scale(${n2(way * 0.6)},.6)`,
             a,
             b,
             24
           );
+        // each reaches out to the other with its near arm, holds on, and waves goodbye with it
+        const out = 'rotate(-96deg) scale(1,1.34)';
+        const arm = [
+          [0, 'none'],
+          [0.19, 'none'],
+          [0.245, out],
+          [0.8, out],
+          // (the wave: up and down, up and down)
+          ...[0.83, 0.855, 0.88, 0.905, 0.93].map((a, i) => [
+            a,
+            `rotate(${i % 2 ? -76 : -46}deg) scale(1,1.12)`,
+          ]),
+          [0.965, 'none'],
+          [1, 'none'],
+        ];
         return {
           sea: [
             [0, 'translateY(16px)', 0],
@@ -3330,40 +3349,32 @@ export const TRICKS = {
             [0.97, 'translateY(16px)', 0],
             [1, 'translateY(16px)', 0],
           ],
-          all: [
-            [0, 'none'],
-            [0.03, 'none'],
-            [0.09, 'translate(41px,-18px) scale(.6)'],
-            ...afloat(41, 0.1, 0.9),
-            [0.92, 'translate(41px,-18px) scale(.6)'],
-            [0.98, 'none'],
-            [1, 'none'],
-          ],
+          all: [[0, 'none'], [0.03, 'none'], ...afloat(34, 0.1, 0.9), [0.97, 'none'], [1, 'none']],
           pal: [
-            [0, 'translate(-150px,-15px) scale(-.6,.6)', 0],
-            [0.08, 'translate(-150px,-15px) scale(-.6,.6)', 0],
-            [0.12, 'translate(-124px,-18px) rotate(4deg) scale(-.6,.6)', 1],
-            [0.23, 'translate(-41px,-18px) scale(-.6,.6)', 1],
-            ...afloat(-41, 0.24, 0.8, -1).map(([when, how]) => [when, how, 1, 'linear']),
-            [0.92, 'translate(-124px,-18px) rotate(-4deg) scale(-.6,.6)', 1],
-            [0.96, 'translate(-150px,-15px) scale(-.6,.6)', 0],
-            [1, 'translate(-150px,-15px) scale(-.6,.6)', 0],
+            [0, 'translate(-104px,-16px) rotate(-6deg) scale(-.6,.6)', 0],
+            [0.08, 'translate(-104px,-16px) rotate(-6deg) scale(-.6,.6)', 0],
+            [0.12, 'translate(-88px,-18px) rotate(-3deg) scale(-.6,.6)', 1],
+            [0.21, 'translate(-34px,-18px) rotate(-6deg) scale(-.6,.6)', 1],
+            ...afloat(-34, 0.22, 0.8, -1).map(([when, how]) => [when, how, 1, 'linear']),
+            [0.92, 'translate(-88px,-18px) rotate(-9deg) scale(-.6,.6)', 1],
+            [0.96, 'translate(-104px,-16px) rotate(-6deg) scale(-.6,.6)', 0],
+            [1, 'translate(-104px,-16px) rotate(-6deg) scale(-.6,.6)', 0],
           ],
-          hold: fade(0.24, 0.8, 0.02),
+          pawA: arm,
+          pawATwo: arm,
+          head: hold('rotate(-4deg)', 0.34, 0.77),
+          headTwo: hold('rotate(-4deg)', 0.32, 0.79),
           eyes: shut(0.36, 0.74),
           eyesTwo: shut(0.34, 0.76),
           h1: float(0.25, 0.42, -10, -34),
           h2: float(0.29, 0.46, 9, -40),
           h3: float(0.75, 0.92, 0, -38),
           ...snore(0.4, 0.76),
-          // (goodbye)
-          footATwo: rock(5, 13, 0.8, 0.96),
-          pawA: hold('rotate(9deg)', 0.8, 0.96, 0.05),
           tail: rock(4, 8, 0.1, 0.95),
           tailTwo: rock(4, -8, 0.1, 0.95),
         };
       })(),
-      /** The sea behind and in front, the friend (another otter, a little greyer), their paws, and three hearts. */
+      /** The sea behind and in front, the friend (another otter, a little greyer), and three hearts. */
       props: () => {
         const friend = Object.entries(FRIEND).reduce(
           (svg, [from, to]) => svg.replaceAll(from, to),
@@ -3376,14 +3387,6 @@ export const TRICKS = {
           [
             'over',
             prop('pal', 64, 118, friend) +
-              prop(
-                'hold',
-                64,
-                75,
-                line('M46 82Q54 73 63.5 75', '#a48676', 6.6) +
-                  line('M82 82Q74 73 64.5 75', '#875b4e', 6.6) +
-                  line('M61 71.5Q64 69 67 71.5', '#6a493b', 1.6)
-              ) +
               prop(
                 'sea',
                 64,
@@ -3419,6 +3422,7 @@ export const TRICKS = {
     {
       // three puffs of its favourite perfume, to be on the safe side
       name: 'perfume',
+      floor: 'front',
       ms: 4400,
       parts: {
         bottle: popUp(0.02, 0.9),
@@ -3946,6 +3950,7 @@ export const TRICKS = {
     {
       // it's what mountain goats are for
       name: 'summit',
+      floor: 'both',
       ms: 8000,
       /** The climb, from ledge to ledge, and all that goes with it. */
       parts: (() => {

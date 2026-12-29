@@ -10,14 +10,13 @@
 For a theme: "Pharaoh - phone.jpg" (the menu, a puzzle, and the win behind the Level Complete card),
 "Pharaoh - computer.jpg" (its scene and its win) and "Pharaoh - win.mp4". For pets: "Goat - phone.jpg" (the
 menu, a puzzle and its own page) and "Goat - tricks.mp4" (all of them in one video). They go in --out. It
-takes a few minutes, most of them for the video. Needs what pictures.py and film.py need.
+takes a few minutes, most of them for the video. (show.py puts any other pictures on a sheet like these.)
+Needs what pictures.py and film.py need.
 """
 import argparse, pathlib, re, subprocess, sys, tempfile
-from PIL import Image
 import lib
 
 HERE = pathlib.Path(__file__).parent
-DARK = (18, 18, 20)  # between the pictures
 
 
 def called(kind, id):
@@ -36,24 +35,6 @@ def run(tool, *options):
             print(line)
 
 
-def join(files, out, down=False, shrink=1.0):
-    """Pictures side by side (or one under the other), saved as a JPEG."""
-    images = [Image.open(file).convert('RGB') for file in files]
-    gap = 24
-    long, wide = (1, 0) if down else (0, 1)
-    size = [0, 0]
-    size[long] = sum(i.size[long] for i in images) + gap * (len(images) - 1)
-    size[wide] = max(i.size[wide] for i in images)
-    whole = Image.new('RGB', size, DARK)
-    at = 0
-    for image in images:
-        whole.paste(image, (0, at) if down else (at, 0))
-        at += image.size[long] + gap
-    whole = whole.resize([round(n * shrink) for n in whole.size], Image.LANCZOS)
-    whole.save(out, quality=90, subsampling=0)
-    print(out, 'x'.join(str(n) for n in whole.size))
-
-
 def a_theme(id, a, folder):
     """A theme's two pictures and its win."""
     name = called('theme', id)
@@ -61,8 +42,8 @@ def a_theme(id, a, folder):
     run(*shoot, '--screens', 'menu,play,winning', '--sizes', '412x883')
     run(*shoot, '--scene', '--sizes', '1280x800')
     run(*shoot, '--win', a.win, '--sizes', '1280x800')
-    join([f'{folder}/{id}-{screen}-412x883.png' for screen in ('menu', 'play', 'winning')], a.out / f'{name} - phone.jpg', shrink=0.78)
-    join([f'{folder}/{id}-1280x800{win}.png' for win in ('', f'-win{a.win}')], a.out / f'{name} - computer.jpg', down=True, shrink=0.7)
+    run('show.py', a.out / f'{name} - phone.jpg', *(f'{folder}/{id}-{screen}-412x883.png' for screen in ('menu', 'play', 'winning')))
+    run('show.py', a.out / f'{name} - computer.jpg', *(f'{folder}/{id}-1280x800{win}.png' for win in ('', f'-win{a.win}')), '--rows')
     video = a.out / f'{name} - win.mp4'
     run('film.py', id, '--scale', '2', '--fps', '30', '--seconds', '7', '--slow', a.slow, '--out', video)
     print(video)
@@ -76,7 +57,7 @@ def some_pets(ids, a, folder):
     for i, (id, name) in enumerate(zip(ids, names)):
         theme = themes[i % len(themes)]
         run('pictures.py', '--themes', theme, '--scale', '2', '--out', folder, '--screens', 'menu,play,pet', '--sizes', '412x883', '--pets', ','.join([id, *(one for one in ids if one != id)]))
-        join([f'{folder}/{theme}-{screen}-412x883.png' for screen in ('menu', 'play', 'pet')], a.out / f'{name} - phone.jpg', shrink=0.78)
+        run('show.py', a.out / f'{name} - phone.jpg', *(f'{folder}/{theme}-{screen}-412x883.png' for screen in ('menu', 'play', 'pet')))
         clips.append(f'{folder}/{id}.mp4')
         more = ['--moves', a.moves] if a.moves else []
         run('film.py', theme, '--pet', id, '--scale', '2', '--fps', '30', '--slow', a.slow, '--out', clips[-1], *more)

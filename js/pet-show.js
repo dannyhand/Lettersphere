@@ -12,6 +12,10 @@
 // that thing is from, or nothing), tricks (how many of its three to learn it
 // has), word (a function: the word the parrot says) }.
 //
+// pet.floor says whether there's something to stand on beside it: { left, right }.
+// Tricks that need more than there is wait until it stands somewhere wider. Without
+// it (on the pet's own page) there's room for everything.
+//
 // Where a pet stands is js/pet-places.js's job, and which ones are out js/pets.js's;
 // this file knows nothing about the game. The drawings are js/pet-art.js, the
 // clothes js/pet-wear.js, the moves js/pet-moves.js, js/pet-tricks.js and
@@ -176,6 +180,7 @@ export class Pet {
     this.dress(look);
     this.playing = []; // the animations of the move being played
     this.props = []; // and what was put in the picture for it
+    this.floor = null; // is there floor to its left and right? (see the top of this file)
     this.bag = []; // the acts still to come before any is repeated
     this.last = null;
     this.timer = 0;
@@ -271,21 +276,40 @@ export class Pet {
     );
   }
 
+  /** Is there floor here for what an act puts on the ground? (`floor` in js/pet-tricks.js) */
+  fits(name) {
+    const need = TRICKS[this.id].find((t) => t.name === name)?.floor;
+    if (!need || !this.floor) return true;
+    const { left, right } = this.floor;
+    const front = this.turn.classList.contains('right') ? right : left;
+    return need === 'front' ? front : left && right;
+  }
+
+  /** Is the next act in line one that there's no floor for here? (It hops somewhere wider then.) */
+  get needsRoom() {
+    return this.bag.length > 0 && !this.fits(this.bag.at(-1));
+  }
+
   /**
    * The next act: they're played in a shuffled order, and none comes round
-   * again until all have been seen.
+   * again until all have been seen. One that there's no floor for here stays in
+   * the bag, on top, for the first place that's wide enough.
    */
   pick() {
-    if (!this.bag.length) {
-      this.bag = this.acts;
-      for (let i = this.bag.length - 1; i > 0; i--) {
+    if (!this.bag.some((name) => this.fits(name))) {
+      const waiting = this.bag;
+      const next = this.acts.filter((name) => !waiting.includes(name));
+      for (let i = next.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]];
+        [next[i], next[j]] = [next[j], next[i]];
       }
-      // not the same one twice in a row where two shuffles meet
-      if (this.bag.at(-1) === this.last) this.bag.unshift(this.bag.pop());
+      this.bag = [...next, ...waiting];
     }
-    return this.bag.pop();
+    const here = this.bag.filter((name) => this.fits(name));
+    // (not the same one twice in a row, where two shuffles meet)
+    const act = here.filter((name) => name !== this.last).at(-1) ?? here.at(-1);
+    this.bag.splice(this.bag.indexOf(act), 1);
+    return act;
   }
 
   /**

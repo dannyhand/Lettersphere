@@ -11,6 +11,7 @@ things from the Gallery, or a pet doing its tricks there.
                                                                the win
     python3 tools/claude/film.py meadow --pet goat             a pet: the tricks it learns, and its ride
     python3 tools/claude/film.py meadow --pet goat --moves bleat,words,ride --wear otter
+    python3 tools/claude/film.py meadow --pet goat --level 57  on that level's crossword, as small as it is there
     python3 tools/claude/film.py tavern --out hop.png --before 0 --fps 16 --part 0,660,200,870
                                                                every picture of a part of it, on one sheet
 
@@ -55,6 +56,31 @@ STAGE = """async ({ id, moves, wear, word, w, h, gap }) => {
 }"""
 
 
+# The same for a pet on the crossword of the level that's open: on the word with the most room for it.
+ON_LEVEL = """async ({ id, moves, wear, word, gap }) => {
+  const { __peek } = await import('/js/pet-places.js');
+  const { tricksOf } = await import('/js/pet-show.js');
+  const [it] = __peek('onBoard');
+  /** How much room there is on a square: a letter on each side of it, and nothing above those. */
+  const room = ({ floor, roomy }) => floor.left + floor.right + roomy * 0.5;
+  it.spot = __peek('choose')(1).list.sort((a, b) => room(b) - room(a))[0];
+  __peek('stand')(it);
+  __peek('faceIn')(it);
+  clearTimeout(__peek('hopTimer')); // (it stays there, and does only what it's asked to)
+  it.pet.stop();
+  it.pet.dress({ ...it.pet.look, word: () => word, tricks: 3, ride: id, ...(wear ? { hat: wear, eyes: wear, scarf: wear } : {}) });
+  it.pet.el.classList.add('live');
+  let at = gap;
+  const plan = (moves || [...tricksOf(id).slice(4), 'ride']).map((name) => {
+    const when = at;
+    at += it.pet.find(name).ms + gap;
+    return [when, name];
+  });
+  window.startMoves = () => { for (const [when, name] of plan) setTimeout(() => it.pet.play(name), when); };
+  return at;
+}"""
+
+
 def sheet(files, out, a):
     """All the pictures on one, each with its moment."""
     pictures = [Image.open(file).convert('RGB') for file in files]
@@ -72,11 +98,11 @@ def sheet(files, out, a):
 
 async def main(a):
     """Take the pictures one by one, and put them together."""
-    w, h = lib.sizes(a.size or ('360x360' if a.thing else '412x480' if a.pet else '412x883'))[0]
+    w, h = lib.sizes(a.size or ('360x360' if a.thing else '412x480' if a.pet and not a.level else '412x883'))[0]
     part = lib.part(a.part, (w, h))
     first = round(a.skip / 1000 * a.fps)
     with tempfile.TemporaryDirectory() as folder:
-        async with lib.browser(size=(w, h), scale=a.scale) as (page, problems):
+        async with lib.browser(size=(w, h), scale=a.scale, changes=lib.way_in('js/pet-places.js') if a.level else None) as (page, problems):
             # (the page's timers wait as much longer as its animations take, and its clock goes as slowly:
             # what a script draws goes by that)
             await page.add_init_script(
@@ -100,13 +126,16 @@ async def main(a):
                     }""",
                     [a.theme, a.thing, w, h],
                 )
+            elif a.level:
+                await lib.open_game(page, lib.save(a.theme, level=a.level, pets=lib.PETS, out=[a.pet]), 'play', 1500 * a.slow)
             else:
                 await lib.open_game(page, lib.save(a.theme), 'play', 1500 * a.slow)
                 await lib.only_scene(page)
             if a.pet:
                 moves = a.moves and a.moves.split(',')
                 want = dict(id=a.pet, moves=moves, wear=a.wear, word=a.word.upper(), w=w, h=h, gap=GAP * 1000)
-                a.seconds = a.seconds or await page.evaluate(STAGE, want) / 1000
+                ready = await page.evaluate(ON_LEVEL if a.level else STAGE, want)
+                a.seconds = a.seconds or ready / 1000
             await cdp.send('Animation.setPlaybackRate', {'playbackRate': 1 / a.slow})
             await page.wait_for_timeout(500)
             if a.pet:
@@ -139,6 +168,7 @@ options.add_argument('theme')
 options.add_argument('--thing', help='one of its things (their ids: gallery.py things <theme>)')
 options.add_argument('--tap', action='store_true', help='tap the thing first, if it does something then')
 options.add_argument('--pet', help='a pet on a row of letters, doing its tricks')
+options.add_argument('--level', type=int, help="the pet on this level's crossword instead")
 options.add_argument('--moves', help='its moves, with commas between (the tricks it learns, and ride)')
 options.add_argument('--wear', help="that pet's hat, glasses and scarf on it")
 options.add_argument('--word', default='hello', help='the word that the parrot says and the goat eats')

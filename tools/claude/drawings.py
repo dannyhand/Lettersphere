@@ -71,14 +71,7 @@ async def main(a):
     """Give the page the file with a way in to all of its names, draw, and take the picture."""
     drawings = [part.split('|', 1) if '|' in part.split('(')[0] else ['', part] for part in a.drawings]
     drawings = [dict(box=box.strip(), code=code.strip()) for box, code in drawings]
-    source = (lib.REPO / a.file).read_text() + '\nexport const __peek = (code) => eval(code);\n'
-    async with lib.browser(size=(1200, 900), scale=a.scale) as (page, problems):
-
-        async def give(route):
-            """The file, with that at its end."""
-            await route.fulfill(body=source, content_type='text/javascript')
-
-        await page.route(f'**/{a.file}*', give)
+    async with lib.browser(size=(1200, 900), scale=a.scale, changes=lib.way_in(a.file)) as (page, problems):
         await page.goto(lib.SITE + 'empty.html')
         columns = min(a.columns, len(drawings))
         got = await page.evaluate(SHOW, dict(file=a.file, list=drawings, on=a.on, columns=columns, width=a.width, defs=a.defs, theme=a.theme))

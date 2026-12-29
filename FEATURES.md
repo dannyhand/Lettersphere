@@ -285,7 +285,8 @@ goes away.
     puzzle they stand on letter squares with nothing above them, never over a
     letter, and hop to others now and then; on the menu they stand on the
     game's name. Each breathes, blinks and fidgets, and has 4 tricks from the
-    start, played in a shuffled order with the ones it learns and its ride; a tap
+    start, played in a shuffled order with the ones it learns and its ride (the
+    widest, like the goat's mountain, only on words with room for them); a tap
     gets a trick and a heart, and a win gets a ride, or two jumps.
     With Reduce motion they hold still.
   - In the themes with only a few colours, pets wear those (`js/pet-colours.js`):

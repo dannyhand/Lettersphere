@@ -222,6 +222,14 @@ def changed_code(text, value, root=REPO):
     return {str(file.relative_to(root)): place.sub(lambda _: value, file.read_text())}
 
 
+def way_in(file):
+    """One of the game's files (such as 'js/pet-places.js') with a way in to what it keeps to itself, for
+    browser(changes=...): `const { __peek } = await import('/js/pet-places.js')` then gives a function that
+    runs code in there, such as __peek('onBoard').
+    """
+    return {file: (REPO / file).read_text() + '\nexport const __peek = (code) => eval(code);\n'}
+
+
 # Errors that say nothing about the game: a file that didn't come (the missing ones are noted by
 # name, and the game's server is never there; Firefox and WebKit have words of their own for it),
 # requests cut short by going to the next page (Firefox, then WebKit), and WebKit's note that

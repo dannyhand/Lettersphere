@@ -753,8 +753,19 @@ const PETS = {
         ) +
         place('scarf') +
         part('shell', 40, 63, s.shape(5), s.shape(6)) +
-        part('pawB', 65, 64, c.cut([45.5, 40, 90, 40, 90, 90, 45.5, 90], paws)) +
-        part('pawA', 34, 92, c.cut([0, 50, 45.7, 50, 45.7, 110, 0, 110], paws)) +
+        // (cut apart on the slant where their outlines meet: the near arm can reach all the way out)
+        part(
+          'pawB',
+          65,
+          64,
+          c.cut([43.2, 40, 90, 40, 90, 90, 46.2, 90, 46.2, 71, 45.7, 70.1, 44.1, 67.1, 43.2, 65.7], paws)
+        ) +
+        part(
+          'pawA',
+          34,
+          92,
+          c.cut([0, 50, 38, 50, 43.2, 65.7, 44.3, 67.1, 45.7, 70, 45.7, 110, 0, 110], paws)
+        ) +
         part('footA', 90, 98, s.shape(11), s.shape(12)) +
         prop(
           'pebble',
