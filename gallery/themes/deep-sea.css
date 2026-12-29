@@ -288,48 +288,6 @@
   animation: deep-sea-dive 8s ease-in-out infinite alternate;
 }
 
-/* a dumbo octopus: drifting more slowly than the anglerfish, a glow round it, flapping its ears */
-.deep-sea-idle {
-  animation-duration: 15s;
-}
-
-.deep-sea-aura,
-.deep-sea-flap {
-  position: absolute;
-  inset: 0;
-}
-
-.deep-sea-aura {
-  inset: -25%;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgba(255, 143, 199, 0.3),
-    rgba(255, 143, 199, 0.09) 55%,
-    transparent
-  );
-}
-
-.deep-sea-flap {
-  transform-origin: 50% 36%;
-  will-change: transform;
-  animation: deep-sea-flap 1.3s ease-in-out infinite alternate;
-}
-@keyframes deep-sea-flap {
-  from {
-    transform: scaleY(1.08);
-  }
-  to {
-    transform: scaleY(0.45);
-  }
-}
-
-.deep-sea-flap > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 .deep-sea-lure {
   position: absolute;
   will-change: opacity;
@@ -488,4 +446,43 @@
 .reduce-motion .deep-sea .deep-sea-smoke {
   opacity: calc(0.8 - var(--rs) * 0.7);
   transform: translate(calc(var(--dx) * var(--rs)), calc(var(--up) * var(--rs))) scale(calc(0.4 + var(--rs)));
+}
+
+/* ---------- extras: things that aren't in the scene (see the end of deep-sea.js) ---------- */
+/* a dumbo octopus: drifting more slowly than the anglerfish, a glow round it, flapping its ears */
+.deep-sea-idle {
+  animation-duration: 15s;
+}
+.deep-sea-aura,
+.deep-sea-flap {
+  position: absolute;
+  inset: 0;
+}
+.deep-sea-aura {
+  inset: -25%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 143, 199, 0.3),
+    rgba(255, 143, 199, 0.09) 55%,
+    transparent
+  );
+}
+.deep-sea-flap {
+  transform-origin: 50% 36%;
+  will-change: transform;
+  animation: deep-sea-flap 1.3s ease-in-out infinite alternate;
+}
+.deep-sea-flap > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes deep-sea-flap {
+  from {
+    transform: scaleY(1.08);
+  }
+  to {
+    transform: scaleY(0.45);
+  }
 }

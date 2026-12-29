@@ -1,12 +1,9 @@
 @@about
-Far below the light, where the animals make their own: jellyfish rise through the dark, an anglerfish waits with its lure lit, a dumbo octopus flaps its ears, smoke climbs from vents among tube worms, a small submarine searches with its lamp, a wreck lies on a ridge, and a whale goes by far off. It's all SVG, moved by CSS.
-@@one octopus
-@@call octopus(180)
+Far below the light, where the animals make their own: jellyfish rise through the dark, an anglerfish waits with its lure lit, smoke climbs from vents among tube worms, a cat in a small submarine searches with its lamp, a wreck lies on a ridge, and a whale goes by far off. It's all SVG, moved by CSS.
+@@one jellyfish
+@@call jellyfish(180, 'pink')
 @@win A great whale swims across, lit along its side, and the water lights up behind it, with a school of lanternfish in its wake.
 @@things
-/** A dumbo octopus, `size` px across, hovering and flapping its ears. */
-export const octopus = (size) => box(size, size, dumbo(size / 2, size * 0.52, size * 0.74, 0, -size * 0.05));
-
 /** A jellyfish, `size` px tall, its bell closing and opening. colour: 'teal', 'pink', 'violet' or 'blue'. */
 export const jellyfish = (size, colour = 'pink') =>
   box(
@@ -40,7 +37,7 @@ export function anglerfish(size) {
   );
 }
 
-/** A small research submarine, its lamp feeling about, filling a box of `w` x `h` px. */
+/** A small research submarine, a cat at the controls, its lamp feeling about, filling a box of `w` x `h` px. */
 export function submarine(w, h) {
   const s = Math.min(h * 0.72, w * 0.42);
   const k = s / 40;
@@ -163,6 +160,38 @@ export const seaPens = (size) =>
         .join('')
     )
   );
+@@extras
+/** A dumbo octopus, `size` px across, hovering and flapping its ears. */
+export const octopus = (size) => box(size, size, dumbo(size / 2, size * 0.52, size * 0.74, 0, -size * 0.05));
+
+// How it's drawn.
+
+// A dumbo octopus, about 50 wide, its middle at (0, 0): the fins it flaps like
+// ears, and the rest of it.
+const DUMBO_EARS =
+  '<path d="M-9-7C-13-16-21-19-24.500-14.500C-26-9-18-3-9.500-3ZM9-7C13-16 21-19 24.500-14.500C26-9 18-3 9.500-3Z" style="fill:#d9658a"/><path d="M-10-6.500C-14-12-19-14.500-22-12.500M10-6.500C14-12 19-14.500 22-12.500" style="fill:none;stroke:#ffb3c2;stroke-width:.8;stroke-linecap:round"/>';
+const DUMBO =
+  '<defs><radialGradient id="deep-sea-dumbo" cx=".42" cy=".22" r=".85"><stop offset="0" stop-color="#ffc4cd"/><stop offset=".5" stop-color="#f58ba2"/><stop offset="1" stop-color="#b8476f"/></radialGradient></defs>' +
+  '<path d="M-11 2C-17 9-20.500 17-20 23Q-16.500 19-14 24Q-10.500 19-7 25.500Q-3.500 20 0 25.500Q3.500 20 7 25.500Q10.500 19 14 24Q16.500 19 20 23C20.500 17 17 9 11 2Z" style="fill:#b8476f"/>' +
+  '<path d="M-8 6C-12 12-13.500 18-14 24M-3.500 8C-5.500 14-7 20-7 25.500M0 8V25.500M3.500 8C5.500 14 7 20 7 25.500M8 6C12 12 13.500 18 14 24" style="fill:none;stroke:#f58ba2;stroke-width:1.300;stroke-linecap:round"/>' +
+  '<path d="M-12 2C-14-12-8-20 0-20S14-12 12 2C12 8.500 7.500 12 0 12S-12 8.500-12 2Z" style="fill:url(#deep-sea-dumbo)"/><path d="M-6.500-13.500C-4.500-16.500-1.500-17.800 1-17.800" style="fill:none;stroke:#fff;stroke-opacity:.7;stroke-width:1.600;stroke-linecap:round"/>' +
+  '<circle cx="-5.600" cy=".6" r="3" style="fill:#3a1026"/><circle cx="5.600" cy=".6" r="3" style="fill:#3a1026"/><circle cx="-6.500" cy="-.5" r="1" style="fill:#fff"/><circle cx="4.700" cy="-.5" r="1" style="fill:#fff"/>' +
+  '<path d="M-1.600 4.600Q0 6 1.600 4.600" style="fill:none;stroke:#3a1026;stroke-width:.9;stroke-linecap:round"/><circle cx="-9" cy="4.200" r="1.700" style="fill:#ff6f8f;fill-opacity:.6"/><circle cx="9" cy="4.200" r="1.700" style="fill:#ff6f8f;fill-opacity:.6"/>';
+/** A dumbo octopus at (x, y), `s` across, hovering (dx, dy: how far it drifts, in px) and flapping its ears. */
+const dumbo = (x, y, s, dx, dy) =>
+  el(
+    'deep-sea-hover deep-sea-idle',
+    {
+      left: `${fx(x - s / 2)}px`,
+      top: `${fx(y - s / 2)}px`,
+      width: `${fx(s)}px`,
+      height: `${fx(s)}px`,
+      '--dx': `${fx(dx)}px`,
+      '--dy': `${fx(dy)}px`,
+    },
+    `<div class="deep-sea-aura"></div><div class="deep-sea-flap"><svg viewBox="-27 -24 54 54">${DUMBO_EARS}</svg></div>` +
+      `<div class="deep-sea-pulse" style="--d:2.6s"><svg viewBox="-27 -24 54 54">${DUMBO}</svg></div>`
+  );
 @@css
 /* a jellyfish on its own: rocking as it hangs there */
 .deep-sea-jelly {
@@ -182,9 +211,46 @@ export const seaPens = (size) =>
   animation-duration: 3s;
   animation-iteration-count: infinite;
 }
+@@extrascss
+/* a dumbo octopus: drifting more slowly than the anglerfish, a glow round it, flapping its ears */
+.deep-sea-idle {
+  animation-duration: 15s;
+}
+.deep-sea-aura,
+.deep-sea-flap {
+  position: absolute;
+  inset: 0;
+}
+.deep-sea-aura {
+  inset: -25%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 143, 199, 0.3),
+    rgba(255, 143, 199, 0.09) 55%,
+    transparent
+  );
+}
+.deep-sea-flap {
+  transform-origin: 50% 36%;
+  will-change: transform;
+  animation: deep-sea-flap 1.3s ease-in-out infinite alternate;
+}
+.deep-sea-flap > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes deep-sea-flap {
+  from {
+    transform: scaleY(1.08);
+  }
+  to {
+    transform: scaleY(0.45);
+  }
+}
 @@paper linear-gradient(#0b3a4d, #04141f)
 @@items
-{ id: 'octopus', name: { en: 'Dumbo octopus', es: 'Pulpo dumbo' }, draw: (s) => octopus(s) },
 { id: 'jelly', name: { en: 'Pink jellyfish', es: 'Medusa rosa' }, draw: (s) => jellyfish(s, 'pink') },
 { id: 'whale', name: { en: 'Glowing whale', es: 'Ballena luminosa' }, fills: true, draw: (w, h) => litWhale(w, h) },
 { id: 'angler', name: { en: 'Anglerfish', es: 'Rape abisal' }, draw: (s) => anglerfish(s) },
@@ -194,4 +260,5 @@ export const seaPens = (size) =>
 { id: 'blue-jelly', name: { en: 'Blue jellyfish', es: 'Medusa azul' }, draw: (s) => jellyfish(s, 'blue') },
 { id: 'lanternfish', name: { en: 'Lanternfish', es: 'Peces linterna' }, fills: true, draw: (w, h) => lanternfishes(w, h) },
 { id: 'pens', name: { en: 'Sea pens', es: 'Plumas de mar' }, draw: (s) => seaPens(s) },
-{ id: 'wreck', name: { en: 'Shipwreck', es: 'Naufragio' }, fills: true, draw: (w, h) => shipwreck(w, h) },
+{ id: 'wreck', name: { en: 'Shipwreck', es: 'Naufragio' }, fills: true, wide: true, draw: (w, h) => shipwreck(w, h) },
+{ id: 'octopus', name: { en: 'Dumbo octopus', es: 'Pulpo dumbo' }, draw: (s) => octopus(s) },
