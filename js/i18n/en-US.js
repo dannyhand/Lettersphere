@@ -1227,6 +1227,7 @@ export default {
   'theme.embroidery': 'Embroidery',
   'theme.pharaoh': 'Pharaoh',
   'theme.blanket-fort': 'Blanket Fort',
+  'theme.haunted': 'Haunted',
   'theme.dusk': 'Dusk',
   'theme.sage': 'Sage',
   'theme.clay': 'Clay',

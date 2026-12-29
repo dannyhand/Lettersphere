@@ -94,7 +94,7 @@ export const PETS = {
   // fire (a hearth will do), castles and caves of gold
   dragon: ['ember', 'lantern', 'volcano', 'castle', 'treasure', 'tavern'],
   // caves, and a shop with a cauldron
-  bat: ['plum', 'stone', 'glowshrooms', 'crystal-cave', 'potion-shop'],
+  bat: ['plum', 'stone', 'glowshrooms', 'crystal-cave', 'potion-shop', 'haunted'],
   // the night sky, and a museum at night
   owl: ['midnight', 'dusk', 'cosmos', 'noir', 'ringworld', 'constellations', 'museum'],
   // the town, and things people made

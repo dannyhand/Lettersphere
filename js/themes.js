@@ -939,6 +939,19 @@ export const THEMES = [
     cellEmpty: '#6a2d4d',
     shadow: '14, 3, 9',
   }),
+  theme('haunted', 'Haunted', 'dark', {
+    premium: true,
+    bg: '#0f160f',
+    surface: '#24301f',
+    surface2: '#35452e',
+    text: '#f1f8e9',
+    muted: '#adbfa3',
+    accent: '#a4f5b8',
+    accentText: '#10291a',
+    accent2: '#ff9f45',
+    cellEmpty: '#3b4c35',
+    shadow: '3, 7, 3',
+  }),
 
   // ---------------- special ----------------
   // Maximum contrast: pure black and white with yellow, plus outlines on
@@ -1281,6 +1294,7 @@ const THEME_CODES = {
   embroidery: '80',
   pharaoh: '81',
   'blanket-fort': '82',
+  haunted: '83',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {

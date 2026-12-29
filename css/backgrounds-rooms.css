@@ -792,6 +792,10 @@
   --room-cell: #6a2d4d;
   --room-edge: rgba(255, 205, 190, 0.3);
 }
+:root[data-theme='haunted'] {
+  --room-cell: #3b4c35;
+  --room-edge: rgba(190, 240, 180, 0.28);
+}
 :root:is(
     [data-theme='tavern'],
     [data-theme='theater'],
@@ -865,7 +869,7 @@
 
 /* While a win plays, the Level Complete card is see-through. Where the win is as
    bright as the card's stars, they get some of the dark to stand on. */
-:root:is([data-theme='museum'], [data-theme='embroidery'], [data-theme='pharaoh'])
+:root:is([data-theme='museum'], [data-theme='embroidery'], [data-theme='pharaoh'], [data-theme='haunted'])
   #win-overlay.see-through
   .win-card {
   --shade: color-mix(in srgb, var(--bg) var(--shaded, 72%), transparent);

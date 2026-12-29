@@ -349,6 +349,20 @@ const FAMILIES = {
     move: [piece('patch', 'twinkle', 1, [3.8, 5.2], [650, 980], 0, { spin: [6, 28] })],
     step: 6.6,
   },
+  // the haunted house: little ghosts floating up, and bats
+  spooks: {
+    colours: [ACCENT2, '#ffc588', ACCENT2],
+    pick: [
+      piece('spook', 'up', 2, [5.4, 7], [900, 1300], [8, 15], { spread: 8, sway: [1, 2.8], spin: [4, 16] }),
+      piece('bat', 'burst', 3, [4.6, 6.2], [560, 900], [9, 17], { spin: [4, 24], s: [0.5, 1] }),
+    ],
+    move: [
+      piece('spook', 'up', 1, [4, 5.4], [760, 1100], [4, 8], { spread: 2, sway: [0.6, 1.8], spin: [4, 14] }),
+      piece('spook', 'up', 1, [4, 5.4], [760, 1100], [4, 8], { spread: 2, sway: [0.6, 1.8], spin: [4, 14] }),
+      piece('bat', 'up', 1, [3.8, 5], [640, 940], [4, 9], { spread: 3, spin: [4, 20] }),
+    ],
+    step: 7.6,
+  },
   // clockwork: little cogs
   gears: {
     colours: ['#e8be68', '#c99245', '#f4d894', ACCENT2],
@@ -496,6 +510,7 @@ const THEMES = {
   embroidery: ['stitches', ['#fff4dc', '#ffcd55', '#46d6c6', '#ff86b0']], // (its silks)
   pharaoh: 'glyphs',
   'blanket-fort': 'patches',
+  haunted: 'spooks',
   // special
   castle: ['pixels', ['#ffd84a', '#e0483a', '#5f9bea', '#ffffff']], // (its flags)
   treasure: ['pixels', ['#ffd84a', '#ffb52e', '#fff0a8']], // (coins)
@@ -834,6 +849,54 @@ const SHAPES = {
     c.setLineDash([0.13, 0.09]);
     c.strokeRect(0.19, 0.19, 0.62, 0.62);
     c.setLineDash([]);
+  },
+  // a little ghost (always pale), with an edge that shows on a line as pale as it is
+  spook(c) {
+    c.beginPath();
+    c.moveTo(0.5, 0.05);
+    c.bezierCurveTo(0.78, 0.05, 0.86, 0.3, 0.86, 0.5);
+    c.lineTo(0.9, 0.88);
+    c.quadraticCurveTo(0.8, 0.98, 0.7, 0.86);
+    c.quadraticCurveTo(0.6, 0.76, 0.5, 0.88);
+    c.quadraticCurveTo(0.4, 1, 0.3, 0.86);
+    c.quadraticCurveTo(0.2, 0.76, 0.1, 0.88);
+    c.lineTo(0.14, 0.5);
+    c.bezierCurveTo(0.14, 0.3, 0.22, 0.05, 0.5, 0.05);
+    c.lineJoin = 'round';
+    c.lineWidth = 0.09;
+    c.strokeStyle = 'rgba(8,22,13,0.55)';
+    c.stroke();
+    c.fillStyle = '#e9ffea';
+    c.fill();
+    c.fillStyle = '#16251b';
+    for (const [x, y, w, h] of [
+      [0.37, 0.38, 0.075, 0.11],
+      [0.63, 0.38, 0.075, 0.11],
+      [0.5, 0.58, 0.06, 0.07],
+    ]) {
+      c.beginPath();
+      c.ellipse(x, y, w, h, 0, 0, TAU);
+      c.fill();
+    }
+  },
+  // a bat, its wings out
+  bat(c) {
+    c.beginPath();
+    c.moveTo(0.5, 0.7);
+    c.quadraticCurveTo(0.42, 0.6, 0.36, 0.66);
+    c.quadraticCurveTo(0.26, 0.52, 0.17, 0.62);
+    c.quadraticCurveTo(0.14, 0.42, 0.01, 0.3);
+    c.quadraticCurveTo(0.24, 0.2, 0.41, 0.44);
+    c.lineTo(0.42, 0.28);
+    c.lineTo(0.47, 0.35);
+    c.lineTo(0.53, 0.35);
+    c.lineTo(0.58, 0.28);
+    c.lineTo(0.59, 0.44);
+    c.quadraticCurveTo(0.76, 0.2, 0.99, 0.3);
+    c.quadraticCurveTo(0.86, 0.42, 0.83, 0.62);
+    c.quadraticCurveTo(0.74, 0.52, 0.64, 0.66);
+    c.quadraticCurveTo(0.58, 0.6, 0.5, 0.7);
+    c.fill();
   },
   // a cog: eight teeth round a hub with a hole
   cog(c) {

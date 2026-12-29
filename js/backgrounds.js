@@ -27,9 +27,9 @@
 //      COZY_DESIGNS in js/backgrounds-cozy.js, MUSEUM_DESIGNS in
 //      js/backgrounds-museum.js, THREAD_DESIGNS in js/backgrounds-embroidery.js,
 //      TOMB_DESIGNS in js/backgrounds-pharaoh.js, FORT_DESIGNS in
-//      js/backgrounds-fort.js) that takes r (seeded random numbers, 0-1) and
-//      returns the HTML for #bg, or { html, after(box), paint(box) } (see
-//      Background.render)
+//      js/backgrounds-fort.js, HAUNTED_DESIGNS in js/backgrounds-haunted.js)
+//      that takes r (seeded random numbers, 0-1) and returns the HTML for #bg,
+//      or { html, after(box), paint(box) } (see Background.render)
 //   2. its seed in that file's list of them (EXTRA_SEEDS...): any number, fixed for good
 //   3. its styles and animations in css/backgrounds.css (or -extra.css, with
 //      bx- classes; -more.css, bm-), using the shared ones there where they fit
@@ -67,6 +67,7 @@ import { MUSEUM_DESIGNS, MUSEUM_WINS, MUSEUM_SEEDS } from './backgrounds-museum.
 import { THREAD_DESIGNS, THREAD_WINS, THREAD_SEEDS } from './backgrounds-embroidery.js';
 import { TOMB_DESIGNS, TOMB_WINS, TOMB_SEEDS } from './backgrounds-pharaoh.js';
 import { FORT_DESIGNS, FORT_WINS, FORT_SEEDS } from './backgrounds-fort.js';
+import { HAUNTED_DESIGNS, HAUNTED_WINS, HAUNTED_SEEDS } from './backgrounds-haunted.js';
 
 const NONE = new Set(['contrast', 'mono']);
 
@@ -93,6 +94,7 @@ const DESIGNS = {
   ...THREAD_DESIGNS,
   ...TOMB_DESIGNS,
   ...FORT_DESIGNS,
+  ...HAUNTED_DESIGNS,
 };
 // theme id -> its seed: always the same, so a theme's layout never changes between visits.
 const SEEDS = {
@@ -113,6 +115,7 @@ const SEEDS = {
   ...THREAD_SEEDS,
   ...TOMB_SEEDS,
   ...FORT_SEEDS,
+  ...HAUNTED_SEEDS,
 };
 
 // ---------------- win effects ----------------
@@ -159,6 +162,7 @@ const WINS = {
   ...THREAD_WINS,
   ...TOMB_WINS,
   ...FORT_WINS,
+  ...HAUNTED_WINS,
 };
 
 // The win effect that's playing: { layers (its extra pieces), anims (the theme's
@@ -368,6 +372,7 @@ const PIXEL_DESIGNS = new Set([
   'embroidery',
   'pharaoh',
   'blanket-fort',
+  'haunted',
 ]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;
