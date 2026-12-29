@@ -201,25 +201,27 @@ function db(string $dir): PDO
 }
 
 /**
- * When token levels are added (CONFIG.TOKEN_LEVELS), Global Stats' token
- * counts are worked out again: every first win is marked by the list
- * (plays.token) and the day totals are recounted (play_days.tokens). Once per
- * change, all or nothing; every level it has used is kept in token-levels.txt.
- * Only ever adds: the beta and the main site share this database, and while
- * one has an older (shorter) list it changes nothing, so they don't undo each
- * other. Nothing else is touched (scores, players and star totals stay as they are).
+ * When the token levels change (CONFIG.TOKEN_LEVELS), Global Stats' token
+ * counts are worked out again: every first win is marked by the new list
+ * (plays.token) and the day totals are recounted (play_days.tokens), all or
+ * nothing. Nothing else is touched (scores, players and star totals stay as
+ * they are).
+ *
+ * The beta and the main site share this database, and the beta gets a new list
+ * first. So each of them does this once for a new list, and remembers the list
+ * in a file of its own (named after the folder it's in). The one with the old
+ * list then has nothing to do, so it doesn't undo the other's work. When it's
+ * updated it does it too, for the wins it marked by the old list until then.
  */
 function syncTokenLevels(PDO $pdo, string $dir): void
 {
-    $now = tokenLevels();
-    if (!$now) return; // the list can't be read: leave everything as it is
-    $file = "$dir/token-levels.txt";
-    $known = array_map('intval', array_filter(explode(',', (string) @file_get_contents($file)), 'strlen'));
-    if (!array_diff($now, $known)) return; // nothing new
-    $levels = array_values(array_unique(array_merge($known, $now)));
-    sort($levels);
-    $sig = implode(',', $levels);
-    $in = implode(',', array_map(fn($n) => $pdo->quote((string) $n), $levels));
+    $now = implode(',', tokenLevels());
+    if ($now === '') return; // the list can't be read: leave everything as it is
+    // (token-levels.txt is from the versions up to 1.0.1. It stays: without it,
+    // one that's still in use would count by its own list again.)
+    $file = "$dir/token-levels-" . substr(md5(dirname(__DIR__)), 0, 8) . '.txt';
+    if (@file_get_contents($file) === $now) return; // nothing new
+    $in = "'" . str_replace(',', "','", $now) . "'"; // (only numbers: tokenLevels() sees to it)
     $pdo->exec('BEGIN IMMEDIATE');
     try {
         $mark = "(first = 1 AND level IN ($in))";
@@ -234,7 +236,7 @@ function syncTokenLevels(PDO $pdo, string $dir): void
         $pdo->exec('ROLLBACK');
         throw $e;
     }
-    @file_put_contents($file, $sig, LOCK_EX);
+    @file_put_contents($file, $now, LOCK_EX);
     @unlink("$dir/global-stats.json"); // counted again on the next look
 }
 

@@ -19,7 +19,8 @@ comes of it is checked: a list of ✓ and ✗.
   offline    files that don't arrive at all
   clock      midnight, New Year, leap years, and both sides of the date line
   popups     a question, an event and a new version of the game at the same moment
-  tokens     a theme tried and unlocked, a perk, and the tokens taken back
+  tokens     a theme tried and unlocked, a perk, and the tokens taken back; and the tokens that a
+             player gets when an update has more of them
   unlocked   every level unlocked in Options, and locked again
   end        the last level there is
   leaving    the level left at once, before its win card is up
@@ -849,7 +850,9 @@ async def popups(o, check):
 
 
 async def tokens(o, check):
-    """A theme tried and unlocked, a perk, and the tokens taken back."""
+    """A theme tried and unlocked, a perk, and the tokens taken back. And an update with more token levels: a
+    player who's past them already gets their tokens as soon as the game starts.
+    """
     save = lib.save(level=16, stars=180, settings={'theme': 'midnight'})  # (15 levels done: tokens for 3, 5, 10 and 15)
     save.update(storePack=False, themeTokens={'earned': 4, 'unlocked': [], 'perks': []})
     colours = 'document.documentElement.dataset.theme'
@@ -893,6 +896,18 @@ async def tokens(o, check):
         await page.click('#confirm-yes')
         await page.wait_for_timeout(300)
         check('all four are back in the end', await held() == '4' and not await shown(page, 'btn-refund'), await held())
+        check('no errors', not problems, problems)
+    levels = re.search(r'TOKEN_LEVELS: \[([^\]]*)', (lib.REPO / 'js/config.js').read_text())[1]
+    due = sum(int(n) <= 300 for n in re.findall(r'\d+', levels))
+    save = lib.save(level=301, stars=3600)
+    save.update(storePack=False, themeTokens={'earned': due - 8, 'unlocked': ['reef', 'dunes'], 'perks': ['streakShield']})
+    async with lib.browser(o.engine) as (page, problems):
+        await lib.open_game(page, save, 'menu')
+        await page.wait_for_timeout(1500)
+        now = await lib.saved(page, 'themeTokens')
+        check('eight more token levels in an update: 300 levels done, so all eight are there at the start', now['earned'] == due, (now, due))
+        check('and what was bought is still there', (now['unlocked'], now['perks']) == (['reef', 'dunes'], ['streakShield']), now)
+        check('the player is told how many there are to spend', f'{due - 4} ' in await text(page, 'toast'), await text(page, 'toast'))
         check('no errors', not problems, problems)
 
 

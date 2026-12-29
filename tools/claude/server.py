@@ -11,10 +11,12 @@ folder that's thrown away. Nothing here goes near the real one. A list of ✓ an
               between three devices
   moderation  the moderation page, with players' names made to cause trouble: every tab at two sizes,
               and everything that can be done to a player, a save, a word and an event
+  tokens      new token levels, on the beta first: Global Stats counts by them, and the main site, which
+              shares the database, doesn't undo that
 
 Needs PHP with SQLite, and what lib.py needs.
 """
-import argparse, asyncio, base64, contextlib, gzip, json, os, pathlib, random, shutil, socket, subprocess, tempfile, time, urllib.error, urllib.request
+import argparse, asyncio, base64, contextlib, gzip, json, os, pathlib, random, re, shutil, socket, subprocess, tempfile, time, urllib.error, urllib.request
 from playwright.async_api import async_playwright
 import lib
 
@@ -28,13 +30,16 @@ PUT = {'action': 'put', 'code': CODE, 'data': 'H4sIAAAAAAAA', 'enc': 'gzip', 'pr
 
 
 @contextlib.contextmanager
-def server():
+def server(folder=None):
     """The game's website with its server. Gives (its address, a function that reads what PHP
     complained about: warnings and errors of its own, not the notes that the game's server writes).
+    folder: one with a website of its own in it, in site/lettersphere/. The database goes there too, in
+    data/, and all of it is thrown away in the end.
     """
-    folder = pathlib.Path(tempfile.mkdtemp(prefix='lettersphere-server-'))
-    (folder / 'site').mkdir()
-    (folder / 'site/lettersphere').symlink_to(lib.REPO)
+    if not folder:
+        folder = pathlib.Path(tempfile.mkdtemp(prefix='lettersphere-server-'))
+        (folder / 'site').mkdir()
+        (folder / 'site/lettersphere').symlink_to(lib.REPO)
     with socket.socket() as s:
         s.bind(('127.0.0.1', 0))
         port = s.getsockname()[1]
@@ -370,7 +375,53 @@ async def moderation(check):
         check('and PHP has nothing to complain about', not complaints(), complaints()[:800])
 
 
-PARTS = [requests, devices, moderation]
+def install(site, levels, repo=lib.REPO):
+    """Put the game in this folder, as far as its server needs it, with tokens at these numbers of levels.
+    repo: where the game comes from.
+    """
+    for name in ('api', 'js', 'data/levels', 'data/daily'):
+        shutil.copytree(repo / name, site / name, dirs_exist_ok=True)
+    config = site / 'js/config.js'
+    config.write_text(re.sub(r'(TOKEN_LEVELS: \[)[^\]]*', lambda m: m[1] + ', '.join(map(str, levels)), config.read_text()))
+
+
+async def tokens(check):
+    """New token levels, on the beta first. Global Stats counts by them, and the main site, which shares the
+    database and still has the old ones, doesn't undo that. Once it's updated, its wins since then count by the
+    new ones too.
+    """
+    old, new = [3, 5, 30], [3, 5, 25, 50]
+    folder = pathlib.Path(tempfile.mkdtemp(prefix='lettersphere-server-'))
+    main_site = folder / 'site/lettersphere'
+    install(main_site, old)
+    install(main_site / 'beta', old)
+    with server(folder) as (address, complaints):
+
+        def wins(player, *levels, on=''):
+            """A player beats these levels for the first time, on the main site or on the beta (on='beta/')."""
+            replies = [ask(f'{address}{on}api/leaderboard.php', {**SUBMIT, 'id': player * 10, 'level': str(level)}) for level in levels]
+            assert all(status == 200 for status, _ in replies), replies
+
+        def earned(on=''):
+            """All the tokens that players earned, as Global Stats says there."""
+            (folder / 'data/global-stats.json').unlink(missing_ok=True)  # (kept for a minute)
+            return json.loads(ask(f'{address}{on}api/leaderboard.php', {'action': 'global', 'id': '1234567890'})[1])['periods']['all']['tokens']
+
+        wins('1', 3, 5, 25, 30, 50)
+        check('three tokens by the old list, on both', (earned(), earned('beta/')) == (3, 3), (earned(), earned('beta/')))
+        install(main_site / 'beta', new)
+        check('the beta gets the new one: four', earned('beta/') == 4, earned('beta/'))
+        check("the main site doesn't undo it", (earned(), earned('beta/')) == (4, 4), (earned(), earned('beta/')))
+        wins('2', 25, on='beta/')
+        check('a win on the beta counts by the new list', earned() == 5, earned())
+        wins('3', 25, 30, 50)
+        check('and one on the main site by the old one', earned() == 6, earned())
+        install(main_site, new)
+        check('until it has the new one too', (earned(), earned('beta/')) == (7, 7), (earned(), earned('beta/')))
+        check('and PHP has nothing to complain about', not complaints(), complaints()[:800])
+
+
+PARTS = [requests, devices, moderation, tokens]
 
 
 async def main(which):
