@@ -111,6 +111,7 @@ export const PETS = {
     'porcelain',
     'sonata',
     'needlework',
+    'blanket-fort',
   ],
   // bright lights and colours
   parrot: [

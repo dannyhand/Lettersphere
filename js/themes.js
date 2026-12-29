@@ -926,6 +926,19 @@ export const THEMES = [
     cellEmpty: '#28605d',
     shadow: '12, 6, 1',
   }),
+  theme('blanket-fort', 'Blanket Fort', 'dark', {
+    premium: true,
+    bg: '#240c19',
+    surface: '#4a1b34',
+    surface2: '#642a49',
+    text: '#fff0e2',
+    muted: '#d9b3b8',
+    accent: '#ffdc9e',
+    accentText: '#48182c',
+    accent2: '#ff8fb0',
+    cellEmpty: '#6a2d4d',
+    shadow: '14, 3, 9',
+  }),
 
   // ---------------- special ----------------
   // Maximum contrast: pure black and white with yellow, plus outlines on
@@ -1267,6 +1280,7 @@ const THEME_CODES = {
   codebreaker: '79', // (one of EXTRAS now)
   embroidery: '80',
   pharaoh: '81',
+  'blanket-fort': '82',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {

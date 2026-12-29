@@ -243,26 +243,34 @@ export const outOfFocus = (W, H, n, inner) =>
   )}"/>`;
 /**
  * The dark, for a CSS background: `colour` all over a box W x H px that starts `y` px down, but
- * for pools of light. `lights`: [x, y, how far they reach, how bright (0 to 1)] each. It's a
- * picture of its own, so the browser works it out once: with a mask on the page, it does it again
- * for every frame in which the dark fades or anything moves behind it.
+ * for pools of light. `lights`: [x, y, how far they reach, how bright (0 to 1), and `true` for one
+ * with an edge, as a flashlight's has] each. It's a picture of its own, so the browser works it out
+ * once: with a mask on the page, it does it again for every frame in which the dark fades or
+ * anything moves behind it.
  */
 export function darkness(W, H, y, colour, alpha, lights) {
   const pools = lights
     .map(
-      ([x, ly, q, a]) =>
-        `<circle cx="${fx(x)}" cy="${fx(ly)}" r="${fx(q)}" fill="url(#p)" fill-opacity="${a}"/>`
+      ([x, ly, q, a, sharp]) =>
+        `<circle cx="${fx(x)}" cy="${fx(ly)}" r="${fx(q)}" fill="url(#${sharp ? 's' : 'p'})" fill-opacity="${a}"/>`
     )
     .join('');
-  const pool = rad('p', [
-    [0, '#000'],
-    [0.3, '#000', 0.86],
-    [0.65, '#000', 0.36],
-    [1, '#000', 0],
-  ]);
+  const falls =
+    rad('p', [
+      [0, '#000'],
+      [0.3, '#000', 0.86],
+      [0.65, '#000', 0.36],
+      [1, '#000', 0],
+    ]) +
+    rad('s', [
+      [0, '#000'],
+      [0.88, '#000', 0.92],
+      [0.95, '#000', 0.8],
+      [1, '#000', 0],
+    ]);
   const all = `y="${fx(y)}" width="${fx(W)}" height="${fx(H)}"`;
   return `url('data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${fx(W)}" height="${fx(H)}" viewBox="0 ${fx(y)} ${fx(W)} ${fx(H)}"><defs>${pool}<mask id="m" maskUnits="userSpaceOnUse" x="0" ${all}><rect ${all} fill="#fff"/>${pools}</mask></defs><rect ${all} fill="${colour}" fill-opacity="${alpha}" mask="url(#m)"/></svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${fx(W)}" height="${fx(H)}" viewBox="0 ${fx(y)} ${fx(W)} ${fx(H)}"><defs>${falls}<mask id="m" maskUnits="userSpaceOnUse" x="0" ${all}><rect ${all} fill="#fff"/>${pools}</mask></defs><rect ${all} fill="${colour}" fill-opacity="${alpha}" mask="url(#m)"/></svg>`
   )}') 0 0/100% 100%`;
 }
 /** An SVG that shows nothing itself: it holds the gradients (and clip paths) a design's other pictures use. */

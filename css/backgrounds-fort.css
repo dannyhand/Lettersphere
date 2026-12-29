@@ -1,0 +1,463 @@
+/* Background of Blanket Fort (built by js/backgrounds-fort.js). Same rule as
+   css/backgrounds.css: only transform and opacity animate. */
+
+/* ---------- the shadows on the sheet ---------- */
+/* one after another, they come up from below into the light, and go again */
+.bk-spot {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.bk-hands {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  animation: bk-hands var(--d) linear var(--delay) infinite;
+}
+.bk-hands > * {
+  position: absolute;
+}
+@keyframes bk-hands {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--by));
+    animation-timing-function: ease-out;
+  }
+  0.8% {
+    opacity: 1;
+  }
+  2.6%,
+  17.4% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  19.2% {
+    opacity: 1;
+  }
+  20%,
+  100% {
+    opacity: 0;
+    transform: translateY(var(--by));
+  }
+}
+/* an ear twitches, twice, and the other one does it a bit later */
+.bk-ear,
+.bk-ear2 {
+  animation: bk-ear 2.6s ease-in-out infinite;
+}
+.bk-ear2 {
+  animation-delay: -1.1s;
+}
+@keyframes bk-ear {
+  0%,
+  46%,
+  64%,
+  82%,
+  100% {
+    transform: none;
+  }
+  55%,
+  73% {
+    transform: rotate(-13deg);
+  }
+}
+.bk-paw {
+  animation: bk-paw 0.5s ease-in-out infinite alternate;
+}
+@keyframes bk-paw {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+/* the dog barks, the swan calls */
+.bk-jaw,
+.bk-beak {
+  animation: bk-jaw 1.9s ease-in-out infinite;
+}
+@keyframes bk-jaw {
+  0%,
+  24%,
+  48%,
+  100% {
+    transform: rotate(9deg);
+  }
+  12%,
+  36% {
+    transform: rotate(-9deg);
+  }
+}
+.bk-wing,
+.bk-wing2 {
+  animation: bk-wing 0.62s ease-in-out infinite alternate;
+}
+.bk-wing2 {
+  animation-name: bk-wing2;
+}
+@keyframes bk-wing {
+  from {
+    transform: rotate(-34deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+@keyframes bk-wing2 {
+  from {
+    transform: rotate(34deg);
+  }
+  to {
+    transform: rotate(-16deg);
+  }
+}
+.bk-tail {
+  animation: bk-tail 1.6s ease-in-out infinite alternate;
+}
+@keyframes bk-tail {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+/* the crocodile opens wide, waits, and snaps */
+.bk-upper,
+.bk-lower {
+  animation: bk-snap 2.4s ease-in-out infinite;
+  --open: 13deg;
+}
+.bk-lower {
+  --open: -9deg;
+}
+@keyframes bk-snap {
+  0%,
+  8%,
+  100% {
+    transform: none;
+  }
+  46%,
+  78% {
+    transform: rotate(var(--open));
+  }
+  84%,
+  92% {
+    transform: none;
+  }
+}
+
+/* ---------- on the floor ---------- */
+/* the mouse looks over the edge of the bowl, and is gone again */
+.bk-mouse {
+  animation: bk-mouse 11s ease-in-out infinite;
+}
+@keyframes bk-mouse {
+  0%,
+  38%,
+  100% {
+    transform: translateY(var(--by));
+  }
+  43%,
+  58% {
+    transform: none;
+  }
+  49%,
+  53% {
+    transform: translateY(6%) rotate(4deg);
+  }
+  62% {
+    transform: translateY(var(--by));
+  }
+}
+/* toes that wiggle */
+.bk-foot {
+  transform: rotate(var(--a));
+  transform-origin: 50% 94%;
+  animation: bk-foot 5.2s ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes bk-foot {
+  0%,
+  44%,
+  100% {
+    transform: rotate(var(--a));
+  }
+  50%,
+  62%,
+  74% {
+    transform: rotate(calc(var(--a) + 7deg));
+  }
+  56%,
+  68%,
+  80% {
+    transform: rotate(calc(var(--a) - 7deg));
+  }
+}
+.bk-steam {
+  opacity: 0;
+  animation: bk-steam 4.5s ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes bk-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(26%) scaleY(0.6);
+  }
+  35% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34%) scaleY(1.15);
+  }
+}
+
+/* ---------- the light ---------- */
+.bk-gloom {
+  position: absolute;
+  inset: 0;
+}
+.bk-shine {
+  animation: bk-shine var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes bk-shine {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.12;
+  }
+}
+
+/* With motion turned off: the rabbit stays, and the mouse and the steam are seen
+   (--rest: how much). */
+:root.reduce-motion #bg .bk-hands,
+:root.reduce-motion #bg .bk-steam {
+  opacity: var(--rest);
+}
+:root.reduce-motion #bg .bk-shine {
+  opacity: 0.6;
+}
+
+/* ---------- the win ---------- */
+.bk-gloom:has(~ .bg-win) {
+  animation: bk-lift 4s ease-in-out;
+}
+@keyframes bk-lift {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  14%,
+  80% {
+    opacity: 0.16;
+  }
+}
+/* (the hands are empty: what they made has gone) */
+.bk-spot:has(~ .bg-win) {
+  animation: bk-gone 4s linear;
+}
+@keyframes bk-gone {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  5%,
+  92% {
+    opacity: 0;
+  }
+}
+/* the toys jump for joy */
+.bk-toy:has(~ .bg-win) {
+  animation: bk-joy 0.29s cubic-bezier(0.3, 0, 0.5, 1) var(--t) 12 alternate;
+}
+@keyframes bk-joy {
+  from {
+    transform: scale(1.03, 0.96) translateY(2%);
+  }
+  to {
+    transform: translateY(-17%);
+  }
+}
+
+.bk-run,
+.bk-fly,
+.bk-hop {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.bk-run > *,
+.bk-fly > *,
+.bk-hop > * {
+  position: absolute;
+}
+/* Out of the light and off to the right; back along the front of the floor, to the
+   left, bigger; and right again, up under the lights. (They turn round where nobody
+   sees them.) */
+.bk-run {
+  animation: bk-run 2.75s linear var(--t) both;
+}
+@keyframes bk-run {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  4% {
+    opacity: 1;
+    transform: none;
+  }
+  20% {
+    transform: translate(var(--by), 0);
+  }
+  20.01% {
+    transform: translate(var(--by), var(--low)) scale(-1.3, 1.3);
+  }
+  60% {
+    transform: translate(calc(var(--by) * -1), var(--low)) scale(-1.3, 1.3);
+  }
+  60.01% {
+    transform: translate(calc(var(--by) * -1), var(--high)) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(var(--by), var(--high)) scale(0.9);
+  }
+}
+/* (a wide window is a longer way: they leave out the last part) */
+.bk-short {
+  animation-name: bk-run-short;
+}
+@keyframes bk-run-short {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  5% {
+    opacity: 1;
+    transform: none;
+  }
+  34% {
+    transform: translate(var(--by), 0);
+  }
+  34.01% {
+    transform: translate(var(--by), var(--low)) scale(-1.3, 1.3);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(calc(var(--by) * -1), var(--low)) scale(-1.3, 1.3);
+  }
+}
+.bk-hop {
+  animation: bk-hop var(--d) infinite;
+}
+@keyframes bk-hop {
+  0%,
+  100% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  50% {
+    transform: translateY(var(--h)) rotate(-3deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+}
+/* two pictures of a run, in turn: stretched out in the air, gathered up on the ground */
+.bk-frame,
+.bk-frame2 {
+  animation: bk-frame var(--d) step-end infinite;
+}
+.bk-frame2 {
+  animation-name: bk-frame2;
+}
+@keyframes bk-frame {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  72%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes bk-frame2 {
+  0% {
+    opacity: 1;
+  }
+  14% {
+    opacity: 0;
+  }
+  72%,
+  100% {
+    opacity: 1;
+  }
+}
+.bk-fly {
+  animation: bk-fly 2.6s ease-in-out var(--t) both;
+}
+@keyframes bk-fly {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  6% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(var(--x1), var(--y1)) rotate(-7deg) scale(var(--q));
+  }
+  100% {
+    opacity: 1;
+    transform: translate(var(--x2), var(--y2)) rotate(9deg) scale(var(--q));
+  }
+}
+.bk-blaze {
+  animation: bk-blaze 3.5s ease-in-out var(--t, 0.15s) both;
+}
+@keyframes bk-blaze {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  16%,
+  42%,
+  68% {
+    opacity: 1;
+  }
+  29%,
+  55%,
+  80% {
+    opacity: 0.55;
+  }
+}
+.bk-pop {
+  opacity: 0;
+  animation: bk-pop 1.35s var(--t) both;
+}
+@keyframes bk-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+    animation-timing-function: cubic-bezier(0.15, 0.7, 0.5, 1);
+  }
+  4% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(calc(var(--dx) * 0.5), var(--up)) rotate(calc(var(--a) * 0.5));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.5);
+  }
+  98% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--down)) rotate(var(--a));
+  }
+}

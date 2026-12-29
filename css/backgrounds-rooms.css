@@ -788,6 +788,10 @@
   --room-cell: #28605d;
   --room-edge: rgba(255, 214, 130, 0.34);
 }
+:root[data-theme='blanket-fort'] {
+  --room-cell: #6a2d4d;
+  --room-edge: rgba(255, 205, 190, 0.3);
+}
 :root:is(
     [data-theme='tavern'],
     [data-theme='theater'],
@@ -870,6 +874,11 @@
 /* (a peacock's tail is all behind it) */
 :root[data-theme='embroidery'] {
   --shaded: 88%;
+}
+/* (and in Blanket Fort a circle of light, down to the first button) */
+:root[data-theme='blanket-fort'] #win-overlay.see-through .win-card {
+  --shade: color-mix(in srgb, var(--bg) 78%, transparent);
+  background-image: radial-gradient(ellipse 50% 32% at 50% 32%, var(--shade), var(--shade) 72%, transparent);
 }
 
 /* With motion reduced nothing runs: the things that only show while moving

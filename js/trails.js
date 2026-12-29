@@ -342,6 +342,13 @@ const FAMILIES = {
     ],
     step: 7.6,
   },
+  // the blanket fort: popcorn, and patches of cloth
+  patches: {
+    colours: [ACCENT2, '#c9476f', '#e3a548', '#5f9a9a'],
+    pick: [piece('popcorn', 'burst', 5, [4.2, 6], [600, 950], [8, 16], { spin: [60, 260], s: [0.6, 1] })],
+    move: [piece('patch', 'twinkle', 1, [3.8, 5.2], [650, 980], 0, { spin: [6, 28] })],
+    step: 6.6,
+  },
   // clockwork: little cogs
   gears: {
     colours: ['#e8be68', '#c99245', '#f4d894', ACCENT2],
@@ -488,6 +495,7 @@ const THEMES = {
   museum: ['glow', ['#fff1cf', '#ffd98a', '#e9ba5e']], // (dust in the flashlight's beam)
   embroidery: ['stitches', ['#fff4dc', '#ffcd55', '#46d6c6', '#ff86b0']], // (its silks)
   pharaoh: 'glyphs',
+  'blanket-fort': 'patches',
   // special
   castle: ['pixels', ['#ffd84a', '#e0483a', '#5f9bea', '#ffffff']], // (its flags)
   treasure: ['pixels', ['#ffd84a', '#ffb52e', '#fff0a8']], // (coins)
@@ -790,6 +798,42 @@ const SHAPES = {
     c.bezierCurveTo(0.3, 0.62, 0.3, 0.26, 0.46, 0.04);
     c.bezierCurveTo(0.68, 0.22, 0.72, 0.58, 0.5, 0.78);
     c.fill();
+  },
+  // a piece of popcorn (always its own colour), with an edge that shows on a line as pale as it is
+  popcorn(c) {
+    const lobes = [
+      [0.3, 0.62, 0.23],
+      [0.7, 0.66, 0.22],
+      [0.3, 0.33, 0.24],
+      [0.68, 0.32, 0.25],
+      [0.5, 0.52, 0.24],
+    ];
+    // (each lobe three times: first all their edges, then their shaded sides, then what's in the light)
+    for (const [colour, grow, up] of [
+      ['#8a4f1c', 0.035, 0],
+      ['#f0c06a', 0, 0],
+      ['#fff3d4', -0.03, 0.035],
+    ]) {
+      c.fillStyle = colour;
+      for (const [x, y, q] of lobes) {
+        c.beginPath();
+        c.arc(x, y - up, q + grow, 0, TAU);
+        c.fill();
+      }
+    }
+  },
+  // a patch of cloth, with its stitches
+  patch(c) {
+    c.fillRect(0.08, 0.08, 0.84, 0.84);
+    c.lineJoin = 'round';
+    c.lineWidth = 0.07;
+    c.strokeStyle = 'rgba(30,4,16,0.5)';
+    c.strokeRect(0.07, 0.07, 0.86, 0.86);
+    c.lineWidth = 0.075;
+    c.strokeStyle = 'rgba(255,250,240,0.95)';
+    c.setLineDash([0.13, 0.09]);
+    c.strokeRect(0.19, 0.19, 0.62, 0.62);
+    c.setLineDash([]);
   },
   // a cog: eight teeth round a hub with a hole
   cog(c) {

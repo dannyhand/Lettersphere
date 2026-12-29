@@ -1247,6 +1247,7 @@ export default {
   'theme.codebreaker': 'Descifrador',
   'theme.embroidery': 'Seda bordada',
   'theme.pharaoh': 'Faraón',
+  'theme.blanket-fort': 'Fuerte de mantas',
   'theme.dusk': 'Atardecer',
   'theme.sage': 'Salvia',
   'theme.clay': 'Arcilla',
