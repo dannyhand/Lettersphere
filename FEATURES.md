@@ -93,7 +93,7 @@ goes away.
 - 84 themes: 21 light, 24 semi-dark, 24 dark and 15 special, with their own
   animated backgrounds and win effects (`js/themes.js`, `js/backgrounds*.js`);
   High contrast, Monochrome and Color-safe have none, to keep the game clear.
-  Most are moving scenes (Daylight: children flying kites above the clouds;
+  Most are moving scenes (Daylight: a raccoon and a skunk flying kites above the clouds;
   Sage: a honeycomb with bees); Neon Yellow's is a pinball table that plays by
   itself. Airmail is brown paper, envelopes and stamps whose pictures move (win:
   they leap out), Prehistoric two long-necked dinosaurs and a nest (win: the eggs
