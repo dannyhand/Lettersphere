@@ -2248,68 +2248,87 @@ function guestMug({ W, M, laid: { mugs, guest } }) {
 }
 
 /** Bubbles, each at [x, y, its radius]: a bright skin, and the light that it catches. */
-const bubbles = (list) =>
-  area(
-    list.map((b) => ring(...b)).join(''),
-    list.length > 1 ? 'rgba(255, 214, 130, 0.25)' : 'url(#tavern-bead)'
-  ) +
-  list.map(([x, y, q]) => line(ring(x, y, q * 0.96), '#ffe7b0', Math.max(1, q * 0.07), 0.9)).join('') +
-  area(
-    list
-      .map(
-        ([x, y, q]) => ring(x - q * 0.38, y - q * 0.45, q * 0.2) + ring(x + q * 0.45, y + q * 0.5, q * 0.1)
-      )
-      .join(''),
-    '#ffffff'
+const bubbles = (list) => {
+  const all = list.map((b) => ring(...b)).join('');
+  const lights = list
+    .map(([x, y, q]) => ring(x - q * 0.38, y - q * 0.45, q * 0.2) + ring(x + q * 0.45, y + q * 0.5, q * 0.1))
+    .join('');
+  return (
+    area(all, list.length > 1 ? 'rgba(255, 214, 130, 0.25)' : 'url(#tavern-bead)') +
+    line(all, '#ffe7b0', Math.max(1, list[0][2] * 0.07), 0.9) +
+    area(lights, '#ffffff')
   );
+};
 
-/** What flies up in a win wherever two mugs meet, three times for each pair: foam, and bubbles that float away. */
+/** Four small bubbles close together, in a box of 100 x 100. */
+const fewBubbles = (r) => {
+  const turn = r() * 360;
+  return [0, 95, 190, 285].map((a) => [...go(50, 50, turn + a, between(r, 26, 38)), between(r, 6, 12)]);
+};
+
+/**
+ * What flies up in a win wherever two mugs meet: foam and drops, and bubbles that float away. For each
+ * pair of mugs it's drawn once, and shown three times: see tavern-crown and tavern-spray in
+ * tavern.css.
+ */
 function splashes(r, { M, wide, laid: { mugs, up } }) {
   const { oak, clay, pewter } = mugs;
+  const q = M * (wide ? 0.17 : 0.15);
   let h = '';
   // [the middle of the pair, their foot, how much later it is there]
   for (const [x, foot, later] of [
     [(oak[1] + clay[1]) / 2, oak[2], 0],
     [pewter[1] - armsLength(pewter[3] * 0.96), pewter[2], 0.25],
   ]) {
-    // [when they meet, how high (in parts of `up`), how large the splash is]: see tavern-leap
-    for (const [t, high, size] of [
-      [0.75, 0.62, 0.8],
-      [1.75, 1, 1.25],
-      [2.75, 0.7, 0.9],
-    ]) {
-      const q = M * (wide ? 0.17 : 0.15) * size;
-      const y = foot - up * high - pewter[3] * 0.9; // (their rims)
-      const when = `${later + t}s`;
-      h +=
-        sprite('tavern-crown', x - q * 0.6, y - q * 0.85, q * 1.2, q, '-60 -85 120 100', splashCrown(r), {
-          '--t': when,
-        }) +
-        sprite('tavern-spray', x - q, y - q, q * 2, q * 2, '-100 -100 200 200', splashDrops(r, 26, 96), {
-          '--t': when,
-          '--fall': `${fx(q * 1.5)}px`,
-        });
-      // (one large bubble, and a few small ones that keep together)
-      const turn = r() * 360;
-      const small = [0, 1, 2, 3].map((i) => [
-        ...go(50, 50, turn + i * 95, between(r, 26, 38)),
-        between(r, 6, 12),
-      ]);
-      for (const [size, list, side, after] of [
-        [between(r, 0.035, 0.065), [[50, 50, 48]], 1, 0],
-        [0.15, small, -1, 0.25],
-      ]) {
-        const b = M * size;
-        const bx = x + side * M * between(r, 0, 0.07) - b / 2;
-        const from = later + t + after;
-        const secs = Math.min(2, 4 - from); // (the last ones burst sooner, as the win is over)
-        h += sprite('tavern-bead', bx, y - b, b, b, '0 0 100 100', bubbles(list), {
-          '--t': `${from}s`,
+    const rims = foot - pewter[3] * 0.9;
+    const vars = { '--t': `${later}s`, '--up': `${fx(up)}px`, '--fall': `${fx(q * 1.5)}px` };
+    h +=
+      sprite(
+        'tavern-crown',
+        x - q * 0.6,
+        rims - q * 0.85,
+        q * 1.2,
+        q,
+        '-60 -85 120 100',
+        splashCrown(r),
+        vars
+      ) +
+      sprite(
+        'tavern-spray',
+        x - q,
+        rims - q,
+        q * 2,
+        q * 2,
+        '-100 -100 200 200',
+        splashDrops(r, 30, 96),
+        vars
+      );
+    // large bubbles, and small ones that keep together: [when, how high the mugs are then, their size, which]
+    for (const [i, [t, high, size, list]] of [
+      [0.75, 0.62, 0.05, [[50, 50, 48]]],
+      [1, 0.62, 0.15, fewBubbles(r)],
+      [1.75, 1, 0.065, [[50, 50, 48]]],
+      [2, 1, 0.15, fewBubbles(r)],
+    ].entries()) {
+      const b = M * size;
+      const y = rims - up * high - b;
+      const side = i % 2 ? -1 : 1;
+      const secs = Math.min(2, 4 - later - t); // (none is left when the win is over)
+      h += sprite(
+        'tavern-bead',
+        x + side * M * between(r, 0, 0.07) - b / 2,
+        y,
+        b,
+        b,
+        '0 0 100 100',
+        bubbles(list),
+        {
+          '--t': `${later + t}s`,
           '--d': `${secs}s`,
-          '--rise': `${fx(-(y - b) * between(r, 0.23, 0.47) * secs)}px`,
+          '--rise': `${fx(-y * between(r, 0.23, 0.47) * secs)}px`,
           '--dx': `${fx(M * between(r, 0.015, 0.045) * side)}px`,
-        });
-      }
+        }
+      );
     }
   }
   return h;
