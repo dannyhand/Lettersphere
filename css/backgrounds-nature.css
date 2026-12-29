@@ -8,6 +8,9 @@
 .bv-dash > svg,
 .bv-toss > svg,
 .bv-gust > svg,
+.bv-scent > svg,
+.bv-ride > svg,
+.bv-rush > svg,
 .bv-leap > svg,
 .bv-eyes > svg,
 .bv-eyes-once > svg {
@@ -367,7 +370,118 @@
 }
 
 /* ---------- Lilac ---------- */
-/* the win: the dusk brightens, and flowers stream across on the wind */
+/* the lamp in the gazebo: its light, which breathes a little */
+.bv-gazebo-light {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 220, 164, 0.5),
+    rgba(255, 203, 146, 0.2) 48%,
+    transparent
+  );
+  will-change: transform, opacity;
+  animation: bv-gazebo-light 4.5s ease-in-out infinite alternate;
+}
+@keyframes bv-gazebo-light {
+  from {
+    opacity: 0.6;
+  }
+}
+/* the breeze, wafting a little as a whole */
+.bv-breeze {
+  inset: 0;
+  will-change: transform;
+  animation: bv-waft 7s ease-in-out infinite alternate;
+}
+@keyframes bv-waft {
+  from {
+    transform: translate(calc(var(--waft) * -1), var(--waft));
+  }
+  to {
+    transform: translate(var(--waft), calc(var(--waft) * -1));
+  }
+}
+/* its ribbon, drawn three times: each fades into the next */
+.bv-scent {
+  position: absolute;
+  opacity: var(--rest);
+  will-change: opacity;
+  animation: bv-scent 12s linear var(--delay) infinite;
+}
+@keyframes bv-scent {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  33.33%,
+  66.67% {
+    opacity: 0;
+  }
+}
+/* the flowers and petals that ride on it: along its way at a steady pace, and from side to
+   side as it bends (the times and the easing are those of breezeWay) */
+.bv-ride {
+  position: absolute;
+  will-change: transform;
+  animation:
+    bv-along var(--d) linear var(--delay) infinite,
+    bv-bends var(--d) cubic-bezier(0.37, 0, 0.63, 1) var(--delay) infinite;
+}
+@keyframes bv-along {
+  to {
+    translate: var(--ax) var(--ay);
+  }
+}
+@keyframes bv-bends {
+  0% {
+    opacity: 0;
+  }
+  5%,
+  96% {
+    opacity: 1;
+  }
+  36% {
+    transform: translate(var(--x1), var(--y1)) rotate(calc(var(--spin) * 0.36));
+  }
+  62% {
+    transform: translate(var(--x2), var(--y2)) rotate(calc(var(--spin) * 0.62));
+  }
+  100% {
+    transform: translate(var(--x3), var(--y3)) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+/* the win: the dusk brightens, the lamp lights up the hill, and ribbons and flowers stream
+   across on the wind */
+.bv-gazebo-light:has(~ .bg-win) {
+  animation: bv-gazebo-light-up 4s ease-in-out both;
+}
+@keyframes bv-gazebo-light-up {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+  25%,
+  70% {
+    transform: scale(3);
+    opacity: 1;
+  }
+}
+.bv-rush {
+  opacity: 0;
+  will-change: transform;
+  animation: bv-rush var(--d) cubic-bezier(0.35, 0.3, 0.6, 0.8) var(--t) both;
+}
+@keyframes bv-rush {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 1;
+  }
+}
 .bv-dusk {
   inset: 0;
   background: radial-gradient(
@@ -1014,4 +1128,7 @@
 :root.reduce-motion #bg .bv-smoke {
   opacity: calc(0.8 - var(--rs) * 0.7);
   transform: translate(calc(var(--dx) * var(--rs)), calc(var(--up) * var(--rs))) scale(calc(0.4 + var(--rs)));
+}
+:root.reduce-motion #bg .bv-ride {
+  transform: translate(var(--rx), var(--ry)) rotate(var(--spin));
 }
