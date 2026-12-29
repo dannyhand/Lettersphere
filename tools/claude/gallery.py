@@ -506,6 +506,34 @@ async def behaves(a):
         check('a theme whose cards don\'t come opens without them', (where := await at()) == f'#/{theme}' and not await page.locator('.g-cards').count(), where)
         await page.unroute(f'**/gallery/cards/{theme}-cards.js*')
 
+        # a theme that has only cards
+        await page.goto(lib.SITE + 'empty.html')
+        await page.route('**/gallery/cards/mono-cards.js*', lambda route: route.abort())
+        await page.goto(home)
+        await page.wait_for_timeout(700)
+        asked.clear()
+        await page.click('.g-theme[data-id="mono"]')
+        await at()
+        check('a theme with only cards says so when they don\'t come', bool(await page.evaluate("document.querySelector('.g-problem')?.textContent")))
+        await page.unroute('**/gallery/cards/mono-cards.js*')
+        await page.click('.g-theme[data-id="mono"]')
+        check('and opens when they do', (where := await at()) == '#/mono' and await page.locator('.g-cards svg').count() == 5, where)
+        check('it asks for no scene', not (files := [f for f in asked if 'themes/mono' in f and not f.endswith('.webp')]), files)
+        check('and has only its cards to download', await page.evaluate("[...document.querySelectorAll('a[download]')].map((a) => a.getAttribute('href')).join(' ')") == 'cards/mono-cards.js')
+        await page.set_viewport_size(dict(width=883, height=412))
+        await page.wait_for_timeout(500)
+        await page.set_viewport_size(dict(width=412, height=883))
+        await page.wait_for_timeout(500)
+        await page.click('[data-item="card-back"]')
+        await page.wait_for_selector('.g-look')
+        await at()
+        await page.click('.g-look [data-step="-1"]')
+        check('its cards go round', (where := await at()) == '#/mono/card-king big', where)
+        await page.keyboard.press('Escape')
+        await at()
+        await page.click('.g-back')
+        check('its way back goes to the first page', (where := await at()) in ('', '#/'), where)
+
         for how in ('the game\'s switch', 'the device'):
             await page.goto(lib.SITE + 'empty.html')
             await page.evaluate("(on) => localStorage.setItem('lettersphere:settings', JSON.stringify({ reduceMotion: on }))", how != 'the device')
@@ -516,7 +544,7 @@ async def behaves(a):
             await page.wait_for_timeout(300)
             moving = await page.evaluate("document.getAnimations().filter((a) => a.playState === 'running').length")
             check(f'nothing moves when {how} asks for less motion', not moving and not await wins(), f'{moving} animations, {await wins()} win layers')
-        problems = [p for p in problems if f'{theme}.js' not in p and f'{theme}-cards.js' not in p]  # (those that were stopped on purpose)
+        problems = [p for p in problems if f'{theme}.js' not in p and f'{theme}-cards.js' not in p and 'mono-cards.js' not in p]  # (those that were stopped on purpose)
         check('no errors', not problems, problems)
     check.end()
 
@@ -524,7 +552,11 @@ async def behaves(a):
 async def main(a):
     """Do what was asked for, with the themes it was asked for."""
     a.out = lib.folder(a.out)
-    a.themes = sorted(f.stem for f in THEMES.glob('*.js')) if a.themes == 'all' else a.themes.split(',')
+    if a.themes == 'all':
+        # (three themes have only cards: gallery/cards/)
+        a.themes = sorted(f.stem.removesuffix('-cards') for f in (THEMES.parent / 'cards' if a.cards else THEMES).glob('*.js'))
+    else:
+        a.themes = a.themes.split(',')
     if a.what == 'things':
         await tiles(a)
     elif a.what == 'big':

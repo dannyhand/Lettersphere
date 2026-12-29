@@ -591,6 +591,9 @@ node tools/export-cards.mjs ../Lettersphere --check   is any of them out of date
 A new theme has no cards until that game has a deck for it. Then make its file, and take its id
 out of `WITHOUT_CARDS`.
 
+High contrast, Monochrome and Color-safe have no scene in the game, so their page has only the
+cards (`ONLY_CARDS` in `gallery/gallery.js`). `gallery-previews.py` makes their picture from those.
+
 ### Taking a theme out of the game, but not out of the Gallery
 
 The Gallery's last section, Extras, is for these. Codebreaker went there like this:

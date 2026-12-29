@@ -14,7 +14,7 @@
 //     the page they're put in, or another theme's art on the same page;
 //   - two drawings on one page don't use the same id="".
 //   - its cards (gallery/cards/<id>-cards.js) are there and work by themselves too, unless
-//     it's in WITHOUT_CARDS in gallery/gallery.js.
+//     it's in WITHOUT_CARDS in gallery/gallery.js. (A theme in ONLY_CARDS there has just those and its picture.)
 // Exit code 1 if anything is wrong, so the release can run it.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -92,8 +92,20 @@ function checkDrawing(id, what, html, styled, taken) {
     if (!ids.includes(one)) bad(id, `${what} is painted with "${one}", which isn't in it`);
 }
 
+/** Check a theme that has nothing but cards. */
+async function checkOnlyCards(id) {
+  const before = problems.size;
+  if (!known.has(id)) bad(id, "isn't one of the game's themes (js/themes.js)");
+  if (ready.includes(id)) bad(id, 'is both in READY and in ONLY_CARDS in gallery/gallery.js');
+  if (!fs.existsSync(path.join(THEMES, `${id}.webp`)))
+    bad(id, `no gallery/themes/${id}.webp (tools/gallery-previews.py makes it)`);
+  const cards = await checkCards(id, new Set(), new Set());
+  if (problems.size === before) console.log(`  ✓ ${id}: ${cards} cards`);
+}
+
 /** Check a theme's three files. */
 async function checkTheme(id) {
+  if (onlyCards.includes(id)) return checkOnlyCards(id);
   const before = problems.size;
   for (const type of ['js', 'css', 'webp'])
     if (!fs.existsSync(path.join(THEMES, `${id}.${type}`)))
@@ -207,14 +219,14 @@ async function checkCards(id, seen, taken) {
 }
 
 const page = fs.readFileSync(path.join(ROOT, 'gallery', 'gallery.js'), 'utf8');
-const ready = [...page.match(/const READY = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
-const withoutCards = [...page.match(/const WITHOUT_CARDS = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map(
-  (m) => m[1]
+const [ready, withoutCards, onlyCards] = ['READY', 'WITHOUT_CARDS', 'ONLY_CARDS'].map((name) =>
+  [...page.match(new RegExp(`const ${name} = \\[([^\\]]*)\\]`))[1].matchAll(/'([^']+)'/g)].map((m) => m[1])
 );
 const game = fs.readFileSync(path.join(ROOT, 'js', 'themes.js'), 'utf8');
 const known = new Set([...game.matchAll(/\btheme\(\s*'([^']+)'/g)].map((m) => m[1]));
 const inFolder = fs.readdirSync(THEMES).map((f) => f.replace(/\.\w+$/, ''));
-const ids = process.argv.length > 2 ? process.argv.slice(2) : [...new Set([...ready, ...inFolder])];
+const ids =
+  process.argv.length > 2 ? process.argv.slice(2) : [...new Set([...ready, ...onlyCards, ...inFolder])];
 for (const id of ids) await checkTheme(id);
 console.log(problems.size ? `${problems.size} problem(s)` : `OK: ${ids.length} theme(s)`);
 process.exit(problems.size ? 1 : 0);

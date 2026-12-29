@@ -164,7 +164,7 @@ goes away.
   to fill the window, with arrows, swipes
   and arrow keys to the next one. Every theme that has a scene is there: 21 light,
   24 semi-dark, 24 dark and 12 special (all but High contrast, Monochrome and
-  Color-safe). Under Extras, last, are themes that aren't in the game (`EXTRAS` in
+  Color-safe, whose pages have only their cards). Under Extras, last, are themes that aren't in the game (`EXTRAS` in
   `js/themes.js`): Codebreaker, a cipher machine at work (win: its wheels stop at
   stars and tape flies out). Cosmos and Rainy Window also have their older scene there, as
   "Classic", and Seaside the beach things that aren't in its scene. Castle's and
@@ -173,8 +173,8 @@ goes away.
   the ace, the jack, the queen and the king. In the big view, a tap or the four
   buttons change the suit, and all of that theme's cards follow.
   Each theme is a JS and a CSS file of its own (`gallery/themes/`), and one for its
-  cards (`gallery/cards/`), loaded when it's opened, that anyone can copy into a project of theirs; links at the bottom
-  of its page download them, on the website only. In the apps it opens in a frame
+  cards (`gallery/cards/`), loaded when it's opened, that anyone can copy into a
+  project of theirs; links at the bottom of its page download them, on the website only. In the apps it opens in a frame
   over the game, which is still there on the way back.
 - In-app purchases in the store apps only (`js/purchases.js`,
   `docs/in-app-purchases.md`): a Shop card at the top of Themes & Perks with Unlock

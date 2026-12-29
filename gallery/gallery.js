@@ -121,6 +121,10 @@ const READY = [
 
 /** Those of them that have no cards. */
 const WITHOUT_CARDS = ['codebreaker'];
+/** Themes that have nothing but cards here: the game shows them without a scene, to keep it clear. */
+const ONLY_CARDS = ['contrast', 'mono', 'color-safe'];
+/** Has the Gallery a page for this theme? */
+const hasPage = (id) => READY.includes(id) || ONLY_CARDS.includes(id);
 
 const main = document.getElementById('gallery');
 const frame = window.frameElement; // the frame this page is in, in the apps; else null
@@ -150,7 +154,7 @@ const themeOf = (id) => EXTRAS.find((t) => t.id === id) ?? getTheme(id);
 /** Some themes on the first page: a heading, a line about them if there's one, and a picture of each. (Nothing if there are none.) */
 function groupOf(themes, heading, about = '') {
   const cards = themes
-    .filter((t) => READY.includes(t.id))
+    .filter((t) => hasPage(t.id))
     .map(
       ({ id, name, vars }) =>
         `<a class="g-theme" data-id="${id}" href="#/${id}" style="background:${vars.bg};color:${vars.text}">` +
@@ -190,7 +194,7 @@ main.addEventListener(
 const colorTop = () => main.querySelector('.g-top')?.classList.toggle('g-solid', scrollY > 6);
 addEventListener('scroll', colorTop, { passive: true });
 
-/** A theme's page: its whole background with nothing on it but the way back, and below it a grid of the things in it, and its cards. */
+/** A theme's page: its whole background with nothing on it but the way back, and below it a grid of the things in it, and its cards. (Or only the cards, in a theme with no scene.) */
 function showTheme(id, art) {
   const { name } = applyTheme(themeOf(id)); // (the page takes the theme's colours)
   document.title = `${name} · ${tr('gallery.title')}`;
@@ -208,16 +212,17 @@ function showTheme(id, art) {
     : '';
   // (the files to download are for people who make websites: the apps' players would only wonder what they are)
   const files = [
-    `themes/${id}.js`,
-    `themes/${id}.css`,
+    ...(art.background ? [`themes/${id}.js`, `themes/${id}.css`] : []),
     ...(art.cards.length ? [`cards/${id}-cards.js`] : []),
   ];
   const links = files.map((file) => `<a href="${file}" download>${file.split('/')[1]}</a>`).join(' ');
   const use = Native.isApp ? '' : `<p class="g-use">${tr('gallery.use')} ${links}</p>`;
   main.innerHTML =
     `<header class="g-bar"><a class="back-btn g-back" href="#/" aria-label="${tr('gallery.backToGallery')}">${CHEVRON}<span>${tr('gallery.title')}</span></a><h1>${name}</h1></header>` +
-    `<div class="g-scene" role="button" tabindex="0" aria-label="${tr('gallery.whole', { theme: name })}"></div>` +
-    `<section class="g-sheet"><ul class="g-grid">${art.items.map(tile).join('')}</ul>${cards}${use}</section>`;
+    (art.background
+      ? `<div class="g-scene" role="button" tabindex="0" aria-label="${tr('gallery.whole', { theme: name })}"></div>` +
+        `<section class="g-sheet"><ul class="g-grid">${art.items.map(tile).join('')}</ul>${cards}${use}</section>`
+      : `<section class="g-sheet g-only">${cards}${use}</section>`);
   chosen = null;
   watch(art);
 }
@@ -307,9 +312,11 @@ function watch(art) {
   const bar = main.querySelector('.g-bar');
   const scene = main.querySelector('.g-scene');
   const sheet = main.querySelector('.g-sheet');
-  drawScene(scene, art);
-  setColumns(art);
-  playOnTap(scene, art.win);
+  if (scene) {
+    drawScene(scene, art);
+    setColumns(art);
+    playOnTap(scene, art.win);
+  }
   const tiles = new IntersectionObserver(
     (seen) => {
       // a tile is drawn when it first comes near the window, and stands still while it's away from it
@@ -326,7 +333,7 @@ function watch(art) {
   const slide = () => {
     const top = sheet.getBoundingClientRect().top;
     bar.classList.toggle('g-solid', top < bar.offsetHeight);
-    scene.classList.toggle('g-asleep', top <= 0);
+    scene?.classList.toggle('g-asleep', top <= 0);
   };
   addEventListener('scroll', slide, { passive: true });
   open = {
@@ -427,8 +434,10 @@ addEventListener('resize', () => {
     // the scene, the tiles that were drawn already, and the big view
     if (!open || (innerWidth === sized[0] && innerHeight === sized[1])) return;
     sized = [innerWidth, innerHeight];
-    drawScene(main.querySelector('.g-scene'), open.art);
-    setColumns(open.art);
+    if (open.art.background) {
+      drawScene(main.querySelector('.g-scene'), open.art);
+      setColumns(open.art);
+    }
     for (const tile of main.querySelectorAll('.g-art')) if (tile.firstChild) drawTile(tile, open.art);
     drawItem();
   }, 200);
@@ -448,12 +457,12 @@ function load(id) {
     const css = `themes/${id}.css${again}`;
     const entry = {};
     // (a theme can do without its cards, if only they don't come)
-    const cards = WITHOUT_CARDS.includes(id)
-      ? null
-      : import(`./cards/${id}-cards.js${again}`).catch(() => null);
-    entry.wait = Promise.all([import(`./themes/${id}.js${again}`), cards, addStyles(css)]).then(
-      ([art, cards]) => (entry.art = { ...art, cards: cards?.items ?? [] })
-    );
+    const cards = WITHOUT_CARDS.includes(id) ? null : import(`./cards/${id}-cards.js${again}`);
+    entry.wait = ONLY_CARDS.includes(id)
+      ? cards.then(({ items }) => (entry.art = { paper: 'var(--bg)', items: [], cards: items }))
+      : Promise.all([import(`./themes/${id}.js${again}`), cards?.catch(() => null), addStyles(css)]).then(
+          ([art, cards]) => (entry.art = { ...art, cards: cards?.items ?? [] })
+        );
     entry.wait.catch(() => {
       // (it didn't come: forget it, so that it's asked for again next time)
       files.delete(id);
@@ -487,7 +496,7 @@ function addStyles(href) {
 /** What the address asks for: { id, art, item }, as far as they exist and are loaded. */
 function parse() {
   const [id, thing] = location.hash.replace(/^#\/?/, '').split('/');
-  if (!READY.includes(id)) return {};
+  if (!hasPage(id)) return {};
   const art = files.get(id)?.art;
   return { id, thing, art, item: art && find(art, thing) };
 }
@@ -681,8 +690,8 @@ addEventListener('gamepadconnected', async () => {
   startController({
     /** The big view, or the page. (Nothing yet while the frame is still hidden, in the apps.) */
     place: () => (frame && !frame.getClientRects().length ? null : (main.querySelector('.g-look') ?? main)),
-    /** A theme's background, on its page; the way on, in the big view. (On the first page: the first theme.) */
-    first: () => main.querySelector('.g-look [data-step="1"]') ?? main.querySelector('.g-scene'),
+    /** A theme's background, on its page (or its first card); the way on, in the big view. (On the first page: the first theme.) */
+    first: () => main.querySelector('.g-look [data-step="1"]') ?? main.querySelector('.g-scene, [data-item]'),
     /** The back button of what's on top. */
     back: () => [...main.querySelectorAll('.back-btn')].at(-1).click(),
     /** There's no letter wheel here. */
