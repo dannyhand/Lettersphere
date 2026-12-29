@@ -2,7 +2,8 @@
 """How smoothly the game and the Gallery run on a slow phone: a desktop browser with its processor
 slowed down 4 times, which is about a mid-range Android phone of 2020.
 
-    python3 tools/claude/speed.py game --themes reef,swamp      swiping, and the win, in each theme
+    python3 tools/claude/speed.py game --themes reef,swamp      swiping, and the win, in each theme (over
+                                                                the crossword, and behind Themes & Perks)
     python3 tools/claude/speed.py game --themes dark --against main     and how they do on that branch
     python3 tools/claude/speed.py gallery --themes reef         its page: opening it, its win, scrolling,
                                                                 opening things and going back
@@ -72,7 +73,8 @@ async def round_and_round(page, seconds):
 
 async def game(a, copies):
     """Each theme while a finger goes round and round on the wheel, and then while its win plays, with three pets
-    out and every perk on: the most there can be on the screen.
+    out and every perk on: the most there can be on the screen. Then the win again behind Themes & Perks, whose cards
+    go see-through for it (as they do when a theme is tapped there).
     """
     async for theme, name, page in each(a, copies):
         data = lib.save(theme, level=300, stars=2500, pets=lib.PETS, out=['octopus', 'mouse', 'dragon'], perks=lib.PERKS)
@@ -83,6 +85,11 @@ async def game(a, copies):
         await page.wait_for_timeout(600)
         win = await lib.frames(page, 4200, lambda: lib.play_win(page, theme))
         print(f'{"":14s}{name:9s}its win {told(win, a.moments)}', flush=True)
+        await page.evaluate("location.hash = '#/themes'")
+        await page.wait_for_timeout(1500)
+        await page.evaluate("document.querySelector('[data-screen=themes]').classList.add('see-through')")
+        win = await lib.frames(page, 4200, lambda: lib.play_win(page, theme))
+        print(f'{"":14s}{name:9s}Themes  {told(win, a.moments)}', flush=True)
 
 
 # ---------------- the Gallery ----------------
