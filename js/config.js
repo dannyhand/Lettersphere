@@ -177,19 +177,22 @@ export const CONFIG = {
   MAX_NAME: 12,
 
   // Tokens (js/unlocks.js): one for completing each of these numbers of levels
-  // (93 in all; they come quickly at first, every 5 levels up to 50, and the
-  // short 10-level steps reward reaching each hundred from 300 on). They unlock
-  // the extra themes (1 each) and perks: 57 + 18 = 75 (Theme Shuffle is free),
-  // so a player who earns them all has 18 spare for now. Players who are already
-  // past a newly added number get its token the next time the game starts
-  // (Unlocks.sync), and the leaderboard notices the change by itself
-  // (syncTokenLevels). A number taken out takes no token back.
+  // (149 in all: 3, then every 5 up to 80, every 10 up to 200 and every 15 up to
+  // 2000). They unlock the extra themes (1 each) and perks: 57 + 18 = 75 (Theme
+  // Shuffle is free), so a player who earns them all has 74 spare for now.
+  // Players who are already past a newly added number get its token the next
+  // time the game starts (Unlocks.sync), and the leaderboard notices the change
+  // by itself (syncTokenLevels). A number taken out takes no token back. (They're
+  // written out one by one because the server reads them from this file.)
   TOKEN_LEVELS: [
-    3, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 120, 140, 160, 180, 200, 230, 260, 290,
-    300, 330, 360, 390, 400, 430, 460, 490, 500, 530, 560, 590, 600, 630, 660, 690, 700, 730, 760, 790, 800,
-    830, 860, 890, 900, 930, 960, 990, 1000, 1030, 1060, 1090, 1100, 1130, 1160, 1190, 1200, 1230, 1260, 1290,
-    1300, 1330, 1360, 1390, 1400, 1430, 1460, 1490, 1500, 1530, 1560, 1590, 1600, 1630, 1660, 1690, 1700,
-    1730, 1760, 1790, 1800, 1830, 1860, 1890, 1900, 1930, 1960, 1990, 2000,
+    3, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 90, 100, 110, 120, 130, 140, 150, 160,
+    170, 180, 190, 200, 215, 230, 245, 260, 275, 290, 305, 320, 335, 350, 365, 380, 395, 410, 425, 440, 455,
+    470, 485, 500, 515, 530, 545, 560, 575, 590, 605, 620, 635, 650, 665, 680, 695, 710, 725, 740, 755, 770,
+    785, 800, 815, 830, 845, 860, 875, 890, 905, 920, 935, 950, 965, 980, 995, 1010, 1025, 1040, 1055, 1070,
+    1085, 1100, 1115, 1130, 1145, 1160, 1175, 1190, 1205, 1220, 1235, 1250, 1265, 1280, 1295, 1310, 1325,
+    1340, 1355, 1370, 1385, 1400, 1415, 1430, 1445, 1460, 1475, 1490, 1505, 1520, 1535, 1550, 1565, 1580,
+    1595, 1610, 1625, 1640, 1655, 1670, 1685, 1700, 1715, 1730, 1745, 1760, 1775, 1790, 1805, 1820, 1835,
+    1850, 1865, 1880, 1895, 1910, 1925, 1940, 1955, 1970, 1985, 2000,
   ],
   // Typed into the Player ID box in Options, for testing: debug mode on/off
   // (1000 tokens), and pet debug mode on/off (every pet, with everything they
