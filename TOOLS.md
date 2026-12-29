@@ -863,6 +863,7 @@ give the theme a `cellEmpty` of its own in `js/themes.js`.
 python3 tools/claude/gallery.py things reef             everything in it, on one sheet
 python3 tools/claude/gallery.py big reef crab clam      some of its things, big
 python3 tools/claude/gallery.py pages reef              the page, its win, and each thing opened
+python3 tools/claude/gallery.py grid reef --sizes all   its things as they lie on its page, and whether the rows are full
 python3 tools/claude/gallery.py wins all                does every win play?
 python3 tools/claude/gallery.py repaints reef           is anything in it painted again every frame?
 python3 tools/claude/gallery.py compare reef            is its scene the same as the game's?
