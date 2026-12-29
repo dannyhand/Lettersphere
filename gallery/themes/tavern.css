@@ -17,9 +17,6 @@
 .tavern > * {
   position: absolute;
 }
-.tavern * {
-  box-sizing: border-box; /* (sizes include the border) */
-}
 .tavern svg {
   display: block;
   overflow: visible;
@@ -242,10 +239,19 @@
   animation: none;
 }
 
+.tavern-roar > .tavern-tongue {
+  position: absolute;
+}
+
+.tavern-spark:has(~ .tavern-aisle > .tavern-win) {
+  animation: none;
+}
+
 /* ...the mugs jump, lean back and clink in the air: three times, and there's a little hop at the end.
    (--m: which way the mug it meets is, 1 or -1; --gap: how far it goes to that side; --up: how high
    it jumps at most; --t: when it starts. They meet on the beat that the splashes keep to: onTheBeat
-   in js/backgrounds.js) */
+   in js/backgrounds.js. Every step has the same three functions, or it would cost frames:
+   tools/claude/keyframes.py) */
 .tavern-mug {
   transform-origin: 50% 97.5%;
 }
@@ -260,95 +266,98 @@
 }
 @keyframes tavern-leap {
   0% {
-    transform: none;
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
     animation-timing-function: ease-in-out;
   }
-  4% {
-    transform: scale(1.09, 0.87);
+  6% {
+    transform: translate(0, 0) rotate(0deg) scale(1.09, 0.87);
     animation-timing-function: ease-in;
   }
-  6.4% {
-    transform: scale(0.95, 1.07);
+  8.8% {
+    transform: translate(0, 0) rotate(0deg) scale(0.95, 1.07);
     animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
   }
-  13% {
+  16.2% {
     transform: translate(calc(var(--m) * (var(--gap) - var(--up) * 0.08)), calc(var(--up) * -0.58))
-      rotate(calc(var(--m) * -8deg));
+      rotate(calc(var(--m) * -8deg)) scale(1, 1);
     animation-timing-function: ease-in;
   }
-  /* (the first: at 0.625 s) */
-  16.7% {
-    transform: translate(calc(var(--m) * var(--gap)), calc(var(--up) * -0.62)) rotate(calc(var(--m) * 12deg));
+  /* (the first: at 0.75 s) */
+  20% {
+    transform: translate(calc(var(--m) * var(--gap)), calc(var(--up) * -0.62)) rotate(calc(var(--m) * 12deg))
+      scale(1, 1);
     animation-timing-function: ease-out;
   }
-  19.2% {
+  22.6% {
     transform: translate(calc(var(--m) * (var(--gap) - var(--up) * 0.03)), calc(var(--up) * -0.58))
-      rotate(calc(var(--m) * -3deg));
+      rotate(calc(var(--m) * -3deg)) scale(1, 1);
     animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.4);
   }
-  26.6% {
-    transform: scale(1.08, 0.88);
+  29% {
+    transform: translate(0, 0) rotate(0deg) scale(1.08, 0.88);
     animation-timing-function: ease-in-out;
   }
-  30.6% {
-    transform: scale(1.12, 0.83);
+  32% {
+    transform: translate(0, 0) rotate(0deg) scale(1.12, 0.83);
     animation-timing-function: ease-in;
   }
-  33% {
-    transform: scale(0.92, 1.1);
+  34.2% {
+    transform: translate(0, 0) rotate(0deg) scale(0.92, 1.1);
     animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
   }
   43% {
     transform: translate(calc(var(--m) * (var(--gap) - var(--up) * 0.12)), calc(var(--up) * -0.97))
-      rotate(calc(var(--m) * -12deg));
+      rotate(calc(var(--m) * -12deg)) scale(1, 1);
     animation-timing-function: ease-in;
   }
   /* (the highest: at 1.75 s) */
   46.7% {
-    transform: translate(calc(var(--m) * var(--gap)), calc(var(--up) * -1)) rotate(calc(var(--m) * 14deg));
+    transform: translate(calc(var(--m) * var(--gap)), calc(var(--up) * -1)) rotate(calc(var(--m) * 14deg))
+      scale(1, 1);
     animation-timing-function: ease-out;
   }
   49.7% {
     transform: translate(calc(var(--m) * (var(--gap) - var(--up) * 0.04)), calc(var(--up) * -0.97))
-      rotate(calc(var(--m) * -5deg));
+      rotate(calc(var(--m) * -5deg)) scale(1, 1);
     animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.4);
   }
   58.7% {
-    transform: scale(1.12, 0.84);
+    transform: translate(0, 0) rotate(0deg) scale(1.12, 0.84);
     animation-timing-function: ease-in-out;
   }
   62.5% {
-    transform: scale(0.94, 1.07);
+    transform: translate(0, 0) rotate(0deg) scale(0.94, 1.07);
     animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
   }
   69.8% {
     transform: translate(calc(var(--m) * (var(--gap) - var(--up) * 0.09)), calc(var(--up) * -0.67))
-      rotate(calc(var(--m) * -9deg));
+      rotate(calc(var(--m) * -9deg)) scale(1, 1);
     animation-timing-function: ease-in;
   }
   /* (the last: at 2.75 s) */
   73.3% {
-    transform: translate(calc(var(--m) * var(--gap)), calc(var(--up) * -0.7)) rotate(calc(var(--m) * 12deg));
+    transform: translate(calc(var(--m) * var(--gap)), calc(var(--up) * -0.7)) rotate(calc(var(--m) * 12deg))
+      scale(1, 1);
     animation-timing-function: ease-out;
   }
   76.2% {
     transform: translate(calc(var(--m) * (var(--gap) - var(--up) * 0.03)), calc(var(--up) * -0.66))
-      rotate(calc(var(--m) * -3deg));
+      rotate(calc(var(--m) * -3deg)) scale(1, 1);
     animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.4);
   }
   84.4% {
-    transform: scale(1.09, 0.88);
+    transform: translate(0, 0) rotate(0deg) scale(1.09, 0.88);
     animation-timing-function: ease-out;
   }
   88.8% {
-    transform: translateY(calc(var(--up) * -0.09)) scale(0.99, 1.02);
+    transform: translate(0, calc(var(--up) * -0.09)) rotate(0deg) scale(0.99, 1.02);
     animation-timing-function: ease-in;
   }
   92.8% {
-    transform: scale(1.03, 0.96);
+    transform: translate(0, 0) rotate(0deg) scale(1.03, 0.96);
   }
   100% {
-    transform: none;
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
   }
 }
 
@@ -365,12 +374,12 @@
     animation-timing-function: cubic-bezier(0.3, 0.55, 0.45, 1);
   }
   9% {
-    transform: rotate(5deg);
+    transform: translateX(0) rotate(5deg);
     animation-timing-function: ease-out;
   }
   12%,
   88% {
-    transform: none;
+    transform: translateX(0) rotate(0deg);
     animation-timing-function: ease-in;
   }
   100% {
@@ -393,12 +402,12 @@
 }
 @keyframes tavern-crown {
   0% {
-    transform: scale(0.4, 0);
+    transform: translateY(0) scale(0.4, 0);
     opacity: 1;
     animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1);
   }
   40% {
-    transform: scale(1);
+    transform: translateY(0) scale(1, 1);
     animation-timing-function: ease-in;
   }
   85% {
@@ -416,7 +425,7 @@
 }
 @keyframes tavern-spray {
   0% {
-    transform: scale(0.1);
+    transform: translateY(0) scale(0.1);
     opacity: 0;
     animation-timing-function: linear;
   }
@@ -445,13 +454,7 @@
 /* ...bubbles float up from there, swaying, and burst. (They go round and round a little circle, --dx
    from its middle to its edge, which itself goes up: --rise.) */
 .tavern-bead {
-  border: 1px solid rgba(255, 231, 176, 0.9);
-  border-radius: 50%;
-  background:
-    radial-gradient(ellipse 22% 15% at 33% 24%, #fff 70%, transparent),
-    radial-gradient(circle at 72% 74%, rgba(255, 255, 255, 0.85) 6%, transparent 11%),
-    radial-gradient(circle, transparent 52%, rgba(255, 214, 130, 0.4) 70%);
-  animation: tavern-bead 2.1s linear var(--t) both;
+  animation: tavern-bead var(--d) linear var(--t) both;
 }
 @keyframes tavern-bead {
   0% {
@@ -479,13 +482,13 @@
 }
 
 .tavern-jolt:has(~ .tavern-win) {
-  animation: tavern-jolt 1.06s 0.94s 3 both;
+  animation: tavern-jolt 1s 1s 3 both;
 }
 @keyframes tavern-jolt {
   0%,
   36%,
   100% {
-    transform: none;
+    transform: translateY(0) rotate(0deg);
   }
   16% {
     transform: translateY(-26%) rotate(-4deg);
@@ -516,16 +519,16 @@
 @keyframes tavern-dice {
   0%,
   24% {
-    transform: none;
+    transform: translate(0, 0) rotate(0deg);
     animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
   }
   28% {
-    transform: translateY(-28%) rotate(calc(var(--m) * 9deg));
+    transform: translate(0, -28%) rotate(calc(var(--m) * 9deg));
     animation-timing-function: ease-in;
   }
   32%,
   52% {
-    transform: none;
+    transform: translate(0, 0) rotate(0deg);
     animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
   }
   59% {
@@ -533,25 +536,25 @@
     animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
   }
   66% {
-    transform: rotate(calc(var(--m) * 360deg));
+    transform: translate(0, 0) rotate(calc(var(--m) * 360deg));
     animation-timing-function: ease-out;
   }
   68% {
-    transform: translateY(-14%) rotate(calc(var(--m) * 366deg));
+    transform: translate(0, -14%) rotate(calc(var(--m) * 366deg));
     animation-timing-function: ease-in;
   }
   70%,
-  79% {
-    transform: rotate(calc(var(--m) * 360deg));
+  81% {
+    transform: translate(0, 0) rotate(calc(var(--m) * 360deg));
     animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
   }
-  85% {
+  86.5% {
     transform: translate(calc(var(--m) * 9%), calc(var(--high, 2.1) * -62%)) rotate(calc(var(--m) * 540deg));
     animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
   }
-  91%,
+  92%,
   100% {
-    transform: rotate(calc(var(--m) * 720deg));
+    transform: translate(0, 0) rotate(calc(var(--m) * 720deg));
   }
 }
 
@@ -562,7 +565,7 @@
   59% {
     opacity: 1;
   }
-  85%,
+  86.5%,
   100% {
     opacity: 0;
   }
@@ -572,6 +575,7 @@
 .tavern-shell > svg,
 .tavern-crown > svg,
 .tavern-spray > svg,
+.tavern-bead > svg,
 .tavern-note > svg {
   display: block;
 }
@@ -646,7 +650,7 @@
 }
 @keyframes tavern-shell {
   0% {
-    transform: scale(0.05);
+    transform: translateY(0) scale(0.05);
     opacity: 0;
     animation-timing-function: cubic-bezier(0.05, 0.75, 0.3, 1);
   }
@@ -654,7 +658,7 @@
     opacity: 1;
   }
   45% {
-    transform: scale(1);
+    transform: translateY(0) scale(1);
     opacity: 1;
     animation-timing-function: ease-in;
   }
@@ -710,10 +714,10 @@
   }
 }
 
-/* ...a flame leaps up out of it, and sinks back */
+/* ...flames leap up out of it, and sink back (and the fire's own sparks stop, where nobody sees them) */
 .tavern-roar {
   transform-origin: 50% 100%;
-  animation: tavern-roar 3.4s ease-in-out var(--t) both;
+  animation: tavern-roar 3.5s ease-in-out var(--t) both;
 }
 @keyframes tavern-roar {
   0%,
@@ -751,10 +755,13 @@
 }
 
 .tavern-awake > svg {
-  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
-.tavern-looks > svg {
+.tavern-looks {
   animation: tavern-looks 4s ease-in-out both;
 }
 @keyframes tavern-looks {
@@ -900,41 +907,41 @@
 @keyframes tavern-jump {
   0%,
   12% {
-    transform: none;
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
     animation-timing-function: ease-in-out;
   }
   17% {
-    transform: scale(1.1, 0.85);
+    transform: translate(0, 0) rotate(0deg) scale(1.1, 0.85);
     animation-timing-function: ease-in;
   }
   20% {
-    transform: scale(0.93, 1.09);
+    transform: translate(0, 0) rotate(0deg) scale(0.93, 1.09);
     animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
   }
   34% {
     transform: translate(calc(var(--m) * var(--up) * -0.12), calc(var(--up) * -0.97))
-      rotate(calc(var(--m) * -12deg));
+      rotate(calc(var(--m) * -12deg)) scale(1, 1);
     animation-timing-function: ease-in;
   }
   39% {
-    transform: translateY(calc(var(--up) * -1)) rotate(calc(var(--m) * 14deg));
+    transform: translate(0, calc(var(--up) * -1)) rotate(calc(var(--m) * 14deg)) scale(1, 1);
     animation-timing-function: ease-out;
   }
   43% {
     transform: translate(calc(var(--m) * var(--up) * -0.04), calc(var(--up) * -0.97))
-      rotate(calc(var(--m) * -5deg));
+      rotate(calc(var(--m) * -5deg)) scale(1, 1);
     animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.4);
   }
   54% {
-    transform: scale(1.1, 0.86);
+    transform: translate(0, 0) rotate(0deg) scale(1.1, 0.86);
     animation-timing-function: ease-in-out;
   }
   60% {
-    transform: scale(0.98, 1.03);
+    transform: translate(0, 0) rotate(0deg) scale(0.98, 1.03);
   }
   65%,
   100% {
-    transform: none;
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
   }
 }
 .tavern-foam,
@@ -949,16 +956,16 @@
 @keyframes tavern-foam {
   0%,
   38.9% {
-    transform: scale(0.4, 0);
+    transform: translateY(0) scale(0.4, 0);
     opacity: 0;
   }
   39% {
-    transform: scale(0.4, 0);
+    transform: translateY(0) scale(0.4, 0);
     opacity: 1;
     animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1);
   }
   48% {
-    transform: scale(1);
+    transform: translateY(0) scale(1, 1);
     animation-timing-function: ease-in;
   }
   58% {
@@ -976,7 +983,7 @@
 @keyframes tavern-drops {
   0%,
   39% {
-    transform: scale(0.1);
+    transform: translateY(0) scale(0.1);
     opacity: 0;
   }
   41% {
@@ -1004,7 +1011,7 @@
 }
 @keyframes tavern-drip {
   0% {
-    transform: scale(0.98);
+    transform: translateY(0) scale(0.98);
     opacity: 0;
   }
   20%,
@@ -1013,12 +1020,12 @@
     opacity: 1;
   }
   88% {
-    transform: translateY(42%);
+    transform: translateY(42%) scale(1);
     opacity: 1;
   }
   89%,
   100% {
-    transform: translateY(42%);
+    transform: translateY(42%) scale(1);
     opacity: 0;
   }
 }

@@ -244,39 +244,41 @@ function party(place, html = '', part = '.tavern') {
 @keyframes tavern-jump {
   0%,
   12% {
-    transform: none;
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
     animation-timing-function: ease-in-out;
   }
   17% {
-    transform: scale(1.1, 0.85);
+    transform: translate(0, 0) rotate(0deg) scale(1.1, 0.85);
     animation-timing-function: ease-in;
   }
   20% {
-    transform: scale(0.93, 1.09);
+    transform: translate(0, 0) rotate(0deg) scale(0.93, 1.09);
     animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
   }
   34% {
-    transform: translate(calc(var(--m) * var(--up) * -0.12), calc(var(--up) * -0.97)) rotate(calc(var(--m) * -12deg));
+    transform: translate(calc(var(--m) * var(--up) * -0.12), calc(var(--up) * -0.97)) rotate(calc(var(--m) * -12deg))
+      scale(1, 1);
     animation-timing-function: ease-in;
   }
   39% {
-    transform: translateY(calc(var(--up) * -1)) rotate(calc(var(--m) * 14deg));
+    transform: translate(0, calc(var(--up) * -1)) rotate(calc(var(--m) * 14deg)) scale(1, 1);
     animation-timing-function: ease-out;
   }
   43% {
-    transform: translate(calc(var(--m) * var(--up) * -0.04), calc(var(--up) * -0.97)) rotate(calc(var(--m) * -5deg));
+    transform: translate(calc(var(--m) * var(--up) * -0.04), calc(var(--up) * -0.97)) rotate(calc(var(--m) * -5deg))
+      scale(1, 1);
     animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.4);
   }
   54% {
-    transform: scale(1.1, 0.86);
+    transform: translate(0, 0) rotate(0deg) scale(1.1, 0.86);
     animation-timing-function: ease-in-out;
   }
   60% {
-    transform: scale(0.98, 1.03);
+    transform: translate(0, 0) rotate(0deg) scale(0.98, 1.03);
   }
   65%,
   100% {
-    transform: none;
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
   }
 }
 .tavern-foam,
@@ -291,16 +293,16 @@ function party(place, html = '', part = '.tavern') {
 @keyframes tavern-foam {
   0%,
   38.9% {
-    transform: scale(0.4, 0);
+    transform: translateY(0) scale(0.4, 0);
     opacity: 0;
   }
   39% {
-    transform: scale(0.4, 0);
+    transform: translateY(0) scale(0.4, 0);
     opacity: 1;
     animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1);
   }
   48% {
-    transform: scale(1);
+    transform: translateY(0) scale(1, 1);
     animation-timing-function: ease-in;
   }
   58% {
@@ -318,7 +320,7 @@ function party(place, html = '', part = '.tavern') {
 @keyframes tavern-drops {
   0%,
   39% {
-    transform: scale(0.1);
+    transform: translateY(0) scale(0.1);
     opacity: 0;
   }
   41% {
@@ -346,7 +348,7 @@ function party(place, html = '', part = '.tavern') {
 }
 @keyframes tavern-drip {
   0% {
-    transform: scale(0.98);
+    transform: translateY(0) scale(0.98);
     opacity: 0;
   }
   20%,
@@ -355,12 +357,12 @@ function party(place, html = '', part = '.tavern') {
     opacity: 1;
   }
   88% {
-    transform: translateY(42%);
+    transform: translateY(42%) scale(1);
     opacity: 1;
   }
   89%,
   100% {
-    transform: translateY(42%);
+    transform: translateY(42%) scale(1);
     opacity: 0;
   }
 }

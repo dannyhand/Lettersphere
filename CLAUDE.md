@@ -100,6 +100,10 @@ change, or a new one is added.
 - **A background that starts endless animations from script** (its design's
   `after`) must return a function that stops them. They carry on after their
   elements have gone, and slow down every theme shown after it.
+- **Every step of an animation** (`@keyframes`) has the same `transform` functions
+  in the same order, also those that do nothing there (`translateY(0) scale(1.1)`):
+  mixing them makes the browser work out all of its layers again and again, which
+  costs frames in a win. `tools/claude/keyframes.py` finds those that don't.
 - **Painting on canvases** for a background goes in `js/painting.js`, which runs
   in a worker (`js/painter.js`) so the game never waits for it: nothing there
   may use the page (`document`, `window`, CSS variables).

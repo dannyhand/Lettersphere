@@ -240,36 +240,50 @@ function drawWin(r, W, H) {
   });
   const y = fy - M * 0.004;
   const w = ow * 0.76;
+  const high = w * 1.1;
+  // (in two lots, the ones in front a moment later: [shape, dx, width, height, tilt, colour, how long
+  // it takes to flicker], as in hearthFire)
   [
-    [1, -0.26, 0.4, 0.72, -5, '#e2491c', 1.1, 0.25],
-    [2, 0.27, 0.42, 0.8, 5, '#e2491c', 1.05, 0.1],
-    [0, -0.06, 0.5, 1.02, -2, '#f0641f', 1.2, 0],
-    [2, 0.1, 0.4, 0.82, 3, '#ff8a2e', 0.95, 0.2],
-    [1, -0.14, 0.32, 0.6, -3, '#ffb13f', 0.85, 0.3],
-    [0, 0.04, 0.28, 0.48, 1, '#ffe08a', 0.8, 0.15],
-  ].forEach(([shape, dx, fw, fh, tilt, fill, d, t]) => {
+    [
+      [1, -0.26, 0.4, 0.72, -5, '#e2491c', 1.1],
+      [2, 0.27, 0.42, 0.8, 5, '#e2491c', 1.05],
+      [0, -0.06, 0.5, 1.02, -2, '#f0641f', 1.2],
+    ],
+    [
+      [2, 0.1, 0.4, 0.82, 3, '#ff8a2e', 0.95],
+      [1, -0.14, 0.32, 0.6, -3, '#ffb13f', 0.85],
+      [0, 0.04, 0.28, 0.48, 1, '#ffe08a', 0.8],
+    ],
+  ].forEach((lot, i) => {
     room += el(
       'tavern-roar',
       {
-        left: `${fx(cx + dx * w - (fw * w) / 2)}px`,
-        top: `${fx(y - w * 0.06 - fh * w)}px`,
-        width: `${fx(fw * w)}px`,
-        height: `${fx(fh * w)}px`,
-        '--t': `${t}s`,
+        left: `${fx(cx - w / 2)}px`,
+        top: `${fx(y - w * 0.06 - high)}px`,
+        width: `${fx(w)}px`,
+        height: `${fx(high)}px`,
+        '--t': `${i * 0.25}s`,
       },
-      tongue(shape, (fw * w) / 2, fh * w, fw * w, fh * w, tilt, fill, d, -t)
+      lot
+        .map(([shape, dx, fw, fh, ...look]) =>
+          tongue(shape, w * (0.5 + dx), high, fw * w, fh * w, ...look, -look[2] * 0.3)
+        )
+        .join('')
     );
   });
   // the cat wakes, and looks from one pair of mugs to the other
-  room +=
-    sprite('tavern-awake', ...cat, '0 0 120 61', CAT_AWAKE) +
-    sprite('tavern-awake tavern-looks', ...cat, '0 0 120 61', CAT_EYES);
+  const [left, top, width, height] = cat.map((n) => `${fx(n)}px`);
+  room += el(
+    'tavern-awake',
+    { left, top, width, height },
+    `<svg viewBox="0 0 120 61">${CAT_AWAKE}</svg><svg class="tavern-looks" viewBox="0 0 120 61">${CAT_EYES}</svg>`
+  );
   // embers stream up out of the fire, in front of everything
   let h = '';
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 8; i++) {
     const bits = [];
-    for (let j = 0; j < 10; j++) {
-      const [bx, by] = go(0, 0, r() * 360, M * 0.14 * Math.sqrt(r()));
+    for (let j = 0; j < 16; j++) {
+      const [bx, by] = go(0, 0, r() * 360, M * 0.17 * Math.sqrt(r()));
       bits.push([
         bx,
         by * 1.3,
@@ -279,18 +293,24 @@ function drawWin(r, W, H) {
     }
     const side = i % 2 ? 1 : -1;
     h += cluster('tavern-ember', cx + between(r, -0.18, 0.18) * w, y - w * 0.4, bits, {
-      '--t': `${fx(0.15 + i * 0.13)}s`,
+      '--t': `${i * 0.25}s`,
       '--rise': `${fx(-(y - w * 0.4) * between(r, 0.82, 1.08))}px`,
       '--x': `${fx(side * Math.min(W * 0.4, M * 0.62) * between(r, 0.15, 1))}px`,
       '--dx': `${fx(side * M * between(r, 0.03, 0.08))}px`,
     });
   }
   // the candles flare up, one after another from the left; and a glint on the dice, when both show a six
-  const glints = flames.map(([gx, gy, q], i) => [gx, gy, q, 1 + (i / flames.length) * 0.9, 1.5]);
-  glints.push([...laid.dice, M * 0.1, 2.625, 0.625]);
+  const glints = flames.map(([gx, gy, q], i) => [
+    gx,
+    gy,
+    q,
+    1 + Math.floor((i / flames.length) * 5) * 0.25,
+    1,
+  ]);
+  glints.push([...laid.dice, M * 0.1, 2.75, 0.5]);
   for (const [gx, gy, q, t, d] of glints) {
     h += sprite('tavern-glint', gx - q / 2, gy - q / 2, q, q, '-20 -20 40 40', GLINT, {
-      '--t': `${fx(t)}s`,
+      '--t': `${t}s`,
       '--d': `${d}s`,
     });
   }
@@ -600,6 +620,11 @@ const PAINT =
   lin('tavern-table', [
     [0, '#7a4c26'],
     [1, '#a56d3a'],
+  ]) +
+  rad('tavern-bead', [
+    [0.55, '#ffd682', 0],
+    [0.75, '#ffd682', 0.4],
+    [1, '#ffd682', 0.4],
   ]) +
   rad('tavern-star', [
     [0, '#ffffff'],
@@ -2222,6 +2247,22 @@ function guestMug({ W, M, laid: { mugs, guest } }) {
   );
 }
 
+/** Bubbles, each at [x, y, its radius]: a bright skin, and the light that it catches. */
+const bubbles = (list) =>
+  area(
+    list.map((b) => ring(...b)).join(''),
+    list.length > 1 ? 'rgba(255, 214, 130, 0.25)' : 'url(#tavern-bead)'
+  ) +
+  list.map(([x, y, q]) => line(ring(x, y, q * 0.96), '#ffe7b0', Math.max(1, q * 0.07), 0.9)).join('') +
+  area(
+    list
+      .map(
+        ([x, y, q]) => ring(x - q * 0.38, y - q * 0.45, q * 0.2) + ring(x + q * 0.45, y + q * 0.5, q * 0.1)
+      )
+      .join(''),
+    '#ffffff'
+  );
+
 /** What flies up in a win wherever two mugs meet, three times for each pair: foam, and bubbles that float away. */
 function splashes(r, { M, wide, laid: { mugs, up } }) {
   const { oak, clay, pewter } = mugs;
@@ -2233,7 +2274,7 @@ function splashes(r, { M, wide, laid: { mugs, up } }) {
   ]) {
     // [when they meet, how high (in parts of `up`), how large the splash is]: see tavern-leap
     for (const [t, high, size] of [
-      [0.625, 0.62, 0.8],
+      [0.75, 0.62, 0.8],
       [1.75, 1, 1.25],
       [2.75, 0.7, 0.9],
     ]) {
@@ -2248,16 +2289,25 @@ function splashes(r, { M, wide, laid: { mugs, up } }) {
           '--t': when,
           '--fall': `${fx(q * 1.5)}px`,
         });
-      for (let i = 0; i < 4; i++) {
-        const b = M * between(r, 0.02, i ? 0.045 : 0.07);
-        h += el('tavern-bead', {
-          left: `${fx(x + M * between(r, -0.1, 0.1) - b / 2)}px`,
-          top: `${fx(y - b)}px`,
-          width: `${fx(b)}px`,
-          height: `${fx(b)}px`,
-          '--t': `${fx(later + t - 0.05 + i * 0.13)}s`,
-          '--rise': `${fx(-(y - b) * between(r, 0.45, 0.95))}px`,
-          '--dx': `${fx(M * between(r, 0.015, 0.045) * (i % 2 ? 1 : -1))}px`,
+      // (one large bubble, and a few small ones that keep together)
+      const turn = r() * 360;
+      const small = [0, 1, 2, 3].map((i) => [
+        ...go(50, 50, turn + i * 95, between(r, 26, 38)),
+        between(r, 6, 12),
+      ]);
+      for (const [size, list, side, after] of [
+        [between(r, 0.035, 0.065), [[50, 50, 48]], 1, 0],
+        [0.15, small, -1, 0.25],
+      ]) {
+        const b = M * size;
+        const bx = x + side * M * between(r, 0, 0.07) - b / 2;
+        const from = later + t + after;
+        const secs = Math.min(2, 4 - from); // (the last ones burst sooner, as the win is over)
+        h += sprite('tavern-bead', bx, y - b, b, b, '0 0 100 100', bubbles(list), {
+          '--t': `${from}s`,
+          '--d': `${secs}s`,
+          '--rise': `${fx(-(y - b) * between(r, 0.23, 0.47) * secs)}px`,
+          '--dx': `${fx(M * between(r, 0.015, 0.045) * side)}px`,
         });
       }
     }
@@ -2297,7 +2347,7 @@ function tavernMusic(r, { M, wide, fish: [x, y, k], song }) {
   for (let i = 0; from && i < 6; i++) {
     const q = M * between(r, 0.042, 0.06);
     h += sprite('tavern-note', from[0] - q / 2, from[1] - q / 2, q, q, '-13 -23 26 28', NOTES[i % 2], {
-      '--t': `${fx(0.45 + i * 0.42)}s`,
+      '--t': `${[0.5, 0.75, 1.25, 1.5, 2, 2.25][i]}s`,
       '--rise': `${fx(-M * (wide ? between(r, 0.02, 0.13) : between(r, 0.3, 0.5)))}px`,
       '--x': `${fx(M * (wide ? between(r, -0.34, -0.12) : between(r, -0.02, 0.06)))}px`,
       '--dx': `${fx(M * (i % 2 ? 0.02 : -0.02))}px`,
