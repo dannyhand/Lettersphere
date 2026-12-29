@@ -993,7 +993,8 @@ release workflow builds the `.aab` with `CONFIG.PLAY_STORE_BUILD` set to `true`.
 ## License and name
 
 The code is under the [MIT License](LICENSE): use it, change it, share it,
-sell it. The **name "Lettersphere"** and the **app icon and logo** are not part
+sell it. You don't have to credit me, but it would be kind of you to do so. 
+The **name "Lettersphere"** and the **app icon and logo** are not part
 of that license. If you publish your own version (on Google Play, another app
 store or a website), please give it a different name and icon so players can
 tell it apart from the original. The word list and definitions keep their own
