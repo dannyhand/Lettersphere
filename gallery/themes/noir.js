@@ -2,9 +2,9 @@
  *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
 //
 // A black-and-white film, from the window of an office late at night: a street
-// lamp in the rain, someone waiting under an umbrella, a few windows lit, steam
-// from a grating, neon signs, and the light of passing cars sliding along a
-// blind. It's all SVG, moved by CSS.
+// lamp in the rain, a hound in a long coat waiting under an umbrella, a few
+// windows lit, steam from a grating, neon signs, and the light of passing cars
+// sliding along a blind. It's all SVG, moved by CSS.
 //
 // To use it in a project of your own, copy this file and noir.css; they need
 // nothing else. Each function gives a piece of HTML, for a size in pixels:
@@ -23,7 +23,7 @@
 // (Open the page from a web server: browsers don't load modules from a file.)
 //
 // What's in it: background, win, waiting, oldCar, cupSign, hotelSign,
-// streetLamp, blind, puddle, steamingGrate, city.
+// streetLamp, blind, puddle, steamingGrate, city, manWaiting.
 
 // ---------------- the whole background ----------------
 
@@ -39,8 +39,8 @@ export function background(W, H) {
 
 /**
  * Noir: a black-and-white film, from the window of an office late at night: a
- * street lamp in the rain, someone waiting under an umbrella, a few windows
- * lit, steam from a grating, and neon signs. Nearly all of it is pure black,
+ * street lamp in the rain, a hound in a long coat waiting under an umbrella, a
+ * few windows lit, steam from a grating, and neon signs. Nearly all of it is pure black,
  * which saves battery on OLED screens.
  */
 function drawScene(r, W, H) {
@@ -144,7 +144,7 @@ function drawScene(r, W, H) {
       '--delay': '-6s',
     });
   }
-  // (a win's lit windows and cars go in here, behind the street and the man waiting)
+  // (a win's lit windows and cars go in here, behind the street and the hound waiting)
   h += '<div class="noir-full noir-city"></div>';
   // the lamp's light, and the rain, which only shows where the light is
   const lb = gy + (H - gy) * 0.45;
@@ -198,7 +198,7 @@ function drawScene(r, W, H) {
   for (let i = 0; i < 9; i++)
     bars += `M${fx(sx + M * (i * 0.012 - 0.048))} ${fx(sy - M * 0.008)}l${fx(M * (i - 4) * 0.001)} ${fx(M * 0.018)}`;
   street += `<path d="M${fx(sx - M * 0.056)} ${fx(sy - M * 0.01)}H${fx(sx + M * 0.056)}L${fx(sx + M * 0.064)} ${fx(sy + M * 0.012)}H${fx(sx - M * 0.064)}Z" style="fill:#0c1011;stroke:#5f7378;stroke-opacity:.6;stroke-width:1"/><path d="${bars}" style="stroke:#5f7378;stroke-opacity:.6;stroke-width:1.300"/>`;
-  // someone waiting, their picture upside down in the wet, and their shadow, long and away from the lamp
+  // the hound waiting, his picture upside down in the wet, and his shadow, long and away from the lamp
   const fs = (M * (wide ? 0.3 : 0.34)) / 200;
   const mx = W * (wide ? 0.487 : 0.4);
   const my = gy + (H - gy) * 0.3;
@@ -400,26 +400,8 @@ function drawWin(r, W, H) {
 
 // ---------------- one thing at a time ----------------
 
-/** Someone waiting under an umbrella, `size` px tall, rain falling round them. */
-export function waiting(size) {
-  return box(
-    size,
-    size,
-    defs(
-      lin(
-        'noir-edge',
-        [
-          [0, '#8fe3ef', 0],
-          [1, '#8fe3ef', 0.95],
-        ],
-        [0, 0, 1, 0]
-      )
-    ) +
-      `<div class="noir-full noir-clip">${rainSheet(seeded(4), size, size, size * 0.07, 900, 'stroke:#9fb6bb;stroke-opacity:.32;stroke-width:1', 0.7)}</div>` +
-      sprite('', 0, 0, size, size, '-115 -227 244 244', WAITING),
-    'noir-cut'
-  );
-}
+/** A hound in a detective's coat, waiting under an umbrella, `size` px tall, rain falling round him. */
+export const waiting = (size) => inTheRain(size, WAITING);
 
 /** A car of the forties, its lamps lit, driving, in a box of `w` x `h` px. */
 export function oldCar(w, h) {
@@ -667,20 +649,49 @@ const layout = {};
 const CUP =
   'M-18 -6H14V8Q14 20 2 20H-6Q-18 20 -18 8ZM14 -2Q26 -3 24 6T13 12M-24 27H20M-10 -14Q-14 -20 -9 -25T-8 -35M3 -14Q-1 -20 4 -25T5 -35';
 
-// Someone in a long coat and a hat, under an umbrella, 222 tall on (0, 0), the
-// light coming from their right.
-const WAITING =
-  '<g style="stroke-linejoin:round;stroke-linecap:round"><path d="M-17 0C-17-4-13-7-7-7H-3V0ZM2 0V-7H9C14-7 20-4 21 0Z" style="fill:#0b0d0e"/><path d="M-14-5L-15-42H16L13-5H4L1-36L-4-5Z" style="fill:#090b0c"/><path d="M-17-88C-20-70-27-52-29-37Q-14-31 0-34Q14-31 28-38C26-53 20-70 17-88Z" style="fill:#0f1314"/>' +
+// A long coat, a hat and an umbrella for somebody 222 tall on (0, 0), the light coming from their right:
+// the legs and the coat; its collar; the hat; the umbrella's stick, and the rest of it; and the arm that
+// holds it, with the light down the front of them all.
+const LONG_COAT =
+  '<path d="M-17 0C-17-4-13-7-7-7H-3V0ZM2 0V-7H9C14-7 20-4 21 0Z" style="fill:#0b0d0e"/><path d="M-14-5L-15-42H16L13-5H4L1-36L-4-5Z" style="fill:#090b0c"/><path d="M-17-88C-20-70-27-52-29-37Q-14-31 0-34Q14-31 28-38C26-53 20-70 17-88Z" style="fill:#0f1314"/>' +
   '<path d="M-21-127C-17-135-9-138 0-138C9-138 17-135 21-127C24-114 20-99 17-88H-17C-21-99-25-114-21-127Z" style="fill:#101415"/><path d="M2-88C3-70 4-52 3-34" style="fill:none;stroke:#2c383b;stroke-width:1.400"/><path d="M-17.500-92H17.500L17-85H-17Z" style="fill:#1d2527"/>' +
-  '<path d="M-3-93.500h7v10h-7z" style="fill:none;stroke:#6f8a90;stroke-width:1.300"/><path d="M-18-124C-25-112-28-104-27-95L-19-80" style="fill:none;stroke:#14191a;stroke-width:10.500"/><path d="M-22-122C-29-111-32-103-31-95" style="fill:none;stroke:#46575b;stroke-width:1"/><path d="M-8-138L-7-152H8L9-138Z" style="fill:#0b0d0e"/>' +
-  '<path d="M-6-150C-7-160 0-164 6-161C10-159 10.500-155 13-151.500L10.500-150C11-146 9-143 5-143C-1-143-5-145-6-150Z" style="fill:#3a4d52"/><path d="M-15-132L-11-151L-1-140L10-150L15-131L4-134Z" style="fill:#161c1d"/>' +
+  '<path d="M-3-93.500h7v10h-7z" style="fill:none;stroke:#6f8a90;stroke-width:1.300"/><path d="M-18-124C-25-112-28-104-27-95L-19-80" style="fill:none;stroke:#14191a;stroke-width:10.500"/><path d="M-22-122C-29-111-32-103-31-95" style="fill:none;stroke:#46575b;stroke-width:1"/><path d="M-8-138L-7-152H8L9-138Z" style="fill:#0b0d0e"/>';
+
+const COLLAR = '<path d="M-15-132L-11-151L-1-140L10-150L15-131L4-134Z" style="fill:#161c1d"/>';
+
+const FEDORA =
   '<path d="M-20-160C-10-166 12-167 23-159C24-156 20-155 16-155.500C4-158-8-158-17-155C-22-155-22-158-20-160Z" style="fill:#121718"/><path d="M-11-160C-13-173-7-179-1-175C5-180 13-175 12-160C4-163-4-163-11-160Z" style="fill:#121718"/>' +
-  '<path d="M-11.500-162C-4-165 5-165 12-162V-158.500C4-161.500-4-161.500-11-158.500Z" style="fill:#33424580"/><path d="M14-222V-104C14-97 23-97 23-104" style="fill:none;stroke:#5f7378;stroke-width:2.400"/>' +
+  '<path d="M-11.500-162C-4-165 5-165 12-162V-158.500C4-161.500-4-161.500-11-158.500Z" style="fill:#33424580"/>';
+
+const STICK =
+  '<path d="M14-222V-104C14-97 23-97 23-104" style="fill:none;stroke:#5f7378;stroke-width:2.400"/>';
+
+const UMBRELLA =
   '<path d="M-48-172Q-43-218 14-221Q71-218 76-172Q66-181 55-172Q45-182 34.500-172Q24-182 14-172Q4-182-6.500-172Q-17-182-27-172Q-38-181-48-172Z" style="fill:#0b0e0f"/><path d="M14-221Q-20-206-27-172M14-221Q0-200-6.500-172M14-221Q28-200 34.500-172M14-221Q48-206 55-172" style="fill:none;stroke:#2b373a;stroke-width:1.300"/>' +
-  '<path d="M-48-172Q-43-218 14-221" style="fill:none;stroke:#3d4c50;stroke-width:1.400"/><path d="M14-221Q71-218 76-172" style="fill:none;stroke:url(#noir-edge);stroke-width:3.200"/><path d="M76-172Q66-181 55-172Q45-182 34.500-172" style="fill:none;stroke:#8fe3ef;stroke-opacity:.6;stroke-width:1.500"/>' +
+  '<path d="M-48-172Q-43-218 14-221" style="fill:none;stroke:#3d4c50;stroke-width:1.400"/><path d="M14-221Q71-218 76-172" style="fill:none;stroke:url(#noir-edge);stroke-width:3.200"/><path d="M76-172Q66-181 55-172Q45-182 34.500-172" style="fill:none;stroke:#8fe3ef;stroke-opacity:.6;stroke-width:1.500"/>';
+
+const HOLDING =
   '<path d="M18-124C27-116 31-108 28-101L15-106" style="fill:none;stroke:#171d1f;stroke-width:10.500"/><circle cx="14.500" cy="-107" r="5" style="fill:#2a3538"/>' +
-  '<path d="M22.500-126C31-117 36-108 32-98L24-97.500M17-86C20-70 26-53 28-38Q21-34.500 14-34M15.500-32L13-7M17-5.500Q20-3.500 21 0" style="fill:none;stroke:#bff3fb;stroke-width:2.100"/>' +
-  '<path d="M12-160C13-173 8-178 3-177M17-160C24-160 25-155 18-155.500M10-150L15-131" style="fill:none;stroke:#bff3fb;stroke-width:1.700"/></g>';
+  '<path d="M22.500-126C31-117 36-108 32-98L24-97.500M17-86C20-70 26-53 28-38Q21-34.500 14-34M15.500-32L13-7M17-5.500Q20-3.500 21 0" style="fill:none;stroke:#bff3fb;stroke-width:2.100"/>';
+
+/** Somebody in all of that. behind: what's behind the coat (a tail, say); front: the head, the collar, the hat and the stick, in the order they cover each other; light: where the lamp shines on them. */
+function underUmbrella({ behind = '', front, light }) {
+  return `<g style="stroke-linejoin:round;stroke-linecap:round">${behind}${LONG_COAT}${front}${UMBRELLA}${HOLDING}${light}</g>`;
+}
+
+// A detective, a hound with a long muzzle and hanging ears, waiting in the rain.
+const WAITING = underUmbrella({
+  behind:
+    '<path d="M-22-46C-38-44-49-54-46-72" style="fill:none;stroke:#3d4c50;stroke-width:6.600"/><path d="M-22-46C-38-44-49-54-46-72" style="fill:none;stroke:#101415;stroke-width:4.600"/>',
+  front:
+    STICK +
+    COLLAR +
+    '<path d="M-9-160C-11-149-8-140 0-137C7-135 13-137 19-140.5C27-140 35-143 37-149.5C38-155 34.500-158.500 29-158L13-162Z" style="fill:#35464d"/><path d="M37-149.500C35-143 27-140 19-140.500C13-137 7-135 0-137C8-139 14-144 21-146.500C27-147 33-146.500 37-149.500Z" style="fill:#1f2a2d"/>' +
+    '<path d="M30.500-158.300C35-159.500 39.300-156.500 39-152.500C36.500-150.500 32-152 30.500-155Z" style="fill:#07090a"/><path d="M-5-161C-14-159-18-146-15-133C-13-127-6-128-4.500-135C-3-143 0-152 2-160Z" style="fill:#1a2224;stroke:#46575b;stroke-width:1"/><circle cx="13" cy="-155" r="1.300" style="fill:#dff9ff"/>' +
+    FEDORA,
+  light:
+    '<path d="M12-160C13-173 8-178 3-177M25-158.600L31-159C36-160 40-156.500 39.300-152C38-146 35-142 28-140.700" style="fill:none;stroke:#bff3fb;stroke-width:1.700"/>',
+});
 
 // A car of the forties from the side, going right, 220 x 72 from (0, 0), its lamps lit.
 const OLD_CAR =
@@ -899,9 +910,48 @@ function rainSheet(r, w, h, long, every, style, secs) {
   return `<div class="noir-rain" style="top:${-tile}px;width:${fx(w)}px;height:${fx(h + tile)}px;--fall:${tile}px;--d:${secs}s"><svg viewBox="0 0 ${fx(w)} ${fx(h + tile)}"><path d="${d}" style="fill:none;stroke-linecap:round;${style}"/></svg></div>`;
 }
 
+/** Somebody (`who`: a drawing) with rain falling round them, `size` px tall. */
+function inTheRain(size, who) {
+  return box(
+    size,
+    size,
+    defs(
+      lin(
+        'noir-edge',
+        [
+          [0, '#8fe3ef', 0],
+          [1, '#8fe3ef', 0.95],
+        ],
+        [0, 0, 1, 0]
+      )
+    ) +
+      `<div class="noir-full noir-clip">${rainSheet(seeded(4), size, size, size * 0.07, 900, 'stroke:#9fb6bb;stroke-opacity:.32;stroke-width:1', 0.7)}</div>` +
+      sprite('', 0, 0, size, size, '-115 -227 244 244', who),
+    'noir-cut'
+  );
+}
+
 /** The box one thing comes in. */
 const box = (w, h, inside, cls = '') =>
   own(`<div class="noir ${cls}" style="width:${fx(w)}px;height:${fx(h)}px">${inside}</div>`);
+
+// ---------------- extras ----------------
+// (These aren't in the scene, and nothing above needs them. To do without them, delete this part, the
+// one at the end of noir.css, and their lines in the list of items below.)
+
+/** The man who waited there before, `size` px tall, rain falling round him. */
+export const manWaiting = (size) => inTheRain(size, MAN);
+
+// How he's drawn: in the same coat.
+const MAN = underUmbrella({
+  front:
+    '<path d="M-6-150C-7-160 0-164 6-161C10-159 10.500-155 13-151.500L10.500-150C11-146 9-143 5-143C-1-143-5-145-6-150Z" style="fill:#3a4d52"/>' +
+    COLLAR +
+    FEDORA +
+    STICK,
+  light:
+    '<path d="M12-160C13-173 8-178 3-177M17-160C24-160 25-155 18-155.500M10-150L15-131" style="fill:none;stroke:#bff3fb;stroke-width:1.700"/>',
+});
 
 // ---------------- for Lettersphere's Gallery page ----------------
 // (not needed in a project of your own)
@@ -911,11 +961,7 @@ export const paper = 'linear-gradient(#0b0e10, #151c1e)';
 
 /** Its things, in the Gallery's order: names in English and Spanish, and what draws each, `size` px across. fills: it's drawn edge to edge instead, `w` x `h` px; wide: its tile is two wide. */
 export const items = [
-  {
-    id: 'waiting',
-    name: { en: 'Waiting in the rain', es: 'Esperando en la lluvia' },
-    draw: (s) => waiting(s),
-  },
+  { id: 'hound', name: { en: 'Hound detective', es: 'Sabueso detective' }, draw: (s) => waiting(s) },
   { id: 'cup', name: { en: 'Neon coffee cup', es: 'Taza de neón' }, draw: (s) => cupSign(s) },
   { id: 'car', name: { en: 'Old car', es: 'Coche antiguo' }, fills: true, draw: (w, h) => oldCar(w, h) },
   { id: 'lamp', name: { en: 'Street lamp', es: 'Farola' }, draw: (s) => streetLamp(s) },
@@ -938,5 +984,10 @@ export const items = [
     name: { en: 'Rain on a puddle', es: 'Lluvia en un charco' },
     fills: true,
     draw: (w, h) => puddle(w, h),
+  },
+  {
+    id: 'waiting',
+    name: { en: 'Waiting in the rain', es: 'Esperando en la lluvia' },
+    draw: (s) => manWaiting(s),
   },
 ];

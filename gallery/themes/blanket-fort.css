@@ -218,30 +218,6 @@
   }
 }
 
-/* toes that wiggle */
-.blanket-fort-foot {
-  transform: rotate(var(--a));
-  transform-origin: 50% 94%;
-  animation: blanket-fort-foot 5.2s ease-in-out var(--delay, 0s) infinite;
-}
-@keyframes blanket-fort-foot {
-  0%,
-  44%,
-  100% {
-    transform: rotate(var(--a));
-  }
-  50%,
-  62%,
-  74% {
-    transform: rotate(calc(var(--a) + 7deg));
-  }
-  56%,
-  68%,
-  80% {
-    transform: rotate(calc(var(--a) - 7deg));
-  }
-}
-
 .blanket-fort-steam {
   opacity: 0;
   animation: blanket-fort-steam 4.5s ease-in-out var(--delay, 0s) infinite;

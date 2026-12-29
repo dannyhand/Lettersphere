@@ -23,8 +23,7 @@
 // (Open the page from a web server: browsers don't load modules from a file.)
 //
 // What's in it: background, win, handShadow, teddy, clothDino, jump, popcorn,
-// pop, cocoa, flashlight, socks, patchwork, crochet, stringLights, chase,
-// pillow.
+// pop, cocoa, flashlight, patchwork, crochet, stringLights, chase, pillow.
 
 // ---------------- the whole background ----------------
 
@@ -122,7 +121,6 @@ function drawScene(r, W, H) {
         bowl: [W * 0.5 + M * 0.12, fy + M * 0.06],
         dino: [W - side - M * 0.13, fy + M * 0.04],
         torch: [W * 0.5 + M * 0.3, H * 0.985],
-        feet: [W * 0.5 - M * 0.16, H + M * 0.012],
       }
     : {
         bear: [W * 0.165, fy + M * 0.075],
@@ -130,7 +128,6 @@ function drawScene(r, W, H) {
         bowl: [W * 0.555, fy + M * 0.095],
         dino: [W * 0.84, fy + M * 0.07],
         torch: [W * 0.87, H * 0.99],
-        feet: [W * 0.47, H + M * 0.02],
       };
   h += screen(
     duvet(p) +
@@ -156,20 +153,6 @@ function drawScene(r, W, H) {
   );
   h += thing('', BOWL, ...at.bowl, 0.94, [-60, -87, 120, 90]);
   h += thing('', MUG, ...at.mug, 0.92, [-27, -55, 65, 58]);
-  // whose feet are these? They wiggle, first one and then the other
-  for (const s of [-1, 1])
-    h += thing(
-      'blanket-fort-foot',
-      put(sock(s > 0), 0, 0, s, 1),
-      at.feet[0] + s * 34 * u,
-      at.feet[1],
-      1.04,
-      [-32, -106, 64, 114],
-      {
-        '--a': deg(s * 7),
-        '--delay': `${s > 0 ? -1.3 : 0}s`,
-      }
-    );
   layout.fort = { u, bowl: at.bowl };
   const [tx, ty] = at.torch;
   const lean = (Math.atan2(cx - tx, ty - cy) * 180) / Math.PI;
@@ -580,31 +563,6 @@ export function flashlight(size) {
   );
 }
 
-/** Two feet in striped socks, `size` px tall. They wiggle. */
-export function socks(size) {
-  const k = (size * 0.88) / 112;
-  return painted(
-    size,
-    size,
-    [-1, 1]
-      .map((s) =>
-        // (a foot)
-        sprite(
-          'blanket-fort-foot',
-          size / 2 + (s * 34 - 32) * k,
-          size - 112 * k,
-          64 * k,
-          114 * k,
-          '-32 -106 64 114',
-          put(sock(s > 0), 0, 0, s, 1),
-          { '--a': deg(s * 7), '--delay': `${s > 0 ? -1.3 : 0}s` }
-        )
-      )
-      .join(''),
-    'blanket-fort-cut'
-  );
-}
-
 /** A patchwork quilt that hangs in folds, across a box of `w` x `h` px, with a word sewn on it, of the letters L, E, T, R, S, P and H. */
 export function patchwork(w, h, word = 'LETTER') {
   const letters = [...word];
@@ -807,11 +765,8 @@ function cloth(w, h, colour, print = '') {
   return `width="${w}" height="${h}" patternUnits="userSpaceOnUse">${block(0, 0, w, h, colour)}${print}</pattern>`;
 }
 
-// the shape of a sock with a foot in it (see sock())
-const SOCK = 'M-20 6V-34C-25-52-27-74-19-88C-12-100 10-102 19-92C30-79 28-56 22-36L21 6Z';
-
 // The cloths the patches are cut from, as patterns to paint with (a patch is 40
-// units wide), and the shape a sock's stripes stay in.
+// units wide).
 const WOVEN =
   `<pattern id="blanket-fort-dots" ${cloth(10, 10, BERRY, oval(2.5, 2.5, 1.5, CREAM) + oval(7.5, 7.5, 1.5, CREAM))}` +
   `<pattern id="blanket-fort-gingham" ${cloth(9, 9, CREAM, block(0, 0, 4.5, 9, '#c8466d', 0, 0.5) + block(0, 0, 9, 4.5, '#c8466d', 0, 0.5))}` +
@@ -846,8 +801,7 @@ const WOVEN =
       oval(14.6, 14.4, 1.1, '#f1d08a')
   )}` +
   `<pattern id="blanket-fort-cream" ${cloth(40, 40, '#efd8bd')}` +
-  `<pattern id="blanket-fort-berry" ${cloth(40, 40, '#a22d55')}` +
-  `<clipPath id="blanket-fort-sock"><path d="${SOCK}"/></clipPath>`;
+  `<pattern id="blanket-fort-berry" ${cloth(40, 40, '#a22d55')}`;
 
 const PAINT =
   rad(
@@ -1362,19 +1316,6 @@ const FLASHLIGHT =
   block(-2.6, -50.4, 5.2, 5.6, '#ff86ab', 2.6) +
   oval(0, -100, 20, '#fffbe6', 5);
 
-/** A sock with somebody's foot in it, sole down, seen from the knee: 60 wide, 108 tall. There's a hole in it, or not. */
-const sock = (hole) =>
-  area(SOCK, CREAM) +
-  `<g clip-path="url(#blanket-fort-sock)">${[-82, -64, -46, -28, -10, 8]
-    .map((y, i) => line(`M-34 ${y + 4}Q0 ${y - 9} 34 ${y + 1}`, i % 2 ? '#d6953c' : BERRY, 8.6))
-    .join('')}${area('M-32-76Q0-90 32-78V-110H-32Z', PLUM)}</g>` +
-  (hole
-    ? oval(9, -93, 7, '#2a0d1a', 5.6) +
-      oval(9.2, -93.8, 5.4, '#e2a184', 4.6) +
-      oval(9.6, -96, 2.7, '#f6cdb6', 1.6)
-    : '') +
-  area(SOCK, 'url(#blanket-fort-round)');
-
 /** A cushion in this cloth, `w` wide and `h` tall, with piping round it and a button. */
 const cushion = (cloth, w, h, trim) => {
   const [a, b] = [w / 2, h];
@@ -1847,11 +1788,9 @@ export const items = [
     id: 'crochet',
     name: { en: 'Crochet blanket', es: 'Manta de ganchillo' },
     fills: true,
-    wide: true,
     draw: (w, h) => crochet(w, h),
   },
   { id: 'cocoa', name: { en: 'Hot cocoa', es: 'Chocolate caliente' }, draw: (s) => cocoa(s) },
-  { id: 'socks', name: { en: 'Striped socks', es: 'Calcetines a rayas' }, draw: (s) => socks(s) },
   { id: 'flashlight', name: { en: 'Flashlight', es: 'Linterna' }, draw: (s) => flashlight(s) },
   { id: 'cushion', name: { en: 'Cushion', es: 'Cojín' }, draw: (s) => pillow(s, 'moons') },
 ];
