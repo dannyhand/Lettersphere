@@ -4,17 +4,20 @@
 
 <h1 align="center">Lettersphere</h1>
 
-Crossword game where the words are swiped from a circle of letters.
-
-Plain HTML, CSS, and JavaScript
+<strong>Crossword game where the words are swiped from a circle of letters.</strong>
+- 70+ Unique Themes, Pets to unlock and upgrade, A full Dictionary, and more!
+- Art is 100% Code!
+- Runs in any popular web browser!
+- Code is heavily commented for your enjoyment!
+- Pull js, css, and svg code for your own project straight from the game's Theme Gallery!
 
 Try it out at [lettersphere.net](https://lettersphere.net)
 
-Optional for Android: [Add Lettersphere to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22us.dannyhand.lettersphere%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fdannyhand%2FLettersphere%22%2C%22author%22%3A%22dannyhand%22%2C%22name%22%3A%22Lettersphere%22%7D)
-
 Download for Android: Get the latest apk from [Releases](https://github.com/dannyhand/Lettersphere/releases)
 
-Desktop (Windows, macOS, Linux): installers and portable zips are on the same [Releases](https://github.com/dannyhand/Lettersphere/releases) page
+Optional for Android: [Add Lettersphere to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22us.dannyhand.lettersphere%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fdannyhand%2FLettersphere%22%2C%22author%22%3A%22dannyhand%22%2C%22name%22%3A%22Lettersphere%22%7D)
+
+Desktop (Windows, macOS, Linux): installers and portable zips are at [Releases](https://github.com/dannyhand/Lettersphere/releases).
 
 ## Contents
 
