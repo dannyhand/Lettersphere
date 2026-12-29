@@ -1,5 +1,5 @@
 @@about
-A theater before the show, seen from the stalls: red velvet, gold boxes with people in them, crystal chandeliers, footlights, two spotlights with dust drifting through them, and the conductor keeping time. It's all SVG, moved by CSS.
+A theater before the show, seen from the stalls: red velvet, gold boxes with animals in them, crystal chandeliers, footlights, two spotlights with dust drifting through them, and a lion conductor keeping time. It's all SVG, moved by CSS.
 @@one masks
 @@call masks(240)
 @@win The curtain sweeps open on a painted sea with a ship on it, the lights blaze, and roses rain onto the stage.
@@ -47,30 +47,28 @@ export function stageCurtain(w, h) {
   return painted(w, h, out + screen(swags), 'theater-cut theater-show');
 }
 
-/** A box at the side of a theater, `size` px tall, with two people in it, one of them fanning herself. */
-export function operaBox(size) {
+/**
+ * A box at the side of a theater, `size` px tall, with two animals in it. who: which ones (0: a rabbit with
+ * a fan and a bear, 1: a crocodile and a mouse, 2: a giraffe and a hedgehog, 3: an elephant with a fan and a
+ * bird on its head, 4: a stag and a fox).
+ */
+export function operaBox(size, who = 0) {
   const k = (size * 0.96) / 126;
   const [x, y] = [size / 2 - 50 * k, size * 0.01];
+  const [, ...held] = GUESTS[who];
+  const [fanX, fanY] = held.length ? inBox(-1, ...held) : [];
   return painted(
     size,
     size,
-    `<svg class="theater-whole" viewBox="${fx(-x / k)} ${fx(-y / k)} ${fx(size / k)} ${fx(size / k)}">${theaterBox(0)}</svg>` +
+    `<svg class="theater-whole" viewBox="${fx(-x / k)} ${fx(-y / k)} ${fx(size / k)} ${fx(size / k)}">${theaterBox(who)}</svg>` +
       sprite('br-lustre theater-glow', x + 26 * k, y + 62.5 * k, 48 * k, 48 * k, '-24 -24 48 48', oval(0, 0, 24, 'url(#br-lampglow)'), { '--d': '3.4s', '--delay': '0s' }) +
-      sprite('bv-sway', x + 34 * k, y + 55 * k, 26 * k, 19 * k, '-13 -17 26 19', FAN, { 'transform-origin': '50% 90%', '--turn': '13deg', '--d': '1s', '--delay': '0s' })
+      (held.length ? sprite('bv-sway', x + (fanX - 13) * k, y + (fanY - 17) * k, 26 * k, 19 * k, '-13 -17 26 19', FAN, { 'transform-origin': '50% 90%', '--turn': '13deg', '--d': '1s', '--delay': '0s' }) : '')
   );
 }
 
-/** The conductor, seen from behind, `size` px tall, his baton keeping time. */
-export function conductor(size) {
-  const k = (size * 0.94) / 108;
-  const [x, y] = [size / 2 - 51 * k, size * 0.02];
-  return painted(
-    size,
-    size,
-    sprite('br-still', x, y, 104 * k, 108 * k, '-48 -98 104 108', CONDUCTOR + area('M-34-8H34V10H-34Z', '#7a4c26') + line('M-26-3V6M-10-3V6M10-3V6M26-3V6', '#4a2814', 1.6) + block(-37, -13, 74, 6.5, '#c9973f', 2) + block(-37, -13, 74, 2.2, '#fbe6a4', 1.1)) +
-      sprite('bv-sway', x, y, 104 * k, 108 * k, '-48 -98 104 108', BATON_ARM, { 'transform-origin': `${fx(64 * k)}px ${fx(55 * k)}px`, '--turn': '12deg', '--d': '0.9s', '--delay': '0s' })
-  );
-}
+/** A lion conducting, seen from behind, `size` px tall, his baton and his tail keeping time. */
+export const lionConductor = (size) =>
+  onPodium(size, CONDUCTOR, [[LION_TAIL, 12, -6, 7, 0.9]], [[BATON_ARM, 16, -43, 12, 0.9], [LION_HEAD, 0, -50, 2.5, 1.8]]);
 
 /** A painted sea rocking to and fro on a stage, with a ship and a moon, over a box of `w` x `h` px. */
 export function paintedSea(w, h) {
@@ -125,7 +123,7 @@ export const velvetSeat = (size) => painted(size, size, `<svg class="theater-who
 /** The moon asleep on its strings, `size` px tall, swinging. */
 export const paperMoon = (size) => painted(size, size, paperMoonOnStrings(size / 2, size * 0.62, (size * 0.66) / 60));
 
-/** A lady's fan, `size` px across, going to and fro. */
+/** A fan, `size` px across, going to and fro. */
 export const fan = (size) =>
   painted(size, size, sprite('bv-sway', size * 0.06, size * 0.17, size * 0.88, size * 0.64, '-12.4 -17 24.8 18', FAN, { 'transform-origin': '50% 95%', '--turn': '13deg', '--d': '0.95s', '--delay': '0s' }));
 
@@ -165,6 +163,19 @@ export function fallingPetals(w, h) {
   return painted(w, h, out, 'theater-cut theater-velvet');
 }
 @@drawn
+/**
+ * A conductor on his podium, `size` px tall. body: his drawing, standing on (0, 0); behind, before: what moves
+ * by itself, drawn behind and before him: [its drawing, the x and y it turns about, degrees, seconds].
+ */
+function onPodium(size, body, behind, before) {
+  const k = (size * 0.94) / 108;
+  const place = [size / 2 - 51 * k, size * 0.02, 104 * k, 108 * k, '-48 -98 104 108'];
+  /** One thing that moves by itself. */
+  const moving = ([art, x, y, turn, secs]) =>
+    sprite('bv-sway', ...place, art, { 'transform-origin': `${fx((x + 48) * k)}px ${fx((y + 98) * k)}px`, '--turn': `${turn}deg`, '--d': `${secs}s`, '--delay': '0s' });
+  const podium = area('M-34-8H34V10H-34Z', '#7a4c26') + line('M-26-3V6M-10-3V6M10-3V6M26-3V6', '#4a2814', 1.6) + block(-37, -13, 74, 6.5, '#c9973f', 2) + block(-37, -13, 74, 2.2, '#fbe6a4', 1.1);
+  return painted(size, size, behind.map(moving).join('') + sprite('br-still', ...place, body + podium) + before.map(moving).join(''));
+}
 /** Stars hanging on strings over a set `w` px wide, the lowest `low` px down. m: what they're measured by. */
 function starsOnStrings(r, w, low, m) {
   const n = Math.max(6, Math.round(w / (m * 0.17)));
@@ -196,6 +207,31 @@ gloom('theater-dim',
 ===
 gloom('theaterDim',
 >>>
+@@extras
+// A man conducting, seen from behind, standing on (0, 0): his body, and the arm with the baton (it moves
+// by itself, about the shoulder).
+const MAN =
+  area('M-19 0L-21-36Q-21-47-9-51H9Q21-47 21-36L19 0Z', '#1c0d13') +
+  area('M-19 0L-21-36Q-21-47-9-51H-2V0Z', '#2c151d') +
+  line('M0-46V-2', '#0d0508', 1.2) +
+  // his left arm, held out over the players
+  line('M-16-43L-32-41L-39-58', '#2c151d', 8.5) +
+  line('M-39.5-60L-40-62.5', '#f7ecd8', 7.5) +
+  oval(-41, -67, 4, '#e9b893', 4.6) +
+  // collar, neck and hair
+  area('M-7-53H7V-49.5H-7Z', '#f7ecd8') +
+  oval(-9.8, -62, 2.2, '#d9a078', 3) +
+  oval(9.8, -62, 2.2, '#d9a078', 3) +
+  area('M-10-60C-13-76 13-76 10-60C10-54 6-51 0-51C-6-51-10-54-10-60Z', '#5b3a28') +
+  line('M-6-66Q-3-71 1-70M3-60Q6-64 5-69', '#7d543a', 1.3);
+const MAN_ARM =
+  line('M16-43L31-47L37-64', '#1c0d13', 8.5) +
+  line('M37.5-66L38-68.5', '#f7ecd8', 7.5) +
+  oval(38.5, -73, 4, '#e9b893', 4.6) +
+  line('M37.5-72L53-95', '#fff6e0', 1.7);
+
+/** A conductor, seen from behind, `size` px tall, his baton keeping time. */
+export const conductor = (size) => onPodium(size, MAN, [], [[MAN_ARM, 16, -43, 12, 0.9]]);
 @@helpers
 /** A box with the colours that shade the drawings in it. */
 const painted = (w, h, inside, cls) => box(w, h, defs(PAINT) + inside, cls);
@@ -240,7 +276,7 @@ const painted = (w, h, inside, cls) => box(w, h, defs(PAINT) + inside, cls);
 { id: 'chandelier', name: { en: 'Crystal chandelier', es: 'Araña de cristal' }, draw: (s) => crystalChandelier(s) },
 { id: 'curtain', name: { en: 'Stage curtain', es: 'Telón' }, fills: true, wide: true, draw: (w, h) => stageCurtain(w, h) },
 { id: 'box', name: { en: 'Opera box', es: 'Palco' }, draw: (s) => operaBox(s) },
-{ id: 'conductor', name: { en: 'Conductor', es: 'Director' }, draw: (s) => conductor(s) },
+{ id: 'lion', name: { en: 'Lion conductor', es: 'León director' }, draw: (s) => lionConductor(s) },
 { id: 'sea', name: { en: 'Painted sea', es: 'Mar pintado' }, fills: true, wide: true, draw: (w, h) => paintedSea(w, h) },
 { id: 'spotlight', name: { en: 'Spotlight', es: 'Foco' }, draw: (s) => spotlight(s) },
 { id: 'rose', name: { en: 'Rose', es: 'Rosa' }, draw: (s) => rose(s) },
@@ -250,3 +286,5 @@ const painted = (w, h, inside, cls) => box(w, h, defs(PAINT) + inside, cls);
 { id: 'fan', name: { en: 'Fan', es: 'Abanico' }, draw: (s) => fan(s) },
 { id: 'footlight', name: { en: 'Footlight', es: 'Candileja' }, draw: (s) => footlight(s) },
 { id: 'stand', name: { en: 'Music stand', es: 'Atril' }, draw: (s) => musicStand(s) },
+// (the extras: they aren't in the scene)
+{ id: 'conductor', name: { en: 'Conductor', es: 'Director' }, draw: (s) => conductor(s) },

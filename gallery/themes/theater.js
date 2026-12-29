@@ -2,9 +2,9 @@
  *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
 //
 // A theater before the show, seen from the stalls: red velvet, gold boxes with
-// people in them, crystal chandeliers, footlights, two spotlights with dust
-// drifting through them, and the conductor keeping time. It's all SVG, moved by
-// CSS.
+// animals in them, crystal chandeliers, footlights, two spotlights with dust
+// drifting through them, and a lion conductor keeping time. It's all SVG, moved
+// by CSS.
 //
 // To use it in a project of your own, copy this file and theater.css; they need
 // nothing else. Each function gives a piece of HTML, for a size in pixels:
@@ -23,8 +23,8 @@
 // (Open the page from a web server: browsers don't load modules from a file.)
 //
 // What's in it: background, win, masks, crystalChandelier, stageCurtain,
-// operaBox, conductor, paintedSea, spotlight, rose, velvetSeat, paperMoon, fan,
-// footlight, musicStand, fallingPetals.
+// operaBox, lionConductor, paintedSea, spotlight, rose, velvetSeat, paperMoon,
+// fan, footlight, musicStand, fallingPetals, conductor.
 
 // ---------------- the whole background ----------------
 
@@ -169,17 +169,20 @@ function drawScene(r, W, H) {
       '--delay': `${fx(-r())}s`,
     });
   });
-  // the conductor, and his baton keeping time
+  // the conductor, his baton keeping time, and his tail too
   const ck = (M * (wide ? 0.225 : 0.215)) / 98;
   const cy = seats + M * (wide ? 0.07 : 0.03); // (his baton clear of the curtain, which opens in the win)
   const man = [cx - 48 * ck, cy - 98 * ck, 104 * ck, 100 * ck, '-48 -98 104 100'];
-  h += sprite('theater-still', ...man, CONDUCTOR);
-  h += sprite('theater-sway', ...man, BATON_ARM, {
-    'transform-origin': `${fx(64 * ck)}px ${fx(55 * ck)}px`,
-    '--turn': '9deg',
-    '--d': '1.1s',
-    '--delay': '0s',
-  });
+  /** A part of him that turns about (x, y), `turn` degrees each way in `secs` seconds. */
+  const moving = (art, x, y, turn, secs) =>
+    sprite('theater-sway', ...man, art, {
+      'transform-origin': `${fx((x + 48) * ck)}px ${fx((y + 98) * ck)}px`,
+      '--turn': `${turn}deg`,
+      '--d': `${secs}s`,
+      '--delay': '0s',
+    });
+  h += moving(LION_TAIL, 12, -6, 7, 1.1) + sprite('theater-still', ...man, CONDUCTOR);
+  h += moving(BATON_ARM, 16, -43, 9, 1.1) + moving(LION_HEAD, 0, -50, 2.5, 2.2);
   h += strip(W, H, house.stalls, seats - 2);
   return h;
 }
@@ -541,14 +544,20 @@ export function stageCurtain(w, h) {
   return painted(w, h, out + screen(swags), 'theater-cut theater-show');
 }
 
-/** A box at the side of a theater, `size` px tall, with two people in it, one of them fanning herself. */
-export function operaBox(size) {
+/**
+ * A box at the side of a theater, `size` px tall, with two animals in it. who: which ones (0: a rabbit with
+ * a fan and a bear, 1: a crocodile and a mouse, 2: a giraffe and a hedgehog, 3: an elephant with a fan and a
+ * bird on its head, 4: a stag and a fox).
+ */
+export function operaBox(size, who = 0) {
   const k = (size * 0.96) / 126;
   const [x, y] = [size / 2 - 50 * k, size * 0.01];
+  const [, ...held] = GUESTS[who];
+  const [fanX, fanY] = held.length ? inBox(-1, ...held) : [];
   return painted(
     size,
     size,
-    `<svg class="theater-whole" viewBox="${fx(-x / k)} ${fx(-y / k)} ${fx(size / k)} ${fx(size / k)}">${theaterBox(0)}</svg>` +
+    `<svg class="theater-whole" viewBox="${fx(-x / k)} ${fx(-y / k)} ${fx(size / k)} ${fx(size / k)}">${theaterBox(who)}</svg>` +
       sprite(
         'theater-lustre theater-glow',
         x + 26 * k,
@@ -559,43 +568,32 @@ export function operaBox(size) {
         oval(0, 0, 24, 'url(#theater-lampglow)'),
         { '--d': '3.4s', '--delay': '0s' }
       ) +
-      sprite('theater-sway', x + 34 * k, y + 55 * k, 26 * k, 19 * k, '-13 -17 26 19', FAN, {
-        'transform-origin': '50% 90%',
-        '--turn': '13deg',
-        '--d': '1s',
-        '--delay': '0s',
-      })
+      (held.length
+        ? sprite(
+            'theater-sway',
+            x + (fanX - 13) * k,
+            y + (fanY - 17) * k,
+            26 * k,
+            19 * k,
+            '-13 -17 26 19',
+            FAN,
+            { 'transform-origin': '50% 90%', '--turn': '13deg', '--d': '1s', '--delay': '0s' }
+          )
+        : '')
   );
 }
 
-/** The conductor, seen from behind, `size` px tall, his baton keeping time. */
-export function conductor(size) {
-  const k = (size * 0.94) / 108;
-  const [x, y] = [size / 2 - 51 * k, size * 0.02];
-  return painted(
+/** A lion conducting, seen from behind, `size` px tall, his baton and his tail keeping time. */
+export const lionConductor = (size) =>
+  onPodium(
     size,
-    size,
-    sprite(
-      'theater-still',
-      x,
-      y,
-      104 * k,
-      108 * k,
-      '-48 -98 104 108',
-      CONDUCTOR +
-        area('M-34-8H34V10H-34Z', '#7a4c26') +
-        line('M-26-3V6M-10-3V6M10-3V6M26-3V6', '#4a2814', 1.6) +
-        block(-37, -13, 74, 6.5, '#c9973f', 2) +
-        block(-37, -13, 74, 2.2, '#fbe6a4', 1.1)
-    ) +
-      sprite('theater-sway', x, y, 104 * k, 108 * k, '-48 -98 104 108', BATON_ARM, {
-        'transform-origin': `${fx(64 * k)}px ${fx(55 * k)}px`,
-        '--turn': '12deg',
-        '--d': '0.9s',
-        '--delay': '0s',
-      })
+    CONDUCTOR,
+    [[LION_TAIL, 12, -6, 7, 0.9]],
+    [
+      [BATON_ARM, 16, -43, 12, 0.9],
+      [LION_HEAD, 0, -50, 2.5, 1.8],
+    ]
   );
-}
 
 /** A painted sea rocking to and fro on a stage, with a ship and a moon, over a box of `w` x `h` px. */
 export function paintedSea(w, h) {
@@ -693,7 +691,7 @@ export const velvetSeat = (size) =>
 export const paperMoon = (size) =>
   painted(size, size, paperMoonOnStrings(size / 2, size * 0.62, (size * 0.66) / 60));
 
-/** A lady's fan, `size` px across, going to and fro. */
+/** A fan, `size` px across, going to and fro. */
 export const fan = (size) =>
   painted(
     size,
@@ -972,30 +970,65 @@ const MASKS = (() => {
   );
 })();
 
-// People in the dark of a box, 40 x 34, their heads up from y = 0.
+// The animals in the dark of a box, 42 x 40, up from y = 0, looking to the right:
+// [their outlines, where one of them holds a fan: x, y (if one does)].
 const GUESTS = [
-  // a lady with her hair up, and a gentleman
-  'M3 0Q3-11 9-13Q5-16 6-21Q4-27 9-29Q12-32 15-28Q19-25 17-20Q17-16 14-13Q20-11 21 0ZM22 0Q22-12 29-14Q25-18 26-23Q28-28 33-27Q37-25 36-19Q36-16 33-14Q40-12 40 0Z',
-  // a gentleman in a top hat, and a girl
-  'M2 0Q2-11 8-13Q5-16 5.5-20H2V-22H5V-33H16V-22H19V-20H16Q16.5-16 13-13Q20-11 20 0ZM24 0Q24-8 29-10Q26-13 26-16Q23-17 24-21Q26-24 30-23Q36-23 36-17Q37-13 34-10Q39-8 39 0Z',
+  // a rabbit with one ear bent, fanning herself, and a bear
+  [
+    'M0 0Q0-9 6-11.5Q3.5-14 4.5-18Q5-20 6.300-21.300Q4-27 5-33.500Q6.300-37 8.200-33.800Q9.800-28 9.700-22.700Q10.300-28.500 12.300-33Q14.300-35.500 16-32.500Q17.500-30.200 20.500-30.700Q22-29 19.300-27.500Q16-26 13.800-22Q16.500-20.500 17.800-17.800Q18.800-15 16.500-13.700Q15-13 13.500-13Q17.500-10.500 18 0Z' +
+      'M20 0Q19.500-10.500 25-13.500Q22-16.500 22.300-21Q20.500-23 21.700-25.500Q24-27.500 26.300-25.600Q29.500-27 32.700-25.600Q35.500-27.300 37.300-25Q38.300-22.500 36.800-20.800Q41-18.500 41.500-15.800Q41-13.500 36-13.200Q41.500-10 41.500 0Z',
+    17,
+    -2.4,
+  ],
+  // a crocodile in a top hat, and a mouse
+  [
+    'M0 0Q0-12 4-18Q2.500-23 5-27.500H2V-29.500H5L4.500-40H15.500L15-29.500H18V-27.500H15.500Q18-27.500 19.500-25.500L31-24.800Q33-27.300 35.500-26Q37.800-23.800 36-21.800L34-21L33-19.300L31.500-21L29.500-19.200L28-20.900L25.800-18.900L24-20.600L20-18.300L16.500-18.500Q17.500-9 17.500 0Z' +
+      'M23 0Q23-5.500 25.800-7.200Q24-8 23.300-10Q20.800-11.500 21.500-14Q23-16.500 26-15.300Q27.700-14.500 28-12.800Q29-15.800 32-15.300Q35-14 34.200-11Q38-9 39.800-6.800Q37.500-5.600 34.500-5.800Q37-3.500 37 0Z',
+  ],
+  // a giraffe with her head up under the drapes, and a hedgehog
+  [
+    'M0 0Q1-8 5-13Q6-22 6.500-28Q5-29.500 4-31.500Q6.500-32 8-31Q7.700-33.500 7-35.500Q8-37 9.200-35.800L10-32.500L11.500-32.700Q11.300-35 11.200-36.700Q12.700-37.800 13.700-36.300L14-32.300Q18-30 20.500-26.800Q21-24.500 18.500-23.800Q15-23.500 12.800-24.500Q12.500-17 15-12Q18-8 18 0Z' +
+      'M21.500 0L19.500-2.500L22-4L19.800-7L23-8L21.700-11.500L25-11.700L24.800-15.300L28-14.500L29-18L31.500-16.200L33.700-19L35-15.500Q37-13.500 37.500-11.500Q40.500-10.300 42.500-8Q41.500-6.500 38-6.300Q39.500-4 39.500 0Z',
+  ],
+  // an elephant with a fan in its trunk, and a bird on its head
+  [
+    'M2 0Q1-10 6-13Q0-15 .5-21.500Q2-28.500 8.500-28Q12-31 17.500-30Q23-28.500 23.500-22Q24-17.500 26-16Q28.500-15.800 29-19Q29-22.500 32-24Q34.500-24 33.500-22Q32.300-21 32.500-18Q32.300-11.500 27-10.800Q24-10.800 22.500-12.500Q26-8 26 0Z' +
+      'M12.500-29.500Q10-31 7.500-34.500Q11-34.500 13-33Q13-36.500 16-37Q18-37 18.500-35.300L21-34.700L18.600-33.700Q18.500-30.500 16-29.500Z',
+    33,
+    -22,
+  ],
+  // a stag, and a fox
+  [
+    'M0 0Q0-9 6-12Q8-15 7.500-18.500Q4.500-19 2.500-21Q5.500-22 8-20.800Q6.500-24.500 4-26.500Q1.500-29 2-34L3.300-30.500Q4.500-29 6-28.300Q5-32 6.500-36L7.300-29.500Q9-26 9.500-22.300Q11-26 12.500-29.500L13.500-36.500Q15.500-32 14.200-28.500Q16-29 17-30.500L18.500-33.500Q19-28.500 16.300-26.200Q13.500-24.500 12.500-21.500Q18-19 21.300-15Q21.500-13 19.500-12.500Q15.500-12.500 13.500-13.500Q17.500-9 18 0Z' +
+      'M22 0Q22-8 26.500-11Q24.500-13.500 25-17L24.500-24L29-20Q31-20.300 32.500-19.700L36.500-24L36.500-17.500Q39.500-14.500 43.500-12.800Q43.500-11 41-10.800Q37.500-10.300 35-10.500Q39-7 39 0Z',
+  ],
 ];
 
-/** A box at the side of the theater, 100 x 118 (the top of its alcove at y = 0): drapes, people in the dark, a gold front with a lamp on it. */
-const theaterBox = (who) =>
+/** Where a place in the drawings of GUESTS is in a box on the left (s: -1) or right (1) of the stage: they all look at it. */
+const inBox = (s, x, y) => [50 + s * (25 - x * 1.25), 75 + y * 1.25];
+
+/**
+ * A box at the side of the theater, 100 x 118 (the top of its alcove at y = 0): drapes, animals in the dark, a
+ * gold front with a lamp on it. who: which of GUESTS; s: -1 on the left of the stage, 1 on the right.
+ */
+const theaterBox = (who, s = -1) =>
   // the alcove, its gold arch and red drapes
   area('M8 78V34Q8 2 50 2Q92 2 92 34V78Z', '#c9973f') +
   area('M12.5 78V35Q12.5 6.5 50 6.5Q87.5 6.5 87.5 35V78Z', '#2a0a10') +
-  oval(50, 66, 36, '#6d2a1c', 34, 0.55) +
-  put(area(GUESTS[who], '#170508'), 25, 75, 1.25) +
+  oval(50, 64, 36, '#a34a2a', 36, 0.75) +
+  // (each with the light of the stage along its edge)
+  put(area(GUESTS[who][0], '#d9763f', 0.8), ...inBox(s, 0.55, -0.35), -s * 1.25, 1.25) +
+  put(area(GUESTS[who][0], '#170508'), ...inBox(s, 0, 0), -s * 1.25, 1.25) +
+  // (a drape at each side)
   [1, -1]
-    .map((s) =>
+    .map((side) =>
       put(
         area('M12.5 78V35Q12.5 6.5 50 6.5Q36 14 31 32Q26 48 17 54Q20 66 19 78Z', '#8f1b28') +
           line('M44 8Q28 16 24 36Q21 48 15 53M33 11Q20 20 18 40M17 60Q18.5 68 16.5 77', '#c9404c', 1.6, 0.8) +
           area('M12.5 52Q18 51 19.5 54L18.5 57.5Q15 55.5 12.5 56Z', '#efcb6e'),
-        s > 0 ? 0 : 100,
+        side > 0 ? 0 : 100,
         0,
-        s,
+        side,
         1
       )
     )
@@ -1020,8 +1053,16 @@ const theaterBox = (who) =>
   oval(43, 86.5, 4, '#fff3cf') +
   oval(57, 86.5, 4, '#fff3cf');
 
-// The conductor, seen from behind, standing on (0, 0): his body, and one arm with
-// the baton in its hand (it moves by itself, about the shoulder).
+/** One of the conductor's paws, held up, its middle at (x, y). */
+function paw(x, y) {
+  return (
+    oval(x, y, 5.4, '#d9984a', 5.6) +
+    line(`M${fx(x - 1.8)} ${fx(y - 5)}v2.6M${fx(x + 1.8)} ${fx(y - 5)}v2.6`, '#a8692a', 1.1)
+  );
+}
+
+// The conductor, a lion seen from behind, standing on (0, 0): his body, and what moves by itself:
+// his tail (from where it grows), the arm with the baton (about the shoulder) and his head.
 const CONDUCTOR =
   area('M-19 0L-21-36Q-21-47-9-51H9Q21-47 21-36L19 0Z', '#1c0d13') +
   area('M-19 0L-21-36Q-21-47-9-51H-2V0Z', '#2c151d') +
@@ -1029,19 +1070,36 @@ const CONDUCTOR =
   // his left arm, held out over the players
   line('M-16-43L-32-41L-39-58', '#2c151d', 8.5) +
   line('M-39.5-60L-40-62.5', '#f7ecd8', 7.5) +
-  oval(-41, -67, 4, '#e9b893', 4.6) +
-  // collar, neck and hair
-  area('M-7-53H7V-49.5H-7Z', '#f7ecd8') +
-  oval(-9.8, -62, 2.2, '#d9a078', 3) +
-  oval(9.8, -62, 2.2, '#d9a078', 3) +
-  area('M-10-60C-13-76 13-76 10-60C10-54 6-51 0-51C-6-51-10-54-10-60Z', '#5b3a28') +
-  line('M-6-66Q-3-71 1-70M3-60Q6-64 5-69', '#7d543a', 1.3);
+  paw(-41, -68);
+
+const LION_TAIL =
+  line('M12-6Q36 0 41-17Q44-27 40-34', '#d9984a', 3.4) +
+  area('M40-32Q34-37 38-47Q40-42 44-46Q47-37 42-32Q41-31 40-32Z', '#8a4518');
 
 const BATON_ARM =
   line('M16-43L31-47L37-64', '#1c0d13', 8.5) +
   line('M37.5-66L38-68.5', '#f7ecd8', 7.5) +
-  oval(38.5, -73, 4, '#e9b893', 4.6) +
-  line('M37.5-72L53-95', '#fff6e0', 1.7);
+  line('M37.5-72L53-95', '#fff6e0', 1.7) +
+  paw(38.5, -74);
+
+const LION_HEAD =
+  // his ears, dark at the back, and his mane, down over his collar
+  [-1, 1]
+    .map((s) => oval(s * 14, -79.5, 5.8, '#d9984a', 5.6) + oval(s * 14.7, -80.2, 3.4, '#5a2f18', 3.2))
+    .join('') +
+  area(
+    'M0-83C-12-84-19-77-20.500-67C-21.500-59-20.500-54-25-48.500Q-19-47.500-16.500-50Q-16.500-45.500-19.500-41.500Q-12.500-41.500-9.500-46Q-7.500-41-10-36.500Q-3-38.500-1-44.500Q2-39.500 7.500-37Q7-42 8.500-46Q12.500-41 19-41Q16.500-45.500 16.500-50Q19.500-47.500 25-48.500Q20.500-54 20.500-67C19-77 12-84 0-83Z',
+    '#8a4518'
+  ) +
+  area(
+    'M0-81C-9-81.500-15-75.500-16-66.500C-16.500-60-16-56.500-19-52.500Q-14.500-52-12.500-54.500Q-12.500-50.500-14-47.500Q-8.500-48-6.500-52Q-4.500-48-1-44.500Q-.5-48.500 2.500-52Q5-48 11-47Q9.500-50.500 10.500-54.500Q13.500-52 18.500-52.500Q15.500-56.500 15.500-66.500C14.500-75.500 9-81.500 0-81Z',
+    '#b05f27'
+  ) +
+  area(
+    'M0-79C-6-79-10.500-74-11-67C-11.500-61.500-10.500-59-12.500-56Q-8.500-56-7-58.500Q-6-54.500-3.500-52Q-2.500-55.500-1-58Q1.500-54 5-52.500Q5-56 6-58.500Q8.500-56 12-56Q10.500-59 10.500-67C10-74 6-79 0-79Z',
+    '#cf8338'
+  ) +
+  line('M-1-76Q-7-71-7.500-62M1-76Q0-69-1.500-63M3-75.500Q7.500-70 7-62', '#a65a24', 1.3);
 
 // A seat of the stalls from behind, 56 x 66: its top at y = 0.
 const SEAT =
@@ -1291,10 +1349,14 @@ function theaterHouse(r, p) {
           : s < 0
             ? side - bw * 0.46
             : W - side + bw * 0.46;
-        boxes += put(theaterBox((j + c + (s > 0 ? 1 : 0)) % 2), x - bw / 2, y, k);
+        const who = (j * 2 + (s > 0 ? 1 : 0) + c * 4) % GUESTS.length; // (never the same ones next to each other)
+        boxes += put(theaterBox(who, s), x - bw / 2, y, k);
         lamps.push([x, y + k * 86.5]);
-        // (every other lady is fanning herself)
-        if ((j + c + (s > 0 ? 1 : 0)) % 2 === 0) fans.push([x - k * 3, y + k * 72, k]);
+        const [, ...fan] = GUESTS[who];
+        if (fan.length) {
+          const [fanX, fanY] = inBox(s, ...fan);
+          fans.push([x + k * (fanX - 50), y + k * fanY, k]);
+        }
       }
     }
   });
@@ -1350,7 +1412,7 @@ function theaterHouse(r, p) {
   };
 }
 
-// A lady's fan, 24 wide, held at (0, 0); and a spotlight, 34 x 26, its lens at (0, 0), pointing down to the right.
+// A fan, 24 wide, held at (0, 0); and a spotlight, 34 x 26, its lens at (0, 0), pointing down to the right.
 const FAN =
   area('M0 0L-11-5Q-9-14 0-15.5Q9-14 11-5Z', '#a88b62') +
   line('M0 0L-9-6.5M0 0L-5.5-11.5M0 0V-14M0 0L5.5-11.5M0 0L9-6.5', '#6d1621', 0.9) +
@@ -1460,6 +1522,34 @@ function boardWaves(w, q, h, colour, crest) {
 const petal = (r) =>
   `radial-gradient(${pick(r, ['50% 28%', '30% 50%', '46% 38%'])} at 50% 50%, ${pick(r, ['#ff7f8f', '#ea4a60', '#c92742'])} 88%, transparent)`;
 
+/**
+ * A conductor on his podium, `size` px tall. body: his drawing, standing on (0, 0); behind, before: what moves
+ * by itself, drawn behind and before him: [its drawing, the x and y it turns about, degrees, seconds].
+ */
+function onPodium(size, body, behind, before) {
+  const k = (size * 0.94) / 108;
+  const place = [size / 2 - 51 * k, size * 0.02, 104 * k, 108 * k, '-48 -98 104 108'];
+  /** One thing that moves by itself. */
+  const moving = ([art, x, y, turn, secs]) =>
+    sprite('theater-sway', ...place, art, {
+      'transform-origin': `${fx((x + 48) * k)}px ${fx((y + 98) * k)}px`,
+      '--turn': `${turn}deg`,
+      '--d': `${secs}s`,
+      '--delay': '0s',
+    });
+  const podium =
+    area('M-34-8H34V10H-34Z', '#7a4c26') +
+    line('M-26-3V6M-10-3V6M10-3V6M26-3V6', '#4a2814', 1.6) +
+    block(-37, -13, 74, 6.5, '#c9973f', 2) +
+    block(-37, -13, 74, 2.2, '#fbe6a4', 1.1);
+  return painted(
+    size,
+    size,
+    behind.map(moving).join('') +
+      sprite('theater-still', ...place, body + podium) +
+      before.map(moving).join('')
+  );
+}
 /** Stars hanging on strings over a set `w` px wide, the lowest `low` px down. m: what they're measured by. */
 function starsOnStrings(r, w, low, m) {
   const n = Math.max(6, Math.round(w / (m * 0.17)));
@@ -1652,6 +1742,35 @@ const painted = (w, h, inside, cls) => box(w, h, defs(PAINT) + inside, cls);
 const box = (w, h, inside, cls = '') =>
   own(`<div class="theater ${cls}" style="width:${fx(w)}px;height:${fx(h)}px">${inside}</div>`);
 
+// ---------------- extras ----------------
+// (These aren't in the scene, and nothing above needs them. To do without them, delete this part, the
+// one at the end of theater.css, and their lines in the list of items below.)
+
+// A man conducting, seen from behind, standing on (0, 0): his body, and the arm with the baton (it moves
+// by itself, about the shoulder).
+const MAN =
+  area('M-19 0L-21-36Q-21-47-9-51H9Q21-47 21-36L19 0Z', '#1c0d13') +
+  area('M-19 0L-21-36Q-21-47-9-51H-2V0Z', '#2c151d') +
+  line('M0-46V-2', '#0d0508', 1.2) +
+  // his left arm, held out over the players
+  line('M-16-43L-32-41L-39-58', '#2c151d', 8.5) +
+  line('M-39.5-60L-40-62.5', '#f7ecd8', 7.5) +
+  oval(-41, -67, 4, '#e9b893', 4.6) +
+  // collar, neck and hair
+  area('M-7-53H7V-49.5H-7Z', '#f7ecd8') +
+  oval(-9.8, -62, 2.2, '#d9a078', 3) +
+  oval(9.8, -62, 2.2, '#d9a078', 3) +
+  area('M-10-60C-13-76 13-76 10-60C10-54 6-51 0-51C-6-51-10-54-10-60Z', '#5b3a28') +
+  line('M-6-66Q-3-71 1-70M3-60Q6-64 5-69', '#7d543a', 1.3);
+const MAN_ARM =
+  line('M16-43L31-47L37-64', '#1c0d13', 8.5) +
+  line('M37.5-66L38-68.5', '#f7ecd8', 7.5) +
+  oval(38.5, -73, 4, '#e9b893', 4.6) +
+  line('M37.5-72L53-95', '#fff6e0', 1.7);
+
+/** A conductor, seen from behind, `size` px tall, his baton keeping time. */
+export const conductor = (size) => onPodium(size, MAN, [], [[MAN_ARM, 16, -43, 12, 0.9]]);
+
 // ---------------- for Lettersphere's Gallery page ----------------
 // (not needed in a project of your own)
 
@@ -1674,7 +1793,7 @@ export const items = [
     draw: (w, h) => stageCurtain(w, h),
   },
   { id: 'box', name: { en: 'Opera box', es: 'Palco' }, draw: (s) => operaBox(s) },
-  { id: 'conductor', name: { en: 'Conductor', es: 'Director' }, draw: (s) => conductor(s) },
+  { id: 'lion', name: { en: 'Lion conductor', es: 'León director' }, draw: (s) => lionConductor(s) },
   {
     id: 'sea',
     name: { en: 'Painted sea', es: 'Mar pintado' },
@@ -1696,4 +1815,6 @@ export const items = [
   { id: 'fan', name: { en: 'Fan', es: 'Abanico' }, draw: (s) => fan(s) },
   { id: 'footlight', name: { en: 'Footlight', es: 'Candileja' }, draw: (s) => footlight(s) },
   { id: 'stand', name: { en: 'Music stand', es: 'Atril' }, draw: (s) => musicStand(s) },
+  // (the extras: they aren't in the scene)
+  { id: 'conductor', name: { en: 'Conductor', es: 'Director' }, draw: (s) => conductor(s) },
 ];
