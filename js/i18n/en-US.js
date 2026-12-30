@@ -105,6 +105,15 @@ export default {
   'play.paidHintTitle': 'Out of free hints',
   'play.paidHintText': 'This hint will cost 1 star on this level.',
   'play.paidHintYes': 'Continue',
+  // ---- The first steps: Level 1, for someone who has never played (js/first-steps.js; two short lines at most) ----
+  'steps.swipe': 'Swipe across the letters to spell a word.',
+  // the same with a mouse and a keyboard...
+  'steps.drag': 'Drag across the letters to spell a word. Or type it and press Enter.',
+  // ...and with a controller (pad.sticksText and pad.bottomText say it in the same words)
+  'steps.stick': 'Push a stick toward each letter. Then press the bottom button.',
+  'steps.fill': 'Good! Now fill all the squares to win.',
+  // the light bulb is the Hint button's picture
+  'steps.hint': 'Stuck? Tap the light bulb to see a letter.',
   // ---- Level complete (the win card) ----
   'win.levelComplete': 'Level complete',
   'win.winToken': 'Special token earned',

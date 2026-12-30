@@ -31,6 +31,12 @@ const asPoints = (places) => places.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(
 // The light round the line is a picture this many pixels across, stretched over the wheel (drawGlow).
 const GLOW = 200;
 
+// A hand with one finger out, its tip at (22, 7): it shows a new player how to swipe.
+const FINGER =
+  '<svg viewBox="0 0 62 74" aria-hidden="true">' +
+  '<path d="M16 9a6 6 0 0 1 12 0v21.5a5.5 5.5 0 0 1 11 .5v2a5.3 5.3 0 0 1 10.6 1v2.5a5 5 0 0 1 10 .5V50c0 13-8 21-20 21h-5c-8 0-13-3-17-9L5.2 44.5c-2.6-4 2.4-8.6 5.9-5.3L16 44z"/>' +
+  '<path class="folds" d="M28 31v10M39 34v8M49.6 37v6"/></svg>';
+
 export class LetterWheel {
   /** `el`: the #wheel element (emptied and filled here). The callbacks are described at the top. */
   constructor(el, { onChange, onSubmit, onLetter, onPick, onMove } = {}) {
@@ -66,6 +72,7 @@ export class LetterWheel {
     this.ghostReturn = 0; // timer: the 3 s fade back in after a touch
     this.ghostSeq = 0; // every nudge drawn gets a new number...
     this.ghostRun = 0; // ...and this is the one being drawn now (0: none)
+    this.finger = null; // the finger that draws it, while it shows how to swipe
     // The light round the line, on the Neon themes and with Neon Everywhere: a
     // canvas under it (css: .glow-layer).
     this.glow = document.createElement('canvas');
@@ -409,9 +416,10 @@ export class LetterWheel {
 
   /**
    * Draw `letters` (e.g. "PLAN") as a nudge, again and again. Returns false if the wheel can't
-   * spell them. `reduced`: less motion, so the line is just there instead of being drawn.
+   * spell them. `reduced`: less motion, so the line is just there instead of being drawn. `finger`:
+   * a finger draws it, slower and brighter, to show how to swipe (js/first-steps.js).
    */
-  ghost(letters, { reduced = false } = {}) {
+  ghost(letters, { reduced = false, finger = false } = {}) {
     this.cancelGhost();
     const picks = [];
     for (const ch of letters.toUpperCase()) {
@@ -421,10 +429,22 @@ export class LetterWheel {
     }
     const run = ++this.ghostSeq;
     this.ghostRun = run;
-    const STEP = 450; // ms from one letter to the next
-    const HOLD = 1300; // ms the whole drawing stays before fading
+    const STEP = finger ? 650 : 450; // ms from one letter to the next
+    const HOLD = finger && !reduced ? 700 : 1300; // ms the whole drawing stays before fading
     const FADE = 600; // (css: .ghost-out)
-    const PAUSE = 5000; // ms with nothing shown before it's drawn again
+    const PAUSE = finger && !reduced ? 1200 : 5000; // ms with nothing shown before it's drawn again
+    if (finger) {
+      this.finger = document.createElement('i');
+      this.finger.className = 'finger';
+      this.finger.innerHTML = FINGER;
+      this.el.append(this.finger);
+      this.el.classList.add('showing-how');
+    }
+    // put the finger's tip on this spot of the wheel (sized with the wheel, so it stays there if the window changes)
+    const point = ({ x, y }) => {
+      if (!finger) return;
+      this.finger.style.transform = `translate(calc(var(--wheel) * ${(x / 100).toFixed(4)}), calc(var(--wheel) * ${(y / 100).toFixed(4)}))`;
+    };
     // is this nudge still the one being drawn? (cancelGhost or a newer one stops it)
     const live = () => run === this.ghostRun;
     // a pause of ms milliseconds, to await
@@ -436,15 +456,20 @@ export class LetterWheel {
     const points = (places) => this.ghostLine.setAttribute('points', asPoints(places));
     // the whole line, through every picked letter (also how a finished line is
     // redrawn where the letters now are, after Shuffle: ghostRefresh)
-    const whole = () => points(picks.map((i) => this.positions[i]));
+    const whole = () => {
+      points(picks.map((i) => this.positions[i]));
+      point(this.positions[picks.at(-1)]);
+    };
     // (after Shuffle: draw a finished line again, where its letters are now)
     this.ghostRefresh = () => live() && whole();
     // the line grows from letter to letter (all at once with reduced motion)
     const draw = () =>
+      // (done once the last letter is reached, or it's been stopped)
       new Promise((done) => {
         this.svg.classList.remove('ghost-out');
         this.el.classList.remove('ghost-out');
         this.ghostPhase = 'draw';
+        this.finger?.classList.add('down');
         if (reduced || picks.length < 2) {
           mark(picks.length);
           whole();
@@ -468,23 +493,35 @@ export class LetterWheel {
           if (k < picks.length - 1) {
             const a = this.positions[picks[k]];
             const b = this.positions[picks[k + 1]];
-            const f = at - k;
+            let f = at - k;
+            if (finger) f = f * f * (3 - 2 * f); // (a finger slows down at each letter)
             pts.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
           }
           mark(k + 1);
           points(pts);
+          point(pts.at(-1));
           if (t < 1) requestAnimationFrame(frame);
           else done();
         };
         requestAnimationFrame(frame);
       });
+    // round and round until it's stopped: drawn, held, faded out, and a pause
     (async () => {
       while (live()) {
+        if (finger && !reduced) {
+          // it comes to the first letter, and a moment later it's down on it
+          point(this.positions[picks[0]]);
+          this.finger.classList.add('here');
+          await wait(550);
+          if (!live()) return;
+        }
         await draw();
         if (!live()) return;
+        this.finger?.classList.add('here');
         this.ghostPhase = 'hold';
         await wait(HOLD);
         if (!live()) return;
+        this.finger?.classList.remove('here', 'down');
         this.ghostPhase = 'off';
         this.svg.classList.add('ghost-out');
         this.el.classList.add('ghost-out');
@@ -525,6 +562,9 @@ export class LetterWheel {
     this.el.classList.remove('ghost-dim', 'ghost-return');
     this.ghostPhase = 'off';
     this.ghostRefresh = null;
+    this.finger?.remove();
+    this.finger = null;
+    this.el.classList.remove('showing-how');
     if (!this.ghostRun) return;
     this.ghostRun = 0; // the drawing sees it's no longer live and stops
     this.clearLines();

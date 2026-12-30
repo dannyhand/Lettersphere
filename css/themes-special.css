@@ -111,6 +111,7 @@
 }
 [data-theme='newspaper'] .letter,
 [data-theme='newspaper'] .preview,
+[data-theme='newspaper'] .first-step,
 [data-theme='newspaper'] .logo h1,
 [data-theme='newspaper'] .play-topbar h2 {
   font-family: var(--serif);
