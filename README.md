@@ -303,6 +303,8 @@ accessories and tricks; your own pets come back afterwards.
 - **Help** (`js/help.js`): one page explaining the game, opened with any **?**.
   Its prices, odds and limits are read from `CONFIG`, so it stays right when
   they change. Every **?** glows until Help has been opened once.
+- **First steps** (`js/first-steps.js`): on Level 1, a new player is shown how to
+  swipe, what wins the level and what the light bulb does.
 - **Nudges** (Options, on by default): after a while with no word landing on
   the board, the wheel draws how an unfound word starts, as a see-through
   line: up to 4 letters, never the whole word. The wait is 20 seconds on a

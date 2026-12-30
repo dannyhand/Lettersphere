@@ -87,7 +87,8 @@
     .menu-english,
     .toast,
     .cell,
-    .preview
+    .preview,
+    .first-step
   ),
 :is([data-theme='castle'], [data-theme='treasure']) body:not(.golden-letters) .letter {
   font-family: var(--rt-font);
@@ -108,7 +109,8 @@
     .menu-english,
     .toast,
     .cell,
-    .preview
+    .preview,
+    .first-step
   ),
 :is([data-theme='castle'], [data-theme='treasure']) .seg button:not(.on),
 :is([data-theme='castle'], [data-theme='treasure']) .lvl-tile:not(.perfect):not(.current),
@@ -309,7 +311,7 @@
   stroke-linecap: butt;
   stroke-linejoin: bevel;
 }
-:is([data-theme='castle'], [data-theme='treasure']) .preview {
+:is([data-theme='castle'], [data-theme='treasure']) :is(.preview, .first-step) {
   border-radius: 3px;
   background-color: var(--rt-red);
   color: var(--rt-gold-text);

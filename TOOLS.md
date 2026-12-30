@@ -682,6 +682,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | A pet: its drawing, moves, clothes or tricks | `check-pets.mjs`, `pets.py` (and look at the pictures), `fits.py --only pet`, `situations.py pets`; `counts.mjs --fix` for a new one |
 | The Gallery page itself | `gallery.py behaves`, `gallery.py pages`, `apps.py` |
 | How the game works: levels, saving, pop-ups, the pages around them | `situations.py`, in all three browsers, and `monkey.py` |
+| What a new player is shown on Level 1 (`js/first-steps.js`), the row between the crossword and the wheel, or Level 1 itself | `first_steps.py`, in all three browsers, and with `--pictures --sizes all`, in English and Spanish |
 | Something new to tap, or a page or pop-up laid out in another way | `reach.py`, so that a controller gets to all of it |
 | `js/controller.js` | `situations.py controller`, in all three browsers, `reach.py`, and `monkey.py --controller` |
 | The server (`api/`) or the moderation page | `server.py` |
@@ -811,6 +812,22 @@ room beside them, the last level, leaving
 a level the moment it's won, what only the Android app has, a new release, and
 damaged saves. `--help` lists them. When a bug turns up that isn't covered, add
 it here: the check should fail before the fix and pass after.
+
+### first_steps.py: Level 1, for someone who has never played
+
+```
+python3 tools/claude/first_steps.py                          every situation
+python3 tools/claude/first_steps.py --engine webkit
+python3 tools/claude/first_steps.py --pictures --sizes all --lang es
+python3 tools/claude/first_steps.py --pictures --themes castle,contrast --settings '{"leftHanded": true}'
+```
+
+Plays as a brand-new player, and says whether the words and the finger come and go as
+they should: right through to Level 2, with a bonus word first, with the bulb tapped
+early, away to the menu and back, with keys, with a controller, with less motion, and
+not at all for someone who has played. With `--pictures`: the three steps on one sheet,
+a row for each theme and size, naming any where the words are cut off or lie over
+something.
 
 ### monkey.py: a player who taps at random
 

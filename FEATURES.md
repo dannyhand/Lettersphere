@@ -33,6 +33,10 @@ goes away.
 - Timer starts at the first word, hint or clue, and pauses when leaving the level,
   switching apps or opening Help, and while the game asks something by itself
   (about an update, say).
+- First steps, for someone who has never found a word: on Level 1 a line between the
+  crossword and the wheel says how to spell a word (for a finger, a mouse and keys, or a
+  controller) while a finger shows it on the wheel; then what wins the level, and what
+  the light bulb does. Each goes by itself (`js/first-steps.js`).
 - Nudges (on by default): after a while with no word, the wheel draws how an
   unfound word starts, as a see-through line.
 - Tap a solved square for its word's meaning.

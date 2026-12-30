@@ -106,6 +106,12 @@ export default {
   'play.paidHintTitle': 'Sin pistas gratis',
   'play.paidHintText': 'Esta pista te costará 1 estrella en este nivel.',
   'play.paidHintYes': 'Continuar',
+  // ---- Los primeros pasos: el nivel 1, para quien nunca ha jugado ----
+  'steps.swipe': 'Desliza el dedo por las letras para formar una palabra.',
+  'steps.drag': 'Arrastra por las letras para formar una palabra. O escríbela y oprime Enter.',
+  'steps.stick': 'Empuja una palanca hacia cada letra. Luego oprime el botón de abajo.',
+  'steps.fill': '¡Bien! Ahora llena todas las casillas para ganar.',
+  'steps.hint': '¿Necesitas ayuda? Toca la bombilla para ver una letra.',
   // ---- Nivel completado (la tarjeta de victoria) ----
   'win.levelComplete': '¡Nivel completado!',
   'win.winToken': 'Ganaste una ficha especial',

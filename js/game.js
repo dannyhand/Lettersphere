@@ -42,6 +42,7 @@ import { Dictionary } from './dictionary.js';
 import { Scores, formatTime } from './scores.js';
 import { Board } from './board.js';
 import { LetterWheel } from './wheel.js';
+import { FirstSteps } from './first-steps.js';
 import { Sound } from './audio.js';
 import { Trails } from './trails.js';
 import { Wallet, BonusSeen, Found, Stats, Bulbs, RocketLetters, Pace, levelReached } from './progress.js';
@@ -135,6 +136,7 @@ export class Game {
       // ...and the finger moving on (a piece left behind every so often)
       onMove: (spot) => Trails.move(this.wheel.trail, spot),
     });
+    this.steps = new FirstSteps(this.wheel); // (Level 1, for someone who has never played)
     this.level = null;
     this.running = false;
     this.tick = null;
@@ -345,6 +347,7 @@ export class Game {
     document.querySelectorAll('.star-fall').forEach((g) => g.remove());
     this.updateStats();
     this.updateWallet();
+    this.steps.begin(level);
     if (settled) this.ui.toast(tr('play.freeHintsEarned', { n: settled }));
     this.ui.onLevelChange?.(level);
     // rocket letters brought back: once the level is on screen, a star each or a trade
@@ -400,6 +403,7 @@ export class Game {
     this.running = false;
     this.session++; // (whatever was still on its way for this level has nowhere to go)
     this.level = null;
+    this.steps.go(null);
   }
 
   /** Solved a moment ago, with the Level Complete card on its way? (another press of Enter isn't meant for the next level then) */
@@ -444,6 +448,15 @@ export class Game {
     const now = performance.now();
     const dt = Math.min(1000, now - (this.idleLast || now));
     this.idleLast = now;
+    if (this.level && !this.done) {
+      const covered = document.hidden || document.querySelector('.overlay:not([hidden])');
+      const showingHow = this.steps.tick(dt, {
+        shown: this.visible && !this.held && !covered,
+        spelling: this.wheel.path.length > 0,
+        left: this.words.filter((w, wi) => !this.state.found.includes(wi)),
+      });
+      if (showingHow) return;
+    }
     const on = Settings.get('nudges') !== false;
     // a nudge is up: it stays until a word lands on the board, put away while
     // the player is off the level and drawn again when they're back
@@ -855,6 +868,7 @@ export class Game {
       return;
     }
     this.state.bonus.push(word);
+    this.steps.found(false);
     this.flashPreview(raw, 'bonus');
     buzz('bonus');
     Found.add(word);
@@ -894,6 +908,7 @@ export class Game {
     this.idleMs = 0; // a word on the board: the nudge wait starts over
     // a word played onto the board clears a nudge (so does hints finishing the nudged word)
     if (!byHint || this.words[wi] === this.nudgedWord) this.clearNudge();
+    if (!byHint) this.steps.found(true);
     this.board.showWord(wi, animate);
     const w = this.words[wi];
     Found.add(w);
@@ -1234,6 +1249,7 @@ export class Game {
       Stats.bump('hintsUsed');
       this.bump('stat-hints');
     }
+    this.steps.hinted();
     this.state.hinted.push(key);
     this.board.show(key, 'hint');
     this.updateWallet();
@@ -1375,6 +1391,7 @@ export class Game {
    */
   win() {
     this.clearNudge();
+    this.steps.go(null);
     this.pause();
     this.done = true;
     clearTimeout(this.previewTimer);
