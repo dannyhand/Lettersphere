@@ -35,6 +35,7 @@ import {
   ring,
   oval,
   rainSheet,
+  stays,
 } from './bg-kit.js';
 import { drifter } from './backgrounds-extra.js';
 
@@ -1506,7 +1507,7 @@ function storm(r) {
   const [wx, foot, top] = [W * (wide ? 0.94 : 0.885), H * (wide ? 0.93 : 0.9), H * (wide ? 0.56 : 0.655)];
   plain += pumpTower(wx, foot, top, M);
   plain += `<rect x="0" y="${fx(H * 0.935)}" width="${fx(W)}" height="${fx(H * 0.07)}" style="fill:url(#bd-wheat);fill-opacity:.8"/>`;
-  h += strip(plain, Math.min(hy - M * 0.3, top - M * 0.08));
+  h += stays(strip(plain, Math.min(hy - M * 0.3, top - M * 0.08)));
   const fs = M * 0.17;
   h += sprite('bg-spin', wx - fs / 2, top - fs / 2, fs, fs, '-52 -52 104 104', PUMP_FAN, { '--d': '2.6s' });
   // wheat, three rows of it, leaning with the wind
@@ -1718,7 +1719,7 @@ function lantern(r) {
         `<path d="M${fx(x - w / 2 + between(r, -4, 4))} ${fx(y)}h${fx(w)}" style="stroke:${pick(r, ['#ffb45c', '#ffd27a', '#ff9f43'])};stroke-opacity:${fx(between(r, 0.3, 0.75))};stroke-width:${fx(M * between(r, 0.003, 0.007))};stroke-linecap:round"/>`;
     }
   }
-  h += screen(sky + glints[2]) + '<div class="bg-full bd-onlake"></div>'; // (and the lake here, behind the boat)
+  h += stays(screen(sky + glints[2])) + '<div class="bg-full bd-onlake"></div>'; // (and the lake here, behind the boat)
   for (let k = 0; k < 2; k++) h += band('bv-shimmer', { '--delay': `${-k * 1.7}s` }, glints[k], wy);
   // small ones climbing from the far shore
   for (let i = 0; i < 9; i++) {
@@ -2268,7 +2269,7 @@ function temple(r) {
   const [glass, stone] = roseWindow(r);
   const Q = rr * 1.06;
   const spot = [rx - Q, ry - Q, Q * 2, Q * 2, '-106 -106 212 212'];
-  h += sprite('', ...spot, glass);
+  h += stays(sprite('', ...spot, glass));
   h += el(
     'bd-behind',
     {
@@ -2305,7 +2306,7 @@ function temple(r) {
     floor += `<path d="${dark}" style="fill:#4a417d;fill-opacity:.55"/>`;
   }
   floor += `<path d="M0 ${fx(fy)}H${fx(W)}" style="stroke:#0d0a22;stroke-width:3"/><path d="M0 ${fx(fy + 2)}H${fx(W)}" style="stroke:#8077bd;stroke-opacity:.4"/>`;
-  h += strip(floor, fy - 4) + '<div class="bg-full bd-onfloor"></div>'; // (and the floor here)
+  h += stays(strip(floor, fy - 4)) + '<div class="bg-full bd-onfloor"></div>'; // (and the floor here)
   layout.temple = { rose: [rx, ry, rr], squares, fy };
   // the shafts of light from the rose and the colours they leave on the floor,
   // in two sets that brighten in turn: [x (of its half), colour]

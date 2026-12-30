@@ -31,6 +31,7 @@ import {
   strip,
   timing,
   view,
+  stays,
 } from './bg-kit.js';
 
 // where each room put things, for its win effect to start from
@@ -1722,7 +1723,7 @@ function tavern(r) {
   const cw = M * 0.27;
   const cat = [cx - M * (wide ? -0.03 : 0.06), fy + (p.table[0] - fy) * 0.9 - cw * 0.5, cw, cw * 0.51];
   h += sprite('br-breathe', ...cat, '0 0 120 61', CAT) + AISLE;
-  h += strip(table, flame[1]) + onTable + candleLight(r, ...flame, (M * 0.03) / 15);
+  h += stays(strip(table, flame[1])) + onTable + candleLight(r, ...flame, (M * 0.03) / 15);
   flames.sort((a, b) => a[0] - b[0]);
   layout.tavern = { ...p, laid, pane: things.pane, song: things.song, fish, flames, cat };
   return h;

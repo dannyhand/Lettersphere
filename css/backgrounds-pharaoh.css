@@ -331,6 +331,7 @@
 /* the dark lifts, a slice at a time from the floor up, and comes down again (the later
    a slice starts the quicker it is, so that they're all down when the win is over) */
 .bh-gloom {
+  will-change: opacity; /* (changes only in the win: `stays` in js/bg-kit.js) */
   position: absolute;
   left: 0;
   right: 0;

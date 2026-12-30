@@ -102,7 +102,7 @@ function drawScene(r, W, H) {
   );
   const hippo = wide ? [W - M * 0.42, fy + M * 0.085, M * 0.0017] : [W * 0.7, fy + M * 0.09, M * 0.0016];
   floor += oval(hippo[0], hippo[1], 50 * hippo[2], '#1a0f06', 6 * hippo[2], 0.6) + put(HIPPO, ...hippo);
-  h += screen(floor);
+  h += stays(screen(floor));
   h += standing(
     HIPPO_EAR,
     hippo[0] - 24 * hippo[2],
@@ -2597,6 +2597,17 @@ function darkness(W, H, y, colour, alpha, lights) {
 }
 /** An SVG that shows nothing itself: it holds the gradients (and clip paths) a design's other pictures use. */
 const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>${inner}</defs></svg>`;
+/**
+ * A still part of a scene (one element, such as `strip` and `screen` give), in a layer of its own from the
+ * start: for the first one after a place where a win puts its pieces. Otherwise it shares a layer with what's under it, until those pieces
+ * come between them: then it gets a new one, and a phone may show a frame before it has painted that, with
+ * the part gone.
+ */
+const stays = (part) =>
+  part.replace(
+    /^<(\w+)(?: class="([^"]*)")?/,
+    (_, tag, cls) => `<${tag} class="${cls ? `${cls} ` : ''}pharaoh-stays"`
+  );
 
 /** A box with the colors that shade the drawings in it. */
 const painted = (w, h, inside, cls) => box(w, h, defs(PAINT) + inside, cls);

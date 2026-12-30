@@ -368,13 +368,13 @@ function room({ W, H, M, wide, shelf, lamps }) {
   let h =
     `<g transform="scale(${fx(k)})"><path d="${wall.replace(/-?[\d.]+/g, (n) => fx(n / k))}" style="fill:url(#ba-paper);fill-rule:evenodd"/></g>` +
     `<path d="${wall}" style="fill:url(#ba-dusk);fill-rule:evenodd"/>`;
-  // the lamps light up the wall round them (but not their own glass)
-  for (const [i, { cx, y0, y1, hw }] of lamps.entries()) {
-    const d = `M${-past} ${-past}H${fx(W + past)}V${fx(H + past)}H${-past}Z${holes}`;
+  // the lamps light up the wall round them (but not their own glass): each lights its shape with the hole
+  // in it. (Not a circle of light cut to that shape: a clip would spread this picture over more layers, and
+  // they'd be dealt out anew as the lamp starts to rattle in a win. See `stays` in js/bg-kit.js.)
+  for (const [i, { cx, y0, y1, hw }] of lamps.entries())
     h +=
-      `<clipPath id="ba-wall${i}"><path d="${d}" clip-rule="evenodd"/></clipPath>` +
-      `<g clip-path="url(#ba-wall${i})">${oval(cx, y0 + (y1 - y0) * 0.62, hw * (wide ? 1.9 : 1.7), 'url(#ba-room)', (y1 - y0) * 0.78)}</g>`;
-  }
+      `<radialGradient id="ba-room${i}" href="#ba-room" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${fx(cx)} ${fx(y0 + (y1 - y0) * 0.62)}) scale(${fx(hw * (wide ? 1.9 : 1.7))} ${fx((y1 - y0) * 0.78)})"/>` +
+      `<path d="${wall}" style="fill:url(#ba-room${i});fill-rule:evenodd"/>`;
   // the shelf, with the light of the lamps on it
   h += box(-past, shelf, W + past * 2, H - shelf + past, 'url(#ba-wood)');
   h += line(`M${-past} ${fx(shelf)}H${fx(W + past)}`, '#c56a52', M * 0.004);

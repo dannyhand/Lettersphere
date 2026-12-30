@@ -197,6 +197,14 @@
 /* ---------- the win ---------- */
 /* What the scene's own pieces do while it plays (its first lot is in .bq-behind then) */
 
+/* (their layers are there from the start, not only while they move: `stays` in js/bg-kit.js) */
+.bq-king,
+.bq-king .bq-piece,
+.bq-watcher,
+.bq-crowd {
+  will-change: transform;
+}
+
 /* the king: he ducks, leaps, hovers over the rooftops, and comes down on his beads again */
 .bq-behind:not(:empty) ~ .bq-king {
   animation: bq-fly 4s ease-in-out;

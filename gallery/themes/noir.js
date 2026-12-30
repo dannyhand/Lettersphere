@@ -150,8 +150,10 @@ function drawScene(r, W, H) {
   const lb = gy + (H - gy) * 0.45;
   const spread = M * (wide ? 0.27 : 0.3);
   const cone = [lb - ly, M * 0.022]; // how high the cone of light is, and half its width at the top
-  h += screen(
-    `<path d="M${fx(lx - cone[1])} ${fx(ly)}H${fx(lx + cone[1])}L${fx(lx + spread)} ${fx(lb)}H${fx(lx - spread)}Z" style="fill:url(#noir-cone)"/><ellipse cx="${fx(lx)}" cy="${fx(lb)}" rx="${fx(spread * 1.05)}" ry="${fx(M * 0.05)}" style="fill:url(#noir-pool)"/>`
+  h += stays(
+    screen(
+      `<path d="M${fx(lx - cone[1])} ${fx(ly)}H${fx(lx + cone[1])}L${fx(lx + spread)} ${fx(lb)}H${fx(lx - spread)}Z" style="fill:url(#noir-cone)"/><ellipse cx="${fx(lx)}" cy="${fx(lb)}" rx="${fx(spread * 1.05)}" ry="${fx(M * 0.05)}" style="fill:url(#noir-pool)"/>`
+    )
   );
   const edge = fx((1 - cone[1] / spread) * 50);
   h += el(
@@ -827,6 +829,17 @@ const strip = (W, H, inner, top, bottom = H) => {
   const h = Math.ceil(bottom) - y;
   return `<svg style="position:absolute;left:0;top:${y}px;width:100%;height:${h}px" viewBox="0 ${y} ${fx(W)} ${h}" preserveAspectRatio="none">${inner}</svg>`;
 };
+/**
+ * A still part of a scene (one element, such as `strip` and `screen` give), in a layer of its own from the
+ * start: for the first one after a place where a win puts its pieces. Otherwise it shares a layer with what's under it, until those pieces
+ * come between them: then it gets a new one, and a phone may show a frame before it has painted that, with
+ * the part gone.
+ */
+const stays = (part) =>
+  part.replace(
+    /^<(\w+)(?: class="([^"]*)")?/,
+    (_, tag, cls) => `<${tag} class="${cls ? `${cls} ` : ''}noir-stays"`
+  );
 /** A part of the scene that moves or fades: an SVG in the scene's own pixels, no bigger than from `top` down to `bottom`. */
 function band(W, H, cls, vars, inner, top, bottom = H) {
   const y = Math.max(0, Math.floor(top));

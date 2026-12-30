@@ -132,14 +132,16 @@ function drawScene(r, W, H) {
     `<ellipse cx="${fx(x + w * u * size * 0.25)}" cy="${fx(base)}" rx="${fx(w * u * size * 1.2)}" ry="${fx(w * u * size * 0.16)}" style="fill:#120a07;fill-opacity:.55"/>${put(art, x, base, u * size)}`;
   const mug = wide ? W * 0.085 : W * 0.135;
   const candle = wide ? W * 0.3 : W * 0.4;
-  h += screen(
-    `<defs>${sillPaint()}</defs>${windowFrame(W, H, M, side, sill)}` +
-      (wide ? stand(BOOKS, W * 0.19, 1, 78) : '') +
-      stand(MUG, mug, 1, 36) +
-      stand(PAPER_BOAT, wide ? W * 0.79 : W * 0.66, 0.8, 44) +
-      stand(HOUSE_PLANT, wide ? W * 0.9 : W * 0.86, 1.05, 30) +
-      stand(CANDLE_GLASS, candle, 0.9, 26) +
-      `<ellipse cx="0" cy="${fx(H)}" rx="${fx(M * 0.9)}" ry="${fx(M * 0.5)}" style="fill:url(#rainy-window-lamp)"/>`
+  h += stays(
+    screen(
+      `<defs>${sillPaint()}</defs>${windowFrame(W, H, M, side, sill)}` +
+        (wide ? stand(BOOKS, W * 0.19, 1, 78) : '') +
+        stand(MUG, mug, 1, 36) +
+        stand(PAPER_BOAT, wide ? W * 0.79 : W * 0.66, 0.8, 44) +
+        stand(HOUSE_PLANT, wide ? W * 0.9 : W * 0.86, 1.05, 30) +
+        stand(CANDLE_GLASS, candle, 0.9, 26) +
+        `<ellipse cx="0" cy="${fx(H)}" rx="${fx(M * 0.9)}" ry="${fx(M * 0.5)}" style="fill:url(#rainy-window-lamp)"/>`
+    )
   );
   // steam from the mug, and the candle's flame
   for (let i = 0; i < 2; i++)
@@ -1307,6 +1309,17 @@ const outOfFocus = (W, H, n, inner) =>
   )}"/>`;
 /** An SVG that shows nothing itself: it holds the gradients (and clip paths) a design's other pictures use. */
 const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>${inner}</defs></svg>`;
+/**
+ * A still part of a scene (one element, such as `strip` and `screen` give), in a layer of its own from the
+ * start: for the first one after a place where a win puts its pieces. Otherwise it shares a layer with what's under it, until those pieces
+ * come between them: then it gets a new one, and a phone may show a frame before it has painted that, with
+ * the part gone.
+ */
+const stays = (part) =>
+  part.replace(
+    /^<(\w+)(?: class="([^"]*)")?/,
+    (_, tag, cls) => `<${tag} class="${cls ? `${cls} ` : ''}rainy-window-stays"`
+  );
 
 /** The box one thing comes in. */
 const box = (w, h, inside, cls = '') =>

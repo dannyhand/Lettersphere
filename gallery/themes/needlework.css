@@ -217,6 +217,11 @@
 }
 
 /* ...the birds come off the cloth and away, each to the other's side, and are back where they were at the end */
+.needlework-bird > *,
+.needlework-hare {
+  will-change: transform; /* (from the start, not only while they move: `stays` in needlework.js) */
+}
+
 .needlework-bird:has(~ .needlework-win) {
   animation: needlework-takeoff 4.1s both;
 }

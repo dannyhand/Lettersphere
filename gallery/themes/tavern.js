@@ -142,7 +142,7 @@ function drawScene(r, W, H) {
   const cw = M * 0.27;
   const cat = [cx - M * (wide ? -0.03 : 0.06), fy + (p.table[0] - fy) * 0.9 - cw * 0.5, cw, cw * 0.51];
   h += sprite('tavern-breathe', ...cat, '0 0 120 61', CAT) + AISLE;
-  h += strip(W, H, table, flame[1]) + onTable + candleLight(r, ...flame, (M * 0.03) / 15);
+  h += stays(strip(W, H, table, flame[1])) + onTable + candleLight(r, ...flame, (M * 0.03) / 15);
   flames.sort((a, b) => a[0] - b[0]);
   layout.tavern = { ...p, laid, pane: things.pane, song: things.song, fish, flames, cat };
   return h;
@@ -2512,6 +2512,17 @@ const strip = (W, H, inner, top, bottom = H) => {
   const h = Math.ceil(bottom) - y;
   return `<svg style="position:absolute;left:0;top:${y}px;width:100%;height:${h}px" viewBox="0 ${y} ${fx(W)} ${h}" preserveAspectRatio="none">${inner}</svg>`;
 };
+/**
+ * A still part of a scene (one element, such as `strip` and `screen` give), in a layer of its own from the
+ * start: for the first one after a place where a win puts its pieces. Otherwise it shares a layer with what's under it, until those pieces
+ * come between them: then it gets a new one, and a phone may show a frame before it has painted that, with
+ * the part gone.
+ */
+const stays = (part) =>
+  part.replace(
+    /^<(\w+)(?: class="([^"]*)")?/,
+    (_, tag, cls) => `<${tag} class="${cls ? `${cls} ` : ''}tavern-stays"`
+  );
 /** A point `d` away from (x, y) in direction `a` (degrees, 0 is up, clockwise). */
 const go = (x, y, a, d) => [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos((a * Math.PI) / 180) * d];
 

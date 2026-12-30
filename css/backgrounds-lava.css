@@ -200,6 +200,9 @@
   }
 }
 /* the lamp rattles (its picture goes past the window's edges, so none of them shows) */
+.ba-front {
+  will-change: transform; /* (from the start: `stays` in js/bg-kit.js) */
+}
 .ba-front:has(~ .bg-win) {
   animation: ba-rattle 0.13s linear 0.1s 11 alternate;
 }

@@ -49,6 +49,7 @@ import {
   rainSheet,
   starDust,
   GLINT,
+  stays,
 } from './bg-kit.js';
 import { drifter } from './backgrounds-extra.js';
 
@@ -286,7 +287,7 @@ function sleepingWorld(r, W, H, R, top) {
   const disc = (q, paint) =>
     `<circle cx="${fx(W / 2)}" cy="${fx(cy)}" r="${fx(q)}" style="fill:url(#${paint})"/>`;
   let h = worldPaint(glow, (M * 0.075) / R);
-  h += strip(disc(R * (1 + glow), 'bc-air') + disc(R, 'bc-globe'), top - R * glow);
+  h += stays(strip(disc(R * (1 + glow), 'bc-air') + disc(R, 'bc-globe'), top - R * glow));
   // the ground: it's drawn a little further round than we see, as it turns
   const turn = 5;
   const span = (Math.asin(Math.min(1, W / 2 / R)) * 180) / Math.PI + turn;
@@ -1389,7 +1390,7 @@ function dusk(r) {
     layout.dusk.lamps += lit;
   }
   near += lamps[0] + land(line(H * 0.99, 0.012, 8, 1.4), W, H, '#191d30');
-  h += strip(hills + near, Math.min(oy - M * 0.24, hy - M * 0.12));
+  h += stays(strip(hills + near, Math.min(oy - M * 0.24, hy - M * 0.12)));
   for (const [i, l] of lamps.slice(1).entries())
     h += band(
       'bg-pulse bc-lamps',
@@ -1628,9 +1629,11 @@ function sage(r) {
     M * (wide ? 0.42 : 0.3) * Math.exp(-x / (M * (wide ? 0.3 : 0.16)));
   const full = [];
   const y0 = Math.max(0, H * 0.84 - M * 0.5);
-  h += strip(
-    comb(r, W, y0, H, cs, (x, y) => (y - top(x)) / (M * 0.2), full),
-    y0
+  h += stays(
+    strip(
+      comb(r, W, y0, H, cs, (x, y) => (y - top(x)) / (M * 0.2), full),
+      y0
+    )
   );
   const honey = [...full]; // (for the win)
   const glowing = full.filter(seen);
@@ -1642,7 +1645,9 @@ function sage(r) {
     (M * 0.34 - Math.hypot((x - W * (wide ? 1 : 1.02)) * 0.8, y * 1.05) + M * 0.03 * Math.sin(x * 0.07)) /
     (M * 0.16);
   const corner = [];
-  h += `<svg style="position:absolute;right:0;top:0;width:${fx(cw)}px;height:${fx(ch)}px" viewBox="${fx(W - cw)} 0 ${fx(cw)} ${fx(ch)}">${comb(r, W, 0, M * 0.45, cs, hang, corner)}</svg>`;
+  h += stays(
+    `<svg style="position:absolute;right:0;top:0;width:${fx(cw)}px;height:${fx(ch)}px" viewBox="${fx(W - cw)} 0 ${fx(cw)} ${fx(ch)}">${comb(r, W, 0, M * 0.45, cs, hang, corner)}</svg>`
+  );
   h += '<div class="bg-full bc-oncomb"></div>'; // (and the honey in the comb here, behind the flowers)
   layout.sage = { s, cs, honey: [...honey, ...corner].map((at) => at.map(fx)) };
   // honey gathering at the foot of that piece's lowest cell of light honey, and falling
@@ -3441,8 +3446,10 @@ function noir(r) {
   const lb = gy + (H - gy) * 0.45;
   const spread = M * (wide ? 0.27 : 0.3);
   const cone = [lb - ly, M * 0.022]; // how high the cone of light is, and half its width at the top
-  h += screen(
-    `<path d="M${fx(lx - cone[1])} ${fx(ly)}H${fx(lx + cone[1])}L${fx(lx + spread)} ${fx(lb)}H${fx(lx - spread)}Z" style="fill:url(#bc-cone)"/><ellipse cx="${fx(lx)}" cy="${fx(lb)}" rx="${fx(spread * 1.05)}" ry="${fx(M * 0.05)}" style="fill:url(#bc-pool)"/>`
+  h += stays(
+    screen(
+      `<path d="M${fx(lx - cone[1])} ${fx(ly)}H${fx(lx + cone[1])}L${fx(lx + spread)} ${fx(lb)}H${fx(lx - spread)}Z" style="fill:url(#bc-cone)"/><ellipse cx="${fx(lx)}" cy="${fx(lb)}" rx="${fx(spread * 1.05)}" ry="${fx(M * 0.05)}" style="fill:url(#bc-pool)"/>`
+    )
   );
   const edge = fx((1 - cone[1] / spread) * 50);
   h += el(

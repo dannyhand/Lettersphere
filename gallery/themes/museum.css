@@ -226,6 +226,15 @@
 /* While the win has pieces in .museum-behind, what comes after it moves to the
    music (120 beats a minute). The skeleton dances: eight poses of each joint
    (--k0 to --k7), twice through. */
+.museum-hips,
+.museum-hips .museum-joint,
+.museum-hung .museum-wing,
+.museum-hung > svg,
+.museum-guard,
+.museum-guard > svg {
+  will-change: transform; /* (from the start, not only while they move: `stays` in museum.js) */
+}
+
 .museum-behind:not(:empty) ~ .museum-hips,
 .museum-behind:not(:empty) ~ .museum-hips .museum-joint {
   animation: museum-dance 2s ease-in-out infinite;

@@ -23,6 +23,7 @@ import {
   sprite,
   timing,
   view,
+  stays,
 } from './bg-kit.js';
 import { area, box, line, oval } from './backgrounds-rooms.js';
 
@@ -1846,7 +1847,7 @@ function pharaoh(r) {
   );
   const hippo = wide ? [W - M * 0.42, fy + M * 0.085, M * 0.0017] : [W * 0.7, fy + M * 0.09, M * 0.0016];
   floor += oval(hippo[0], hippo[1], 50 * hippo[2], '#1a0f06', 6 * hippo[2], 0.6) + put(HIPPO, ...hippo);
-  h += screen(floor);
+  h += stays(screen(floor));
   h += standing(
     HIPPO_EAR,
     hippo[0] - 24 * hippo[2],

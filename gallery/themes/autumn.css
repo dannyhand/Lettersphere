@@ -42,6 +42,16 @@
   will-change: transform;
 }
 
+/* a still part that's in a layer of its own: `stays` in autumn.js */
+.autumn-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.autumn svg.autumn-stays {
+  overflow: clip visible;
+}
+
 .autumn-shape > svg {
   width: 100%;
   height: 100%;

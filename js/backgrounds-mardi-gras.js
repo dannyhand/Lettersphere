@@ -27,6 +27,7 @@ import {
   ring,
   screen,
   band,
+  stays,
 } from './bg-kit.js';
 
 // Where things the win effect starts from were drawn (set by the design: a win
@@ -790,7 +791,7 @@ function theFloat(r, x, y, q, flight) {
   /** A place on the float, in px on the screen. */
   const at = ([u, v]) => [x + u * q, y + v * q];
   let h =
-    piece('', x, y, q, [138, 132, 138, -76], `<g transform="translate(0 -88)">${nest(r)}</g>`) +
+    stays(piece('', x, y, q, [138, 132, 138, -76], `<g transform="translate(0 -88)">${nest(r)}</g>`)) +
     theKing(...at(AT.king), q, flight) +
     piece('', x, y, q, [229, 181, 237, 12], deck());
   h += piece('bq-rider', ...at(AT.duck), q * 0.95, [36, 92, 35, 2], duckling(), { '--delay': '0s' });

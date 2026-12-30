@@ -42,6 +42,16 @@
   will-change: transform;
 }
 
+/* a still part that's in a layer of its own: `stays` in canyon.js */
+.canyon-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.canyon svg.canyon-stays {
+  overflow: clip visible;
+}
+
 .canyon-shape > svg {
   width: 100%;
   height: 100%;

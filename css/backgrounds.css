@@ -26,9 +26,16 @@
 }
 .bg-shape,
 .bg-pan,
-.bg-drift,
+.bg-drift {
+  will-change: transform;
+}
+/* a still part that's in a layer of its own: `stays` in js/bg-kit.js */
 .bg-stays {
-  will-change: transform; /* (a layer of its own; what .bg-stays is for: `stays` in js/bg-kit.js) */
+  will-change: transform;
+}
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+#bg svg.bg-stays {
+  overflow: clip visible;
 }
 .bg-shape > svg,
 .bg-drift > svg {

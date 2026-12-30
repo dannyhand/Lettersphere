@@ -166,7 +166,7 @@ function drawScene(r, W, H) {
   const [wx, foot, top] = [W * (wide ? 0.94 : 0.885), H * (wide ? 0.93 : 0.9), H * (wide ? 0.56 : 0.655)];
   plain += pumpTower(wx, foot, top, M);
   plain += `<rect x="0" y="${fx(H * 0.935)}" width="${fx(W)}" height="${fx(H * 0.07)}" style="fill:url(#storm-wheat);fill-opacity:.8"/>`;
-  h += strip(W, H, plain, Math.min(hy - M * 0.3, top - M * 0.08));
+  h += stays(strip(W, H, plain, Math.min(hy - M * 0.3, top - M * 0.08)));
   const fs = M * 0.17;
   h += sprite('storm-spin', wx - fs / 2, top - fs / 2, fs, fs, '-52 -52 104 104', PUMP_FAN, {
     '--d': '2.6s',
@@ -823,6 +823,17 @@ const strip = (W, H, inner, top, bottom = H) => {
   const h = Math.ceil(bottom) - y;
   return `<svg style="position:absolute;left:0;top:${y}px;width:100%;height:${h}px" viewBox="0 ${y} ${fx(W)} ${h}" preserveAspectRatio="none">${inner}</svg>`;
 };
+/**
+ * A still part of a scene (one element, such as `strip` and `screen` give), in a layer of its own from the
+ * start: for the first one after a place where a win puts its pieces. Otherwise it shares a layer with what's under it, until those pieces
+ * come between them: then it gets a new one, and a phone may show a frame before it has painted that, with
+ * the part gone.
+ */
+const stays = (part) =>
+  part.replace(
+    /^<(\w+)(?: class="([^"]*)")?/,
+    (_, tag, cls) => `<${tag} class="${cls ? `${cls} ` : ''}storm-stays"`
+  );
 /**
  * Ground right across the screen, W x H: a lumpy top edge through `pts`
  * ([x, y] from x = 0 to W), run on past both sides of the screen (or it would

@@ -123,7 +123,7 @@ function drawScene(r, W, H) {
         `<path d="M${fx(x - w / 2 + between(r, -4, 4))} ${fx(y)}h${fx(w)}" style="stroke:${pick(r, ['#ffb45c', '#ffd27a', '#ff9f43'])};stroke-opacity:${fx(between(r, 0.3, 0.75))};stroke-width:${fx(M * between(r, 0.003, 0.007))};stroke-linecap:round"/>`;
     }
   }
-  h += screen(sky + glints[2]) + '<div class="lantern-full lantern-onlake"></div>'; // (and the lake here, behind the boat)
+  h += stays(screen(sky + glints[2])) + '<div class="lantern-full lantern-onlake"></div>'; // (and the lake here, behind the boat)
   for (let k = 0; k < 2; k++)
     h += band(W, H, 'lantern-shimmer', { '--delay': `${-k * 1.7}s` }, glints[k], wy);
   // small ones climbing from the far shore
@@ -739,6 +739,17 @@ function gradientStops(stops) {
 function defs(inner) {
   return `<svg style="position:absolute;width:0;height:0"><defs>${inner}</defs></svg>`;
 }
+/**
+ * A still part of a scene (one element, such as `strip` and `screen` give), in a layer of its own from the
+ * start: for the first one after a place where a win puts its pieces. Otherwise it shares a layer with what's under it, until those pieces
+ * come between them: then it gets a new one, and a phone may show a frame before it has painted that, with
+ * the part gone.
+ */
+const stays = (part) =>
+  part.replace(
+    /^<(\w+)(?: class="([^"]*)")?/,
+    (_, tag, cls) => `<${tag} class="${cls ? `${cls} ` : ''}lantern-stays"`
+  );
 /** A part of the scene that moves or fades: an SVG in the scene's own pixels, no bigger than from `top` down to `bottom`. */
 function band(W, H, cls, vars, inner, top, bottom = H) {
   const y = Math.max(0, Math.floor(top));

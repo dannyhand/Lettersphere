@@ -202,6 +202,12 @@
 /* While the win has pieces in .bt-behind, what comes after it joins in: the
    birds hop and sing, the heart beats, and a tulip that's in the peacock's
    place folds away. */
+.bt-gives-way,
+.bt-heart,
+.bt-perch .bt-bird,
+.bt-perch .bt-bird > * {
+  will-change: transform; /* (from the start, not only while they move: `stays` in js/bg-kit.js) */
+}
 .bt-behind:not(:empty) ~ .bt-gives-way {
   animation: bt-fold 4s ease-in-out both;
 }
