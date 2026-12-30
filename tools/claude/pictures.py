@@ -37,13 +37,16 @@ A scene that's being made:
                                             files left alone
     python3 tools/claude/pictures.py --themes reef --css 'pale=.board { opacity: .5 }'
                                             as it is, and with some CSS added
+    python3 tools/claude/pictures.py --themes noir --behind /tmp/sketch.png --sizes 412x883
+                                            with a picture in place of its background: a sketch for a
+                                            theme that isn't there yet (its colours: --css, with !important)
     python3 tools/claude/pictures.py --themes reef --scene --copy /tmp/idea
                                             from another copy of the repo, with an idea tried out in it
 
 Pictures go in --out (a folder in the temporary folder), with sheet.png holding all of them. Look at
 them: the list only finds the plainest mistakes. Needs what lib.py needs.
 """
-import argparse, asyncio, itertools, pathlib, re
+import argparse, asyncio, base64, itertools, mimetypes, pathlib, re
 import numpy as np
 from PIL import Image
 import lib
@@ -91,6 +94,23 @@ def ways(a, root):
         place, values = text.rsplit('=', 1)
         found += [(value, '', lib.changed_code(place, value, root)) for value in values.split(',')]
     return [(re.sub(r'[^\w.-]+', '_', name), css, changes) for name, css, changes in found]
+
+
+async def put_behind(page, file):
+    """Show a picture (stretched to fill the window) in place of the theme's background. A small one keeps its
+    dots sharp, as pixel art.
+    """
+    kind = mimetypes.guess_type(file)[0] or 'image/png'
+    data = base64.b64encode(pathlib.Path(file).read_bytes()).decode()
+    small = Image.open(file).width < page.viewport_size['width']
+    await page.evaluate(
+        """async ([src, small]) => {
+            const bg = document.getElementById('bg');
+            bg.innerHTML = `<img src="${src}" style="position:absolute;width:100%;height:100%;${small ? 'image-rendering:pixelated' : ''}">`;
+            await bg.firstChild.decode();
+        }""",
+        [f'data:{kind};base64,{data}', small],
+    )
 
 
 def moments(a):
@@ -179,6 +199,8 @@ async def take(a, out, root=lib.REPO, more=''):
                     if css:
                         await page.add_style_tag(content=css)
                         await page.wait_for_timeout(a.wait)
+                    if a.behind:
+                        await put_behind(page, a.behind)
                     if screen == 'pet':
                         await lib.open_pet(page, player['pets'][0])
                     if ends:
@@ -239,7 +261,7 @@ options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.
 options.add_argument('--themes', default='midnight', help='ids, or light, semi-dark, dark, special, all')
 options.add_argument('--sizes', default='412x883,1280x800', help=f'windows, in CSS pixels, or any of: {" ".join(lib.SIZES)} all')
 options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} pet swiping clue clue-marked clue-marked-one definition report report-clue feedback won winning, or all')
-options.add_argument('--lang', default='en-US', help='en-US or es')
+options.add_argument('--lang', default='en-US', help='the tag of one of the game\'s languages (js/i18n/)')
 options.add_argument('--level', type=int, help='the level being played (188, or that player\'s)')
 options.add_argument('--player', default='late', choices=PLAYERS, help='new, early (some way in) or late (has everything)')
 options.add_argument('--pets', help='the pets found, or all: the first three are out, and `pet` is the page of the first')
@@ -251,6 +273,7 @@ options.add_argument('--part', metavar='X0,Y0,X1,Y1', help='only this part of th
 options.add_argument('--still', action='store_true', help='with Reduce Motion on')
 options.add_argument('--css', action='append', default=[], metavar='NAME=CSS', help='also with this added (can be repeated)')
 options.add_argument('--try', action='append', default=[], dest='tries', metavar='CODE=VALUES', help='with other values where {} is in this piece of the code (can be repeated)')
+options.add_argument('--behind', metavar='FILE', help='this picture in place of the background')
 options.add_argument('--copy', metavar='FOLDER', help='from another copy of the repo')
 options.add_argument('--against', metavar='REF', help='also as it is on this branch, tag or commit')
 options.add_argument('--click', action='append', default=[], metavar='SELECTOR', help='tap this first (can be repeated)')

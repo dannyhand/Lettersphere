@@ -45,7 +45,7 @@
 //   @@rename     a helper of the game's whose name is wanted for something else here: box block
 //   @@scene      a drawScene written by hand (its comment, then the body in { }), and
 //   @@winner     a drawWin, for a theme whose own can't work by itself
-//   @@painted    for a theme that's painted by a script on a small canvas (Castle, Treasure): SHOWS,
+//   @@painted    for a theme that's painted by a script on a small canvas (Castle, Treasure, Night Walk): SHOWS,
 //                what there is to show, and what it needs. tools/claude/gallery-painted.js, which
 //                plays them, comes along, and says what SHOWS has in it
 //   @@edit js    changes to the finished .js (or @@edit css), each written as
@@ -352,9 +352,13 @@ let player = '';
 if (painted) {
   player = fs.readFileSync(path.join(ROOT, 'tools/claude/gallery-painted.js'), 'utf8');
   player = player.slice(player.indexOf('// ---------------- showing')).replaceAll('THEME', id).trim();
-  recipe.use = `lowpoly.js Shapes camera blank paint clamp
-retro-scenes.js layout frameAt
-backgrounds-retro.js sceneDrawer sketch LINES TAU
+  // (what's only for 3D scenes comes along if there are any)
+  const in3D = /\b(wholeScene|turning)\(/.test(recipe.painted);
+  player = in3D
+    ? player.replace(/\/\/ ---- (only for 3D|\(to here\)) ----\n/g, '')
+    : player.replace(/\/\/ ---- only for 3D ----\n[\s\S]*?\/\/ ---- \(to here\) ----\n/, '');
+  recipe.use = `pixel-stage.js sketch LINES
+${in3D ? 'lowpoly.js Shapes camera blank paint clamp\nretro-scenes.js layout frameAt\nbackgrounds-retro.js sceneDrawer TAU' : 'night-walk.js clamp'}
 ${recipe.use ?? ''}`;
 }
 // (the game's helpers that the recipe uses)
@@ -418,7 +422,11 @@ function sizeAskers() {
 
 /** The game's code, changed to stand by itself. */
 function change(code) {
-  if (painted) code = code.replace(/ ?\(?js\/(retro-scenes|lowpoly|painting|backgrounds-retro)\.js\)?/g, ''); // (it's all in one file here)
+  if (painted)
+    code = code.replace(
+      / ?\(?js\/(retro-scenes|night-walk|lowpoly|painting|pixel-stage|backgrounds-retro|backgrounds-night-walk)\.js\)?/g,
+      ''
+    ); // (it's all in one file here)
   for (const line of (recipe.rename ?? '').split('\n').filter(Boolean)) {
     const [old, name] = line.split(/\s+/);
     code = code.replace(new RegExp(`(?<![\\w.'"-])${old}\\b(?=\\(| = \\()`, 'g'), name);

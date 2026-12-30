@@ -94,7 +94,7 @@ goes away.
 
 ## Themes, tokens and perks
 
-- 85 themes: 21 light, 25 semi-dark, 24 dark and 15 special, with their own
+- 89 themes: 22 light, 26 semi-dark, 26 dark and 15 special, with their own
   animated backgrounds and win effects (`js/themes.js`, `js/backgrounds*.js`);
   High contrast, Monochrome and Color-safe have none, to keep the game clear.
   Most are moving scenes (Daylight: a raccoon and a skunk flying kites above the clouds;
@@ -135,10 +135,23 @@ goes away.
   of ghosts waltz round the house; `js/backgrounds-haunted.js`) and Lava Lamp
   (wax that rises, merges and splits, one big lamp on a phone and a row of them on
   wide screens; win: the lamp overheats and the blobs burst into hundreds of
-  little ones; `js/backgrounds-lava.js`). Kayak is seen from the seat of a wooden
-  kayak on a lake at first light: a rod with its line out, loons, fish deep down,
-  and a bear by its tent on a sand bar (win: a trout leaps on the line and the sun
-  comes up; `js/backgrounds-kayak.js`). A new
+  little ones; `js/backgrounds-lava.js`). Night Walk is a road at night in pixel art, seen
+  from a small bridge with concrete guard rails: it bends off into misty woods, under a
+  street lamp that flickers now and then, with clouds crossing the moon, fireflies, and a
+  deer that looks round and grazes (win: a car comes round the bend, its headlights sweep
+  over the trees, the rails and the road, the deer bounds off and comes back, and hundreds
+  of fireflies go up). It's painted off the game's thread and played on one small canvas
+  (`js/night-walk.js`, `js/backgrounds-night-walk.js`).
+  Three are aboard one big wooden ship
+  (`js/backgrounds-ship.js`): Starboard Serenity (the deck by day, swells rolling by
+  and an island whose treetops sway; win: the sail fills and dolphins leap),
+  Portbound (the helm at dusk, a harbor ahead whose windows come on, and on a phone
+  the ship's wheel goes round the letter wheel; win: the wheel spins and stars join up
+  into a compass) and Chart Table (a map by lantern light below deck; win: the quill
+  draws a course and the little ship sails off the map).
+  Kayak is seen from the seat of a wooden kayak on a lake at first light: a rod with
+  its line out, loons, fish deep down, and a bear by its tent on a sand bar (win: a
+  trout leaps on the line and the sun comes up; `js/backgrounds-kayak.js`). A new
   background fades in a moment after the theme changes.
   Locked themes can be tried before unlocking.
 - Special themes also change how the squares and wheel look
@@ -163,20 +176,21 @@ goes away.
   (`css/themes-retro.css`). Their wins: the gate opens and fireworks go up
   behind the castle; the dragon wakes and breathes fire while coins rain down.
   The scenes are painted once, off the game's thread, and played on one small
-  canvas (`js/backgrounds-retro.js`, `js/retro-scenes.js`, `js/lowpoly.js`).
+  canvas (`js/pixel-stage.js`, `js/backgrounds-retro.js`, `js/retro-scenes.js`, `js/lowpoly.js`).
 - The Gallery (a button at the top of the Themes card in Themes & Perks, in every
   version; `/gallery/` on the website, kept out of search): a page to pick a
   theme, then the theme's whole moving background (a tap plays its win; taps
   while it plays do nothing) over a grid of everything in it. Each thing opens
   to fill the window, with arrows, swipes
-  and arrow keys to the next one. Every theme that has a scene is there: 21 light,
-  25 semi-dark, 24 dark and 12 special (all but High contrast, Monochrome and
+  and arrow keys to the next one. Every theme that has a scene is there: 22 light,
+  26 semi-dark, 26 dark and 12 special (all but High contrast, Monochrome and
   Color-safe, whose pages have only their cards). Under Extras, last, are themes that aren't in the game (`EXTRAS` in
   `js/themes.js`): Codebreaker, a cipher machine at work (win: its wheels stop at
   stars and tape flies out). Cosmos and Rainy Window also have their older scene there, as
   "Classic", and Seaside the beach things that aren't in its scene. Castle's and
   Treasure's things are 3D models that turn round. Below the things are the
-  theme's cards from Atmospheric Solitaire (every theme but Codebreaker): the back,
+  theme's cards from Atmospheric Solitaire (every theme but Codebreaker, and Night Walk until that
+  game has a deck for it): the back,
   the ace, the jack, the queen and the king. In the big view, a tap or the four
   buttons change the suit, and all of that theme's cards follow.
   Each theme is a JS and a CSS file of its own (`gallery/themes/`), and one for its
@@ -205,7 +219,7 @@ goes away.
   GitHub APK keep the links. Not tried in a real store yet.
 - Special tokens: 149 earned at level milestones up to 2000, quickest up to
   level 80 (`TOKEN_LEVELS`).
-  63 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
+  67 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
 - Perks (`PERKS` in `js/unlocks.js`): Theme Shuffle (free, on by default: a new
   token theme every 2 levels and each day, with group filters: Light,
   Semi-dark, Dark, Neon, Special; the free Neon takes its turn in the Neon
@@ -217,7 +231,7 @@ goes away.
   much faster or slower; every fastest run's word times are kept, perk or
   not: `Pace` in `js/progress.js`), Second Pet and Third Pet (1 token each: one
   more pet out at once; Third Pet can't be unlocked before Second Pet), Swipe
-  Trails (a swipe leaves little pieces on the wheel that suit the theme: 32 looks shared by the 85 themes, such as
+  Trails (a swipe leaves little pieces on the wheel that suit the theme: 32 looks shared by the 89 themes, such as
   bubbles on the sea themes, embers on the fire ones, stars on the night
   skies, leaves, petals, snow, confetti, cogs, little envelopes, notes of
   music, stitches that lie along the swipe, beads threaded on it, hieroglyphs,
@@ -366,7 +380,8 @@ goes away.
 
 ## Options and accessibility
 
-- Language: English and Español; defaults to the device's language. In any
+- Language: English, Español, Filipino and Tiếng Việt; defaults to the device's
+  language. The puzzles and the words' meanings are always in English. In any
   language but English, a "Switch to English" button on the menu (beside the
   ?) goes back to English in one tap.
 - Reduce motion, Left-handed layout, Big letters, Nudges, Vibration.
@@ -401,8 +416,10 @@ goes away.
 - Help page with topic chips (Basics, Game Board, Stars, Free hints, Light
   bulbs, Rockets, Daily Puzzle, Tokens & perks, Pets, More), opened with **?**. It
   pulses until first opened. Numbers come from `CONFIG`.
-- All game text in `js/i18n/en-US.js`, with a Spanish translation (`es.js`)
-  and `tools/check-translations.mjs`.
+- All game text in `js/i18n/en-US.js`, with translations into Spanish (`es.js`),
+  Filipino (`fil.js`) and Vietnamese (`vi.js`), and `tools/check-translations.mjs`.
+  The names of the things in the Gallery are in the themes' own files (English and
+  Spanish) and in `gallery/names/`.
 
 ## Events
 

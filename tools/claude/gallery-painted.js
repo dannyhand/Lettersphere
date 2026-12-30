@@ -1,17 +1,18 @@
 // What make-gallery-theme.mjs puts in the .js of a theme whose scene is painted by a script on a
-// small canvas (its recipe has a part @@painted): Castle and Treasure, whose scenes are 3D. THEME
-// stands for the theme's id. The recipe gives SHOWS, what there is to show, by name:
+// small canvas (its recipe has a part @@painted): Castle and Treasure, whose scenes are 3D, and Night
+// Walk. THEME stands for the theme's id. The recipe gives SHOWS, what there is to show, by name:
 //   paint(w, h)       gives the pictures it needs, w by h dots ({ w, h, dots }), one after another; a
 //                     worker runs this, so it can't use the page (left out: it needs none)
 //   play(w, h, pics)  returns draw(ctx, t, win): draws it on a canvas for the time t (seconds); win:
 //                     how far its win has got (null: none is playing)
-// `wholeScene` and `turning` below make the usual two kinds.
+// `wholeScene` and `turning` below make the usual two kinds of 3D ones. They're left out, with the 3D
+// code they need, for a theme whose SHOWS uses neither.
 //
 // The rest of this file is copied as it is, from the line below on.
 // ----------------
 // ---------------- showing them ----------------
-// Every picture here is a little 3D scene, painted by the code above a few hundred dots across, and
-// shown big. That's done once, in a worker (a thread of its own, running this same file), so the page
+// Every picture here is painted by the code above, a few hundred dots across at most, and shown
+// big. That's done once, in a worker (a thread of its own, running this same file), so the page
 // never waits for it. An element of this file's own, <THEME-view>, then plays it for as long as it's
 // on a page: a dozen times a second it puts together the pictures that were painted, and draws
 // smoke, sparks and the like dot by dot. It rests while it's out of sight.
@@ -29,6 +30,7 @@ const filling = (what, w, h) => box(w, h, view(what, w, h, clamp(Math.round(h / 
 /** A painted picture, as a canvas. */
 const canvasOf = ({ w, h, dots }) => sketch(w, h, (ctx) => ctx.putImageData(new ImageData(dots, w, h), 0, 0));
 
+// ---- only for 3D ----
 /**
  * For SHOWS: a whole scene. kind: its name for layout(); playing: how it's played (see "how each
  * scene is played" above); more(h): the other pictures it's played with, if any.
@@ -108,6 +110,7 @@ function turning([up, reach], light, draw, over) {
   };
 }
 
+// ---- (to here) ----
 const waiting = new Map(); // what's to be painted: its number -> { what, w, h, done }
 let asked = 0; // how many things have been, so far
 let busy = 0; // the number of the one that's being painted

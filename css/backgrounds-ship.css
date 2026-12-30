@@ -1,0 +1,876 @@
+/* Backgrounds of Starboard Serenity, Portbound and Chart Table (built by
+   js/backgrounds-ship.js). Same rule as css/backgrounds.css: only transform and
+   opacity animate. */
+
+/* what the scene is made of, and pictures that are the inside of a piece that moves */
+.by-aboard > *,
+.by-heave > *,
+.by-outside > *,
+.by-spin > *,
+.by-dial svg,
+.by-rose > *,
+.by-over > svg,
+.by-beat > svg {
+  position: absolute;
+}
+
+/* ---------- on every deck ---------- */
+/* clouds going by, and coming back (--far: how far, --d: how long that takes) */
+.by-clouds {
+  will-change: transform;
+  animation: by-clouds var(--d) ease-in-out infinite alternate;
+}
+@keyframes by-clouds {
+  to {
+    transform: translateX(var(--far));
+  }
+}
+/* what's outside Chart Table's windows goes up and down as the ship does the opposite (--up: how far).
+   (Portbound's doesn't: with so much of the window moving, a slow phone has to draw nearly all of it
+   again in every frame) */
+.by-heave {
+  will-change: transform;
+  animation: by-heave 7s ease-in-out infinite alternate;
+}
+@keyframes by-heave {
+  from {
+    transform: translateY(var(--up));
+  }
+  to {
+    transform: translateY(calc(var(--up) * -1));
+  }
+}
+.by-twinkle {
+  animation: by-twinkle var(--d) ease-in-out infinite alternate;
+}
+@keyframes by-twinkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* light on the water: two lots of it, which take turns and slide a little */
+.by-shimmer {
+  animation: by-shimmer 3.2s ease-in-out var(--delay) infinite;
+}
+@keyframes by-shimmer {
+  0%,
+  100% {
+    transform: translateX(calc(var(--far) * -1));
+    opacity: 0.3;
+  }
+  50% {
+    transform: translateX(var(--far));
+    opacity: 1;
+  }
+}
+
+/* ---------- Starboard Serenity ---------- */
+/* the island's woods lean in the wind, one lot of treetops after another */
+.by-woods {
+  transform-origin: 50% 100%;
+  animation: by-woods var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes by-woods {
+  from {
+    transform: skewX(calc(var(--turn) * -1));
+  }
+  to {
+    transform: skewX(var(--turn));
+  }
+}
+.by-crown {
+  animation: by-crown var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes by-crown {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+.by-glints {
+  animation: by-glints 2.6s ease-in-out infinite alternate;
+}
+@keyframes by-glints {
+  from {
+    opacity: 0.1;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+/* the swells roll by, two of them each time (--far), and rise and fall a little */
+.by-swells {
+  will-change: transform;
+  animation: by-swells 13s linear infinite;
+}
+@keyframes by-swells {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(calc(var(--far) * 0.25), calc(var(--up) * -1));
+  }
+  50% {
+    transform: translate(calc(var(--far) * 0.5), 0);
+  }
+  75% {
+    transform: translate(calc(var(--far) * 0.75), var(--up));
+  }
+  100% {
+    transform: translate(var(--far), 0);
+  }
+}
+.by-gulls {
+  animation: by-gulls 21s ease-in-out infinite alternate;
+}
+@keyframes by-gulls {
+  0% {
+    transform: translate(0, 0);
+  }
+  35% {
+    transform: translate(calc(var(--x) * 0.3), calc(var(--y) * 1.1));
+  }
+  70% {
+    transform: translate(calc(var(--x) * 0.72), calc(var(--y) * 0.2));
+  }
+  100% {
+    transform: translate(var(--x), var(--y));
+  }
+}
+/* the sail breathes with the wind */
+.by-sail {
+  transform-origin: 100% 0;
+  will-change: transform;
+  animation: by-sail 5.5s ease-in-out infinite;
+}
+@keyframes by-sail {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  55% {
+    transform: scale(1.014, 1.045);
+  }
+}
+
+/* ---------- Portbound ---------- */
+/* windows in the town, coming on one lot after another, and going out again */
+.by-lit {
+  animation: by-lit var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes by-lit {
+  0%,
+  12% {
+    opacity: 0;
+  }
+  16%,
+  88% {
+    opacity: 1;
+  }
+  92%,
+  100% {
+    opacity: 0;
+  }
+}
+.by-beacon {
+  animation: by-beacon 5s ease-in-out infinite;
+}
+@keyframes by-beacon {
+  0%,
+  45%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0.25;
+  }
+  20% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+/* a lantern's light on what's round it */
+.by-lamplight {
+  animation: by-lamplight 4.6s ease-in-out var(--delay) infinite;
+}
+@keyframes by-lamplight {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+  22% {
+    opacity: 1;
+  }
+  38% {
+    opacity: 0.86;
+  }
+  64% {
+    opacity: 0.96;
+  }
+  80% {
+    opacity: 0.84;
+  }
+}
+/* the helm: a touch to port, a touch to starboard */
+.by-spin {
+  will-change: transform;
+}
+.by-helm {
+  will-change: transform;
+  animation: by-helm 17s ease-in-out infinite;
+}
+@keyframes by-helm {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  18%,
+  26% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+  68%,
+  78% {
+    transform: rotate(9deg);
+  }
+}
+
+/* ---------- Chart Table ---------- */
+/* the dark round the lights */
+.by-gloom {
+  inset: 0;
+}
+.by-candlelight {
+  animation: by-candlelight 2.3s ease-in-out infinite;
+}
+@keyframes by-candlelight {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  30% {
+    transform: scale(1.035);
+    opacity: 1;
+  }
+  55% {
+    transform: scale(0.97);
+    opacity: 0.84;
+  }
+  75% {
+    transform: scale(1.01);
+    opacity: 0.97;
+  }
+}
+.by-flame {
+  transform-origin: 50% 97%;
+  animation: by-flame 1.7s ease-in-out infinite;
+}
+@keyframes by-flame {
+  0%,
+  100% {
+    transform: skewX(0deg) scale(1, 1);
+  }
+  20% {
+    transform: skewX(4deg) scale(0.96, 1.07);
+  }
+  42% {
+    transform: skewX(-3deg) scale(1.03, 0.93);
+  }
+  63% {
+    transform: skewX(-6deg) scale(0.97, 1.03);
+  }
+  82% {
+    transform: skewX(3deg) scale(1.02, 0.96);
+  }
+}
+/* the lantern swings, and its light goes to and fro over the table */
+.by-lantern {
+  transform-origin: 50% 0;
+  animation: by-lantern 7s ease-in-out infinite alternate;
+}
+@keyframes by-lantern {
+  from {
+    transform: rotate(-2.6deg);
+  }
+  to {
+    transform: rotate(2.6deg);
+  }
+}
+.by-pool {
+  animation: by-pool 7s ease-in-out infinite alternate;
+}
+@keyframes by-pool {
+  from {
+    transform: translateX(9%);
+  }
+  to {
+    transform: translateX(-9%);
+  }
+}
+/* the compass's needle, on a dial that we see from the side */
+.by-dial {
+  transform: scale(1, 0.567);
+}
+.by-spun {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.by-needle {
+  width: 100%;
+  height: 100%;
+  transform: rotate(24deg);
+  animation: by-needle 9s ease-in-out infinite;
+}
+@keyframes by-needle {
+  0%,
+  100% {
+    transform: rotate(24deg);
+  }
+  14% {
+    transform: rotate(31deg);
+  }
+  26% {
+    transform: rotate(21deg);
+  }
+  38% {
+    transform: rotate(26deg);
+  }
+  60% {
+    transform: rotate(18deg);
+  }
+  74% {
+    transform: rotate(27deg);
+  }
+}
+/* (these two only move in a win) */
+.by-quill,
+.by-mapship {
+  will-change: transform, opacity;
+}
+
+/* ---------- the wins ---------- */
+/* a glint of the sun on the water, or a star in the wake of the map's ship */
+.by-sparkle {
+  opacity: 0;
+  background:
+    radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0.5) 22%, transparent 40%),
+    radial-gradient(50% 7% at 50% 50%, #fff, transparent),
+    radial-gradient(7% 50% at 50% 50%, #fff, transparent);
+  animation: by-sparkle 0.75s ease-in-out var(--t) both;
+}
+.by-gold {
+  background:
+    radial-gradient(closest-side, #fffbe6, rgba(255, 210, 119, 0.6) 24%, transparent 46%),
+    radial-gradient(50% 8% at 50% 50%, #ffe7ae, transparent),
+    radial-gradient(8% 50% at 50% 50%, #ffe7ae, transparent);
+}
+@keyframes by-sparkle {
+  0%,
+  100% {
+    transform: scale(0.2) rotate(0deg);
+    opacity: 0;
+  }
+  45% {
+    transform: scale(1) rotate(24deg);
+    opacity: 1;
+  }
+}
+
+/* Starboard Serenity: the wind fills the sail */
+.by-aboard:has(.bg-win) .by-sail {
+  animation: by-billows 4s ease-in-out both;
+}
+@keyframes by-billows {
+  0% {
+    transform: scale(1, 1);
+  }
+  9% {
+    transform: scale(0.97, 0.88);
+  }
+  26% {
+    transform: scale(1.17, 1.42);
+  }
+  38% {
+    transform: scale(1.12, 1.29);
+  }
+  50% {
+    transform: scale(1.16, 1.38);
+  }
+  63% {
+    transform: scale(1.13, 1.31);
+  }
+  76% {
+    transform: scale(1.15, 1.35);
+  }
+  97%,
+  100% {
+    transform: scale(1, 1);
+  }
+}
+/* a leap: along at an even speed, over inside that, turning as it goes; what's under the water isn't seen */
+.by-leap {
+  overflow: hidden;
+}
+.by-along {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: by-along 1.125s linear var(--t) both;
+}
+.by-over {
+  position: absolute;
+  inset: 0;
+  transform-origin: 82% 100%;
+  animation: by-over 1.125s var(--t) both;
+}
+@keyframes by-along {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  1% {
+    transform: translateX(calc(var(--far) * 0.01));
+    opacity: 1;
+  }
+  99% {
+    transform: translateX(calc(var(--far) * 0.99));
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(var(--far));
+    opacity: 0;
+  }
+}
+@keyframes by-over {
+  0% {
+    transform: translateY(0) rotate(44deg);
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+  }
+  50% {
+    transform: translateY(var(--high)) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+  100% {
+    transform: translateY(0) rotate(-48deg);
+  }
+}
+.by-spray {
+  opacity: 0;
+  transform-origin: 50% 88%;
+  animation: by-spray 0.75s ease-out var(--t) both;
+}
+@keyframes by-spray {
+  0% {
+    transform: scale(0.35, 0.1);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(0.9, 1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.25, 0.25);
+    opacity: 0;
+  }
+}
+/* gulls going up past us */
+.by-startled {
+  opacity: 0;
+  animation: by-startled 2.5s linear var(--t) both;
+}
+@keyframes by-startled {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  2% {
+    transform: translate(calc(var(--x) * 0.02), calc(var(--y) * 0.03));
+    opacity: 1;
+  }
+  40% {
+    transform: translate(calc(var(--x) * 0.4), calc(var(--y) * 0.62));
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--y));
+    opacity: 1;
+  }
+}
+.by-beat {
+  position: absolute;
+  inset: 0;
+}
+.by-beat > svg {
+  width: 100%;
+  height: 100%;
+}
+.by-near,
+.by-far {
+  transform-origin: 54% 50%;
+  animation: by-near var(--d) ease-in-out infinite alternate;
+}
+.by-far {
+  animation-name: by-far;
+}
+@keyframes by-near {
+  from {
+    transform: skewX(0deg) scale(1, 1);
+  }
+  to {
+    transform: skewX(-18deg) scale(1, -0.62);
+  }
+}
+@keyframes by-far {
+  from {
+    transform: skewX(16deg) scale(0.86, 0.94);
+  }
+  to {
+    transform: skewX(6deg) scale(0.86, -0.4);
+  }
+}
+
+/* Portbound: the wheel goes hard over, twice round, and back to where it was */
+.by-aboard:has(.bg-win) .by-spin {
+  animation: by-hard-over 4s both;
+}
+@keyframes by-hard-over {
+  0% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-in-out;
+  }
+  9% {
+    transform: rotate(16deg);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
+  }
+  82% {
+    transform: rotate(-732deg);
+    animation-timing-function: ease-in-out;
+  }
+  97%,
+  100% {
+    transform: rotate(-720deg);
+  }
+}
+.by-alight {
+  opacity: 0;
+  animation: by-alight 3.5s ease-in-out var(--t) both;
+}
+@keyframes by-alight {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  70% {
+    opacity: 1;
+  }
+}
+.by-nightfall {
+  left: 0;
+  right: 0;
+  top: 0;
+  opacity: 0;
+  background: linear-gradient(
+    rgba(20, 14, 52, 0.44),
+    rgba(20, 14, 52, 0.3) var(--hz),
+    rgba(20, 14, 52, 0.2) calc(var(--hz) + (100% - var(--hz)) * 0.5),
+    rgba(20, 14, 52, 0)
+  );
+  animation: by-nightfall 4s ease-in-out both;
+}
+/* (what's outside gets darker than the ship) */
+.by-behind {
+  background: linear-gradient(rgba(16, 12, 48, 0.72), rgba(20, 14, 52, 0.36) var(--hz), rgba(20, 14, 52, 0));
+}
+@keyframes by-nightfall {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  22%,
+  74% {
+    opacity: 1;
+  }
+}
+/* the compass: it swings, as a needle does, and settles */
+.by-rose {
+  width: 0;
+  height: 0;
+  animation: by-rose 4s ease-in-out both;
+}
+@keyframes by-rose {
+  0% {
+    transform: rotate(-64deg) scale(0.9);
+  }
+  36% {
+    transform: rotate(22deg) scale(1);
+  }
+  52% {
+    transform: rotate(-12deg) scale(1);
+  }
+  66% {
+    transform: rotate(5deg) scale(1);
+  }
+  78%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+.by-star {
+  opacity: 0;
+  background:
+    radial-gradient(
+      closest-side,
+      #fff,
+      rgba(255, 238, 196, 0.75) 24%,
+      rgba(255, 214, 140, 0.2) 48%,
+      transparent 72%
+    ),
+    radial-gradient(50% 6% at 50% 50%, #fff6dc, transparent),
+    radial-gradient(6% 50% at 50% 50%, #fff6dc, transparent);
+  animation: by-star 1.125s ease-in-out var(--t) both;
+}
+@keyframes by-star {
+  0% {
+    transform: translate(var(--x), var(--y)) scale(0.2);
+    opacity: 0;
+  }
+  25% {
+    transform: translate(var(--x), var(--y)) scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+}
+.by-joined {
+  opacity: 0;
+  animation: by-joined 0.5s ease-out var(--t) both;
+}
+@keyframes by-joined {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Chart Table: the quill draws the course (--x0... and --y0...: where it goes), the ship leaves the map, and the needle whirls */
+.by-aboard:has(.bg-win) .by-quill {
+  animation: by-writes 4s linear both;
+}
+@keyframes by-writes {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    animation-timing-function: ease-in;
+  }
+  5% {
+    transform: translate(0, -22%) rotate(4deg);
+    animation-timing-function: ease-in-out;
+  }
+  15.6% {
+    transform: translate(var(--x0), var(--y0)) rotate(12deg);
+    animation-timing-function: linear;
+  }
+  19.89% {
+    transform: translate(var(--x1), var(--y1)) rotate(21deg);
+  }
+  24.17% {
+    transform: translate(var(--x2), var(--y2)) rotate(9deg);
+  }
+  28.46% {
+    transform: translate(var(--x3), var(--y3)) rotate(18deg);
+  }
+  32.74% {
+    transform: translate(var(--x4), var(--y4)) rotate(8deg);
+  }
+  37.03% {
+    transform: translate(var(--x5), var(--y5)) rotate(19deg);
+  }
+  41.31% {
+    transform: translate(var(--x6), var(--y6)) rotate(10deg);
+  }
+  45.6% {
+    transform: translate(var(--x7), var(--y7)) rotate(15deg);
+    animation-timing-function: ease-in-out;
+  }
+  60% {
+    transform: translate(0, -34%) rotate(3deg);
+    animation-timing-function: ease-out;
+  }
+  66%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+.by-gilt {
+  opacity: 0;
+  animation: by-gilt 0.25s ease-out var(--t) both;
+}
+@keyframes by-gilt {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.by-aboard:has(.bg-win) .by-mapship {
+  animation: by-leaves 4s linear both;
+}
+@keyframes by-leaves {
+  0%,
+  47% {
+    opacity: 1;
+  }
+  50%,
+  93% {
+    opacity: 0;
+  }
+  98%,
+  100% {
+    opacity: 1;
+  }
+}
+.by-voyage {
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  animation: by-voyage 4s linear both;
+}
+@keyframes by-voyage {
+  0%,
+  46% {
+    transform: translate(var(--x0), var(--y0)) scale(var(--k0));
+    opacity: 0;
+  }
+  50% {
+    transform: translate(var(--x0), var(--y0)) scale(var(--k0));
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  57% {
+    transform: translate(var(--x1), var(--y1)) scale(var(--k1));
+    opacity: 1;
+  }
+  67% {
+    transform: translate(var(--x2), var(--y2)) scale(var(--k2));
+    opacity: 1;
+  }
+  75% {
+    transform: translate(var(--x3), var(--y3)) scale(var(--k3));
+    opacity: 1;
+  }
+  85% {
+    transform: translate(var(--x4), var(--y4)) scale(var(--k4));
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  93%,
+  100% {
+    transform: translate(var(--x5), var(--y5)) scale(var(--k5));
+    opacity: 0;
+  }
+}
+.by-bob {
+  position: absolute;
+  animation: by-bob 0.6s ease-in-out infinite alternate;
+}
+.by-bob > div {
+  position: absolute;
+}
+@keyframes by-bob {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+.by-aboard:has(.bg-win) .by-spun {
+  animation: by-whirl 4s cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+@keyframes by-whirl {
+  0% {
+    transform: rotate(0deg);
+  }
+  94%,
+  100% {
+    transform: rotate(1080deg);
+  }
+}
+
+/* ---------- all three ---------- */
+/* the empty squares: Starboard Serenity's are nearly white, or the sky and the sea
+   would hide them. (Not as the theme's colour for empty squares, which also colours
+   the finished levels in Level Select, where white would not show.) The other two's
+   have an edge, as has what's nearly their own colour: the menu's buttons, and the
+   shuffle button. */
+:root[data-theme='starboard'] {
+  --veil: 62%;
+}
+:root:is([data-theme='portbound'], [data-theme='chart-table']) {
+  --veil: 68%;
+}
+:root[data-theme='starboard'] .cell:not(.void):not(.filled):not(.hinted) {
+  background: #f9fdfd;
+  box-shadow: 0 2px 4px rgba(24, 76, 100, 0.36);
+}
+:root[data-theme='portbound'] {
+  --deck-cell: #775f93;
+  --deck-edge: rgba(255, 210, 170, 0.28);
+}
+:root[data-theme='chart-table'] {
+  --deck-cell: #4c3929;
+  --deck-edge: rgba(255, 216, 158, 0.27);
+}
+:root:is([data-theme='portbound'], [data-theme='chart-table']) .cell:not(.void):not(.filled):not(.hinted) {
+  background: var(--deck-cell);
+  box-shadow:
+    inset 0 0 0 1px var(--deck-edge),
+    0 2px 4px rgba(0, 0, 0, 0.35);
+}
+:root:is([data-theme='portbound'], [data-theme='chart-table'])
+  :is(#btn-shuffle, .menu-wrap .btn:not(.btn-primary, .btn-soft)) {
+  box-shadow:
+    inset 0 0 0 1px var(--deck-edge),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+/* the game's name in the menu: on a soft patch of the theme's own colour, for there are ropes, a sail
+   or the bars of a window behind it */
+:root:is([data-theme='starboard'], [data-theme='portbound'], [data-theme='chart-table']) body.bg-on .logo h1 {
+  position: relative;
+}
+:root:is([data-theme='starboard'], [data-theme='portbound'], [data-theme='chart-table'])
+  body.bg-on
+  .logo
+  h1::before {
+  content: '';
+  position: absolute;
+  top: -0.7em;
+  bottom: -0.7em;
+  left: 50%;
+  width: min(9em, 100%);
+  transform: translateX(-50%);
+  z-index: -1;
+  pointer-events: none;
+  --v: color-mix(in srgb, var(--bg) 80%, transparent);
+  background: radial-gradient(closest-side, var(--v), var(--v) 45%, transparent);
+}
+/* While a win plays, the Level Complete card is see-through: its stars get some of the theme's own
+   colour to stand on, or they'd be lost in front of a compass of stars and a ship with white sails. */
+:root:is([data-theme='portbound'], [data-theme='chart-table']) #win-overlay.see-through .win-card {
+  --shade: color-mix(in srgb, var(--bg) 72%, transparent);
+  background-image: radial-gradient(ellipse 50% 21% at 50% 21%, var(--shade), var(--shade) 62%, transparent);
+}

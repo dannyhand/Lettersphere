@@ -30,7 +30,7 @@
     "targets": "all",
     "category": "Game",
     "shortDescription": "A swipe-the-letters crossword game",
-    "longDescription": "Spell words from the letters on the wheel to fill the crossword. 2,000 levels, a Daily Puzzle, 85 themes, and it plays offline.",
+    "longDescription": "Spell words from the letters on the wheel to fill the crossword. 2,000 levels, a Daily Puzzle, 89 themes, and it plays offline.",
     "copyright": "MIT License",
     "macOS": {
       "signingIdentity": "-",

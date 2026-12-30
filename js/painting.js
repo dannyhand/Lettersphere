@@ -1,5 +1,5 @@
-// The painting of Plumage's feathers and bird (on canvases) and of Castle's and
-// Treasure's little 3D scenes: too much of it for a browser to do between two
+// The painting of Plumage's feathers and bird (on canvases), of Castle's and
+// Treasure's little 3D scenes, and of Night Walk's road: too much of it for a browser to do between two
 // frames. js/painter.js has it done
 // in a worker (js/paint-worker.js), off the game's own thread; where a browser
 // can't, on the page.
@@ -10,6 +10,7 @@
 import { fx } from './bg-kit.js';
 import { Shapes, blank, paint } from './lowpoly.js';
 import { layout, frameAt, clouds } from './retro-scenes.js';
+import { nightPictures } from './night-walk.js';
 
 /** A blank canvas: an ordinary one on the page, one without a page in a worker. */
 function newCanvas(w, h) {
@@ -553,8 +554,9 @@ function* retroPictures({ scene: kind, w, h }) {
   if (kind === 'castle') yield onCanvas(clouds(h));
 }
 
-/** Each kind of painting: a generator that takes its job and gives its pictures (canvases) in order. */
+/** Each kind of painting: a generator that takes its job and gives its pictures in order (canvases, or { w, h, dots }). */
 export const PICTURES = {
   plumage: plumagePictures,
   retro: retroPictures,
+  nightWalk: ({ w, h }) => nightPictures(w, h)[Symbol.iterator](), // (plain dots: see js/night-walk.js)
 };

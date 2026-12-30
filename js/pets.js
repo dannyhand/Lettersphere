@@ -70,7 +70,7 @@ export const PETS = {
   // ice and snow
   penguin: ['glacier', 'aurora', 'winter-lights'],
   // the woods
-  hedgehog: ['sage', 'forest', 'autumn', 'burrow'],
+  hedgehog: ['sage', 'forest', 'autumn', 'burrow', 'night-walk'],
   // gardens
   rabbit: ['daylight', 'mint', 'greenhouse'],
   // ponds
@@ -100,6 +100,7 @@ export const PETS = {
     'sonata',
     'needlework',
     'blanket-fort',
+    'chart-table',
   ],
   // bright lights and colours
   parrot: [
@@ -118,8 +119,8 @@ export const PETS = {
     'lava-lamp',
     'mardi-gras',
   ],
-  // the water's edge: a river, a beach, a harbor and a lake
-  otter: ['blossom', 'seaside', 'lighthouse', 'campfire', 'kayak'],
+  // the water's edge: a river, a beach, a harbor and a lake; and the deck of a ship
+  otter: ['blossom', 'seaside', 'lighthouse', 'campfire', 'starboard', 'portbound', 'kayak'],
   // sweet smells, for once
   skunk: ['lilac', 'lavender', 'citrus'],
   // the farm (and somebody's picnic)

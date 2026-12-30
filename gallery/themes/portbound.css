@@ -1,0 +1,401 @@
+/*! Portbound, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for portbound.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.portbound {
+  position: relative;
+}
+.portbound-scene,
+.portbound-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.portbound-scene {
+  background: #3d2f57;
+}
+.portbound > * {
+  position: absolute;
+}
+.portbound svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* a still part that's in a layer of its own: `stays` in portbound.js */
+.portbound-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.portbound svg.portbound-stays {
+  overflow: clip visible;
+}
+
+.portbound-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.portbound-glow {
+  inset: 0;
+}
+
+/* what the scene is made of, and pictures that are the inside of a piece that moves */
+.portbound-aboard > *,
+.portbound-outside > *,
+.portbound-spin > *,
+.portbound-rose > * {
+  position: absolute;
+}
+
+/* clouds going by, and coming back (--far: how far, --d: how long that takes) */
+.portbound-clouds {
+  will-change: transform;
+  animation: portbound-clouds var(--d) ease-in-out infinite alternate;
+}
+@keyframes portbound-clouds {
+  to {
+    transform: translateX(var(--far));
+  }
+}
+
+.portbound-twinkle {
+  animation: portbound-twinkle var(--d) ease-in-out infinite alternate;
+}
+@keyframes portbound-twinkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* light on the water: two lots of it, which take turns and slide a little */
+.portbound-shimmer {
+  animation: portbound-shimmer 3.2s ease-in-out var(--delay) infinite;
+}
+@keyframes portbound-shimmer {
+  0%,
+  100% {
+    transform: translateX(calc(var(--far) * -1));
+    opacity: 0.3;
+  }
+  50% {
+    transform: translateX(var(--far));
+    opacity: 1;
+  }
+}
+
+/* windows in the town, coming on one lot after another, and going out again */
+.portbound-lit {
+  animation: portbound-lit var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes portbound-lit {
+  0%,
+  12% {
+    opacity: 0;
+  }
+  16%,
+  88% {
+    opacity: 1;
+  }
+  92%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.portbound-beacon {
+  animation: portbound-beacon 5s ease-in-out infinite;
+}
+@keyframes portbound-beacon {
+  0%,
+  45%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0.25;
+  }
+  20% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* a lantern's light on what's round it */
+.portbound-lamplight {
+  animation: portbound-lamplight 4.6s ease-in-out var(--delay) infinite;
+}
+@keyframes portbound-lamplight {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+  22% {
+    opacity: 1;
+  }
+  38% {
+    opacity: 0.86;
+  }
+  64% {
+    opacity: 0.96;
+  }
+  80% {
+    opacity: 0.84;
+  }
+}
+
+/* the helm: a touch to port, a touch to starboard */
+.portbound-spin {
+  will-change: transform;
+}
+
+.portbound-helm {
+  will-change: transform;
+  animation: portbound-helm 17s ease-in-out infinite;
+}
+@keyframes portbound-helm {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  18%,
+  26% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+  68%,
+  78% {
+    transform: rotate(9deg);
+  }
+}
+
+.portbound-near,
+.portbound-far {
+  transform-origin: 54% 50%;
+  animation: portbound-near var(--d) ease-in-out infinite alternate;
+}
+@keyframes portbound-near {
+  from {
+    transform: skewX(0deg) scale(1, 1);
+  }
+  to {
+    transform: skewX(-18deg) scale(1, -0.62);
+  }
+}
+
+.portbound-far {
+  animation-name: portbound-far;
+}
+@keyframes portbound-far {
+  from {
+    transform: skewX(16deg) scale(0.86, 0.94);
+  }
+  to {
+    transform: skewX(6deg) scale(0.86, -0.4);
+  }
+}
+
+/* Portbound: the wheel goes hard over, twice round, and back to where it was */
+.portbound-aboard:has(.portbound-win) .portbound-spin {
+  animation: portbound-hard-over 4s both;
+}
+@keyframes portbound-hard-over {
+  0% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-in-out;
+  }
+  9% {
+    transform: rotate(16deg);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
+  }
+  82% {
+    transform: rotate(-732deg);
+    animation-timing-function: ease-in-out;
+  }
+  97%,
+  100% {
+    transform: rotate(-720deg);
+  }
+}
+
+/* the compass: it swings, as a needle does, and settles */
+.portbound-rose {
+  width: 0;
+  height: 0;
+  animation: portbound-rose 4s ease-in-out both;
+}
+@keyframes portbound-rose {
+  0% {
+    transform: rotate(-64deg) scale(0.9);
+  }
+  36% {
+    transform: rotate(22deg) scale(1);
+  }
+  52% {
+    transform: rotate(-12deg) scale(1);
+  }
+  66% {
+    transform: rotate(5deg) scale(1);
+  }
+  78%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.portbound-star {
+  opacity: 0;
+  background:
+    radial-gradient(
+      closest-side,
+      #fff,
+      rgba(255, 238, 196, 0.75) 24%,
+      rgba(255, 214, 140, 0.2) 48%,
+      transparent 72%
+    ),
+    radial-gradient(50% 6% at 50% 50%, #fff6dc, transparent),
+    radial-gradient(6% 50% at 50% 50%, #fff6dc, transparent);
+  animation: portbound-star 1.125s ease-in-out var(--t) both;
+}
+@keyframes portbound-star {
+  0% {
+    transform: translate(var(--x), var(--y)) scale(0.2);
+    opacity: 0;
+  }
+  25% {
+    transform: translate(var(--x), var(--y)) scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+.portbound-joined {
+  opacity: 0;
+  animation: portbound-joined 0.5s ease-out var(--t) both;
+}
+@keyframes portbound-joined {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.portbound-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: portbound-win 4s ease-in-out both;
+}
+@keyframes portbound-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.portbound-win > * {
+  position: absolute;
+}
+
+.portbound-alight {
+  opacity: 0;
+  animation: portbound-alight 3.5s ease-in-out var(--t) both;
+}
+@keyframes portbound-alight {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  70% {
+    opacity: 1;
+  }
+}
+
+.portbound-nightfall {
+  left: 0;
+  right: 0;
+  top: 0;
+  opacity: 0;
+  background: linear-gradient(
+    rgba(20, 14, 52, 0.44),
+    rgba(20, 14, 52, 0.3) var(--hz),
+    rgba(20, 14, 52, 0.2) calc(var(--hz) + (100% - var(--hz)) * 0.5),
+    rgba(20, 14, 52, 0)
+  );
+  animation: portbound-nightfall 4s ease-in-out both;
+}
+@keyframes portbound-nightfall {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  22%,
+  74% {
+    opacity: 1;
+  }
+}
+
+/* (what's outside gets darker than the ship) */
+.portbound-behind {
+  background: linear-gradient(rgba(16, 12, 48, 0.72), rgba(20, 14, 52, 0.36) var(--hz), rgba(20, 14, 52, 0));
+}
+
+/* ---------- one thing by itself ---------- */
+/* what fills its place */
+.portbound-fills {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.portbound-cut {
+  overflow: hidden;
+}
+.portbound-dusk {
+  background: linear-gradient(#4a3377, #8d4c82 34%, #df7a70 62%, #ffbe82 80%);
+}
+.portbound-spin[data-playing] {
+  animation: portbound-hard-over 4s both;
+}
+/* the compass by itself: already together, or coming together */
+.portbound-sky > * {
+  position: absolute;
+}
+.portbound-come,
+.portbound-come > * {
+  animation: none;
+  opacity: 1;
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .portbound * {
+    animation: none !important;
+  }
+}
+.reduce-motion .portbound * {
+  animation: none !important;
+}

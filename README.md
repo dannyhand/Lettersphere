@@ -227,21 +227,21 @@ way round, there's a switch in Options.
 
 ## Themes, tokens and perks
 
-**85 themes** (`js/themes.js`), all original designs. All but three have their
+**89 themes** (`js/themes.js`), all original designs. All but three have their
 own animated background and a win effect that plays for 4 seconds when a level
 is finished. They're drawn with CSS and inline SVG (Castle's and Treasure's are
-small 3D scenes in big pixels), with no image files. The three without are High
+small 3D scenes in big pixels, and Night Walk's is pixel art), with no image files. The three without are High
 contrast, Monochrome and Color-safe, which are for seeing the game clearly;
 Night Red's background keeps still. Reduce motion (in Options,
 or the device's own setting) holds every background still.
 
 | Group     | Themes | Free | Unlocked with a token |
 | --------- | ------ | ---- | --------------------- |
-| Light     | 21     | 3    | 18                    |
-| Semi-dark | 25     | 6    | 19                    |
-| Dark      | 24     | 6    | 18                    |
+| Light     | 22     | 3    | 19                    |
+| Semi-dark | 26     | 6    | 20                    |
+| Dark      | 26     | 6    | 20                    |
 | Special   | 15     | 7    | 8                     |
-| **All**   | **85** | **22** | **63**              |
+| **All**   | **89** | **22** | **67**              |
 
 The Special themes also change how the squares and the wheel are drawn
 (`css/themes-special.css`, `css/themes-retro.css`). Free: High contrast,
@@ -273,7 +273,7 @@ through Reset and are in backups.
 | Golden Letters    | 1      | Gold letters on the wheel, in Art Deco lettering. |
 | Neon Everywhere   | 2      | The Neon themes' glow on any theme, in that theme's own colours. |
 
-63 themes + 18 for the perks = **81 tokens**, so earning all 149 leaves 68 spare
+67 themes + 18 for the perks = **85 tokens**, so earning all 149 leaves 64 spare
 for now.
 
 Under Theme Shuffle, Light, Semi-dark, Dark, Neon and Special choose which
@@ -311,8 +311,8 @@ accessories and tricks; your own pets come back afterwards.
   4-letter wheel, 35 on 5, 50 on 6, 60 on 7, 70 on 8–9, 80 on 10–11 and 90 on
   12 (`CONFIG.NUDGE`).
 - **Options:** Big letters, Left-handed layout, Reduce motion, Vibration,
-  Language (English or Español), Unlock all levels (opens every level without
-  touching stars or progress), and Reset.
+  Language (English, Español, Filipino or Tiếng Việt), Unlock all levels
+  (opens every level without touching stars or progress), and Reset.
 - **Feedback:** "Send feedback" in Options, and "Report this word" under a word's
   meaning. Read it on the [moderation page](#moderation-page).
 - **Backup** (Options): export everything to a `.json` file and import it on
@@ -543,7 +543,7 @@ js/
   progress.js           what spans levels: free hints and rockets, words found, stats, backups
   scores.js             this device's scores, per level
   storage.js            localStorage wrapper
-  themes.js             the 85 themes
+  themes.js             the 89 themes
   unlocks.js            tokens and perks
   shuffle.js            the Theme Shuffle perk
   achievements.js       the 42 achievements
@@ -552,8 +552,10 @@ js/
   backgrounds.js        the theme backgrounds and win effects of the first themes...
   backgrounds-*.js      ...and of the rest, a few themes per file (each says which)
   bg-kit.js             helpers the background files share
+  pixel-stage.js        plays Castle's, Treasure's and Night Walk's backgrounds on a small canvas
   retro-scenes.js, lowpoly.js  Castle's and Treasure's 3D scenes, and what draws them
-  painting.js           Plumage's, Castle's and Treasure's pictures, painted by...
+  night-walk.js         Night Walk's scene
+  painting.js           Plumage's, Castle's, Treasure's and Night Walk's pictures, painted by...
   painter.js, paint-worker.js  ...a background thread, so the game doesn't wait
   motion.js             reduced motion
   leaderboard.js        online leaderboard (api/leaderboard.php)
@@ -568,7 +570,7 @@ js/
   name-filter.js        refuses hateful and obscene player names (list in name-filter-data.js)
   audio.js              sound effects (off: structure only)
   i18n.js               the game's text by key: tr('menu.play'), and data-i18n in index.html
-  i18n/en-US.js, es.js  every word the game shows players, in English and Spanish
+  i18n/                 every word the game shows players, a file for each language
 data/
   levels/               index.json and pack-001.json ... pack-040.json (50 levels each, one a line)
   daily/daily.json      the 366 Daily Puzzles
@@ -630,7 +632,7 @@ is one line of JSON, so a pack can also be edited by hand:
 
 All the game's text (not the puzzle words) is in `js/i18n/en-US.js`. A
 translation is a copy of that file with the same keys; anything it leaves out
-shows in English. Players pick English or Español in **Options → Language**;
+shows in English. Players pick a language in **Options → Language**;
 until they do, the device's language is used. In any other language, **Switch
 to English** on the menu (always in English) goes back in one tap. To add a
 language, see the notes above `setLanguage()` in `js/i18n.js`.
@@ -987,7 +989,9 @@ when something has gone wrong.
   (public domain).
 - Castle's and Treasure's lettering: font is from
   [InteractiveRune](https://sites.google.com/site/interactiverune/kits/fonts?pli=1&authuser=0),
-  by WolfieMario (CC BY-SA, `css/fonts/retro-chat-LICENSE.txt`), unchanged.
+  by WolfieMario (CC BY-SA, `css/fonts/retro-chat-LICENSE.txt`), unchanged. In
+  Vietnamese: [VT323](https://fonts.google.com/specimen/VT323), © 2011 The VT323 Project
+  Authors (SIL Open Font License 1.1, `css/fonts/vt323-OFL.txt`).
 - The pets' drawings: [Noto Emoji](https://github.com/googlefonts/noto-emoji),
   © Google (Apache License 2.0, `js/pet-art-LICENSE.txt`), changed to move.
 - Code: MIT License.

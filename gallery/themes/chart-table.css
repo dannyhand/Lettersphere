@@ -1,0 +1,490 @@
+/*! Chart Table, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for chart-table.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.chart-table {
+  position: relative;
+}
+.chart-table-scene,
+.chart-table-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.chart-table-scene {
+  background: #17110d;
+}
+.chart-table > * {
+  position: absolute;
+}
+.chart-table svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* a still part that's in a layer of its own: `stays` in chart-table.js */
+.chart-table-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.chart-table svg.chart-table-stays {
+  overflow: clip visible;
+}
+
+.chart-table-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* what the scene is made of, and pictures that are the inside of a piece that moves */
+.chart-table-aboard > *,
+.chart-table-heave > *,
+.chart-table-dial svg {
+  position: absolute;
+}
+
+/* what's outside Chart Table's windows goes up and down as the ship does the opposite (--up: how far).
+   (Portbound's doesn't: with so much of the window moving, a slow phone has to draw nearly all of it
+   again in every frame) */
+.chart-table-heave {
+  will-change: transform;
+  animation: chart-table-heave 7s ease-in-out infinite alternate;
+}
+@keyframes chart-table-heave {
+  from {
+    transform: translateY(var(--up));
+  }
+  to {
+    transform: translateY(calc(var(--up) * -1));
+  }
+}
+
+.chart-table-twinkle {
+  animation: chart-table-twinkle var(--d) ease-in-out infinite alternate;
+}
+@keyframes chart-table-twinkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* light on the water: two lots of it, which take turns and slide a little */
+.chart-table-shimmer {
+  animation: chart-table-shimmer 3.2s ease-in-out var(--delay) infinite;
+}
+@keyframes chart-table-shimmer {
+  0%,
+  100% {
+    transform: translateX(calc(var(--far) * -1));
+    opacity: 0.3;
+  }
+  50% {
+    transform: translateX(var(--far));
+    opacity: 1;
+  }
+}
+
+/* the dark round the lights */
+.chart-table-gloom {
+  inset: 0;
+}
+
+.chart-table-candlelight {
+  animation: chart-table-candlelight 2.3s ease-in-out infinite;
+}
+@keyframes chart-table-candlelight {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  30% {
+    transform: scale(1.035);
+    opacity: 1;
+  }
+  55% {
+    transform: scale(0.97);
+    opacity: 0.84;
+  }
+  75% {
+    transform: scale(1.01);
+    opacity: 0.97;
+  }
+}
+
+.chart-table-flame {
+  transform-origin: 50% 97%;
+  animation: chart-table-flame 1.7s ease-in-out infinite;
+}
+@keyframes chart-table-flame {
+  0%,
+  100% {
+    transform: skewX(0deg) scale(1, 1);
+  }
+  20% {
+    transform: skewX(4deg) scale(0.96, 1.07);
+  }
+  42% {
+    transform: skewX(-3deg) scale(1.03, 0.93);
+  }
+  63% {
+    transform: skewX(-6deg) scale(0.97, 1.03);
+  }
+  82% {
+    transform: skewX(3deg) scale(1.02, 0.96);
+  }
+}
+
+/* the lantern swings, and its light goes to and fro over the table */
+.chart-table-lantern {
+  transform-origin: 50% 0;
+  animation: chart-table-lantern 7s ease-in-out infinite alternate;
+}
+@keyframes chart-table-lantern {
+  from {
+    transform: rotate(-2.6deg);
+  }
+  to {
+    transform: rotate(2.6deg);
+  }
+}
+
+.chart-table-pool {
+  animation: chart-table-pool 7s ease-in-out infinite alternate;
+}
+@keyframes chart-table-pool {
+  from {
+    transform: translateX(9%);
+  }
+  to {
+    transform: translateX(-9%);
+  }
+}
+
+/* the compass's needle, on a dial that we see from the side */
+.chart-table-dial {
+  transform: scale(1, 0.567);
+}
+
+.chart-table-spun {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.chart-table-needle {
+  width: 100%;
+  height: 100%;
+  transform: rotate(24deg);
+  animation: chart-table-needle 9s ease-in-out infinite;
+}
+@keyframes chart-table-needle {
+  0%,
+  100% {
+    transform: rotate(24deg);
+  }
+  14% {
+    transform: rotate(31deg);
+  }
+  26% {
+    transform: rotate(21deg);
+  }
+  38% {
+    transform: rotate(26deg);
+  }
+  60% {
+    transform: rotate(18deg);
+  }
+  74% {
+    transform: rotate(27deg);
+  }
+}
+
+/* (these two only move in a win) */
+.chart-table-quill,
+.chart-table-mapship {
+  will-change: transform, opacity;
+}
+
+/* Chart Table: the quill draws the course (--x0... and --y0...: where it goes), the ship leaves the map, and the needle whirls */
+.chart-table-aboard:has(.chart-table-win) .chart-table-quill {
+  animation: chart-table-writes 4s linear both;
+}
+@keyframes chart-table-writes {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    animation-timing-function: ease-in;
+  }
+  5% {
+    transform: translate(0, -22%) rotate(4deg);
+    animation-timing-function: ease-in-out;
+  }
+  15.6% {
+    transform: translate(var(--x0), var(--y0)) rotate(12deg);
+    animation-timing-function: linear;
+  }
+  19.89% {
+    transform: translate(var(--x1), var(--y1)) rotate(21deg);
+  }
+  24.17% {
+    transform: translate(var(--x2), var(--y2)) rotate(9deg);
+  }
+  28.46% {
+    transform: translate(var(--x3), var(--y3)) rotate(18deg);
+  }
+  32.74% {
+    transform: translate(var(--x4), var(--y4)) rotate(8deg);
+  }
+  37.03% {
+    transform: translate(var(--x5), var(--y5)) rotate(19deg);
+  }
+  41.31% {
+    transform: translate(var(--x6), var(--y6)) rotate(10deg);
+  }
+  45.6% {
+    transform: translate(var(--x7), var(--y7)) rotate(15deg);
+    animation-timing-function: ease-in-out;
+  }
+  60% {
+    transform: translate(0, -34%) rotate(3deg);
+    animation-timing-function: ease-out;
+  }
+  66%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+
+.chart-table-aboard:has(.chart-table-win) .chart-table-mapship {
+  animation: chart-table-leaves 4s linear both;
+}
+@keyframes chart-table-leaves {
+  0%,
+  47% {
+    opacity: 1;
+  }
+  50%,
+  93% {
+    opacity: 0;
+  }
+  98%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.chart-table-aboard:has(.chart-table-win) .chart-table-spun {
+  animation: chart-table-whirl 4s cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+@keyframes chart-table-whirl {
+  0% {
+    transform: rotate(0deg);
+  }
+  94%,
+  100% {
+    transform: rotate(1080deg);
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.chart-table-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: chart-table-win 4s ease-in-out both;
+}
+@keyframes chart-table-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.chart-table-win > * {
+  position: absolute;
+}
+
+/* a glint of the sun on the water, or a star in the wake of the map's ship */
+.chart-table-sparkle {
+  opacity: 0;
+  background:
+    radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0.5) 22%, transparent 40%),
+    radial-gradient(50% 7% at 50% 50%, #fff, transparent),
+    radial-gradient(7% 50% at 50% 50%, #fff, transparent);
+  animation: chart-table-sparkle 0.75s ease-in-out var(--t) both;
+}
+@keyframes chart-table-sparkle {
+  0%,
+  100% {
+    transform: scale(0.2) rotate(0deg);
+    opacity: 0;
+  }
+  45% {
+    transform: scale(1) rotate(24deg);
+    opacity: 1;
+  }
+}
+
+.chart-table-gold {
+  background:
+    radial-gradient(closest-side, #fffbe6, rgba(255, 210, 119, 0.6) 24%, transparent 46%),
+    radial-gradient(50% 8% at 50% 50%, #ffe7ae, transparent),
+    radial-gradient(8% 50% at 50% 50%, #ffe7ae, transparent);
+}
+
+.chart-table-gilt {
+  opacity: 0;
+  animation: chart-table-gilt 0.25s ease-out var(--t) both;
+}
+@keyframes chart-table-gilt {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.chart-table-voyage {
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  animation: chart-table-voyage 4s linear both;
+}
+@keyframes chart-table-voyage {
+  0%,
+  46% {
+    transform: translate(var(--x0), var(--y0)) scale(var(--k0));
+    opacity: 0;
+  }
+  50% {
+    transform: translate(var(--x0), var(--y0)) scale(var(--k0));
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  57% {
+    transform: translate(var(--x1), var(--y1)) scale(var(--k1));
+    opacity: 1;
+  }
+  67% {
+    transform: translate(var(--x2), var(--y2)) scale(var(--k2));
+    opacity: 1;
+  }
+  75% {
+    transform: translate(var(--x3), var(--y3)) scale(var(--k3));
+    opacity: 1;
+  }
+  85% {
+    transform: translate(var(--x4), var(--y4)) scale(var(--k4));
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  93%,
+  100% {
+    transform: translate(var(--x5), var(--y5)) scale(var(--k5));
+    opacity: 0;
+  }
+}
+
+.chart-table-bob {
+  position: absolute;
+  animation: chart-table-bob 0.6s ease-in-out infinite alternate;
+}
+@keyframes chart-table-bob {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+.chart-table-bob > div {
+  position: absolute;
+}
+
+/* ---------- one thing by itself ---------- */
+/* what fills its place */
+.chart-table-fills {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.chart-table-cut {
+  overflow: hidden;
+}
+.chart-table-spun[data-playing] {
+  animation: chart-table-whirl 3.9s cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+.chart-table-rides {
+  will-change: transform;
+  animation: chart-table-rides 2.4s ease-in-out infinite alternate;
+}
+@keyframes chart-table-rides {
+  from {
+    transform: translateY(2%) rotate(-6deg);
+  }
+  to {
+    transform: translateY(-2%) rotate(5deg);
+  }
+}
+.chart-table-pen {
+  transform-origin: 42% 73%;
+}
+.chart-table-pen[data-playing] {
+  animation: chart-table-pen 2s ease-in-out both;
+}
+@keyframes chart-table-pen {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  16% {
+    transform: translate(-14%, -9%) rotate(-6deg);
+  }
+  28% {
+    transform: translate(-8%, -4%) rotate(9deg);
+  }
+  40% {
+    transform: translate(-3%, -9%) rotate(-4deg);
+  }
+  52% {
+    transform: translate(3%, -4%) rotate(9deg);
+  }
+  64% {
+    transform: translate(9%, -9%) rotate(-3deg);
+  }
+  80% {
+    transform: translate(2%, -12%) rotate(2deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .chart-table * {
+    animation: none !important;
+  }
+}
+.reduce-motion .chart-table * {
+  animation: none !important;
+}

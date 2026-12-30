@@ -1,0 +1,34 @@
+/*! Night Walk, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for night-walk.js, which says how to use them. What moves is drawn on
+   small canvases by the script. */
+
+/* the box the scene, or one thing from it, comes in */
+.night-walk {
+  position: relative;
+}
+.night-walk-scene,
+.night-walk-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.night-walk-scene {
+  background: #07111f;
+}
+.night-walk > * {
+  position: absolute;
+}
+/* what shows its pictures: they're small, and shown big, with every dot sharp */
+night-walk-view {
+  top: 0;
+  opacity: 0; /* (until it's painted) */
+  transition: opacity 0.35s ease;
+}
+night-walk-view.night-walk-on {
+  opacity: 1;
+}
+night-walk-view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}

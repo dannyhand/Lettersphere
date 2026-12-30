@@ -57,6 +57,7 @@ const SHELL = [
   'css/backgrounds-pharaoh.css',
   'css/backgrounds-fort.css',
   'css/backgrounds-haunted.css',
+  'css/backgrounds-ship.css',
   'css/backgrounds-lava.css',
   'css/backgrounds-mardi-gras.css',
   'css/backgrounds-kayak.css',
@@ -66,6 +67,8 @@ const SHELL = [
   'css/pets.css',
   'css/fonts/zen-tokyo-zoo-caps.woff2', // Golden Letters' lettering
   'css/fonts/retro-chat.ttf', // Castle's and Treasure's
+  'css/fonts/vt323-latin.woff2', // (theirs in Vietnamese)
+  'css/fonts/vt323-vietnamese.woff2',
   'favicon.svg',
   'favicon.ico',
   ...[
@@ -92,11 +95,15 @@ const SHELL = [
     'backgrounds-pharaoh',
     'backgrounds-fort',
     'backgrounds-haunted',
+    'backgrounds-ship',
     'backgrounds-lava',
     'backgrounds-mardi-gras',
     'backgrounds-kayak',
+    'backgrounds-night-walk',
     'backgrounds-retro',
+    'pixel-stage',
     'retro-scenes',
+    'night-walk',
     'lowpoly',
     'painter',
     'painting',
@@ -113,6 +120,8 @@ const SHELL = [
     'i18n',
     'i18n/en-US', // the game's text, in each language (js/i18n.js LANGUAGES)
     'i18n/es',
+    'i18n/fil',
+    'i18n/vi',
     'dictionary',
     'game',
     'help',

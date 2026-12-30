@@ -494,6 +494,7 @@ const THEMES = {
   airmail: 'post',
   prehistoric: ['leaves', ['#8fb23c', '#cdb62e', '#5b8f2f', '#a9c84e']], // (off its ginkgos)
   sonata: 'notes',
+  starboard: ['bubbles', ['#1f9dbd', '#5cc3d4', '#0c7793', '#d98a2b']], // (sea spray, with the sun in it)
   // semi-dark
   dusk: 'stars',
   sage: ['petals', ['#b9adff', '#f6c26b', '#8fdcb4']], // (sage flowers and honey)
@@ -520,6 +521,7 @@ const THEMES = {
   shortwave: 'signals',
   'lava-lamp': 'wax',
   kayak: 'minnows',
+  portbound: ['glow', ['#ffd27a', '#ff9a68', '#7fe0b4', '#ff8478']], // (lanterns, and the harbor's lights)
   // dark
   midnight: 'stars',
   graphite: 'drafting',
@@ -545,6 +547,8 @@ const THEMES = {
   pharaoh: 'glyphs',
   'blanket-fort': 'patches',
   haunted: 'spooks',
+  'night-walk': ['glow', ['#e8ffe0', '#6fe8c8', '#8fd8ff']], // (fireflies)
+  'chart-table': ['ink', ['#ffd277', '#fff1cf', '#e9b45c', '#7fc3d8']], // (off the quill: its ink is gold)
   // special
   castle: ['pixels', ['#ffd84a', '#e0483a', '#5f9bea', '#ffffff']], // (its flags)
   treasure: ['pixels', ['#ffd84a', '#ffb52e', '#fff0a8']], // (coins)
