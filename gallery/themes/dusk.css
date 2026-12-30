@@ -27,6 +27,16 @@
   stroke-linejoin: round;
 }
 
+/* a still part that's in a layer of its own: `stays` in dusk.js */
+.dusk-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.dusk svg.dusk-stays {
+  overflow: clip visible;
+}
+
 .dusk-full {
   position: absolute;
   inset: 0;

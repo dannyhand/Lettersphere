@@ -39,6 +39,7 @@ import {
   land,
   ring,
   rocker,
+  stays,
 } from './bg-kit.js';
 import { palmCrown } from './backgrounds-nature.js';
 
@@ -1064,8 +1065,10 @@ function autumn(r) {
   ];
   h += screen(`<g style="fill:#ffd9a0;fill-opacity:.1">${shafts}</g>`, 'bg-full bn-shafts') + screen(far);
   h += '<div class="bg-full bn-between"></div>'; // (the win's light comes through here, behind the nearer trees)
-  h += screen(
-    art + litter + near + stools.map(([x, y, k]) => put(TOADSTOOL, x, y, M * 0.0032 * k)).join('') + canopy
+  h += stays(
+    screen(
+      art + litter + near + stools.map(([x, y, k]) => put(TOADSTOOL, x, y, M * 0.0032 * k)).join('') + canopy
+    )
   );
   // the fox
   const [x, y, k] = [W * (wide ? 0.36 : 0.36), H * (wide ? 0.95 : 0.935), M * 0.0031];
@@ -5293,7 +5296,7 @@ function canyon(r) {
     );
   }
   h += '<div class="bg-full bn-beyond"></div>'; // (the win's blaze goes here, behind the walls)
-  h += screen(land);
+  h += stays(screen(land));
   // a waterfall down the middle wall on the right: the water itself (streaks
   // sliding down inside a narrow window) and the mist where it lands
   {

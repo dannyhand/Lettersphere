@@ -105,6 +105,10 @@
 }
 
 /* ...the hammers hop, one after another as it passes, and then all together */
+.sonata-hammer {
+  will-change: transform; /* (from the start, not only while they move: `stays` in sonata.js) */
+}
+
 .sonata-piano:has(.sonata-win) .sonata-hammer {
   animation:
     sonata-hop 0.45s var(--t),

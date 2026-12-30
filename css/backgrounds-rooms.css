@@ -146,6 +146,7 @@
    in js/backgrounds.js. Every step has the same three functions, or it would cost frames:
    tools/claude/keyframes.py) */
 .br-mug {
+  will-change: transform; /* (moves only in the win: `stays` in js/bg-kit.js) */
   transform-origin: 50% 97.5%;
 }
 .br-mug > svg {
@@ -449,6 +450,7 @@
 /* ...the bread and the cheese jump when the mugs land */
 .br-jolt,
 .br-die {
+  will-change: transform; /* (as for the mugs) */
   transform-origin: 50% 90%;
 }
 .br-jolt:has(~ .bg-win) {

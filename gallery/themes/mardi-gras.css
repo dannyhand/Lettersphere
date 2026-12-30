@@ -27,6 +27,16 @@
   stroke-linejoin: round;
 }
 
+/* a still part that's in a layer of its own: `stays` in mardi-gras.js */
+.mardi-gras-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.mardi-gras svg.mardi-gras-stays {
+  overflow: clip visible;
+}
+
 .mardi-gras-full {
   position: absolute;
   inset: 0;
@@ -233,6 +243,14 @@
   to {
     transform: translate3d(var(--drift), var(--to), 0) rotate(var(--turn));
   }
+}
+
+/* (their layers are there from the start, not only while they move: `stays` in mardi-gras.js) */
+.mardi-gras-king,
+.mardi-gras-king .mardi-gras-piece,
+.mardi-gras-watcher,
+.mardi-gras-crowd {
+  will-change: transform;
 }
 
 /* the king: he ducks, leaps, hovers over the rooftops, and comes down on his beads again */

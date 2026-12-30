@@ -160,10 +160,18 @@ async def end(a, ids):
     print(f'{found} of {len(ids)} to look at' + (f': {out}' if found else ''))
 
 
-# Whose a layer is: the element of the scene it starts with, in words. Null for one of the win's own pieces.
+# Notes which parts of the scene can't be seen before the win: nobody notices when one of those is a frame late.
+UNSEEN = """() => { window.unseen = new Set([...document.querySelectorAll('#bg *')].filter((el) => {
+  const { opacity, visibility } = getComputedStyle(el);
+  return opacity === '0' || visibility === 'hidden';
+})); }"""
+
+# Whose a layer is: the element of the scene it starts with, in words. Null for one of the win's own pieces,
+# and for a part that couldn't be seen before.
 WHOSE = """function () {
   const on = this.nodeType === 1 ? this : this.parentElement;
   if (!on?.closest('#bg') || on.closest('.bg-win')) return null;
+  for (let el = on; el; el = el.parentElement) if (window.unseen.has(el)) return null;
   const about = (el) => (el.id ? '#' + el.id : el.tagName.toLowerCase() + [...el.classList].map((c) => '.' + c).join(''));
   const inside = on.tagName === 'svg' ? ` (${[...on.querySelectorAll('*')].length} shapes)` : '';
   return `${about(on.parentElement)} > ${about(on)}:nth-child(${[...on.parentElement.children].indexOf(on) + 1})${inside}`;
@@ -208,6 +216,7 @@ async def start(a, ids):
             await page.evaluate("document.body.style.outline = '1px solid red'")  # (or it has nothing new to tell)
             await page.wait_for_timeout(1500)
             known = set(layers)
+            await page.evaluate(UNSEEN)
             await lib.play_win(page, theme)
             await page.wait_for_timeout(500)
             begun, known = await new(known), known | set(layers)

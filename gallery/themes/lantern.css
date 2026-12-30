@@ -28,6 +28,16 @@
   stroke-linejoin: round;
 }
 
+/* a still part that's in a layer of its own: `stays` in lantern.js */
+.lantern-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.lantern svg.lantern-stays {
+  overflow: clip visible;
+}
+
 .lantern-full {
   position: absolute;
   inset: 0;

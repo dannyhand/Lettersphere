@@ -99,7 +99,7 @@ function drawScene(r, W, H) {
         break;
       }
   h += '<div class="prism-behindglass"></div>'; // (the win's rainbow goes here)
-  if (wide && H > 480) h += screen(roomPlant(W - M * 0.13, floor + M * 0.045, M * 0.34));
+  if (wide && H > 480) h += stays(screen(roomPlant(W - M * 0.13, floor + M * 0.045, M * 0.34)));
   h += `<div class="prism-room">${light}</div>`;
   for (const [cut, x, y, s] of spots) {
     const k = s / 100;
@@ -692,6 +692,17 @@ const gradientStops = (stops) =>
     .join('');
 /** An SVG that shows nothing itself: it holds the gradients (and clip paths) a design's other pictures use. */
 const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>${inner}</defs></svg>`;
+/**
+ * A still part of a scene (one element, such as `strip` and `screen` give), in a layer of its own from the
+ * start: for the first one after a place where a win puts its pieces. Otherwise it shares a layer with what's under it, until those pieces
+ * come between them: then it gets a new one, and a phone may show a frame before it has painted that, with
+ * the part gone.
+ */
+const stays = (part) =>
+  part.replace(
+    /^<(\w+)(?: class="([^"]*)")?/,
+    (_, tag, cls) => `<${tag} class="${cls ? `${cls} ` : ''}prism-stays"`
+  );
 /** A point `d` away from (x, y) in direction `a` (degrees, 0 is up, clockwise). */
 function go(x, y, a, d) {
   return [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos((a * Math.PI) / 180) * d];

@@ -61,6 +61,7 @@
 
 /* a stamp, and its picture: cut off at its edges, with one part moving in it */
 .airmail-stamp {
+  will-change: transform; /* (moves only in the win: `stays` in airmail.js) */
   transform: rotate(var(--turn));
 }
 
@@ -293,6 +294,10 @@
   75% {
     transform: rotate(calc(var(--turn) + 3deg));
   }
+}
+
+.airmail-star {
+  will-change: opacity; /* (as for the stamps) */
 }
 
 .airmail-desk:has(> .airmail-win) .airmail-star {

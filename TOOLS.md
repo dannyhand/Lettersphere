@@ -1000,7 +1000,9 @@ parts next to each other share one. When a win puts its pieces between them, the
 layers, and a phone may show one frame before it has painted those: the parts blink off,
 as Neon's palms and mountains did. It names the parts that get a new layer as the win
 begins, or as it ends, and how much of the window each may cover. Give them a layer of
-their own from the start, with `stays` from `js/bg-kit.js`. Try `--size 1280x800` too.
+their own from the start: with `stays` from `js/bg-kit.js` for a still part, and with
+`will-change` in the CSS for something that only moves in the win. Try `--size 1280x800`
+too: other parts lie next to each other there.
 
 ### pets.py: the pets, move by move
 

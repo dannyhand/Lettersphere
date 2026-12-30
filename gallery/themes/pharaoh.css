@@ -27,6 +27,16 @@
   stroke-linejoin: round;
 }
 
+/* a still part that's in a layer of its own: `stays` in pharaoh.js */
+.pharaoh-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.pharaoh svg.pharaoh-stays {
+  overflow: clip visible;
+}
+
 .pharaoh-full {
   position: absolute;
   inset: 0;
@@ -367,6 +377,7 @@
 /* the dark lifts, a slice at a time from the floor up, and comes down again (the later
    a slice starts the quicker it is, so that they're all down when the win is over) */
 .pharaoh-gloom {
+  will-change: opacity; /* (changes only in the win: `stays` in pharaoh.js) */
   position: absolute;
   left: 0;
   right: 0;

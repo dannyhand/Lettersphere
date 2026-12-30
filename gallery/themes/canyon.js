@@ -197,7 +197,7 @@ function drawScene(r, W, H) {
     );
   }
   h += '<div class="canyon-full canyon-beyond"></div>'; // (the win's blaze goes here, behind the walls)
-  h += screen(land);
+  h += stays(screen(land));
   // a waterfall down the middle wall on the right: the water itself (streaks
   // sliding down inside a narrow window) and the mist where it lands
   {
@@ -1128,6 +1128,17 @@ const gradientStops = (stops) =>
   stops
     .map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}"${a < 1 ? ` stop-opacity="${a}"` : ''}/>`)
     .join('');
+/**
+ * A still part of a scene (one element, such as `strip` and `screen` give), in a layer of its own from the
+ * start: for the first one after a place where a win puts its pieces. Otherwise it shares a layer with what's under it, until those pieces
+ * come between them: then it gets a new one, and a phone may show a frame before it has painted that, with
+ * the part gone.
+ */
+const stays = (part) =>
+  part.replace(
+    /^<(\w+)(?: class="([^"]*)")?/,
+    (_, tag, cls) => `<${tag} class="${cls ? `${cls} ` : ''}canyon-stays"`
+  );
 
 /** The box one thing comes in. */
 const box = (w, h, inside, cls = '') =>

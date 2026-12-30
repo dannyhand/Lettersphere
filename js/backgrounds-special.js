@@ -35,6 +35,7 @@ import {
   land,
   band,
   GLINT,
+  stays,
 } from './bg-kit.js';
 
 // Where things the win effects start from were drawn (set by the designs: a win
@@ -266,7 +267,7 @@ function nightRed(r) {
     litTent(tent, foot, size) +
     sleepingFox(fox, foot + size * 0.06, size * 0.44) +
     stargazer(scope, foot + size * 0.02, size * 0.95);
-  h += strip(land1, ground - M * 0.36);
+  h += stays(strip(land1, ground - M * 0.36));
   layout.nightRed = { M, ground, groups, tent: [tent, foot, size] };
   return h;
 }
@@ -1897,7 +1898,7 @@ function prism(r) {
         break;
       }
   h += '<div class="bs-behindglass"></div>'; // (the win's rainbow goes here)
-  if (wide && H > 480) h += screen(roomPlant(W - M * 0.13, floor + M * 0.045, M * 0.34));
+  if (wide && H > 480) h += stays(screen(roomPlant(W - M * 0.13, floor + M * 0.045, M * 0.34)));
   h += `<div class="bs-room">${light}</div>`;
   for (const [cut, x, y, s] of spots) {
     const k = s / 100;

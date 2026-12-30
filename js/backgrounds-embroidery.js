@@ -18,6 +18,7 @@ import {
   shuffled,
   sprite,
   view,
+  stays,
 } from './bg-kit.js';
 import { area, line, oval } from './backgrounds-rooms.js';
 
@@ -1037,14 +1038,16 @@ function embroidery(r) {
   h += '<div class="bt-behind"></div>';
   // the flowers in front
   const [bw, bh] = [Math.min(U, 440), 100];
-  h += sprite(
-    'bt-still',
-    (mid - bw / 2) * u,
-    (foot - bh + 5) * u,
-    bw * u,
-    bh * u,
-    `${fx(-bw / 2)} ${5 - bh} ${fx(bw)} ${bh}`,
-    bouquet(wide)
+  h += stays(
+    sprite(
+      'bt-still',
+      (mid - bw / 2) * u,
+      (foot - bh + 5) * u,
+      bw * u,
+      bh * u,
+      `${fx(-bw / 2)} ${5 - bh} ${fx(bw)} ${bh}`,
+      bouquet(wide)
+    )
   );
   // the pair of birds, on a rose each, a heart and a tulip between them
   const pair = wide ? { x: 106, y: 0, k: 0.82 } : { x: 110, y: 84, k: 0.72 };

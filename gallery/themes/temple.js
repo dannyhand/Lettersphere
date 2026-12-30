@@ -89,7 +89,7 @@ function drawScene(r, W, H) {
   const [glass, stone] = roseWindow(r);
   const Q = rr * 1.06;
   const spot = [rx - Q, ry - Q, Q * 2, Q * 2, '-106 -106 212 212'];
-  h += sprite('', ...spot, glass);
+  h += stays(sprite('', ...spot, glass));
   h += el(
     'temple-behind',
     {
@@ -126,7 +126,7 @@ function drawScene(r, W, H) {
     floor += `<path d="${dark}" style="fill:#4a417d;fill-opacity:.55"/>`;
   }
   floor += `<path d="M0 ${fx(fy)}H${fx(W)}" style="stroke:#0d0a22;stroke-width:3"/><path d="M0 ${fx(fy + 2)}H${fx(W)}" style="stroke:#8077bd;stroke-opacity:.4"/>`;
-  h += strip(W, H, floor, fy - 4) + '<div class="temple-full temple-onfloor"></div>'; // (and the floor here)
+  h += stays(strip(W, H, floor, fy - 4)) + '<div class="temple-full temple-onfloor"></div>'; // (and the floor here)
   layout.temple = { rose: [rx, ry, rr], squares, fy };
   // the shafts of light from the rose and the colours they leave on the floor,
   // in two sets that brighten in turn: [x (of its half), colour]
@@ -1099,6 +1099,17 @@ const strip = (W, H, inner, top, bottom = H) => {
   const h = Math.ceil(bottom) - y;
   return `<svg style="position:absolute;left:0;top:${y}px;width:100%;height:${h}px" viewBox="0 ${y} ${fx(W)} ${h}" preserveAspectRatio="none">${inner}</svg>`;
 };
+/**
+ * A still part of a scene (one element, such as `strip` and `screen` give), in a layer of its own from the
+ * start: for the first one after a place where a win puts its pieces. Otherwise it shares a layer with what's under it, until those pieces
+ * come between them: then it gets a new one, and a phone may show a frame before it has painted that, with
+ * the part gone.
+ */
+const stays = (part) =>
+  part.replace(
+    /^<(\w+)(?: class="([^"]*)")?/,
+    (_, tag, cls) => `<${tag} class="${cls ? `${cls} ` : ''}temple-stays"`
+  );
 /** A part of the scene that moves or fades: an SVG in the scene's own pixels, no bigger than from `top` down to `bottom`. */
 function band(W, H, cls, vars, inner, top, bottom = H) {
   const y = Math.max(0, Math.floor(top));

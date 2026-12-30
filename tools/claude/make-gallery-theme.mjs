@@ -477,7 +477,10 @@ function gradientsUsed(top) {
   /** a + b + c, as a list. */
   const split = (n) => (n.type === 'BinaryExpression' ? (split(n.left), split(n.right)) : calls.push(n));
   split(top.node.declarations[0].init);
-  const kept = calls.filter((n) => everything.includes(`url(#${n.arguments[0].value})`));
+  // (used by something drawn, or by another one that borrows its colours)
+  const kept = calls.filter(({ arguments: [{ value }] }) =>
+    [`url(#${value})`, `href="#${value}"`].some((use) => everything.includes(use))
+  );
   const sum = kept.map((n) => src.slice(n.start, n.end)).join(' +\n');
   return change(`${src.slice(top.start, top.outer.start)}const ${top.name} =\n${sum};`);
 }

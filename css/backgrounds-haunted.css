@@ -295,6 +295,14 @@
   }
 }
 /* the door opens on a lit hall */
+.bo-hall,
+.bo-loners {
+  will-change: opacity; /* (from the start, not only while they move: `stays` in js/bg-kit.js) */
+}
+.bo-door,
+.bo-pumpkin {
+  will-change: transform;
+}
 .bo-hall:has(~ .bg-win) {
   animation: bo-hall 3.95s linear both;
 }

@@ -27,6 +27,16 @@
   stroke-linejoin: round;
 }
 
+/* a still part that's in a layer of its own: `stays` in storm.js */
+.storm-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.storm svg.storm-stays {
+  overflow: clip visible;
+}
+
 .storm-full {
   position: absolute;
   inset: 0;

@@ -185,8 +185,10 @@ function drawScene(r, W, H) {
     screen(`<g style="fill:#ffd9a0;fill-opacity:.1">${shafts}</g>`, 'autumn-full autumn-shafts') +
     screen(far);
   h += '<div class="autumn-full autumn-between"></div>'; // (the win's light comes through here, behind the nearer trees)
-  h += screen(
-    art + litter + near + stools.map(([x, y, k]) => put(TOADSTOOL, x, y, M * 0.0032 * k)).join('') + canopy
+  h += stays(
+    screen(
+      art + litter + near + stools.map(([x, y, k]) => put(TOADSTOOL, x, y, M * 0.0032 * k)).join('') + canopy
+    )
   );
   // the fox
   const [x, y, k] = [W * (wide ? 0.36 : 0.36), H * (wide ? 0.95 : 0.935), M * 0.0031];
@@ -992,6 +994,17 @@ const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>$
 /** A closed shape through `pts` ([x, y] each), as an SVG polygon. */
 const poly = (pts, style) =>
   `<polygon points="${pts.map(([x, y]) => `${fx(x)},${fx(y)}`).join(' ')}" style="${style}"/>`;
+/**
+ * A still part of a scene (one element, such as `strip` and `screen` give), in a layer of its own from the
+ * start: for the first one after a place where a win puts its pieces. Otherwise it shares a layer with what's under it, until those pieces
+ * come between them: then it gets a new one, and a phone may show a frame before it has painted that, with
+ * the part gone.
+ */
+const stays = (part) =>
+  part.replace(
+    /^<(\w+)(?: class="([^"]*)")?/,
+    (_, tag, cls) => `<${tag} class="${cls ? `${cls} ` : ''}autumn-stays"`
+  );
 
 /** The box one thing comes in. */
 const box = (w, h, inside, cls = '') =>

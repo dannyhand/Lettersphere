@@ -171,7 +171,7 @@ function drawScene(r, W, H) {
   };
   trunks +=
     bank(-W * 0.12, W * (wide ? 0.24 : 0.36), M * 0.13) + bank(W * (wide ? 0.8 : 0.72), W * 1.12, M * 0.1);
-  return h + screen(trunks) + crowns;
+  return h + stays(screen(trunks)) + crowns;
 }
 
 // ---------------- the win ----------------
@@ -687,6 +687,17 @@ const strip = (W, H, inner, top, bottom = H) => {
   const h = Math.ceil(bottom) - y;
   return `<svg style="position:absolute;left:0;top:${y}px;width:100%;height:${h}px" viewBox="0 ${y} ${fx(W)} ${h}" preserveAspectRatio="none">${inner}</svg>`;
 };
+/**
+ * A still part of a scene (one element, such as `strip` and `screen` give), in a layer of its own from the
+ * start: for the first one after a place where a win puts its pieces. Otherwise it shares a layer with what's under it, until those pieces
+ * come between them: then it gets a new one, and a phone may show a frame before it has painted that, with
+ * the part gone.
+ */
+const stays = (part) =>
+  part.replace(
+    /^<(\w+)(?: class="([^"]*)")?/,
+    (_, tag, cls) => `<${tag} class="${cls ? `${cls} ` : ''}lagoon-stays"`
+  );
 /** A point `d` away from (x, y) in direction `a` (degrees, 0 is up, clockwise). */
 const go = (x, y, a, d) => [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos((a * Math.PI) / 180) * d];
 /**

@@ -34,6 +34,7 @@ import {
   seeded,
   timing,
   go,
+  stays,
 } from './bg-kit.js';
 import { BUTTERFLIES, flit } from './backgrounds-wild.js';
 import { palmCrown } from './backgrounds-nature.js';
@@ -1179,7 +1180,7 @@ function volcano(r) {
   }
   h += '<div class="bg-full be-behind"></div>'; // (the win's flash and lightning go here)
 
-  h += screen(crater); // (its far wall)
+  h += stays(screen(crater)); // (its far wall)
   h += '<div class="bg-full be-inside"></div>'; // (the win's fountain goes here: up out of the crater)
 
   // ---- the mountain, and the sea ----
@@ -1227,7 +1228,7 @@ function volcano(r) {
       foam += ripple(x, sea + M * 0.003, M * between(r, 0.03, 0.07));
     art += `<path d="${foam}" style="fill:#e7d3ea;fill-opacity:.5"/>`;
   }
-  h += screen(art);
+  h += stays(screen(art));
 
   // the lava moving down the streams
   {

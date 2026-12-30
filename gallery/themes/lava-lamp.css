@@ -199,6 +199,10 @@
 }
 
 /* the lamp rattles (its picture goes past the window's edges, so none of them shows) */
+.lava-lamp-front {
+  will-change: transform; /* (from the start: `stays` in lava-lamp.js) */
+}
+
 .lava-lamp-front:has(~ .lava-lamp-win) {
   animation: lava-lamp-rattle 0.13s linear 0.1s 11 alternate;
 }

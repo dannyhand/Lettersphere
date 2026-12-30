@@ -873,7 +873,7 @@ function neonBlue(r) {
     near.art +
     signs +
     railway;
-  h += pane(W, water * 0.2, water, `<g id="bl-city">${city}</g>`);
+  h += stays(pane(W, water * 0.2, water, `<g id="bl-city">${city}</g>`));
   h += '<div class="bl-oncity"></div>'; // (and the lights that come on)
   // the lamps on top of the tallest towers, blinking
   [...near.towers]

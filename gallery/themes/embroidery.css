@@ -27,6 +27,16 @@
   stroke-linejoin: round;
 }
 
+/* a still part that's in a layer of its own: `stays` in embroidery.js */
+.embroidery-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.embroidery svg.embroidery-stays {
+  overflow: clip visible;
+}
+
 .embroidery-full {
   position: absolute;
   inset: 0;
@@ -257,6 +267,13 @@
 /* While the win has pieces in .embroidery-behind, what comes after it joins in: the
    birds hop and sing, the heart beats, and a tulip that's in the peacock's
    place folds away. */
+.embroidery-gives-way,
+.embroidery-heart,
+.embroidery-perch .embroidery-bird,
+.embroidery-perch .embroidery-bird > * {
+  will-change: transform; /* (from the start, not only while they move: `stays` in embroidery.js) */
+}
+
 .embroidery-behind:not(:empty) ~ .embroidery-gives-way {
   animation: embroidery-fold 4s ease-in-out both;
 }
