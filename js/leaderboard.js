@@ -286,6 +286,20 @@ export const Leaderboard = {
   },
 
   /**
+   * Send a player's message, or their report of a word or clue (js/feedback.js has what's in it, and
+   * keeps it until this resolves to true). True: the server has it, or has said that it never will
+   * (422). False: worth another try later. (Any other no is that too: a server that's a version
+   * behind doesn't know about feedback yet.)
+   */
+  async feedback(message) {
+    if (!this.enabled || navigator.onLine === false) return false;
+    return call({ ...message, action: 'feedback', name: shownName() }).then(
+      () => true,
+      (err) => err?.status === 422
+    );
+  },
+
+  /**
    * Global Stats: { periods, themes, at }. periods: { day, week, month, all }, each with its
    * players, nameless, beaten, scores, perfect, hints, free_hints, tokens and theme (the code of
    * the most picked one), and the free hints and rockets found, bought and used. themes: the same

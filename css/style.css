@@ -2513,6 +2513,23 @@ body.big-letters .preview {
   letter-spacing: 0.04em;
   color: var(--accent-ink);
 }
+/* under them: more on Wiktionary, and a quieter "Report this word" */
+.def-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+.report-link {
+  padding: 7px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
 .def-credit {
   margin: 0;
   font-size: 12px;
@@ -2553,6 +2570,48 @@ body.big-letters .preview {
   text-decoration: underline 2px var(--accent);
   text-underline-offset: 2px;
 }
+/* ---------- feedback (js/feedback.js) ---------- */
+.feedback-word {
+  margin: -8px 0 0;
+  font-size: 20px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-ink);
+}
+/* (buttons like those of a .seg, which every theme has a look for, but in as many rows as they need) */
+.feedback-choices {
+  flex: none; /* (never squeezed: the card scrolls) */
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+:root:not([data-theme='contrast']) .feedback-choices button:not(.on) {
+  background-color: var(--surface-2);
+}
+.feedback-card .text-input {
+  flex: none; /* (the card scrolls where it doesn't fit, instead of squeezing this) */
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 16px; /* (smaller, and an iPhone zooms in on it) */
+  line-height: 1.4;
+  resize: none;
+}
+.feedback-card p.small {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+/* a phone on its side: wider and lower, so that Send is in sight */
+@media (min-aspect-ratio: 6/5) and (max-height: 500px) {
+  .overlay .feedback-card {
+    max-width: 560px;
+    gap: 9px;
+  }
+  .feedback-card .text-input {
+    height: 68px;
+  }
+}
+
 /* the tapped word glows while its popup is open, and for 2 s after */
 .cell.glow {
   animation: glow 1.4s ease-in-out infinite;
@@ -2933,6 +2992,10 @@ body.neon-everywhere .glow-layer {
    confirm dialogs stay on top of everything */
 #def-overlay {
   z-index: 25;
+}
+/* ...and the feedback card opens from that one ("Report this word") */
+#feedback-overlay {
+  z-index: 26;
 }
 #confirm-overlay {
   z-index: 30;
@@ -6028,6 +6091,13 @@ body.left-handed .finger.down svg {
   /* two buttons side by side go one above the other: each gets the whole width */
   .btn-pair {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* (not the feedback card's, which are short: Send stays in sight) */
+  .feedback-card .btn-pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .feedback-card .btn {
+    padding-inline: 6px;
   }
   /* a level's leaderboard (6 columns) leaves out the date: it doesn't fit */
   .score-table th:nth-child(6),

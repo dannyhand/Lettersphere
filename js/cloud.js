@@ -23,7 +23,7 @@ import { tr } from './i18n.js';
 const URL_ = Native.isApp ? CONFIG.CLOUD_APP_URL : 'api/cloud.php';
 // Where a save was made, noted with it (js/app.js describeSave shows it in the
 // player's language): an app's name, or the website's address.
-const APP_NAMES = {
+export const APP_NAMES = {
   android: 'Android app',
   ios: 'iOS app',
   windows: 'Windows app',

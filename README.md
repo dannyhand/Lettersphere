@@ -313,6 +313,8 @@ accessories and tricks; your own pets come back afterwards.
 - **Options:** Big letters, Left-handed layout, Reduce motion, Vibration,
   Language (English or Español), Unlock all levels (opens every level without
   touching stars or progress), and Reset.
+- **Feedback:** "Send feedback" in Options, and "Report this word" under a word's
+  meaning. Read it on the [moderation page](#moderation-page).
 - **Backup** (Options): export everything to a `.json` file and import it on
   another device.
 - **Player ID:** a random 10-digit number made once per device, at the bottom
@@ -457,6 +459,8 @@ says that:
   `api/cloud-saves.php`), and a save can be looked up by player name to send
   it back to its player;
 - rejected scores are kept 30 days (5,000 at most);
+- feedback is kept until a year after it's marked done (`FEEDBACK_KEPT` in
+  `api/leaderboard.php`);
 - hashed IP addresses are kept 10 minutes (a day, for counting new cloud saves);
 - Apache's logs are kept "a short time" (Debian's default is 14 days).
 
@@ -473,6 +477,8 @@ Answers for Google Play's **Data safety** form:
   app functionality.
 - **App activity → Other actions** (scores, times, progress): collected, not
   shared. Purpose: app functionality (leaderboard, cloud save).
+- **App activity → Other user-generated content** (feedback): collected, not
+  shared, optional. Purpose: app functionality.
 - **Financial info → Purchase history:** not collected by the game. Google
   Play handles purchases; the game keeps what was bought on the device and in
   cloud saves.
@@ -552,6 +558,7 @@ js/
   leaderboard.js        online leaderboard (api/leaderboard.php)
   cloud.js              cloud save (api/cloud.php)
   game-saves.js         saves through Google Play Games (and Game Center, for an iOS app)
+  feedback.js           "Send feedback" and "Report this word", for the moderation page
   events.js, boosts.js  events from the moderation page, and what they change while they're on
   purchases.js          in-app purchases (store apps only)
   updates.js            "Check for updates"
@@ -856,6 +863,7 @@ address, or 20 from anywhere, in 15 minutes lock sign-in for the rest of those
 | Tab | What it's for |
 | --- | --- |
 | **Players** | Most recently active first, or search by name or by the 10-digit player ID a player reads out from Options. Tap one for their scores, plays, rejected scores and what's been done to them. |
+| **Feedback** | What players sent with **Send feedback** in Options, and the words and clues they reported. The number on the tab is how many are waiting. A reported word can be taken out of the game right there, unless it's a puzzle answer. |
 | **Rejected** | Scores the cheat check turned away (30 days). |
 | **Log** | Every sign-in and action. |
 | **Events** | Messages and gifts between two dates (see [Events](#events)). |

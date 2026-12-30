@@ -10,7 +10,7 @@ folder that's thrown away. Nothing here goes near the real one. A list of ✓ an
   devices     the game with the server behind it: a name, scores, the boards, and one cloud save
               between three devices
   moderation  the moderation page, with players' names made to cause trouble: every tab at two sizes,
-              and everything that can be done to a player, a save, a word and an event
+              and everything that can be done to a player, a save, a word, an event and their feedback
   tokens      new token levels, on the beta first: Global Stats counts by them, and the main site, which
               shares the database, doesn't undo that
 
@@ -25,6 +25,8 @@ CODE = '7K2QX9MBRT4H'  # (a cloud save's)
 HTML = '<img src=x onerror="window.ran=1">'  # (a name that runs a script, if it's ever put in a page as it is)
 SUBMIT = {'action': 'submit', 'id': '1234567890', 'name': 'Tester', 'level': '12', 'stars': 5, 'timeMs': 90000, 'hints': 1, 'freeHints': 0,
           'bonus': 2, 'theme': '10', 'shuffle': False, 'totalStars': 30, 'levelsDone': 5, 'highestLevel': 12, 'playedAgo': 5}
+FEEDBACK = {'action': 'feedback', 'id': '1234567890', 'name': 'Tester', 'key': 'made-up-for-testing-1', 'kind': 'word', 'reason': 'rude', 'word': 'zymurgy',
+            'text': 'why', 'level': '12', 'ago': 5, 'about': {'version': '1.0.3', 'app': 'Android app', 'device': 'Android 14', 'language': 'es', 'theme': 'reef', 'size': '412 × 883'}}
 PUT = {'action': 'put', 'code': CODE, 'data': 'H4sIAAAAAAAA', 'enc': 'gzip', 'progress': 5, 'force': False,
        'summary': {'name': 'Tester', 'level': 5, 'stars': 9, 'levels': 5, 'dailies': 0, 'device': 'a phone'}}
 
@@ -104,6 +106,7 @@ async def requests(check):
     board = {**SUBMIT, 'offset': 25, 'period': 'week', 'event': 1}
     asked = [(file, raw) for raw in BROKEN for file in ('leaderboard.php', 'cloud.php')]
     asked += [('leaderboard.php', odd(board, dice, ['submit', 'top', 'stars', 'events', 'claim', 'global', 'words', 'x', ''])) for _ in range(900)]
+    asked += [('leaderboard.php', {**odd(FEEDBACK, dice, ['feedback']), 'id': f'{dice.randrange(10**10):010d}'}) for _ in range(300)]
     asked += [('cloud.php', odd(PUT, dice, ['put', 'get', 'delete', 'x'])) for _ in range(300)]
     with server() as (address, complaints):
         wrong, answers = [], {}
@@ -118,6 +121,8 @@ async def requests(check):
                 wrong.append(f'{file} {status}: {reply[:100]}, for {str(body)[:150]}')
         check(f'{len(asked)} odd requests: every one gets an answer ({", ".join(f"{n} × {status}" for status, n in sorted(answers.items()))})', not wrong, wrong[:5])
         check('and PHP has nothing to complain about', not complaints(), complaints()[:800])
+        # (none of those got in after the first ten: that many from one address in ten minutes)
+        check('and only ten messages from one address in ten minutes', answers.get(429, 0) > 0 and ask(f'{address}api/leaderboard.php', {**FEEDBACK, 'key': 'another-one-for-testing'})[0] == 429, answers)
         status, reply = ask(f'{address}api/leaderboard.php', {**SUBMIT, 'level': '30', 'stars': 12, 'timeMs': 10, 'hints': 0, 'bonus': 0})
         check("a level can't be won in no time at all", json.loads(reply).get('rejected') or status >= 400, reply[:200])
 
@@ -265,6 +270,21 @@ async def moderation(check):
             status, reply = ask(f'{address}api/cloud.php', {**save, 'code': code, 'summary': {**PUT['summary'], 'name': HTML[:40], 'device': HTML[:40]}})
             assert status == 200, reply
         ask(f'{address}api/cloud.php', {'action': 'delete', 'code': CODE[:-1] + 'J'})  # (switched off: a copy is kept for a while)
+        answer = lib.level_words(12)[0]
+        for more in (
+            {'id': '1000000000', 'name': names[0], 'key': 'feedback-for-testing-1'},
+            {'id': '1000000000', 'name': names[0], 'key': 'feedback-for-testing-1', 'text': 'sent twice'},  # (the same one: kept once)
+            {'id': '1000000000', 'name': names[0], 'key': 'feedback-for-testing-2', 'reason': 'notWord', 'text': HTML},  # (takes the place of the first)
+            {'id': '1000000001', 'key': 'feedback-for-testing-3', 'name': HTML[:12], 'about': {'app': HTML, 'device': 7, 'language': HTML, 'more': 'x'}},
+            {'id': '1000000009', 'key': 'feedback-for-testing-4', 'kind': 'clue', 'reason': 'gives', 'word': answer, 'text': ''},
+            {'id': '1000000009', 'key': 'feedback-for-testing-5', 'kind': 'problem', 'reason': '', 'word': '', 'text': f'{HTML}\n\n\n\nline two', 'level': '', 'ago': 90000},
+        ):
+            status, reply = ask(f'{address}api/leaderboard.php', {**FEEDBACK, **more})
+            assert status == 200, reply
+        bad = [{'kind': 'x'}, {'reason': 'x'}, {'word': ''}, {'word': 'not one'}, {'reason': 'other', 'text': ' \n '}, {'kind': 'idea', 'reason': '', 'word': ''}, {'key': 'short'}]
+        bad[5]['text'] = ''
+        got = [ask(f'{address}api/leaderboard.php', {**FEEDBACK, 'key': 'feedback-for-testing-6', **more})[0] for more in bad]
+        check("feedback with something wrong in it isn't taken, for good (422)", set(got) == {422}, got)
         async with async_playwright() as p:
             browser = await p.chromium.launch()
             for width, height in [(412, 883), (1280, 900)]:
@@ -291,7 +311,7 @@ async def moderation(check):
                 check(f'{width} px: a wrong password is refused', await page.inner_text('#signin-error') and not await page.is_visible('#app'))
                 await sign_in(PASSWORD)
                 check('the right one is not', await page.is_visible('#app'))
-                for which in ('players', 'rejected', 'log', 'events', 'words', 'saves'):
+                for which in ('players', 'feedback', 'rejected', 'log', 'events', 'words', 'saves'):
                     await tab(which)
                     words = await page.inner_text('#app')
                     odd_ones = [word for word in ('undefined', 'NaN', '[object') if word in words]
@@ -299,7 +319,55 @@ async def moderation(check):
                     check(f'{which}: nothing odd, and no sideways scrolling', not odd_ones and wide <= 0, (odd_ones, wide))
                 check("nothing in a player's name is run as HTML", not await page.evaluate("window.ran || document.querySelectorAll('#app img').length"))
 
-            # (the big window from here) one player, found by the ID
+            # (the big window from here) feedback: a word with two reports, a clue, and a message
+            async def thing(which):
+                """What the Feedback tab says about one of them (by some text that's in it), or '' if it isn't there."""
+                found = page.locator('#feedback .row', has_text=which)
+                return await found.first.inner_text() if await found.count() else ''
+
+            async def press(which, button):
+                """Press one of the buttons under it. (It may ask first: yes.) Gives the number on the tab."""
+                await page.locator('#feedback .row', has_text=which).first.locator(f'[data-fb={button}]').click()
+                await page.wait_for_timeout(900)
+                return await page.inner_text('#feedback-count')
+
+            async def show(which):
+                """Waiting ('open'), or 'done'."""
+                await page.click(f'[data-show={which}]')
+                await page.wait_for_timeout(700)
+
+            await tab('feedback')
+            check('three things are waiting: the tab says so, and the title', await page.inner_text('#feedback-count') == '3' and (await page.title()).startswith('(3)'), await page.title())
+            word = await thing('ZYMURGY')
+            check('a word reported by two players is one thing, with what it means', '2 reports' in word and 'Rude' in word and 'Not a real word' in word and HTML in word and 'zymology' in word, word)
+            check('with a new report of it instead of the old one', 'why' in word and word.count('Tester') + word.count(names[0]) >= 1, word)
+            clue = await thing('Gives the word away')
+            check("an answer says where it is, and can't be taken out here", 'Answer on level 12' in clue and 'Remove from the game' not in clue, clue)
+            check('a message as it was written, with no more than one empty line', f'{HTML}\n\nline two' in await thing('line two') and '1 d ago' in await thing('line two'), await thing('line two'))
+            check('Remove from the game: done, and off the list', await press('ZYMURGY', 'remove') == '2' and not await thing('ZYMURGY'))
+            check('and the game is told', 'zymurgy' in ask(f'{address}api/leaderboard.php', {'action': 'words', 'id': '1000000005'})[1].decode())
+            await page.fill('#feedback-search', '1000000009')
+            await page.keyboard.press('Enter')
+            await page.wait_for_timeout(700)
+            check("a player's feedback, found by the ID", await page.locator('#feedback .row').count() == 2)
+            await page.fill('#feedback-search', '')
+            await page.keyboard.press('Enter')
+            await page.wait_for_timeout(700)
+            await show('done')
+            check('it is under Done, marked as removed', 'Removed' in await thing('ZYMURGY'), await thing('ZYMURGY'))
+            check('Not done yet: it waits again', await press('ZYMURGY', 'open') == '3' and not await thing('ZYMURGY'))
+            await show('open')
+            check('Done', await press('Gives the word away', 'done') == '2')
+            check('Delete', await press('line two', 'delete') == '1' and not await thing('line two'))
+            await page.locator('#feedback .fb-who').first.click()
+            await page.wait_for_timeout(700)
+            check("a name leads to the player's page", await page.is_visible('#detail-body h2'))
+            await page.click('#back')
+            await tab('words')
+            await page.click('[data-list=remove] [data-undo=zymurgy]')
+            await page.wait_for_timeout(900)
+
+            # one player, found by the ID
             async def do(action):
                 """Press one of the buttons on a player's page. (It asks first: yes.)"""
                 await page.click(f'#detail-body [data-act={action}]')
@@ -325,6 +393,8 @@ async def moderation(check):
             check('Delete scores', await page.is_disabled('#detail-body [data-act=deleteScores]'))
             await do('deletePlayer')
             check('Delete player, and back to the list', await page.is_visible('#lists') and names[0] not in await find('1000000000'))
+            await tab('feedback')
+            check('their feedback has gone with them', 'Not a real word' not in await thing('ZYMURGY') and 'Rude' in await thing('ZYMURGY'), await thing('ZYMURGY'))
 
             await tab('saves')
             async with page.expect_download() as got:

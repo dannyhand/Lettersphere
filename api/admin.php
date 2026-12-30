@@ -15,7 +15,11 @@
 // load it in Options, under Backup, with Import from file). Saves whose
 // player switched cloud save off are listed too, for the 30 days they're kept
 // (api/cloud-saves.php). Either kind can be deleted, for a deletion request.
-// Every action is written to the admin_log table and shown on the Log tab.
+// Feedback (the Feedback tab): what players wrote in Options, and the words and
+// clues they reported. All the reports of one word are one thing on the list.
+// What's done stays for a year (FEEDBACK_KEPT), and can be put back or deleted.
+// Every action is written to the admin_log table and shown on the Log tab
+// (of the Feedback tab's: only what's deleted).
 //
 // Sign-in: one password, stored as a hash in $DATA_DIR/admin-password. Set it
 // (or change it, which signs everyone out) on the server with:
@@ -27,7 +31,8 @@
 //
 // Requests are POST with a JSON body, from the same site only:
 //   { "action": "login", "password": "..." }   { "action": "logout" }
-//   { "action": "status" }   -> { "signedIn": bool, "ready": bool }
+//   { "action": "status" }   -> { "signedIn": bool, "ready": bool, "feedback": 3 }
+//        (feedback: how many things wait on the Feedback tab; only when signed in)
 //   { "action": "players", "q": "name or ID", "offset": 0 }
 //   { "action": "player", "ref": "<player>" }
 //   { "action": "rename" | "hide" | "unhide" | "deleteScores" | "deletePlayer", "ref": "<player>" }
@@ -54,6 +59,13 @@
 //          "dailies", "device", "saved", "removed"?, "until"? }], "more", "online", "kept" }
 //   { "action": "saveExport", "ref": "<save>" }  -> { "file": "Danny 2026-12-23 16-41-07.json", "text": "<the backup file>" }
 //   { "action": "saveDelete", "ref": "<save>" }
+//   { "action": "feedback", "show": "open" | "done", "q": "", "offset": 0 }  -> what players sent,
+//        newest first; q: a player ID, or part of a name, a word or a message
+//        { "feedback": [{ "word", "answer": "level 12", "removed": bool, "sent": [{ "id", "t", "name",
+//          "ref", "kind", "reason", "text", "level", "about": { "version", ... }, "done"? }] }],
+//          "more", "waiting": 3, "all", "days" }
+//        (all: how many are done, with "done"; a message from Options is a thing with an empty word)
+//   { "action": "feedbackDone" | "feedbackOpen" | "feedbackDelete", "ids": [1, 2] }  -> { "waiting": 2 }
 //        A save's "ref" is its kind, a colon, and the keyed hash of its cloud
 //        code as the database keeps it (never the code itself).
 // "ref" is the player's hashed ID as the database keeps it (never the ID itself).
@@ -258,7 +270,10 @@ try {
     $hash = passwordHash($DATA_DIR);
     $now = time();
 
-    if ($action === 'status') reply(200, ['signedIn' => signedIn($secret, $hash), 'ready' => $hash !== '']);
+    if ($action === 'status') {
+        $yes = signedIn($secret, $hash);
+        reply(200, ['signedIn' => $yes, 'ready' => $hash !== ''] + ($yes ? ['feedback' => feedbackWaiting($pdo)] : []));
+    }
 
     // Sign in: check the password (with the lockout for wrong ones) and set the cookie.
     if ($action === 'login') {
@@ -402,7 +417,7 @@ try {
                 $less = $pdo->prepare('UPDATE theme_days SET scores = scores - ? WHERE day = ? AND theme = ?');
                 foreach ($q->fetchAll() as $d) $less->execute([$d['n'], $d['day'], $d['k']]);
                 $pdo->exec('DELETE FROM theme_days WHERE scores <= 0');
-                foreach (['plays', 'rejected', 'event_claims', 'players'] as $t) {
+                foreach (['plays', 'rejected', 'event_claims', 'feedback', 'players'] as $t) {
                     $pdo->prepare("DELETE FROM $t WHERE player = ?")->execute([$me]);
                 }
                 // the log keeps that it happened, not who it was
@@ -749,6 +764,72 @@ try {
         $s = json_decode((string) $row['summary'], true);
         logAction($pdo, 'delete save', null, is_array($s) ? (string) ($s['name'] ?? '') : '', $kind === 'kept' ? 'kept copy' : 'online save');
         reply(200, ['ok' => true]);
+    }
+
+    // The Feedback tab: messages, and words with everybody's reports of them,
+    // newest first (or the last ones done).
+    if ($action === 'feedback') {
+        $done = ($in['show'] ?? '') === 'done';
+        $off = offset($in['offset'] ?? 0);
+        $q = trim(text($in['q'] ?? ''));
+        $pdo->exec('BEGIN IMMEDIATE');
+        pruneFeedback($pdo, $now);
+        $pdo->exec('COMMIT');
+        // one thing on the list: a message (by its number), or all the reports of a word
+        $thing = "CASE WHEN f.word = '' THEN CAST(f.id AS TEXT) ELSE f.word END";
+        $where = $done ? 'f.done > 0' : 'f.done = 0';
+        $args = [];
+        if (preg_match('/^\d{10}$/', $q)) {
+            $where .= ' AND f.player = ?';
+            $args[] = hashOf($q, $secret);
+        } elseif ($q !== '') {
+            $where .= " AND (f.name LIKE ? ESCAPE '\\' OR f.word LIKE ? ESCAPE '\\' OR f.message LIKE ? ESCAPE '\\')";
+            $like = '%' . addcslashes($q, '%_\\') . '%';
+            $args = [$like, $like, $like];
+        }
+        $st = $pdo->prepare("SELECT $thing AS thing FROM feedback f WHERE $where GROUP BY thing
+                             ORDER BY MAX(" . ($done ? 'f.done' : 'f.t') . ') DESC, MAX(f.id) DESC LIMIT ' . (PAGE + 1) . " OFFSET $off");
+        $st->execute($args);
+        $things = $st->fetchAll(PDO::FETCH_COLUMN);
+        $removed = $pdo->prepare("SELECT 1 FROM word_changes WHERE word = ? AND change = 'remove'");
+        $sent = $pdo->prepare('SELECT f.*, p.player AS known FROM feedback f LEFT JOIN players p ON p.player = f.player
+                               WHERE ' . ($done ? 'f.done > 0' : 'f.done = 0') . ' AND ' . $thing . ' = ? ORDER BY f.t DESC, f.id DESC LIMIT 100');
+        $out = [];
+        foreach (array_slice($things, 0, PAGE) as $t) {
+            $sent->execute([$t]);
+            $rows = $sent->fetchAll();
+            $word = $rows[0]['word'] ?? '';
+            $one = ['word' => $word, 'sent' => array_map(fn($r) => ['id' => (int) $r['id'], 't' => gmdate('c', (int) $r['t']), 'name' => $r['name'],
+                // the player, if the leaderboard knows them (someone who only wrote isn't a player there)
+                'ref' => $r['known'], 'kind' => $r['kind'], 'reason' => $r['reason'], 'text' => $r['message'], 'level' => $r['level'],
+                'about' => (object) (json_decode((string) $r['about'], true) ?: [])]
+                + ($done ? ['done' => gmdate('c', (int) $r['done'])] : []), $rows)];
+            if ($word !== '') {
+                $removed->execute([$word]);
+                $one += ['answer' => answerAt($word), 'removed' => $removed->fetchColumn() !== false];
+                $removed->closeCursor();
+            }
+            $out[] = $one;
+        }
+        $all = $done ? (int) $pdo->query("SELECT COUNT(DISTINCT $thing) FROM feedback f WHERE f.done > 0")->fetchColumn() : 0;
+        reply(200, ['feedback' => $out, 'more' => count($things) > PAGE, 'waiting' => feedbackWaiting($pdo), 'all' => $all, 'days' => FEEDBACK_KEPT]);
+    }
+
+    // Mark feedback as done, put it back on the list, or delete it for good.
+    if (in_array($action, ['feedbackDone', 'feedbackOpen', 'feedbackDelete'], true)) {
+        $ids = $in['ids'] ?? null;
+        if (!is_array($ids) || !$ids || count($ids) > 500 || array_filter($ids, fn($id) => !is_int($id))) fail(400, 'Bad request.');
+        $these = 'id IN (' . implode(',', $ids) . ')'; // (only whole numbers: see above)
+        $pdo->exec('BEGIN IMMEDIATE');
+        if ($action === 'feedbackDelete') {
+            $gone = $pdo->exec("DELETE FROM feedback WHERE $these");
+            // (the log keeps that it happened, not what it said)
+            if ($gone) logAction($pdo, 'delete feedback', null, null, $gone . ($gone === 1 ? ' message' : ' messages'));
+        } else {
+            $pdo->prepare("UPDATE feedback SET done = ? WHERE $these")->execute([$action === 'feedbackDone' ? $now : 0]);
+        }
+        $pdo->exec('COMMIT');
+        reply(200, ['waiting' => feedbackWaiting($pdo)]);
     }
 
     // The Log tab: every sign-in and action, newest first.

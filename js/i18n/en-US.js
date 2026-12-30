@@ -151,6 +151,30 @@ export default {
   'def.lookingUp': 'Looking up…',
   'def.more': 'More on Wiktionary ↗',
   'def.none': 'No definition here yet.',
+  // ---- Feedback: a message from Options, or a report from a word's card (js/feedback.js) ----
+  'feedback.title': 'Feedback',
+  'feedback.about': 'Found a problem? Have an idea? Tell us about it.',
+  'feedback.send': 'Send feedback',
+  'feedback.report.word': 'Report this word',
+  'feedback.report.clue': 'Report this clue',
+  // what it's about
+  'feedback.choice.problem': 'A problem',
+  'feedback.choice.idea': 'An idea',
+  'feedback.choice.other': 'Something else',
+  // ...or what's wrong with the word, or with the clue
+  'feedback.choice.notWord': 'Not a real word',
+  'feedback.choice.meaning': 'Wrong meaning',
+  'feedback.choice.rude': 'It’s rude',
+  'feedback.choice.gives': 'Gives the word away',
+  'feedback.choice.unclear': 'Hard to understand',
+  'feedback.write': 'Write your message here',
+  'feedback.more': 'Tell us more, if you like',
+  'feedback.left': 'Characters left: {n}',
+  'feedback.sendIt': 'Send',
+  'feedback.answer': 'We can’t answer here. If you’d like an answer, write to {email}.',
+  'feedback.sentAlong': 'Your device type and game version are sent too. Please leave out private details.',
+  'feedback.thanks': 'Thank you! Your message is on its way.',
+  'feedback.thanksLater': 'Thank you! It will be sent when you’re online.',
   // a clue: the definition of a word that isn't found yet, with that word left out
   'clue.across': 'Across',
   'clue.down': 'Down',
@@ -847,6 +871,8 @@ export default {
     'In the app, your progress is also saved to your Google Play Games or Game Center account. A new phone signed in to the same account offers to load it.',
   'help.more.offlineDict':
     '<b>Options</b> → Offline dictionary saves every word’s meaning on this device, so definitions work without a connection.',
+  'help.more.feedback':
+    '<b>Options</b> → Send feedback: tell us about a problem or an idea. Is a word wrong or rude? Tap <b>Report this word</b> under its meaning.',
   'help.footer': 'Lettersphere is a game by {site}<br>Danny sincerely hopes you enjoy it.',
   // ---- Controller (js/controller.js: the card for the first time, and Help) ----
   'pad.title': 'Play with a controller',

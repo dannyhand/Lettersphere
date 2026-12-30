@@ -218,6 +218,9 @@ export const CONFIG = {
   // (their texts in js/i18n/ say it too: achv.sweep.about, achv.sweep10.about).
   SWEEP_SHARE: 0.2,
 
+  // Where players can write to (the feedback card in the game; the privacy policy has it too)
+  EMAIL: 'Lettersphere@moist.biz',
+
   // Feature switches for things that have structure in place but aren't live yet.
   // Donations: buttons on the Support card in Options. Empty = no Support card.
   // The Google Play build must leave them out (Play doesn't allow payment links

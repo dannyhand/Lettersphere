@@ -149,6 +149,29 @@ export default {
   'def.lookingUp': 'Buscando…',
   'def.more': 'Más en Wiktionary ↗',
   'def.none': 'Todavía no hay definición.',
+  // ---- Comentarios: un mensaje desde Opciones, o un reporte desde la tarjeta de una palabra ----
+  'feedback.title': 'Comentarios',
+  'feedback.about': '¿Encontraste un problema? ¿Tienes una idea? Cuéntanos.',
+  'feedback.send': 'Enviar comentarios',
+  'feedback.report.word': 'Reportar esta palabra',
+  'feedback.report.clue': 'Reportar este significado',
+  'feedback.choice.problem': 'Un problema',
+  'feedback.choice.idea': 'Una idea',
+  'feedback.choice.other': 'Otra cosa',
+  'feedback.choice.notWord': 'No es una palabra real',
+  'feedback.choice.meaning': 'Significado incorrecto',
+  'feedback.choice.rude': 'Es ofensiva',
+  'feedback.choice.gives': 'Revela la palabra',
+  'feedback.choice.unclear': 'Difícil de entender',
+  'feedback.write': 'Escribe aquí tu mensaje',
+  'feedback.more': 'Cuéntanos más, si quieres',
+  'feedback.left': 'Caracteres restantes: {n}',
+  'feedback.sendIt': 'Enviar',
+  'feedback.answer': 'Aquí no podemos responder. Si quieres una respuesta, escribe a {email}.',
+  'feedback.sentAlong':
+    'También se envían el tipo de dispositivo y la versión del juego. No escribas datos privados.',
+  'feedback.thanks': '¡Gracias! Tu mensaje va en camino.',
+  'feedback.thanksLater': '¡Gracias! Se enviará cuando tengas conexión.',
   'clue.across': 'Horizontal',
   'clue.down': 'Vertical',
   'clue.gap': 'palabra oculta',
@@ -851,6 +874,8 @@ export default {
     'En la app, tu progreso también se guarda en tu cuenta de Google Play Juegos o Game Center. Un teléfono nuevo con la misma cuenta te ofrece cargarlo.',
   'help.more.offlineDict':
     '<b>Opciones</b> → Diccionario sin conexión guarda el significado de todas las palabras en este dispositivo, para ver las definiciones sin conexión.',
+  'help.more.feedback':
+    '<b>Opciones</b> → Enviar comentarios: cuéntanos un problema o una idea. ¿Una palabra está mal o es ofensiva? Toca <b>Reportar esta palabra</b> debajo de su significado.',
   'help.footer': 'Lettersphere es un juego de {site}<br>Danny espera de corazón que lo disfrutes.',
   // ---- Control (js/controller.js: la tarjeta de la primera vez, y la Ayuda) ----
   'pad.title': 'Juega con un control',

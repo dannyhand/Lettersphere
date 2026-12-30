@@ -370,6 +370,11 @@ goes away.
 - Player name with a word filter (English + Spanish, leetspeak-aware, real
   names allowed, and the words removed from the dictionary), shown on the
   leaderboards.
+- Feedback: "Send feedback" in Options (a problem, an idea or something else), and
+  "Report this word" or "Report this clue" on a word's card, with a reason and room to
+  write. It goes to the moderation page with the game's version and the kind of device.
+  Written offline, it's sent later; what's typed isn't lost when the card is closed
+  (`js/feedback.js`).
 - Support links: PayPal, Cash App, Ko-fi, GitHub Sponsors (not in the store
   apps). Privacy page (`privacy/`).
 - How to play page (`how-to-play/`, website only): rules, tips and questions
@@ -413,8 +418,8 @@ goes away.
 - Cheat check (too fast, too many stars, no such level, star totals for more
   levels than there are), rejected scores kept 30 days.
 - Rate limits per address (an IPv6 address counts as its /64 network) on
-  scores, claims, name changes, cloud saves and loads, and moderation
-  sign-in.
+  scores, claims, name changes, feedback, cloud saves and loads, and
+  moderation sign-in.
 - Security headers from `.htaccess`: the game's pages run only the game's own
   scripts (Content-Security-Policy), and the moderation page can't be framed.
 - Database updates run themselves and copy the database first. Nightly
@@ -428,6 +433,10 @@ goes away.
 - Players: search by name or player ID; see scores, plays and rejected scores;
   rename to Player (the name stays blocked), hide from boards, delete scores,
   delete player.
+- Feedback: players' messages, and the words and clues they reported (all the reports of
+  a word together, with its meaning and where it's an answer). The tab has the number
+  that's waiting. Done, Delete, or take the word out of the game right there; search by
+  text, word, name or player ID. What's done is kept a year.
 - Rejected scores, and a log of every sign-in and action.
 - Words: remove words from or add words to the game, survive updates,
   import/export comma-separated lists, multi-select removal, definitions looked
