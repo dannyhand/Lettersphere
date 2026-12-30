@@ -43,11 +43,29 @@ const WINDOWS = [
 ];
 const SIZES = [40, 172, 760];
 
-// the names in the theme's items: one for each language the game is in (js/i18n/es.js -> 'es')
+// the names of the themes' items: one for each language the game is in (js/i18n/es.js -> 'es').
+// English and Spanish ones are in the item itself, the others in gallery/names/<language>.js, by
+// the English name
 const languages = fs
   .readdirSync(path.join(ROOT, 'js', 'i18n'))
   .filter((f) => f.endsWith('.js'))
-  .map((f) => f.slice(0, 2));
+  .map((f) => f.replace(/\.js$/, '').split('-')[0]);
+const NAMES = path.join(ROOT, 'gallery', 'names');
+const names = {};
+for (const f of fs.readdirSync(NAMES))
+  names[f.replace(/\.js$/, '')] = (await import(pathToFileURL(path.join(NAMES, f)).href)).default;
+const usedNames = new Set(); // the English names of all items, to find names nothing has any more
+
+/** Check that an item (a thing or a card of a theme's) has a name in every language. */
+function checkNames(id, item) {
+  usedNames.add(item.name?.en);
+  for (const lang of languages)
+    if (!item.name?.[lang] && !names[lang]?.[item.name?.en])
+      bad(
+        id,
+        `"${item.id}" (${item.name?.en}) has no name in "${lang}"${names[lang] ? `: add it to gallery/names/${lang}.js` : ''}`
+      );
+}
 
 /** A file of a theme's, as text, without its comments ('' if it isn't there). */
 function source(file) {
@@ -179,7 +197,7 @@ async function checkTheme(id) {
     if (!/^[a-z][a-z0-9-]*$/.test(item.id)) bad(id, `"${item.id}" can't be part of an address`);
     if (seen.has(item.id)) bad(id, `two items are called "${item.id}"`);
     seen.add(item.id);
-    for (const lang of languages) if (!item.name?.[lang]) bad(id, `"${item.id}" has no name in "${lang}"`);
+    checkNames(id, item);
     const sizes = item.fills ? WINDOWS : SIZES.map((size) => [size]);
     checkDrawings(id, `"${item.id}"`, sizes, item.draw, styled, taken);
   }
@@ -210,7 +228,7 @@ async function checkCards(id, seen, taken) {
   const { items } = await import(pathToFileURL(file).href);
   for (const item of items) {
     if (seen.has(item.id)) bad(id, `a card and a thing are both called "${item.id}"`);
-    for (const lang of languages) if (!item.name?.[lang]) bad(id, `"${item.id}" has no name in "${lang}"`);
+    checkNames(id, item);
     // (no class is known: a card has no stylesheet)
     for (const suit of item.suit ? ['spades', 'hearts', 'clubs', 'diamonds'] : [undefined])
       checkDrawings(id, `"${item.id}"`, [[172], [760]], (size) => item.draw(size, suit), new Set(), taken);
@@ -228,5 +246,12 @@ const inFolder = fs.readdirSync(THEMES).map((f) => f.replace(/\.\w+$/, ''));
 const ids =
   process.argv.length > 2 ? process.argv.slice(2) : [...new Set([...ready, ...onlyCards, ...inFolder])];
 for (const id of ids) await checkTheme(id);
+// names for things that aren't there any more (only when every theme was looked at)
+if (process.argv.length <= 2)
+  for (const [lang, list] of Object.entries(names)) {
+    if (!languages.includes(lang)) bad(`names/${lang}.js`, `the game isn't in "${lang}" (js/i18n/)`);
+    for (const name of Object.keys(list))
+      if (!usedNames.has(name)) bad(`names/${lang}.js`, `nothing is called "${name}" any more`);
+  }
 console.log(problems.size ? `${problems.size} problem(s)` : `OK: ${ids.length} theme(s)`);
 process.exit(problems.size ? 1 : 0);

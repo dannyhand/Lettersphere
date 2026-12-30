@@ -571,7 +571,7 @@ options.add_argument('themes', help='one or more ids, with commas between, or al
 options.add_argument('ids', nargs='*', help='big: which things')
 options.add_argument('--cards', action='store_true', help='pages: only its cards')
 options.add_argument('--sizes', help=f'windows, in CSS pixels, or any of: {" ".join(lib.SIZES)} all (pages: 412x883; compare: 412x883,1280x800,256x560)')
-options.add_argument('--lang', default='en-US', help='en-US or es')
+options.add_argument('--lang', default='en-US', help='the tag of one of the game\'s languages (js/i18n/)')
 options.add_argument('--engine', default='chromium', help='chromium, firefox or webkit')
 options.add_argument('--out', default=lib.OUT, help='the folder for the pictures')
 asked = options.parse_args()

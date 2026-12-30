@@ -18,7 +18,9 @@
 //
 // Plurals use the language's own rules (Intl.PluralRules): a value can be
 // { zero, one, two, few, many, other } (English uses one and other), picked by
-// the number in `count` if it's given, else `n`. Numbers are put in as given:
+// the number in `count` if it's given, else `n`. '=1' is for exactly one, and goes
+// before those: Vietnamese has one form for every number, and Filipino's `one` is
+// for 2, 3 and 5 too. Numbers are put in as given:
 // format them first where they need it, keeping the plain number for the plural:
 //   tr('count.token', { n: num(1200), count: 1200 })   -> "1,200 tokens"
 // (or countOf('count.token', 1200), which does just that).
@@ -39,7 +41,10 @@ export function tr(key, vars = {}) {
     }
     return key;
   }
-  if (typeof s === 'object') s = s[plurals.select(Number(vars.count ?? vars.n ?? 0))] ?? s.other;
+  if (typeof s === 'object') {
+    const n = Number(vars.count ?? vars.n ?? 0);
+    s = s[`=${n}`] ?? s[plurals.select(n)] ?? s.other;
+  }
   return s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
 }
 
@@ -48,7 +53,10 @@ export function tr(key, vars = {}) {
  * its name in itself, as the language picker in Options shows it. A new
  * language: its file, a line here, and a line in sw.js's list (offline).
  */
-export const LANGUAGES = { 'en-US': 'English', es: 'Español' };
+export const LANGUAGES = { 'en-US': 'English', es: 'Español', fil: 'Filipino', vi: 'Tiếng Việt' };
+
+/** Other tags that devices use for a language the game has: Tagalog is Filipino. */
+const SAME = { tl: 'fil' };
 
 /**
  * The language to use: the one picked in Options (`saved`), else the
@@ -59,8 +67,8 @@ export function pickLanguage(saved) {
   const tags = Object.keys(LANGUAGES);
   for (const want of navigator.languages?.length ? navigator.languages : [navigator.language || '']) {
     const w = String(want).toLowerCase();
-    const tag =
-      tags.find((t) => t.toLowerCase() === w) || tags.find((t) => t.split('-')[0] === w.split('-')[0]);
+    const base = SAME[w.split('-')[0]] ?? w.split('-')[0];
+    const tag = tags.find((t) => t.toLowerCase() === w) || tags.find((t) => t.split('-')[0] === base);
     if (tag) return tag;
   }
   return 'en-US';
@@ -116,13 +124,16 @@ export function language() {
  *
  * Adding a language: copy en-US.js to js/i18n/<tag>.js and translate it, then
  * add it to LANGUAGES above and to sw.js's list (check-translations.mjs
- * checks all three). Also look at:
+ * checks all three). The names of the things in the Gallery go in
+ * gallery/names/<tag>.js (check-gallery.mjs looks for them). Also look at:
  * - Right-to-left languages (Arabic, Hebrew): set
  *   document.documentElement.dir = 'rtl' here, and check the layout (the
  *   left-handed option, the round buttons and the arrows assume left-to-right).
  * - Fonts: --font in css/style.css is a rounded Latin font with system fonts
  *   after it; most scripts fall back fine, but check one or two (Japanese,
- *   Hindi) on Android and in a browser.
+ *   Hindi) on Android and in a browser. Castle and Treasure have a font of
+ *   their own, for Western Europe's letters only (css/themes-retro.css has
+ *   another one for Vietnamese).
  * - Longer words (German, say): look at the buttons, the stats tiles, the
  *   perk rows and the win card on a phone.
  *

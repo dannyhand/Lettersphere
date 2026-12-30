@@ -104,7 +104,7 @@ import {
 } from './i18n.js';
 
 // The game's language: the one picked in Options, else the device's (Spanish
-// on a Spanish phone), else English. Loaded before anything is drawn: every
+// on a Spanish phone) if the game has it, else English. Loaded before anything is drawn: every
 // module's text is looked up when it's shown, never when it loads.
 await loadLanguage(pickLanguage(Settings.get('language')));
 // The page's own words (index.html) come from the language file: put them in
