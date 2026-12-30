@@ -43,6 +43,7 @@ import {
   rocker,
   poly,
   outOfFocus,
+  stays,
 } from './bg-kit.js';
 import { drifter, butterfly } from './backgrounds-extra.js';
 
@@ -2313,7 +2314,7 @@ function lagoon(r) {
   };
   trunks +=
     bank(-W * 0.12, W * (wide ? 0.24 : 0.36), M * 0.13) + bank(W * (wide ? 0.8 : 0.72), W * 1.12, M * 0.1);
-  return h + screen(trunks) + crowns;
+  return h + stays(screen(trunks)) + crowns;
 }
 
 /** Win: the sun flares up, rings run out across the water, and fish leap. */

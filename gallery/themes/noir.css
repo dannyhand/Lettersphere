@@ -30,6 +30,16 @@
   stroke-linejoin: round;
 }
 
+/* a still part that's in a layer of its own: `stays` in noir.js */
+.noir-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.noir svg.noir-stays {
+  overflow: clip visible;
+}
+
 .noir-full {
   position: absolute;
   inset: 0;

@@ -186,6 +186,14 @@
 /* While the win has pieces in .bu-behind, what comes after it moves to the
    music (120 beats a minute). The skeleton dances: eight poses of each joint
    (--k0 to --k7), twice through. */
+.bu-hips,
+.bu-hips .bu-joint,
+.bu-hung .bu-wing,
+.bu-hung > svg,
+.bu-guard,
+.bu-guard > svg {
+  will-change: transform; /* (from the start, not only while they move: `stays` in js/bg-kit.js) */
+}
 .bu-behind:not(:empty) ~ .bu-hips,
 .bu-behind:not(:empty) ~ .bu-hips .bu-joint {
   animation: bu-dance 2s ease-in-out infinite;

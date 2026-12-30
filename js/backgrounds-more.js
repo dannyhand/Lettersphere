@@ -33,6 +33,7 @@ import {
   sprite,
   go,
   land,
+  stays,
 } from './bg-kit.js';
 
 // Where things are in the design that's drawn, for its win to line up with (a
@@ -3125,14 +3126,16 @@ function rainyWindow(r) {
     `<ellipse cx="${fx(x + w * u * size * 0.25)}" cy="${fx(base)}" rx="${fx(w * u * size * 1.2)}" ry="${fx(w * u * size * 0.16)}" style="fill:#120a07;fill-opacity:.55"/>${put(art, x, base, u * size)}`;
   const mug = wide ? W * 0.085 : W * 0.135;
   const candle = wide ? W * 0.3 : W * 0.4;
-  h += screen(
-    `<defs>${sillPaint()}</defs>${windowFrame(W, H, M, side, sill)}` +
-      (wide ? stand(BOOKS, W * 0.19, 1, 78) : '') +
-      stand(MUG, mug, 1, 36) +
-      stand(PAPER_BOAT, wide ? W * 0.79 : W * 0.66, 0.8, 44) +
-      stand(HOUSE_PLANT, wide ? W * 0.9 : W * 0.86, 1.05, 30) +
-      stand(CANDLE_GLASS, candle, 0.9, 26) +
-      `<ellipse cx="0" cy="${fx(H)}" rx="${fx(M * 0.9)}" ry="${fx(M * 0.5)}" style="fill:url(#bm-lamp)"/>`
+  h += stays(
+    screen(
+      `<defs>${sillPaint()}</defs>${windowFrame(W, H, M, side, sill)}` +
+        (wide ? stand(BOOKS, W * 0.19, 1, 78) : '') +
+        stand(MUG, mug, 1, 36) +
+        stand(PAPER_BOAT, wide ? W * 0.79 : W * 0.66, 0.8, 44) +
+        stand(HOUSE_PLANT, wide ? W * 0.9 : W * 0.86, 1.05, 30) +
+        stand(CANDLE_GLASS, candle, 0.9, 26) +
+        `<ellipse cx="0" cy="${fx(H)}" rx="${fx(M * 0.9)}" ry="${fx(M * 0.5)}" style="fill:url(#bm-lamp)"/>`
+    )
   );
   // steam from the mug, and the candle's flame
   for (let i = 0; i < 2; i++)

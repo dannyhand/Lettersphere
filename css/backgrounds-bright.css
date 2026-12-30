@@ -30,6 +30,7 @@
 }
 /* a stamp, and its picture: cut off at its edges, with one part moving in it */
 .bb-stamp {
+  will-change: transform; /* (moves only in the win: `stays` in js/bg-kit.js) */
   transform: rotate(var(--turn));
 }
 .bb-window {
@@ -238,6 +239,9 @@
   75% {
     transform: rotate(calc(var(--turn) + 3deg));
   }
+}
+.bb-star {
+  will-change: opacity; /* (as for the stamps) */
 }
 .bb-desk:has(> .bg-win) .bb-star {
   animation: bb-away 4s both;
@@ -1058,6 +1062,9 @@
   }
 }
 /* ...the hammers hop, one after another as it passes, and then all together */
+.bb-hammer {
+  will-change: transform; /* (from the start, not only while they move: `stays` in js/bg-kit.js) */
+}
 .bb-piano:has(.bg-win) .bb-hammer {
   animation:
     bb-hop 0.45s var(--t),

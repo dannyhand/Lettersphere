@@ -4,6 +4,7 @@
 /* ---------- the shadows on the sheet ---------- */
 /* one after another, they come up from below into the light, and go again */
 .bk-spot {
+  will-change: opacity;
   position: absolute;
   overflow: hidden;
   border-radius: 50%;
@@ -195,6 +196,7 @@
 
 /* ---------- the light ---------- */
 .bk-gloom {
+  will-change: opacity; /* (changes only in the win: `stays` in js/bg-kit.js) */
   position: absolute;
   inset: 0;
 }
@@ -249,6 +251,9 @@
   }
 }
 /* the toys jump for joy */
+.bk-toy {
+  will-change: transform; /* (from the start, not only while they move: `stays` in js/bg-kit.js) */
+}
 .bk-toy:has(~ .bg-win) {
   animation: bk-joy 0.29s cubic-bezier(0.3, 0, 0.5, 1) var(--t) 12 alternate;
 }

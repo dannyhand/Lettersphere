@@ -91,11 +91,13 @@ function drawScene(r, W, H) {
     M * (wide ? 0.42 : 0.3) * Math.exp(-x / (M * (wide ? 0.3 : 0.16)));
   const full = [];
   const y0 = Math.max(0, H * 0.84 - M * 0.5);
-  h += strip(
-    W,
-    H,
-    comb(r, W, y0, H, cs, (x, y) => (y - top(x)) / (M * 0.2), full),
-    y0
+  h += stays(
+    strip(
+      W,
+      H,
+      comb(r, W, y0, H, cs, (x, y) => (y - top(x)) / (M * 0.2), full),
+      y0
+    )
   );
   const honey = [...full]; // (for the win)
   const glowing = full.filter(seen);
@@ -107,7 +109,9 @@ function drawScene(r, W, H) {
     (M * 0.34 - Math.hypot((x - W * (wide ? 1 : 1.02)) * 0.8, y * 1.05) + M * 0.03 * Math.sin(x * 0.07)) /
     (M * 0.16);
   const corner = [];
-  h += `<svg style="position:absolute;right:0;top:0;width:${fx(cw)}px;height:${fx(ch)}px" viewBox="${fx(W - cw)} 0 ${fx(cw)} ${fx(ch)}">${comb(r, W, 0, M * 0.45, cs, hang, corner)}</svg>`;
+  h += stays(
+    `<svg style="position:absolute;right:0;top:0;width:${fx(cw)}px;height:${fx(ch)}px" viewBox="${fx(W - cw)} 0 ${fx(cw)} ${fx(ch)}">${comb(r, W, 0, M * 0.45, cs, hang, corner)}</svg>`
+  );
   h += '<div class="sage-full sage-oncomb"></div>'; // (and the honey in the comb here, behind the flowers)
   layout.sage = { s, cs, honey: [...honey, ...corner].map((at) => at.map(fx)) };
   // honey gathering at the foot of that piece's lowest cell of light honey, and falling
@@ -659,6 +663,17 @@ const strip = (W, H, inner, top, bottom = H) => {
   const h = Math.ceil(bottom) - y;
   return `<svg style="position:absolute;left:0;top:${y}px;width:100%;height:${h}px" viewBox="0 ${y} ${fx(W)} ${h}" preserveAspectRatio="none">${inner}</svg>`;
 };
+/**
+ * A still part of a scene (one element, such as `strip` and `screen` give), in a layer of its own from the
+ * start: for the first one after a place where a win puts its pieces. Otherwise it shares a layer with what's under it, until those pieces
+ * come between them: then it gets a new one, and a phone may show a frame before it has painted that, with
+ * the part gone.
+ */
+const stays = (part) =>
+  part.replace(
+    /^<(\w+)(?: class="([^"]*)")?/,
+    (_, tag, cls) => `<${tag} class="${cls ? `${cls} ` : ''}sage-stays"`
+  );
 /** A point `d` away from (x, y) in direction `a` (degrees, 0 is up, clockwise). */
 const go = (x, y, a, d) => [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos((a * Math.PI) / 180) * d];
 /**

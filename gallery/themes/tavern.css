@@ -27,6 +27,16 @@
   stroke-linejoin: round;
 }
 
+/* a still part that's in a layer of its own: `stays` in tavern.js */
+.tavern-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.tavern svg.tavern-stays {
+  overflow: clip visible;
+}
+
 .tavern-full {
   position: absolute;
   inset: 0;
@@ -253,6 +263,7 @@
    in js/backgrounds.js. Every step has the same three functions, or it would cost frames:
    tools/claude/keyframes.py) */
 .tavern-mug {
+  will-change: transform; /* (moves only in the win: `stays` in tavern.js) */
   transform-origin: 50% 97.5%;
 }
 
@@ -565,6 +576,7 @@
 /* ...the bread and the cheese jump when the mugs land */
 .tavern-jolt,
 .tavern-die {
+  will-change: transform; /* (as for the mugs) */
   transform-origin: 50% 90%;
 }
 

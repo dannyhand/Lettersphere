@@ -1346,7 +1346,7 @@ function theFloat(r, x, y, q, flight) {
   /** A place on the float, in px on the screen. */
   const at = ([u, v]) => [x + u * q, y + v * q];
   let h =
-    piece('', x, y, q, [138, 132, 138, -76], `<g transform="translate(0 -88)">${nest(r)}</g>`) +
+    stays(piece('', x, y, q, [138, 132, 138, -76], `<g transform="translate(0 -88)">${nest(r)}</g>`)) +
     theKing(...at(AT.king), q, flight) +
     piece('', x, y, q, [229, 181, 237, 12], deck());
   h += piece('mardi-gras-rider', ...at(AT.duck), q * 0.95, [36, 92, 35, 2], duckling(), { '--delay': '0s' });
@@ -1736,6 +1736,17 @@ const strip = (W, H, inner, top, bottom = H) => {
   const h = Math.ceil(bottom) - y;
   return `<svg style="position:absolute;left:0;top:${y}px;width:100%;height:${h}px" viewBox="0 ${y} ${fx(W)} ${h}" preserveAspectRatio="none">${inner}</svg>`;
 };
+/**
+ * A still part of a scene (one element, such as `strip` and `screen` give), in a layer of its own from the
+ * start: for the first one after a place where a win puts its pieces. Otherwise it shares a layer with what's under it, until those pieces
+ * come between them: then it gets a new one, and a phone may show a frame before it has painted that, with
+ * the part gone.
+ */
+const stays = (part) =>
+  part.replace(
+    /^<(\w+)(?: class="([^"]*)")?/,
+    (_, tag, cls) => `<${tag} class="${cls ? `${cls} ` : ''}mardi-gras-stays"`
+  );
 /** A part of the scene that moves or fades: an SVG in the scene's own pixels, no bigger than from `top` down to `bottom`. */
 function band(W, H, cls, vars, inner, top, bottom = H) {
   const y = Math.max(0, Math.floor(top));

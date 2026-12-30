@@ -36,6 +36,7 @@
 
 /* one after another, they come up from below into the light, and go again */
 .blanket-fort-spot {
+  will-change: opacity;
   position: absolute;
   overflow: hidden;
   border-radius: 50%;
@@ -237,6 +238,7 @@
 }
 
 .blanket-fort-gloom {
+  will-change: opacity; /* (changes only in the win: `stays` in blanket-fort.js) */
   position: absolute;
   inset: 0;
 }
@@ -283,6 +285,10 @@
 }
 
 /* the toys jump for joy */
+.blanket-fort-toy {
+  will-change: transform; /* (from the start, not only while they move: `stays` in blanket-fort.js) */
+}
+
 .blanket-fort-toy:has(~ .blanket-fort-win) {
   animation: blanket-fort-joy 0.29s cubic-bezier(0.3, 0, 0.5, 1) var(--t) 12 alternate;
 }

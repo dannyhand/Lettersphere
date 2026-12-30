@@ -763,6 +763,10 @@
   }
 }
 /* ...the birds come off the cloth and away, each to the other's side, and are back where they were at the end */
+.bz-bird > *,
+.bz-hare {
+  will-change: transform; /* (from the start, not only while they move: `stays` in js/bg-kit.js) */
+}
 .bz-bird:has(~ .bg-win) {
   animation: bz-takeoff 4.1s both;
 }

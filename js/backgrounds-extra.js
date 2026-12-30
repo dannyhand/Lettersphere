@@ -38,6 +38,7 @@ import {
   ring,
   lumps,
   rocker,
+  stays,
 } from './bg-kit.js';
 import { BIRD, FEATHERS, throughPoints } from './painting.js';
 import { pictureKeeper } from './painter.js';
@@ -2690,7 +2691,7 @@ function aurora(r) {
     snowPeaks(r, px(far), hz, ['#5d7f95', '#3b5a72', '#b4dbde', '#7ba6ba']) +
     snowPeaks(r, px(low), hz, ['#47677d', '#2d4b61', '#8fbcc7', '#5f8aa0']) +
     `<path d="${wood}L${fx(W + 8)} ${fx(hz + 1)}Z" style="fill:#1b3344"/>`;
-  h += strip(land1, hz - M * (wide ? 0.38 : 0.48), hz + 1);
+  h += stays(strip(land1, hz - M * (wide ? 0.38 : 0.48), hz + 1));
   // the lake: the mountains upside down in it, darker, and light on its ripples
   h += strip(
     `<g transform="translate(0 ${fx(hz * 1.6)}) scale(1 -.6)" style="opacity:.36">${land1}</g>` +
@@ -2756,7 +2757,7 @@ function aurora(r) {
       ];
   for (const [x, y, k, coat, scarf] of dogs) front += put(husky(coat, scarf), W * x, H * y, M * k);
   front += land(bank(H * 0.955, 0.014, 2.2), W, H, '#456d84');
-  h += strip(front, H * (wide ? 0.85 : 0.835) - M * 0.4);
+  h += stays(strip(front, H * (wide ? 0.85 : 0.835) - M * 0.4));
   // the huskies' tails, wagging
   for (const [i, [x, y, k]] of dogs.entries())
     h += sprite(

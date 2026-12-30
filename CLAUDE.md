@@ -118,8 +118,10 @@ change, or a new one is added.
   `tools/claude/wins.py --end` looks for that.
 - **A still part that a win puts its pieces behind** (`into` in a theme's win) needs
   `stays` (`js/bg-kit.js`), a layer of its own. Without it the browser puts it in a new
-  layer as the win begins, and on a phone it's gone for a frame.
-  `tools/claude/wins.py --start` finds those; some older themes still have them.
+  layer as the win begins, and on a phone it's gone for a frame. Something that only
+  moves in the win needs `will-change` in its own style too, for the same reason.
+  `tools/claude/wins.py --start` finds both; it should say "nothing" for every
+  theme (but Constellations' lines come and go by themselves).
 - **Painting on canvases** for a background goes in `js/painting.js`, which runs
   in a worker (`js/painter.js`) so the game never waits for it: nothing there
   may use the page (`document`, `window`, CSS variables).

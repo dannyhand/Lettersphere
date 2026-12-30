@@ -122,7 +122,7 @@ function drawScene(r, W, H) {
   }
   h += '<div class="volcano-full volcano-behind"></div>'; // (the win's flash and lightning go here)
 
-  h += screen(crater); // (its far wall)
+  h += stays(screen(crater)); // (its far wall)
   h += '<div class="volcano-full volcano-inside"></div>'; // (the win's fountain goes here: up out of the crater)
 
   // ---- the mountain, and the sea ----
@@ -170,7 +170,7 @@ function drawScene(r, W, H) {
       foam += ripple(x, sea + M * 0.003, M * between(r, 0.03, 0.07));
     art += `<path d="${foam}" style="fill:#e7d3ea;fill-opacity:.5"/>`;
   }
-  h += screen(art);
+  h += stays(screen(art));
 
   // the lava moving down the streams
   {
@@ -1252,6 +1252,17 @@ const gradientStops = (stops) =>
   stops
     .map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}"${a < 1 ? ` stop-opacity="${a}"` : ''}/>`)
     .join('');
+/**
+ * A still part of a scene (one element, such as `strip` and `screen` give), in a layer of its own from the
+ * start: for the first one after a place where a win puts its pieces. Otherwise it shares a layer with what's under it, until those pieces
+ * come between them: then it gets a new one, and a phone may show a frame before it has painted that, with
+ * the part gone.
+ */
+const stays = (part) =>
+  part.replace(
+    /^<(\w+)(?: class="([^"]*)")?/,
+    (_, tag, cls) => `<${tag} class="${cls ? `${cls} ` : ''}volcano-stays"`
+  );
 /** A point `d` away from (x, y) in direction `a` (degrees, 0 is up, clockwise). */
 const go = (x, y, a, d) => [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos((a * Math.PI) / 180) * d];
 /**

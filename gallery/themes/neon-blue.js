@@ -118,7 +118,7 @@ function drawScene(r, W, H) {
     near.art +
     signs +
     railway;
-  h += pane(W, water * 0.2, water, `<g id="neon-blue-city">${city}</g>`);
+  h += stays(pane(W, water * 0.2, water, `<g id="neon-blue-city">${city}</g>`));
   h += '<div class="neon-blue-oncity"></div>'; // (and the lights that come on)
   // the lamps on top of the tallest towers, blinking
   [...near.towers]
@@ -1003,6 +1003,17 @@ const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>$
 /** A circle as path commands, so many can share one <path>. */
 const ring = (x, y, q) =>
   `M${fx(x - q)} ${fx(y)}a${fx(q)} ${fx(q)} 0 1 1 ${fx(q * 2)} 0a${fx(q)} ${fx(q)} 0 1 1 ${fx(-q * 2)} 0`;
+/**
+ * A still part of a scene (one element, such as `strip` and `screen` give), in a layer of its own from the
+ * start: for the first one after a place where a win puts its pieces. Otherwise it shares a layer with what's under it, until those pieces
+ * come between them: then it gets a new one, and a phone may show a frame before it has painted that, with
+ * the part gone.
+ */
+const stays = (part) =>
+  part.replace(
+    /^<(\w+)(?: class="([^"]*)")?/,
+    (_, tag, cls) => `<${tag} class="${cls ? `${cls} ` : ''}neon-blue-stays"`
+  );
 /**
  * As litWave, for shapes that aren't boxes. Each is [its corners ([x, y] in
  * px), f (0..1, how far along the wave it lights), its colour]. (Boxes cut to

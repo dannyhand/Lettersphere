@@ -330,6 +330,16 @@
 }
 
 /* the door opens on a lit hall */
+.haunted-hall,
+.haunted-loners {
+  will-change: opacity; /* (from the start, not only while they move: `stays` in haunted.js) */
+}
+
+.haunted-door,
+.haunted-pumpkin {
+  will-change: transform;
+}
+
 .haunted-hall:has(~ .haunted-win) {
   animation: haunted-hall 3.95s linear both;
 }

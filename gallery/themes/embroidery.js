@@ -108,14 +108,16 @@ function drawScene(r, W, H) {
   h += '<div class="embroidery-behind"></div>';
   // the flowers in front
   const [bw, bh] = [Math.min(U, 440), 100];
-  h += sprite(
-    'embroidery-still',
-    (mid - bw / 2) * u,
-    (foot - bh + 5) * u,
-    bw * u,
-    bh * u,
-    `${fx(-bw / 2)} ${5 - bh} ${fx(bw)} ${bh}`,
-    bouquet(wide)
+  h += stays(
+    sprite(
+      'embroidery-still',
+      (mid - bw / 2) * u,
+      (foot - bh + 5) * u,
+      bw * u,
+      bh * u,
+      `${fx(-bw / 2)} ${5 - bh} ${fx(bw)} ${bh}`,
+      bouquet(wide)
+    )
   );
   // the pair of birds, on a rose each, a heart and a tulip between them
   const pair = wide ? { x: 106, y: 0, k: 0.82 } : { x: 110, y: 84, k: 0.72 };
@@ -1628,6 +1630,17 @@ const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>$
 function ring(x, y, q) {
   return `M${fx(x - q)} ${fx(y)}a${fx(q)} ${fx(q)} 0 1 1 ${fx(q * 2)} 0a${fx(q)} ${fx(q)} 0 1 1 ${fx(-q * 2)} 0`;
 }
+/**
+ * A still part of a scene (one element, such as `strip` and `screen` give), in a layer of its own from the
+ * start: for the first one after a place where a win puts its pieces. Otherwise it shares a layer with what's under it, until those pieces
+ * come between them: then it gets a new one, and a phone may show a frame before it has painted that, with
+ * the part gone.
+ */
+const stays = (part) =>
+  part.replace(
+    /^<(\w+)(?: class="([^"]*)")?/,
+    (_, tag, cls) => `<${tag} class="${cls ? `${cls} ` : ''}embroidery-stays"`
+  );
 /** A point `d` away from (x, y) in direction `a` (degrees, 0 is up, clockwise). */
 function go(x, y, a, d) {
   return [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos((a * Math.PI) / 180) * d];
