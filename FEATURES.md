@@ -370,7 +370,8 @@ goes away.
 
 ## Options and accessibility
 
-- Language: English and Español; defaults to the device's language. In any
+- Language: English, Español, Filipino and Tiếng Việt; defaults to the device's
+  language. The puzzles and the words' meanings are always in English. In any
   language but English, a "Switch to English" button on the menu (beside the
   ?) goes back to English in one tap.
 - Reduce motion, Left-handed layout, Big letters, Nudges, Vibration.
@@ -405,8 +406,10 @@ goes away.
 - Help page with topic chips (Basics, Game Board, Stars, Free hints, Light
   bulbs, Rockets, Daily Puzzle, Tokens & perks, Pets, More), opened with **?**. It
   pulses until first opened. Numbers come from `CONFIG`.
-- All game text in `js/i18n/en-US.js`, with a Spanish translation (`es.js`)
-  and `tools/check-translations.mjs`.
+- All game text in `js/i18n/en-US.js`, with translations into Spanish (`es.js`),
+  Filipino (`fil.js`) and Vietnamese (`vi.js`), and `tools/check-translations.mjs`.
+  The names of the things in the Gallery are in the themes' own files (English and
+  Spanish) and in `gallery/names/`.
 
 ## Events
 

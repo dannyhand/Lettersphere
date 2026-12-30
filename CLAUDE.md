@@ -75,6 +75,11 @@ change, or a new one is added.
   (`toLocaleString()` alone writes them the device's way, not the game's
   language's). The puzzle words aren't game text. Theme names are in both
   places: the server reads the English ones from `js/themes.js`.
+- **A new or changed text goes in every language**, in the same PR: `es.js`, `fil.js`
+  and `vi.js` say at the top which words the game uses for things. In Filipino, `one`
+  is for 2, 3 and 5 as well, and Vietnamese has only `other`: a text that says
+  something else for exactly one gives them `'=1'`. A new thing in the Gallery is
+  named in `gallery/names/` too.
 - Comments in plain English, saying why, not just what. Keep them true: fix a
   comment when the code it describes changes.
 - **Every function gets a comment**, and so do the longer ones without a name (in
@@ -251,5 +256,6 @@ change, or a new one is added.
 - **Every change to what players see must fit at every size, from 256 px wide**
   (a folded Galaxy Fold is 280px) up to desktop, including phone landscape (e.g.
   740×360): nothing overlapping, nothing cut off or running off the screen, and
-  no sideways scrolling. Check it in English and Spanish (Spanish words run
-  longer), and look at screenshots, not just measurements.
+  no sideways scrolling. Check it in every language (Spanish and Filipino words run
+  longer, Vietnamese has accents on top of accents), and look at screenshots, not
+  just measurements.

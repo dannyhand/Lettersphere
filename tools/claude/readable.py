@@ -452,7 +452,7 @@ if __name__ == '__main__':
     options.add_argument('--themes', default='midnight', help='ids, or light, semi-dark, dark, special, all')
     options.add_argument('--sizes', default='412x883', help='windows, in CSS pixels')
     options.add_argument('--only', help='only the pages with one of these in their name')
-    options.add_argument('--lang', default='en-US', help='en-US or es')
+    options.add_argument('--lang', default='en-US', help='the tag of one of the game\'s languages (js/i18n/)')
     options.add_argument('--wait', type=int, default=700, help='ms from a theme coming on to its being measured')
     options.add_argument('--scale', type=int, default=2, help='pixels to a CSS pixel')
     options.add_argument('--engine', default='chromium', choices=['chromium', 'firefox', 'webkit'])

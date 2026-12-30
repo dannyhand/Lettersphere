@@ -311,8 +311,8 @@ accessories and tricks; your own pets come back afterwards.
   4-letter wheel, 35 on 5, 50 on 6, 60 on 7, 70 on 8–9, 80 on 10–11 and 90 on
   12 (`CONFIG.NUDGE`).
 - **Options:** Big letters, Left-handed layout, Reduce motion, Vibration,
-  Language (English or Español), Unlock all levels (opens every level without
-  touching stars or progress), and Reset.
+  Language (English, Español, Filipino or Tiếng Việt), Unlock all levels
+  (opens every level without touching stars or progress), and Reset.
 - **Feedback:** "Send feedback" in Options, and "Report this word" under a word's
   meaning. Read it on the [moderation page](#moderation-page).
 - **Backup** (Options): export everything to a `.json` file and import it on
@@ -570,7 +570,7 @@ js/
   name-filter.js        refuses hateful and obscene player names (list in name-filter-data.js)
   audio.js              sound effects (off: structure only)
   i18n.js               the game's text by key: tr('menu.play'), and data-i18n in index.html
-  i18n/en-US.js, es.js  every word the game shows players, in English and Spanish
+  i18n/                 every word the game shows players, a file for each language
 data/
   levels/               index.json and pack-001.json ... pack-040.json (50 levels each, one a line)
   daily/daily.json      the 366 Daily Puzzles
@@ -632,7 +632,7 @@ is one line of JSON, so a pack can also be edited by hand:
 
 All the game's text (not the puzzle words) is in `js/i18n/en-US.js`. A
 translation is a copy of that file with the same keys; anything it leaves out
-shows in English. Players pick English or Español in **Options → Language**;
+shows in English. Players pick a language in **Options → Language**;
 until they do, the device's language is used. In any other language, **Switch
 to English** on the menu (always in English) goes back in one tap. To add a
 language, see the notes above `setLanguage()` in `js/i18n.js`.
@@ -989,7 +989,9 @@ when something has gone wrong.
   (public domain).
 - Castle's and Treasure's lettering: font is from
   [InteractiveRune](https://sites.google.com/site/interactiverune/kits/fonts?pli=1&authuser=0),
-  by WolfieMario (CC BY-SA, `css/fonts/retro-chat-LICENSE.txt`), unchanged.
+  by WolfieMario (CC BY-SA, `css/fonts/retro-chat-LICENSE.txt`), unchanged. In
+  Vietnamese: [VT323](https://fonts.google.com/specimen/VT323), © 2011 The VT323 Project
+  Authors (SIL Open Font License 1.1, `css/fonts/vt323-OFL.txt`).
 - The pets' drawings: [Noto Emoji](https://github.com/googlefonts/noto-emoji),
   © Google (Apache License 2.0, `js/pet-art-LICENSE.txt`), changed to move.
 - Code: MIT License.

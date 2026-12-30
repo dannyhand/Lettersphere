@@ -74,7 +74,7 @@ def someone(dice, themes):
     these on (None: any of THEMES).
     """
     kind = dice.choice(['new', 'early', 'late', 'at the end', 'out of hints'][1 if themes else 0 :])  # (a new one has the first theme)
-    lang = dice.choice(['en-US', 'es'])
+    lang = dice.choice(lib.LANGUAGES)
     if kind == 'new':
         return {'settings': {'theme': 'midnight', 'language': lang}}, kind
     level = {'early': dice.randrange(3, 60), 'late': dice.randrange(100, 1900), 'at the end': dice.choice([1999, 2000, 2001]), 'out of hints': 15}[kind]

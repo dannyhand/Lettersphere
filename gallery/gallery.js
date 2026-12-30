@@ -297,8 +297,21 @@ function closeItem() {
   for (const el of main.children) el.inert = false;
 }
 
+// The things' names in the language in use, by their English ones, when the art itself hasn't
+// got them (it has English and Spanish): gallery/names/<tag>.js.
+let names = {};
+
+/** Fetch the names for the language in use, if they're in a file of their own (else, or if it can't be had, they're in English). */
+async function loadNames() {
+  const tag = language();
+  if (['en-US', 'es'].includes(tag)) return;
+  try {
+    names = (await import(`./names/${tag}.js`)).default;
+  } catch {}
+}
+
 /** A thing's name, in the language in use. */
-const nameOf = (item) => item.name[language().split('-')[0]] ?? item.name.en;
+const nameOf = (item) => names[item.name.en] ?? item.name[language().split('-')[0]] ?? item.name.en;
 
 // ---------------- drawing ----------------
 
@@ -736,6 +749,7 @@ if (!frame && !history.state && history.length > 1 && from === new URL('../', lo
 history.scrollRestoration = 'manual'; // (the pages are put back where they were here)
 applyTheme(gameTheme()); // (before the text is here, so that the empty page has its colours already)
 await loadLanguage(pickLanguage(Settings.get('language')));
+await loadNames();
 document.documentElement.lang = language();
 if (!parse().id) showThemes();
 else await show();

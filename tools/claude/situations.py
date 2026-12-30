@@ -719,7 +719,7 @@ async def card(o, check):
         check('the next time that the menu is shown, it is there', (seen := await page.evaluate(whose)) == 'daylight', seen)
         await lib.open_game(page, lib.save('reef', settings={'reduceMotion': True}), 'menu', 2000)
         check('with less motion it stands still', await page.evaluate(whose) == 'reef' and await page.evaluate(sways) == 0)
-        for lang in ('en-US', 'es'):
+        for lang in lib.LANGUAGES:
             data = lib.save('reef', lang, pets=lib.PETS, out=['snake', 'owl'], perks=['secondPet'])
             for pet in ('snake', 'owl'):
                 data['pets']['have'][pet]['wear'] = {'hat': 'bat'}  # (a top hat)
@@ -1457,6 +1457,14 @@ async def release(o, check):
         await go(page, 'dictionary', 3000)
         words = int(re.sub(r'\D', '', await text(page, 'dict-status')) or 0)
         check('and all the words', words > 400_000, words)
+        spoken = {}  # (the menu's first button in every language, picked with no connection)
+        for lang in lib.LANGUAGES:
+            await page.evaluate("(lang) => { const s = JSON.parse(localStorage['lettersphere:settings']); localStorage['lettersphere:settings'] = JSON.stringify({ ...s, language: lang }); }", lang)
+            await page.reload()
+            await page.wait_for_timeout(1200)
+            await go(page, 'menu', 500)
+            spoken[lang] = await page.evaluate("[document.documentElement.lang, document.querySelector('[data-i18n=\"menu.play\"]').textContent]")
+        check('every language is there offline', [s[0] for s in spoken.values()] == [lang.split('-')[0] for lang in spoken] and len({s[1] for s in spoken.values()}) == len(spoken), spoken)
 
         released['version'] = '99.9.9'
         site = open_site(port)
