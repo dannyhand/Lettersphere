@@ -321,9 +321,11 @@ async def open_pet(page, pet):
     await page.wait_for_timeout(600)
 
 
-async def open_clue(page, words=2):
+async def open_clue(page, words=2, marked=False):
     """Tap a square that isn't solved, for its clue: one that this many words share (1 or 2). Of those, the
     one with the longest word. Gives the square's key ("row,col"), or None if there's no such square.
+    marked: the words' first squares have a letter, and a bulb or a rocket on the corner (they stick out of
+    the square). Across it's a letter that was found (they glow in some themes), and down one from a hint.
     """
     key = await page.evaluate(
         """(words) => {
@@ -338,9 +340,24 @@ async def open_clue(page, words=2):
             return spots.sort((a, b) => b.n - a.n)[0]?.key ?? null; }""",
         words,
     )
+    if key and marked:
+        await page.evaluate(
+            """([key, words]) => {
+                const at = (r, c) => document.querySelector(`#board .cell[data-key="${r},${c}"]`);
+                const [row, col] = key.split(',').map(Number);
+                [[0, 1, 'filled', 'bulb'], [1, 0, words > 1 ? 'hinted' : 'filled', 'rocket']].forEach(([dr, dc, ...looks]) => {
+                    let [r, c] = [row, col];
+                    while (at(r - dr, c - dc)) { r -= dr; c -= dc; }
+                    if (!at(r + dr, c + dc)) return; // (no word this way)
+                    at(r, c).classList.add(...looks);
+                    at(r, c).textContent = 'S';
+                }); }""",
+            [key, words],
+        )
     if key:
         await page.click(f'#board .cell[data-key="{key}"]')
         await page.wait_for_function("[...document.querySelectorAll('#def-list .def-body')].every((body) => body.querySelector('p'))")
+        await page.wait_for_timeout(450)  # (the popup has faded in)
     return key
 
 

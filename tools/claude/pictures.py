@@ -10,6 +10,9 @@ of what looks wrong: errors, sideways scrolling, text cut off or running off the
     python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
                                             the wheel's line, with the finger still on its way
     python3 tools/claude/pictures.py --themes mint --screens clue     a clue (a tap on an empty square)
+    python3 tools/claude/pictures.py --themes neon --screens clue-marked --perks neonEverywhere
+                                                                      the same, with a bulb and a rocket on the corners of its first
+                                                                      squares (clue-marked-one: a clue to one word)
     python3 tools/claude/pictures.py --themes mint --screens pet,menu,play --pets otter,owl
                                             the otter's own page, then the menu and a puzzle with both out
     python3 tools/claude/pictures.py --themes volcano --scene         its background with nothing on top
@@ -170,7 +173,7 @@ async def take(a, out, root=lib.REPO, more=''):
                     ends = screen in ('won', 'winning')
                     if ends:
                         data['scores'].pop(str(data['currentLevel']), None)  # (as a first win)
-                    shown = 'play' if ends or screen in ('swiping', 'clue') else 'pets' if screen == 'pet' else screen
+                    shown = 'play' if ends or screen in ('swiping', 'clue', 'clue-marked', 'clue-marked-one') else 'pets' if screen == 'pet' else screen
                     await lib.open_game(page, data, shown, 100 if css else a.wait)
                     if css:
                         await page.add_style_tag(content=css)
@@ -181,8 +184,8 @@ async def take(a, out, root=lib.REPO, more=''):
                         await finish(page, data['currentLevel'], screen == 'winning')
                     if screen == 'swiping':
                         await start_swipe(page)
-                    if screen == 'clue':
-                        await lib.open_clue(page)
+                    if screen.startswith('clue'):
+                        await lib.open_clue(page, 1 if screen == 'clue-marked-one' else 2, marked=screen != 'clue')
                     if bare:
                         await lib.only_scene(page)
                     for selector in a.click:
@@ -227,7 +230,7 @@ async def main(a):
 options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 options.add_argument('--themes', default='midnight', help='ids, or light, semi-dark, dark, special, all')
 options.add_argument('--sizes', default='412x883,1280x800', help=f'windows, in CSS pixels, or any of: {" ".join(lib.SIZES)} all')
-options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} pet swiping clue won winning, or all')
+options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} pet swiping clue clue-marked clue-marked-one won winning, or all')
 options.add_argument('--lang', default='en-US', help='en-US or es')
 options.add_argument('--level', type=int, help='the level being played (188, or that player\'s)')
 options.add_argument('--player', default='late', choices=PLAYERS, help='new, early (some way in) or late (has everything)')
