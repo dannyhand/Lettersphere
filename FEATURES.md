@@ -224,6 +224,9 @@ goes away.
   Letters (the wheel's letters in glowing gold, in Art Deco lettering of fine
   parallel lines: `css/fonts/`), Neon Everywhere (the Neon themes' glow in any
   theme's own colours, round the line of a swipe too).
+- A small playing card under the menu's **?** sways: the back of Atmospheric Solitaire's
+  deck for the theme that's on (`gallery/cards/`). It opens atmos.cards, with Danny's
+  other games (`js/menu-card.js`).
 - Menu pills: total stars (opens Scores), tokens (opens Themes & Perks) and
   the Star Rank (opens Your Sky; just its badge where the name wouldn't fit).
 - Debug mode: code 8675309 in the Player ID box gives 1000 test tokens. In

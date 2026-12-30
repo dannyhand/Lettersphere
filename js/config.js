@@ -218,6 +218,8 @@ export const CONFIG = {
   // (their texts in js/i18n/ say it too: achv.sweep.about, achv.sweep10.about).
   SWEEP_SHARE: 0.2,
 
+  // Danny's other games: the small card on the main menu opens it (js/menu-card.js)
+  GAMES_URL: 'https://atmos.cards/',
   // Where players can write to (the feedback card in the game; the privacy policy has it too)
   EMAIL: 'Lettersphere@moist.biz',
 

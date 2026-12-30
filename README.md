@@ -548,6 +548,7 @@ js/
   shuffle.js            the Theme Shuffle perk
   achievements.js       the 42 achievements
   help.js               the Help page
+  menu-card.js          the small card on the main menu, a link to atmos.cards
   backgrounds.js        the theme backgrounds and win effects of the first themes...
   backgrounds-*.js      ...and of the rest, a few themes per file (each says which)
   bg-kit.js             helpers the background files share

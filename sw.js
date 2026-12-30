@@ -119,6 +119,7 @@ const SHELL = [
     'first-steps',
     'leaderboard',
     'levels',
+    'menu-card',
     'motion',
     'name-filter',
     'name-filter-data',

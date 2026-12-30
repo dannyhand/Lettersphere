@@ -13,6 +13,7 @@ comes of it is checked: a list of ✓ and ✗.
   controller an Xbox controller, or a handheld's own buttons (a stand-in for one)
   again      a reset, an import and an online save loaded in the middle of a level
   feedback   a message, and reports of a word and a clue: what's sent, and what's written offline
+  card       the small card on the main menu: the theme's own, also after another theme, and none without its file
   backup     a backup file: everything comes back from it, and other files are refused
   tabs       the game open in two tabs
   storage    a browser that won't save anything, or has no room left
@@ -662,6 +663,41 @@ async def feedback(o, check):
         await page.evaluate("dispatchEvent(new Event('online'))")
         await page.wait_for_timeout(1500)
         check('online again: they go out, oldest first', [m['kind'] for m in sent] == ['clue', 'other'] and sent[1]['text'] == 'Hello 😀\nline two' and sent[0]['ago'] >= 1 and not sent[1]['level'] and not await waiting(page), sent)
+        check('no errors', not problems, problems)
+
+
+async def card(o, check):
+    """The small card on the main menu: from the deck of the theme that's on, a link to Danny's other games in a new
+    tab, and simply not there while its file can't be had.
+    """
+    whose = "document.querySelector('#menu-card:not([hidden]) clipPath')?.id.replace(/-card-.*/, '')"  # (the theme whose card it is)
+
+    async def pick(page, name):
+        """Another theme, from Themes & Perks, and back to the menu."""
+        await go(page, 'themes')
+        await page.click(f'.theme-swatch:has(span:text-is("{name}"))')
+        await go(page, 'menu', 1800)
+
+    async with lib.browser(o.engine) as (page, problems):
+        await lib.open_game(page, lib.save('reef'), 'menu', 2000)
+        check("it's the theme's own card", (seen := await page.evaluate(whose)) == 'reef', seen)
+        link = await page.evaluate("(() => { const a = document.getElementById('menu-card'); return [a.href, a.target, a.rel, a.getAttribute('aria-label')]; })()")
+        check('a link to the other games, in a new tab', link == ['https://atmos.cards/', '_blank', 'noopener', 'More games at atmos.cards'], link)
+        sways = "document.querySelector('#menu-card svg').getAnimations().length"
+        check('it sways', await page.evaluate(sways) == 1)
+        await pick(page, 'Midnight')
+        check('another theme: another card', (seen := await page.evaluate(whose)) == 'midnight', seen)
+        lost = lambda route: route.abort()  # noqa: E731
+        await page.context.route('**/gallery/cards/**', lost)
+        await pick(page, 'Daylight')
+        check("without its file there's none, not even the last one", await page.evaluate(whose) is None and not await shown(page, 'menu-card'))
+        await page.context.unroute('**/gallery/cards/**')
+        problems.clear()  # (the browser names the file that it couldn't get)
+        await go(page, 'options')
+        await go(page, 'menu', 1800)
+        check('the next time that the menu is shown, it is there', (seen := await page.evaluate(whose)) == 'daylight', seen)
+        await lib.open_game(page, lib.save('reef', settings={'reduceMotion': True}), 'menu', 2000)
+        check('with less motion it stands still', await page.evaluate(whose) == 'reef' and await page.evaluate(sways) == 0)
         check('no errors', not problems, problems)
 
 
@@ -1451,7 +1487,7 @@ async def damaged(o, check):
             check(f'{n}: {what}', not wrong and not problems, f'{wrong} {problems[:3]}')
 
 
-SITUATIONS = [keys, mouse, clues, glow, controller, again, feedback, backup, tabs, storage, late, offline, clock, popups, tokens, unlocked, pets, end, leaving, android, release, damaged]
+SITUATIONS = [keys, mouse, clues, glow, controller, again, feedback, card, backup, tabs, storage, late, offline, clock, popups, tokens, unlocked, pets, end, leaving, android, release, damaged]
 
 
 async def main(o):

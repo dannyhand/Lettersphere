@@ -4480,6 +4480,69 @@ body.left-handed .right-bottom {
     left: 12px;
   }
 }
+/* a small playing card in the theme's own deck, under the "?" (js/menu-card.js) */
+.menu-card {
+  position: absolute;
+  top: 66px;
+  right: 14px;
+  z-index: 2;
+  width: 40px;
+  height: 58px;
+  perspective: 210px;
+  transition: transform 0.12s ease;
+  animation: fade 0.5s ease;
+}
+.menu-card:active {
+  transform: scale(0.94);
+}
+/* it sways like the big card on Atmospheric Solitaire's own menu */
+.menu-card svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3.2px;
+  box-shadow: 0 0 11px color-mix(in srgb, var(--accent) 45%, transparent);
+  transform: rotateY(0deg) rotateZ(-4deg); /* (as it stands with less motion) */
+  animation: menu-card 7s ease-in-out infinite;
+}
+@keyframes menu-card {
+  0%,
+  100% {
+    transform: rotateY(-18deg) rotateZ(-6deg);
+  }
+  50% {
+    transform: rotateY(18deg) rotateZ(2deg);
+  }
+}
+@media (hover: hover) {
+  .menu-card:hover {
+    transform: scale(1.1);
+  }
+}
+/* (the narrowest phones: a pet at the end of the name reaches up to there, so it's in the other
+   corner, but not where "Switch to English" is: the name is lower then) */
+@media (max-width: 345px) {
+  .menu-wrap:not(:has(> .menu-english:not([hidden]))) > .menu-card {
+    top: 12px;
+    right: auto;
+    left: 14px;
+  }
+}
+/* (short landscape: with the "?", on the left) */
+@media (min-aspect-ratio: 6/5) and (max-height: 600px) {
+  .menu-card {
+    right: auto;
+    left: 14px;
+  }
+}
+@media (min-aspect-ratio: 6/5) and (max-height: 340px) {
+  .menu-card {
+    top: 62px;
+    left: 16px;
+    width: 36px;
+    height: 52px;
+  }
+}
 /* "Switch to English" (other languages only), just left of the "?", in the
    same accent highlight as Themes & Perks (.btn-soft) */
 .menu-english {

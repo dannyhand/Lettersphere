@@ -64,6 +64,7 @@ import { Dictionary, lowerBound } from './dictionary.js';
 import { getDefinitions, Definitions } from './definitions.js';
 import { clueTo } from './clues.js';
 import { Feedback } from './feedback.js';
+import { showMenuCard } from './menu-card.js';
 import { Scores, formatTime } from './scores.js';
 import { Leaderboard } from './leaderboard.js';
 import { Daily, todayKey, daysBefore, firstDay, isPlayable } from './daily.js';
@@ -1790,6 +1791,7 @@ function renderMenu() {
   $('menu-player').classList.toggle('name-new', !own);
   $('menu-stars').querySelector('b').textContent = num(Scores.totalStars());
   renderMenuRank();
+  showMenuCard(getTheme(shownTheme()).id);
   const pets = Pets.found().length;
   $('menu-pets-label').textContent = pets
     ? tr('pets.menuCount', { n: num(pets), of: num(Object.keys(PETS).length) })

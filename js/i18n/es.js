@@ -46,6 +46,7 @@ export default {
   'menu.allDone': 'Todos los niveles completados',
   'menu.dailyDone': 'Hecho ✓',
   'menu.dailyNew': 'Nuevo hoy',
+  'menu.moreGames': 'Más juegos en atmos.cards',
   'menu.streakTitle': 'Racha de {n} días',
   // ---- Nombre de jugador ----
   'name.nameSavedWithYour': 'El nombre que se guarda con tus puntuaciones',
