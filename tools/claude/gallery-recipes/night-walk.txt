@@ -1,0 +1,355 @@
+@@about
+A road at night, in pixel art: you're standing on a small bridge with concrete guard rails, looking to where the road bends off into the trees. Mist drifts between them, clouds cross the moon, fireflies glow over the creek, and a deer has stopped under the street lamp. It's painted dot by dot, by a script, on small canvases.
+@@one
+fir
+@@call fir(200)
+@@win A car comes round the bend: its headlights sweep over the woods, the rails and the road, the deer bounds off, and hundreds of fireflies go up into the sky.
+@@use
+backgrounds-night-walk.js nightPlay picture nightSky drawDeer deerPose deerFlight fliesIn drawFew drawMany lampAt carFront mistIn drawMist
+night-walk.js nightPictures nightView sheet dice fir leafy clump streetLamp reflector ground railings guardRails crackLines farWoods drifting creekAt shade mix steps noise grain rise SKY NEAR HAZY LIT BEAM LAMPLIGHT DRIFT MISTY CREEK
+bg-kit.js seeded
+@@rename
+fir paintFir
+@@things
+/** The deer under the street lamp's light, filling a box of `w` x `h` px: it looks round, at us, and at the grass. Its own win: it bounds off, and comes back. */
+export const deer = (w, h) => box(w, h, view('deer', w, h, clamp(Math.round(h / 25), 2, 16)), 'night-walk-cut');
+/** The moon, with stars and clouds that drift past it, filling a box of `w` x `h` px. */
+export const moon = (w, h) => filling('moon', w, h, 90);
+/** The street lamp, `size` px high. It flickers now and then. */
+export const lamp = (size) => model('lamp', size);
+/** Fireflies over the creek by moonlight, filling a box of `w` x `h` px. Their own win: hundreds of them go up. */
+export const fireflies = (w, h) => filling('fireflies', w, h, 100);
+/** A fir, `size` px high. Its own win, like the other trees': a car's headlights pass over it. */
+export const fir = (size) => model('fir', size);
+/** The car, seen from the front, `size` px across. Its own win: it flashes its lights. */
+export const car = (size) => model('car', size);
+/** The bridge and its guard rails, filling a box of `w` x `h` px. Its own win: a car's headlights pass over it. */
+export const bridge = (w, h) => filling('bridge', w, h, 110);
+/** A tall pine, `size` px high. */
+export const pine = (size) => model('pine', size);
+/** A leafy tree, `size` px high. */
+export const oak = (size) => model('oak', size);
+/** The far woods, with mist drifting between the trees, filling a box of `w` x `h` px. */
+export const woods = (w, h) => filling('woods', w, h, 110);
+/** A little post with a reflector, like those round the bend, `size` px high. Its own win: headlights catch it. */
+export const reflectorPost = (size) => box(size, size, view('reflector', size, size, clamp(Math.round(size / 40), 2, 12)));
+/** A firefly seen up close, `size` px across: it hovers, and its tail glows and fades. Its own win: it blinks fast. */
+export const firefly = (size) => box(size, size, view('firefly', size, size, clamp(Math.round(size / 30), 2, 14)));
+@@painted
+// A firefly in rows of dots, its wings up and down: w wings, h head, b body, g the tail that glows, l legs.
+const FIREFLY = [
+  ['..www..ww.....', '...wwwwww.....', '....wwww......', '..hhbbbbbgg...', '.hhhbbbbbgggg.', '..hhbbbbbgg...', '....l.l.l.....'],
+  ['..............', '..............', '..............', '..hhbbbbbgg...', '.hhhwwwwbgggg.', '..hwwwwwwgg...', '...wwl.l.l....'],
+];
+
+/** Paint a thing on a sheet of its own: draw(sheet, random numbers, w, h). Gives it as it is, with the lamp off, in headlights, and the map. */
+function onItsOwn(w, h, draw) {
+  const s = sheet(w, h);
+  s.at(10);
+  draw(s, dice(7), w, h);
+  return s.pictures;
+}
+/** How much of a car's headlights is on column i of a picture w dots wide, `win` seconds into a win: they pass from right to left. */
+const passing = (i, w, win) => (win == null ? 0 : clamp(1.6 - Math.abs(i - w * (1.7 - win * 0.72)) / (w * 0.42)));
+/** For SHOWS: something that stands still until its win, when headlights pass over it. draw: see onItsOwn. */
+const atRest = (draw) => ({
+  /** It as it is, and in headlights. */
+  paint(w, h) {
+    const [now, , beam] = onItsOwn(w, h, draw);
+    return [now, beam];
+  },
+  /** Shows it. */
+  play(w, h, [now, beam]) {
+    const paper = new ImageData(w, h);
+    /** Draw it for a moment. */
+    return (ctx, t, win) => {
+      for (let k = 0, j = 0; j < h; j++)
+        for (let i = 0; i < w; i++, k += 4) {
+          const a = Math.floor(passing(i, w, win) * 5 + grain(i, j) * 0.9) / 5;
+          for (let c = 0; c < 3; c++) paper.data[k + c] = now.dots[k + c] + (beam.dots[k + c] - now.dots[k + c]) * Math.min(1, a);
+          paper.data[k + 3] = now.dots[k + 3];
+        }
+      ctx.putImageData(paper, 0, 0);
+    };
+  },
+});
+const MOONLIT = { air: 0.5 }; // (a tree near us is nearly black: these are as they are a bit further off)
+
+/** A view of something in the scene from another spot: over: what's different (see nightView). */
+const viewFrom = (w, h, over) => {
+  const v = { ...nightView(w, h), ...over };
+  /** (as in nightView) */
+  v.sx = (x, z) => v.mid + ((x - v.eye.x) * v.far) / z;
+  /** (as in nightView) */
+  v.sy = (y, z) => v.line + ((v.eye.y - y) * v.far) / z;
+  return v;
+};
+/** The sky, and nothing else, for `v`; its clouds are in `drift`. Returns paint(picture, t). */
+function emptySky(v, drift) {
+  const paint = nightSky(v, null, drift);
+  const r = seeded(9);
+  const stars = Array.from({ length: Math.round((v.w * v.h) / 170) }, () => [Math.floor(r() * v.w), Math.floor(r() * v.h), r() * 40, r()]);
+  /** Paint it for a moment. */
+  return (pic, t) => {
+    paint(pic.sky ??= new Uint8ClampedArray(pic.dots), t);
+    pic.dots.set(pic.sky);
+    for (const [i, j, when, b] of stars) {
+      if (Math.hypot(i - v.moon[0], j - v.moon[1]) < v.moon[2] * 1.6) continue;
+      const dim = Math.sin(t * (0.8 + b) + when) > 0.6;
+      pic.put(i, j, 200, SKY[(b > 0.9 ? 10 : b > 0.5 ? 8 : 7) - (dim ? 3 : 0)]);
+    }
+  };
+}
+
+/** No lamp, so no glow. */
+const noGlow = () => 0;
+/** How the bridge is seen on its own: from its right-hand side, near the rail. */
+const bridgeView = (w, h) => viewFrom(w, h, { far: h * 1.05, line: Math.round(h * 0.14), mid: w * 0.32, eye: { x: 0.9, y: 1.75 } });
+/** The woods on their own: nearer, and with no road in the way. */
+const woodsView = (w, h) => viewFrom(w, h, { far: h * 2.6, line: Math.round(h * 0.86), mid: w / 2, moon: [Math.round(w * 0.78), Math.round(h * 0.2), Math.round(h * 0.1)], glow: noGlow });
+/** The creek on its own, with its far bank. */
+const creekView = (w, h) => viewFrom(w, h, { far: h * 0.9, line: Math.round(h * 0.42), mid: w / 2, moon: [Math.round(w * 0.5), Math.round(h * 0.17), Math.max(4, Math.round(h * 0.085))], glow: noGlow });
+
+const SHOWS = {
+  scene: { paint: nightPictures, play: nightPlay },
+  deer: {
+    /** The road under the lamp, big enough to see the deer on. */
+    play(w, h) {
+      const pic = picture(w, h);
+      const back = new Uint8ClampedArray(pic.dots);
+      const foot = Math.round(h * 0.82);
+      for (let k = 0, j = 0; j < h; j++)
+        for (let i = 0; i < w; i++, k += 4) {
+          const out = Math.hypot((i - w * 0.52) / w, ((j - foot) / h) * (j > foot ? 2.4 : 0.9));
+          const lit = clamp(1 - out * 1.55);
+          const trunks = noise(i / 3.2, 2, 5) > 0.62 && j < foot - 2 ? 0.14 : 0;
+          const c = j > foot - 2 ? shade(SKY, 0.16 + lit * 0.62 + noise(i / 3, j * 1.4, 8) * 0.08, i, j, 0.8) : shade(SKY, 0.24 + lit * 0.44 - trunks + noise(i / 9, j / 3, 6) * 0.1, i, j, 0.8);
+          back.set(c, k);
+        }
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        pic.dots.set(back);
+        const [pose, x, up, how] = win == null ? [deerPose(t + 5), 3.1, 0, {}] : (deerFlight(win) ?? []);
+        if (pose) drawDeer(pic, pose, w * 0.52 + (x - 3.1) * h * 0.16, foot + 2 - up * 7, 1, how);
+        pic.show(ctx);
+      };
+    },
+  },
+  moon: {
+    /** The clouds. */
+    paint: (w, h) => [drifting(Math.max(h, MISTY))],
+    /** The sky with a big moon. */
+    play(w, h, [drift]) {
+      const v = { ...nightView(w, h), line: Math.round(h * 1.15), moon: [Math.round(w * 0.42), Math.round(h * 0.48), Math.round(h * 0.23)] };
+      const pic = picture(w, h);
+      const sky = emptySky(v, drift);
+      /** Draw it for a moment. */
+      return (ctx, t) => {
+        sky(pic, t * 1.6);
+        pic.show(ctx);
+      };
+    },
+  },
+  lamp: {
+    /** It lit, and with its light off. */
+    paint(w, h) {
+      const [now, off] = onItsOwn(w, h, (s) => {
+        // (something for its light to fall on: mist, which fades away to all sides)
+        for (let j = 0; j < h; j++)
+          for (let i = 0; i < w; i++) {
+            const d = Math.hypot((i - w * 0.56) / w, (j - h * 0.42) / h) * 2.3;
+            if (1 - d > grain(i, j)) s.put(i, j, mix(HAZY[0], LIT[1], clamp(0.8 - d)), HAZY[0]);
+          }
+        streetLamp(s, Math.round(w * 0.42), Math.round(h * 0.06), h - 2, Math.round(w * 0.6), Math.round(h * 0.2), h * 0.4);
+      });
+      return [now, off];
+    },
+    /** It flickers; more, for its win. */
+    play(w, h, [now, off]) {
+      const paper = new ImageData(w, h);
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        const lit = win == null ? lampAt(t) : win < 2.6 ? 0.2 + 0.8 * noise(win * 7, 1, 3) : 1;
+        for (let k = 0; k < paper.data.length; k += 4) {
+          for (let c = 0; c < 3; c++) paper.data[k + c] = off.dots[k + c] + (now.dots[k + c] - off.dots[k + c]) * lit;
+          paper.data[k + 3] = now.dots[k + 3];
+        }
+        ctx.putImageData(paper, 0, 0);
+      };
+    },
+  },
+  fireflies: {
+    /** The creek's far bank and its bushes, and the clouds. */
+    paint(w, h) {
+      const v = creekView(w, h);
+      const pics = onItsOwn(w, h, (s, r) => {
+        s.at(60);
+        for (let i = -4; i < w + 4; i += 5) clump(s, i, v.line - 2, 6 + r() * 5, 5 + r() * 6, { air: 0.55 }, Math.floor(r() * 99), 0.6);
+        s.at(30);
+        for (let i = -4; i < w + 4; i += 4) clump(s, i, v.line + 3, 5 + r() * 4, 3 + r() * 3, { air: 0.12 }, Math.floor(r() * 99), 0.4);
+        s.at(8);
+        for (const [x, y, q] of [[0.02, 1.02, 0.3], [0.99, 1.04, 0.34]]) clump(s, Math.round(w * x), Math.round(h * y), h * q, h * q * 0.6, {}, 7, 0);
+      });
+      return [pics[0], pics[3], drifting(Math.max(h, MISTY))];
+    },
+    /** The moon on the water, and fireflies over it. */
+    play(w, h, [land, { dots: map }, drift]) {
+      const v = creekView(w, h);
+      const pic = picture(w, h, map);
+      const sky = emptySky(v, drift);
+      const flies = fliesIn({ ...v, w: w * 1.2 });
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        sky(pic, t);
+        for (let k = 0, j = 0; j < h; j++) {
+          const z = ((v.eye.y - CREEK) * v.far) / (j + 0.5 - v.line);
+          for (let i = 0; i < w; i++, k += 4)
+            if (map[k]) for (let c = 0; c < 3; c++) pic.dots[k + c] = land.dots[k + c];
+            else if (j > v.line) pic.dots.set(creekAt(v, i, j, v.eye.x + ((i - v.mid) / v.far) * z, z, Math.floor(t * 5) / 5), k);
+        }
+        drawFew(pic, v, flies.few, t * 1.2);
+        if (win != null) drawMany(pic, v, flies.many, win);
+        pic.show(ctx);
+      };
+    },
+  },
+  fir: atRest((s, r, w, h) => paintFir(s, r, w / 2, h - 2, h * 0.94, h * 0.27, MOONLIT)),
+  car: {
+    /** It waits with its lights on, its driver looking out; for its win it flashes them. */
+    play(w, h) {
+      const one = w / 2.15; // dots to a metre
+      const foot = Math.round(h * 0.86);
+      const [body, glare] = [[], []]; // [its place, colour] and [its place, column, row, how strong] of each dot
+      for (let j = 0; j < h; j++)
+        for (let i = 0; i < w; i++) {
+          const c = carFront((i + 0.5 - w / 2) / one, (foot - j) / one);
+          if (c) body.push([(j * w + i) * 4, c]);
+          const d = Math.min(...[-0.64, 0.64].map((side) => Math.hypot(i - w / 2 - side * one, j - foot + 0.66 * one)));
+          const a = d < 0.13 * one ? 2 : clamp(1 - d / (0.62 * one)) ** 2 * 0.8;
+          if (a) glare.push([(j * w + i) * 4, i, j, a]);
+        }
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        const paper = new ImageData(w, h);
+        const { data } = paper;
+        for (const [k, c] of body) data.set([...c, 255], k);
+        const lit = win == null || Math.floor(win * 4) % 2 ? 1 : 0.25;
+        for (const [k, i, j, a] of glare) {
+          const strong = a === 2 ? 0.35 + 0.65 * lit : steps(a * lit, i, j);
+          if (!strong) continue;
+          const colour = a === 2 ? LAMPLIGHT : BEAM[2];
+          if (data[k + 3]) for (let c = 0; c < 3; c++) data[k + c] += (colour[c] - data[k + c]) * strong;
+          else data.set([...colour, strong * 255], k);
+        }
+        ctx.putImageData(paper, 0, 0);
+      };
+    },
+  },
+  bridge: {
+    /** The road and the rails, without the woods. */
+    paint(w, h) {
+      const v = bridgeView(w, h);
+      const rails = guardRails();
+      const [now, , beam] = onItsOwn(w, h, (s, r) => {
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) s.put(i, j, shade(SKY, 0.16 + (0.2 * j) / v.line, i, j));
+        ground(s, { ...v, lamp: [w * 0.2, 0] }, rails, crackLines(r));
+        s.at(18);
+        for (let i = -4; i < w + 6; i += 5) clump(s, i, v.line - 1, 7 + r() * 5, 6 + r() * 6, { air: 0.2 }, Math.floor(r() * 99), 0.4);
+        railings(s, v, rails);
+      });
+      return [now, beam];
+    },
+    play: atRest().play,
+  },
+  pine: atRest((s, r, w, h) => leafy(s, r, w / 2, h - 2, h * 0.94, h * 0.28, MOONLIT, true)),
+  oak: atRest((s, r, w, h) => leafy(s, r, w / 2, h - 2, h * 0.98, h * 0.4, MOONLIT)),
+  woods: {
+    /** Two rows of far trees and one that's nearer, and what drifts. */
+    paint(w, h) {
+      const v = woodsView(w, h);
+      const pics = onItsOwn(w, h, (s, r) => {
+        farWoods(s, v, r, (x, base, tall) => tall);
+        s.at(50);
+        for (let i = 0; i < w + 10; i += 15 + r() * 16) paintFir(s, r, i, h * 0.95, h * (0.36 + r() * 0.3), h * 0.12, { air: 0.42 });
+        s.at(40);
+        for (let i = -4; i < w + 6; i += 6) clump(s, i, h - 1, 8 + r() * 4, 5 + r() * 5, { air: 0.16 }, Math.floor(r() * 99), 0.2);
+      });
+      return [pics[0], pics[3], drifting(Math.max(h, MISTY))];
+    },
+    /** The mist drifts, and the clouds. */
+    play(w, h, [land, { dots: map }, drift]) {
+      const v = woodsView(w, h);
+      const pic = picture(w, h, map);
+      const sky = emptySky(v, drift);
+      const low = Math.round(h * 0.96);
+      const mist = [[68, 0.42, 2.2, 1], [48, 0.62, 3.8, 2]].map(([z, from, speed, n]) => {
+        const top = Math.round(h * from);
+        const strong = new Float32Array(w * (low - top));
+        for (let m = 0, j = top; j < low; j++)
+          for (let i = 0; i < w; i++, m++) {
+            const near = map[(j * w + i) * 4];
+            if (!near || unpacked(near) > z) strong[m] = 0.85 * Math.sin((Math.PI * (j - top)) / (low - top));
+          }
+        return { z, top, low, strong, glow: new Float32Array(strong.length).fill(0.35), speed, n };
+      });
+      /** Draw it for a moment. */
+      return (ctx, t) => {
+        sky(pic, t);
+        for (let k = 0; k < map.length; k += 4) if (map[k]) for (let c = 0; c < 3; c++) pic.dots[k + c] = land.dots[k + c];
+        drawMist(pic, mist, drift, t, 1, null);
+        pic.show(ctx);
+      };
+    },
+  },
+  firefly: {
+    /** It hovers, and glows. */
+    play(w, h) {
+      const paper = new ImageData(w, h);
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        const { data } = paper;
+        data.fill(0);
+        const glows = win == null ? 0.5 - 0.5 * Math.cos(t * 1.7) : Math.floor(win * 5) % 2;
+        const top = Math.round(h / 2 - 4 + Math.sin(t * 1.3) * 1.4);
+        const left = Math.round(w / 2 - 7);
+        const colours = { w: SKY[9], h: HAZY[1], b: NEAR[0], g: mix(LIT[1], [232, 255, 224], glows), l: NEAR[1] };
+        for (let k = 0, j = 0; j < h; j++)
+          for (let i = 0; i < w; i++, k += 4) {
+            const a = steps(clamp(1 - Math.hypot(i - left - 10, j - top - 4) / 11) * glows * 0.8, i, j);
+            if (a) data.set([96, 214, 180, a * 255], k);
+          }
+        FIREFLY[Math.floor(t * 12) % 2].forEach((row, j) =>
+          [...row].forEach((what, i) => what !== '.' && data.set([...colours[what], 255], ((top + j) * w + left + i) * 4))
+        );
+        ctx.putImageData(paper, 0, 0);
+      };
+    },
+  },
+  reflector: atRest((s, r, w, h) => {
+    for (let j = 0; j < 8; j++)
+      for (let i = Math.round(w * 0.2); i < w * 0.8; i++)
+        if (noise(i / 1.3, 1, 4) * 8 > j) s.put(i, h - 1 - j, HAZY[j > 3 ? 1 : 0], HAZY[0], BEAM[j > 3 ? 1 : 0]); // (grass)
+    reflector(s, Math.round(w / 2) - 2, Math.round(h * 0.16), h - 3, 4);
+  }),
+};
+@@paper linear-gradient(#2a6474, #123248)
+@@items
+{ id: 'deer', name: { en: 'Deer', es: 'Ciervo' }, fills: true, draw: (w, h) => deer(w, h), win },
+{ id: 'moon', name: { en: 'Moon and clouds', es: 'Luna y nubes' }, fills: true, wide: true, draw: (w, h) => moon(w, h) },
+{ id: 'lamp', name: { en: 'Street lamp', es: 'Farola' }, draw: (s) => lamp(s), win },
+{ id: 'fir', name: { en: 'Fir tree', es: 'Abeto' }, draw: (s) => fir(s), win },
+{ id: 'fireflies', name: { en: 'Fireflies over the creek', es: 'Luciérnagas sobre el arroyo' }, fills: true, wide: true, draw: (w, h) => fireflies(w, h), win },
+{ id: 'car', name: { en: 'Car', es: 'Coche' }, draw: (s) => car(s), win },
+{ id: 'bridge', name: { en: 'Guard rails', es: 'Barandas del puente' }, fills: true, wide: true, draw: (w, h) => bridge(w, h), win },
+{ id: 'pine', name: { en: 'Pine tree', es: 'Pino' }, draw: (s) => pine(s), win },
+{ id: 'firefly', name: { en: 'Firefly', es: 'Luciérnaga' }, draw: (s) => firefly(s), win },
+{ id: 'oak', name: { en: 'Oak tree', es: 'Roble' }, draw: (s) => oak(s), win },
+{ id: 'woods', name: { en: 'Mist in the woods', es: 'Niebla en el bosque' }, fills: true, wide: true, draw: (w, h) => woods(w, h) },
+{ id: 'reflector', name: { en: 'Roadside reflector', es: 'Reflector de carretera' }, draw: (s) => reflectorPost(s), win },
+@@edit js
+<<<
+const filling = (what, w, h) => box(w, h, view(what, w, h, clamp(Math.round(h / LINES), 2, 8)), 'night-walk-cut');
+===
+const filling = (what, w, h, rows = LINES) =>
+  box(w, h, view(what, w, h, clamp(Math.round(h / rows), 2, 8)), 'night-walk-cut');
+>>>

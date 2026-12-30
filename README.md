@@ -227,10 +227,10 @@ way round, there's a switch in Options.
 
 ## Themes, tokens and perks
 
-**84 themes** (`js/themes.js`), all original designs. All but three have their
+**85 themes** (`js/themes.js`), all original designs. All but three have their
 own animated background and a win effect that plays for 4 seconds when a level
 is finished. They're drawn with CSS and inline SVG (Castle's and Treasure's are
-small 3D scenes in big pixels), with no image files. The three without are High
+small 3D scenes in big pixels, and Night Walk's is pixel art), with no image files. The three without are High
 contrast, Monochrome and Color-safe, which are for seeing the game clearly;
 Night Red's background keeps still. Reduce motion (in Options,
 or the device's own setting) holds every background still.
@@ -239,9 +239,9 @@ or the device's own setting) holds every background still.
 | --------- | ------ | ---- | --------------------- |
 | Light     | 21     | 3    | 18                    |
 | Semi-dark | 24     | 6    | 18                    |
-| Dark      | 24     | 6    | 18                    |
+| Dark      | 25     | 6    | 19                    |
 | Special   | 15     | 7    | 8                     |
-| **All**   | **84** | **22** | **62**              |
+| **All**   | **85** | **22** | **63**              |
 
 The Special themes also change how the squares and the wheel are drawn
 (`css/themes-special.css`, `css/themes-retro.css`). Free: High contrast,
@@ -273,7 +273,7 @@ through Reset and are in backups.
 | Golden Letters    | 1      | Gold letters on the wheel, in Art Deco lettering. |
 | Neon Everywhere   | 2      | The Neon themes' glow on any theme, in that theme's own colours. |
 
-62 themes + 18 for the perks = **80 tokens**, so earning all 149 leaves 69 spare
+63 themes + 18 for the perks = **81 tokens**, so earning all 149 leaves 68 spare
 for now.
 
 Under Theme Shuffle, Light, Semi-dark, Dark, Neon and Special choose which
@@ -543,7 +543,7 @@ js/
   progress.js           what spans levels: free hints and rockets, words found, stats, backups
   scores.js             this device's scores, per level
   storage.js            localStorage wrapper
-  themes.js             the 84 themes
+  themes.js             the 85 themes
   unlocks.js            tokens and perks
   shuffle.js            the Theme Shuffle perk
   achievements.js       the 42 achievements
@@ -552,8 +552,10 @@ js/
   backgrounds.js        the theme backgrounds and win effects of the first themes...
   backgrounds-*.js      ...and of the rest, a few themes per file (each says which)
   bg-kit.js             helpers the background files share
+  pixel-stage.js        plays Castle's, Treasure's and Night Walk's backgrounds on a small canvas
   retro-scenes.js, lowpoly.js  Castle's and Treasure's 3D scenes, and what draws them
-  painting.js           Plumage's, Castle's and Treasure's pictures, painted by...
+  night-walk.js         Night Walk's scene
+  painting.js           Plumage's, Castle's, Treasure's and Night Walk's pictures, painted by...
   painter.js, paint-worker.js  ...a background thread, so the game doesn't wait
   motion.js             reduced motion
   leaderboard.js        online leaderboard (api/leaderboard.php)

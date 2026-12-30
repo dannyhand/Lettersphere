@@ -82,8 +82,6 @@ export const rainingCoins = (w, h) => filling('coins', w, h);
 
 // ---------------- how they're drawn ----------------
 
-const LINES = 280;
-
 const TAU = Math.PI * 2;
 
 /** Up from 0 to 1 between a and b, and down again between c and d (seconds of a win). */
@@ -91,15 +89,6 @@ const swell = (t, a, b, c, d) => Math.max(0, Math.min(1, (t - a) / (b - a), (d -
 
 /** A colour (a "r,g,b") at opacity a. */
 const ink = (c, a = 1) => `rgba(${c},${a})`;
-
-/** A new canvas w by h dots, and something drawn on it: draw(ctx). */
-function sketch(w, h, draw) {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  draw(c.getContext('2d'));
-  return c;
-}
 
 /** The sky, in bands: from `top` down to `low` (each [r, g, b]) at `depth` of the way down. */
 function sky(ctx, w, h, top, low, depth) {
@@ -807,6 +796,17 @@ function paint(shapes, cam, light, pic, onto = null, left = 0, top = 0) {
     for (let i = 1; i < on.length - 1; i++) fill(on[0], on[i], on[i + 1]);
   }
   return pic;
+}
+
+const LINES = 280;
+
+/** A new canvas w by h dots, and something drawn on it: draw(ctx). */
+function sketch(w, h, draw) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  draw(c.getContext('2d'));
+  return c;
 }
 
 /**
@@ -1561,8 +1561,8 @@ const box = (w, h, inside, cls = '') =>
   own(`<div class="treasure ${cls}" style="width:${fx(w)}px;height:${fx(h)}px">${inside}</div>`);
 
 // ---------------- showing them ----------------
-// Every picture here is a little 3D scene, painted by the code above a few hundred dots across, and
-// shown big. That's done once, in a worker (a thread of its own, running this same file), so the page
+// Every picture here is painted by the code above, a few hundred dots across at most, and shown
+// big. That's done once, in a worker (a thread of its own, running this same file), so the page
 // never waits for it. An element of this file's own, <treasure-view>, then plays it for as long as it's
 // on a page: a dozen times a second it puts together the pictures that were painted, and draws
 // smoke, sparks and the like dot by dot. It rests while it's out of sight.

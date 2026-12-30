@@ -103,6 +103,7 @@ const READY = [
   'pharaoh',
   'blanket-fort',
   'haunted',
+  'night-walk',
   'neon',
   'neon-blue',
   'neon-orange',
@@ -120,7 +121,7 @@ const READY = [
 ];
 
 /** Those of them that have no cards. */
-const WITHOUT_CARDS = ['codebreaker'];
+const WITHOUT_CARDS = ['codebreaker', 'night-walk'];
 /** Themes that have nothing but cards here: the game shows them without a scene, to keep it clear. */
 const ONLY_CARDS = ['contrast', 'mono', 'color-safe'];
 /** Has the Gallery a page for this theme? */

@@ -327,6 +327,24 @@
   }
 }
 
+/* ---------- a scene on a small canvas (js/pixel-stage.js: Castle, Treasure, Night Walk) ---------- */
+/* it's shown big, with every dot sharp */
+.rt-scene {
+  position: absolute;
+  top: 0;
+  opacity: 0; /* (until it's painted) */
+  transition: opacity 0.35s ease;
+}
+.rt-scene.rt-on {
+  opacity: 1;
+}
+.rt-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
 /* ---------- keep the background quiet where people read ---------- */
 /* a soft veil behind the crossword, and one at the top behind the top bar +
    stats row. The token themes' backgrounds are the show, so theirs is lighter.

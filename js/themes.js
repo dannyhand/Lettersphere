@@ -967,6 +967,19 @@ export const THEMES = [
     cellEmpty: '#3b4c35',
     shadow: '3, 7, 3',
   }),
+  // a small bridge at night, and the road ahead bending off into the trees, in pixel art
+  theme('night-walk', 'Night Walk', 'dark', {
+    premium: true,
+    bg: '#07111f',
+    surface: '#0e1e31',
+    surface2: '#1a3148',
+    text: '#e4f3f6',
+    muted: '#8caaba',
+    accent: '#4ccfce',
+    accentText: '#03191d',
+    accent2: '#86b8ff',
+    cellEmpty: '#21405c',
+  }),
 
   // ---------------- special ----------------
   // Maximum contrast: pure black and white with yellow, plus outlines on
@@ -1328,6 +1341,7 @@ const THEME_CODES = {
   haunted: '83',
   'lava-lamp': '84',
   'mardi-gras': '85',
+  'night-walk': '86',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {
