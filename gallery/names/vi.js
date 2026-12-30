@@ -168,6 +168,15 @@ export default {
   Pine: 'Cây thông',
   Flag: 'Lá cờ',
 
+  // chart-table
+  Compass: 'La bàn',
+  Map: 'Bản đồ',
+  'Ship off the map': 'Con tàu từ bản đồ',
+  'Swinging lantern': 'Đèn lồng đung đưa',
+  Spyglass: 'Ống nhòm một mắt',
+  Dividers: 'Com-pa đo',
+  'Rolled chart': 'Hải đồ cuộn',
+
   // circuit
   Processor: 'Bộ xử lý',
   'Timer chip': 'Chip định thời',
@@ -920,6 +929,15 @@ export default {
   'Cottage tile': 'Gạch hình nhà',
   'Great blue flower': 'Hoa xanh lớn',
 
+  // portbound
+  "Ship's wheel": 'Bánh lái tàu',
+  'Port light': 'Đèn mạn trái',
+  'Harbor town': 'Thị trấn cảng',
+  'Compass of stars': 'La bàn sao',
+  'Starboard light': 'Đèn mạn phải',
+  'Furled sail': 'Buồm cuộn',
+  'Deck at dusk': 'Boong tàu lúc chạng vạng',
+
   // potion-shop
   Cauldron: 'Vạc phép',
   'Love potion': 'Thuốc tình yêu',
@@ -1056,6 +1074,15 @@ export default {
   'Running mouse': 'Chuột chạy',
   Lyre: 'Đàn lia',
   'Wooden floor': 'Sàn gỗ',
+
+  // starboard
+  'Palm island': 'Đảo cọ',
+  'Rope on a pin': 'Dây thừng treo',
+  'Rolling sea': 'Sóng nhấp nhô',
+  'Coiled rope': 'Cuộn dây thừng',
+  'Hatch grating': 'Lưới cửa hầm tàu',
+  Deck: 'Boong tàu',
+  Shrouds: 'Thang dây cột buồm',
 
   // stone
   'Floating tree': 'Cây lơ lửng',

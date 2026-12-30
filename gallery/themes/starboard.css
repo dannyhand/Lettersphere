@@ -1,0 +1,452 @@
+/*! Starboard Serenity, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for starboard.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.starboard {
+  position: relative;
+}
+.starboard-scene,
+.starboard-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.starboard-scene {
+  background: #dff1f6;
+}
+.starboard > * {
+  position: absolute;
+}
+.starboard svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* a still part that's in a layer of its own: `stays` in starboard.js */
+.starboard-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.starboard svg.starboard-stays {
+  overflow: clip visible;
+}
+
+.starboard-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.starboard-glow {
+  inset: 0;
+}
+
+/* what the scene is made of, and pictures that are the inside of a piece that moves */
+.starboard-aboard > *,
+.starboard-over > svg,
+.starboard-beat > svg {
+  position: absolute;
+}
+
+/* clouds going by, and coming back (--far: how far, --d: how long that takes) */
+.starboard-clouds {
+  will-change: transform;
+  animation: starboard-clouds var(--d) ease-in-out infinite alternate;
+}
+@keyframes starboard-clouds {
+  to {
+    transform: translateX(var(--far));
+  }
+}
+
+/* the island's woods lean in the wind, one lot of treetops after another */
+.starboard-woods {
+  transform-origin: 50% 100%;
+  animation: starboard-woods var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes starboard-woods {
+  from {
+    transform: skewX(calc(var(--turn) * -1));
+  }
+  to {
+    transform: skewX(var(--turn));
+  }
+}
+
+.starboard-crown {
+  animation: starboard-crown var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes starboard-crown {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+.starboard-glints {
+  animation: starboard-glints 2.6s ease-in-out infinite alternate;
+}
+@keyframes starboard-glints {
+  from {
+    opacity: 0.1;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
+/* the swells roll by, two of them each time (--far), and rise and fall a little */
+.starboard-swells {
+  will-change: transform;
+  animation: starboard-swells 13s linear infinite;
+}
+@keyframes starboard-swells {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(calc(var(--far) * 0.25), calc(var(--up) * -1));
+  }
+  50% {
+    transform: translate(calc(var(--far) * 0.5), 0);
+  }
+  75% {
+    transform: translate(calc(var(--far) * 0.75), var(--up));
+  }
+  100% {
+    transform: translate(var(--far), 0);
+  }
+}
+
+.starboard-gulls {
+  animation: starboard-gulls 21s ease-in-out infinite alternate;
+}
+@keyframes starboard-gulls {
+  0% {
+    transform: translate(0, 0);
+  }
+  35% {
+    transform: translate(calc(var(--x) * 0.3), calc(var(--y) * 1.1));
+  }
+  70% {
+    transform: translate(calc(var(--x) * 0.72), calc(var(--y) * 0.2));
+  }
+  100% {
+    transform: translate(var(--x), var(--y));
+  }
+}
+
+/* the sail breathes with the wind */
+.starboard-sail {
+  transform-origin: 100% 0;
+  will-change: transform;
+  animation: starboard-sail 5.5s ease-in-out infinite;
+}
+@keyframes starboard-sail {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  55% {
+    transform: scale(1.014, 1.045);
+  }
+}
+
+/* Starboard Serenity: the wind fills the sail */
+.starboard-aboard:has(.starboard-win) .starboard-sail {
+  animation: starboard-billows 4s ease-in-out both;
+}
+@keyframes starboard-billows {
+  0% {
+    transform: scale(1, 1);
+  }
+  9% {
+    transform: scale(0.97, 0.88);
+  }
+  26% {
+    transform: scale(1.17, 1.42);
+  }
+  38% {
+    transform: scale(1.12, 1.29);
+  }
+  50% {
+    transform: scale(1.16, 1.38);
+  }
+  63% {
+    transform: scale(1.13, 1.31);
+  }
+  76% {
+    transform: scale(1.15, 1.35);
+  }
+  97%,
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+.starboard-spray {
+  opacity: 0;
+  transform-origin: 50% 88%;
+  animation: starboard-spray 0.75s ease-out var(--t) both;
+}
+@keyframes starboard-spray {
+  0% {
+    transform: scale(0.35, 0.1);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(0.9, 1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.25, 0.25);
+    opacity: 0;
+  }
+}
+
+.starboard-beat {
+  position: absolute;
+  inset: 0;
+}
+
+.starboard-beat > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.starboard-near,
+.starboard-far {
+  transform-origin: 54% 50%;
+  animation: starboard-near var(--d) ease-in-out infinite alternate;
+}
+@keyframes starboard-near {
+  from {
+    transform: skewX(0deg) scale(1, 1);
+  }
+  to {
+    transform: skewX(-18deg) scale(1, -0.62);
+  }
+}
+
+.starboard-far {
+  animation-name: starboard-far;
+}
+@keyframes starboard-far {
+  from {
+    transform: skewX(16deg) scale(0.86, 0.94);
+  }
+  to {
+    transform: skewX(6deg) scale(0.86, -0.4);
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.starboard-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: starboard-win 4s ease-in-out both;
+}
+@keyframes starboard-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.starboard-win > * {
+  position: absolute;
+}
+
+/* a glint of the sun on the water, or a star in the wake of the map's ship */
+.starboard-sparkle {
+  opacity: 0;
+  background:
+    radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0.5) 22%, transparent 40%),
+    radial-gradient(50% 7% at 50% 50%, #fff, transparent),
+    radial-gradient(7% 50% at 50% 50%, #fff, transparent);
+  animation: starboard-sparkle 0.75s ease-in-out var(--t) both;
+}
+@keyframes starboard-sparkle {
+  0%,
+  100% {
+    transform: scale(0.2) rotate(0deg);
+    opacity: 0;
+  }
+  45% {
+    transform: scale(1) rotate(24deg);
+    opacity: 1;
+  }
+}
+
+/* a leap: along at an even speed, over inside that, turning as it goes; what's under the water isn't seen */
+.starboard-leap {
+  overflow: hidden;
+}
+
+.starboard-along {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: starboard-along 1.125s linear var(--t) both;
+}
+@keyframes starboard-along {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  1% {
+    transform: translateX(calc(var(--far) * 0.01));
+    opacity: 1;
+  }
+  99% {
+    transform: translateX(calc(var(--far) * 0.99));
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(var(--far));
+    opacity: 0;
+  }
+}
+
+.starboard-over {
+  position: absolute;
+  inset: 0;
+  transform-origin: 82% 100%;
+  animation: starboard-over 1.125s var(--t) both;
+}
+@keyframes starboard-over {
+  0% {
+    transform: translateY(0) rotate(44deg);
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+  }
+  50% {
+    transform: translateY(var(--high)) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+  100% {
+    transform: translateY(0) rotate(-48deg);
+  }
+}
+
+/* gulls going up past us */
+.starboard-startled {
+  opacity: 0;
+  animation: starboard-startled 2.5s linear var(--t) both;
+}
+@keyframes starboard-startled {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  2% {
+    transform: translate(calc(var(--x) * 0.02), calc(var(--y) * 0.03));
+    opacity: 1;
+  }
+  40% {
+    transform: translate(calc(var(--x) * 0.4), calc(var(--y) * 0.62));
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--y));
+    opacity: 1;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+/* what fills its place */
+.starboard-fills {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.starboard-cut {
+  overflow: hidden;
+}
+.starboard-sky {
+  background: linear-gradient(#5fb4e6, #9ad4ee 40%, #dff4f6 70%);
+}
+/* what's in the air, holding its place there */
+.starboard-aloft {
+  inset: 4%;
+  will-change: transform;
+  animation: starboard-aloft 3s ease-in-out infinite alternate;
+}
+@keyframes starboard-aloft {
+  from {
+    transform: translate(-1%, 3%) rotate(-3deg);
+  }
+  to {
+    transform: translate(1%, -3%) rotate(3deg);
+  }
+}
+.starboard-diver {
+  position: absolute;
+  inset: 0;
+}
+.starboard-diver[data-playing] {
+  animation: starboard-dive 1.5s both;
+}
+@keyframes starboard-dive {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  32% {
+    transform: translate(34%, 52%) rotate(52deg);
+    opacity: 0;
+  }
+  34% {
+    transform: translate(-40%, 58%) rotate(-52deg);
+    opacity: 0;
+  }
+  40% {
+    transform: translate(-36%, 46%) rotate(-48deg);
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  78%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+}
+.starboard-swings {
+  transform-origin: 50% 5%;
+  will-change: transform;
+  animation: starboard-swings 2.6s ease-in-out infinite alternate;
+}
+@keyframes starboard-swings {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .starboard * {
+    animation: none !important;
+  }
+}
+.reduce-motion .starboard * {
+  animation: none !important;
+}

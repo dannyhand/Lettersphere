@@ -55,6 +55,7 @@ const READY = [
   'airmail',
   'prehistoric',
   'sonata',
+  'starboard',
   'dusk',
   'sage',
   'clay',
@@ -79,6 +80,7 @@ const READY = [
   'needlework',
   'shortwave',
   'lava-lamp',
+  'portbound',
   'midnight',
   'graphite',
   'plum',
@@ -104,6 +106,7 @@ const READY = [
   'blanket-fort',
   'haunted',
   'night-walk',
+  'chart-table',
   'neon',
   'neon-blue',
   'neon-orange',
@@ -121,7 +124,7 @@ const READY = [
 ];
 
 /** Those of them that have no cards. */
-const WITHOUT_CARDS = ['codebreaker', 'night-walk'];
+const WITHOUT_CARDS = ['codebreaker', 'night-walk', 'starboard', 'portbound', 'chart-table'];
 /** Themes that have nothing but cards here: the game shows them without a scene, to keep it clear. */
 const ONLY_CARDS = ['contrast', 'mono', 'color-safe'];
 /** Has the Gallery a page for this theme? */

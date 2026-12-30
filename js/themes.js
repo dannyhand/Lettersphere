@@ -359,6 +359,20 @@ export const THEMES = [
     cellEmpty: '#dfc39a',
     shadow: '74, 34, 26',
   }),
+  // the deck of a big wooden ship, looking out over the starboard rail (js/backgrounds-ship.js)
+  theme('starboard', 'Starboard Serenity', 'light', {
+    premium: true,
+    bg: '#dff1f6',
+    surface: '#fdfaf3',
+    surface2: '#efe2cb',
+    text: '#23384a',
+    muted: '#5f7482',
+    accent: '#0c7793',
+    accentText: '#ffffff',
+    accent2: '#d98a2b',
+    cellEmpty: '#bcdbe4',
+    shadow: '40, 70, 90',
+  }),
 
   // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
   theme('dusk', 'Dusk', 'semi', {
@@ -661,6 +675,20 @@ export const THEMES = [
     accent2: '#ff7cb0',
     cellEmpty: '#7c3153',
     shadow: '28, 4, 16',
+  }),
+  // the same ship, at the helm at dusk, with a harbour ahead (js/backgrounds-ship.js)
+  theme('portbound', 'Portbound', 'semi', {
+    premium: true,
+    bg: '#3d2f57',
+    surface: '#4d3b69',
+    surface2: '#64507f',
+    text: '#fff1e2',
+    muted: '#d8c2d3',
+    accent: '#ffb057',
+    accentText: '#351a10',
+    accent2: '#7fe0b4',
+    cellEmpty: '#6b5686',
+    shadow: '20, 10, 34',
   }),
 
   // ---------------- dark ----------------
@@ -979,6 +1007,20 @@ export const THEMES = [
     accentText: '#03191d',
     accent2: '#86b8ff',
     cellEmpty: '#21405c',
+  }),
+  // the same ship, below deck: a table with a map on it (js/backgrounds-ship.js)
+  theme('chart-table', 'Chart Table', 'dark', {
+    premium: true,
+    bg: '#17110d',
+    surface: '#2a1f17',
+    surface2: '#3d2e22',
+    text: '#f8ecd6',
+    muted: '#bfa98a',
+    accent: '#e9b45c',
+    accentText: '#2a1804',
+    accent2: '#7fc3d8',
+    cellEmpty: '#453426',
+    shadow: '6, 4, 2',
   }),
 
   // ---------------- special ----------------
@@ -1342,6 +1384,9 @@ const THEME_CODES = {
   'lava-lamp': '84',
   'mardi-gras': '85',
   'night-walk': '86',
+  starboard: '87',
+  portbound: '88',
+  'chart-table': '89',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {

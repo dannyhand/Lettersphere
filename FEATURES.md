@@ -94,7 +94,7 @@ goes away.
 
 ## Themes, tokens and perks
 
-- 85 themes: 21 light, 24 semi-dark, 25 dark and 15 special, with their own
+- 88 themes: 22 light, 25 semi-dark, 26 dark and 15 special, with their own
   animated backgrounds and win effects (`js/themes.js`, `js/backgrounds*.js`);
   High contrast, Monochrome and Color-safe have none, to keep the game clear.
   Most are moving scenes (Daylight: a raccoon and a skunk flying kites above the clouds;
@@ -141,7 +141,14 @@ goes away.
   deer that looks round and grazes (win: a car comes round the bend, its headlights sweep
   over the trees, the rails and the road, the deer bounds off and comes back, and hundreds
   of fireflies go up). It's painted off the game's thread and played on one small canvas
-  (`js/night-walk.js`, `js/backgrounds-night-walk.js`). A new
+  (`js/night-walk.js`, `js/backgrounds-night-walk.js`).
+  Three are aboard one big wooden ship
+  (`js/backgrounds-ship.js`): Starboard Serenity (the deck by day, swells rolling by
+  and an island whose treetops sway; win: the sail fills and dolphins leap),
+  Portbound (the helm at dusk, a harbor ahead whose windows come on, and on a phone
+  the ship's wheel goes round the letter wheel; win: the wheel spins and stars join up
+  into a compass) and Chart Table (a map by lantern light below deck; win: the quill
+  draws a course and the little ship sails off the map). A new
   background fades in a moment after the theme changes.
   Locked themes can be tried before unlocking.
 - Special themes also change how the squares and wheel look
@@ -172,8 +179,8 @@ goes away.
   theme, then the theme's whole moving background (a tap plays its win; taps
   while it plays do nothing) over a grid of everything in it. Each thing opens
   to fill the window, with arrows, swipes
-  and arrow keys to the next one. Every theme that has a scene is there: 21 light,
-  24 semi-dark, 25 dark and 12 special (all but High contrast, Monochrome and
+  and arrow keys to the next one. Every theme that has a scene is there: 22 light,
+  25 semi-dark, 26 dark and 12 special (all but High contrast, Monochrome and
   Color-safe, whose pages have only their cards). Under Extras, last, are themes that aren't in the game (`EXTRAS` in
   `js/themes.js`): Codebreaker, a cipher machine at work (win: its wheels stop at
   stars and tape flies out). Cosmos and Rainy Window also have their older scene there, as
@@ -209,7 +216,7 @@ goes away.
   GitHub APK keep the links. Not tried in a real store yet.
 - Special tokens: 149 earned at level milestones up to 2000, quickest up to
   level 80 (`TOKEN_LEVELS`).
-  63 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
+  66 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
 - Perks (`PERKS` in `js/unlocks.js`): Theme Shuffle (free, on by default: a new
   token theme every 2 levels and each day, with group filters: Light,
   Semi-dark, Dark, Neon, Special; the free Neon takes its turn in the Neon
@@ -221,7 +228,7 @@ goes away.
   much faster or slower; every fastest run's word times are kept, perk or
   not: `Pace` in `js/progress.js`), Second Pet and Third Pet (1 token each: one
   more pet out at once; Third Pet can't be unlocked before Second Pet), Swipe
-  Trails (a swipe leaves little pieces on the wheel that suit the theme: 31 looks shared by the 85 themes, such as
+  Trails (a swipe leaves little pieces on the wheel that suit the theme: 31 looks shared by the 88 themes, such as
   bubbles on the sea themes, embers on the fire ones, stars on the night
   skies, leaves, petals, snow, confetti, cogs, little envelopes, notes of
   music, stitches that lie along the swipe, beads threaded on it, hieroglyphs,

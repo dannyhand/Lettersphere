@@ -30,7 +30,8 @@
 //      js/backgrounds-fort.js, HAUNTED_DESIGNS in js/backgrounds-haunted.js,
 //      LAVA_DESIGNS in js/backgrounds-lava.js, MARDI_DESIGNS in
 //      js/backgrounds-mardi-gras.js, NIGHT_DESIGNS in
-//      js/backgrounds-night-walk.js) that takes r (seeded random numbers, 0-1)
+//      js/backgrounds-night-walk.js, SHIP_DESIGNS in
+//      js/backgrounds-ship.js) that takes r (seeded random numbers, 0-1)
 //      and returns the HTML for #bg, or
 //      { html, after(box), paint(box) } (see Background.render)
 //   2. its seed in that file's list of them (EXTRA_SEEDS...): any number, fixed for good
@@ -71,6 +72,7 @@ import { THREAD_DESIGNS, THREAD_WINS, THREAD_SEEDS } from './backgrounds-embroid
 import { TOMB_DESIGNS, TOMB_WINS, TOMB_SEEDS } from './backgrounds-pharaoh.js';
 import { FORT_DESIGNS, FORT_WINS, FORT_SEEDS } from './backgrounds-fort.js';
 import { HAUNTED_DESIGNS, HAUNTED_WINS, HAUNTED_SEEDS } from './backgrounds-haunted.js';
+import { SHIP_DESIGNS, SHIP_WINS, SHIP_SEEDS } from './backgrounds-ship.js';
 import { LAVA_DESIGNS, LAVA_WINS, LAVA_SEEDS } from './backgrounds-lava.js';
 import { MARDI_DESIGNS, MARDI_WINS, MARDI_SEEDS } from './backgrounds-mardi-gras.js';
 import { NIGHT_DESIGNS, NIGHT_WINS } from './backgrounds-night-walk.js';
@@ -101,6 +103,7 @@ const DESIGNS = {
   ...TOMB_DESIGNS,
   ...FORT_DESIGNS,
   ...HAUNTED_DESIGNS,
+  ...SHIP_DESIGNS,
   ...LAVA_DESIGNS,
   ...MARDI_DESIGNS,
   ...NIGHT_DESIGNS,
@@ -125,6 +128,7 @@ const SEEDS = {
   ...TOMB_SEEDS,
   ...FORT_SEEDS,
   ...HAUNTED_SEEDS,
+  ...SHIP_SEEDS,
   ...LAVA_SEEDS,
   ...MARDI_SEEDS,
 };
@@ -174,6 +178,7 @@ const WINS = {
   ...TOMB_WINS,
   ...FORT_WINS,
   ...HAUNTED_WINS,
+  ...SHIP_WINS,
   ...LAVA_WINS,
   ...MARDI_WINS,
   ...NIGHT_WINS,
@@ -390,6 +395,9 @@ const PIXEL_DESIGNS = new Set([
   'lava-lamp',
   'mardi-gras',
   'night-walk',
+  'starboard',
+  'portbound',
+  'chart-table',
 ]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;

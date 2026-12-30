@@ -1,0 +1,216 @@
+@@about
+The deck of a big wooden ship by day, looking out over the starboard rail (so the bow is off to the left): a sea that rolls by, clouds, gulls, and an island whose treetops sway in the wind. The corner of a sail breathes above. It's all SVG, moved by CSS.
+@@one lantern
+@@call lantern(160)
+@@win The wind fills the sail, a pod of dolphins leaps along beside the ship, and gulls go up past the rail.
+@@rename
+box block
+lantern lamp
+@@things
+/** The green lantern of a ship's starboard side, `size` px tall. */
+export const lantern = (size) =>
+  painted(
+    size,
+    size,
+    screen(oval(size / 2, size * 0.6, size * 0.5, 'url(#by-green)')) +
+      whole('-60 -18 120 120', lamp('#2fae62', '#c8ffd2', HOURS.day))
+  );
+
+/** A dolphin at the top of its leap, `size` px across. leap() makes it go in and come out again. */
+export const dolphin = (size) =>
+  painted(size, size, `<div class="starboard-aloft"><div class="starboard-diver">${whole('-92 -92 184 184', LEAPER)}</div></div>`);
+/** Make a dolphin leap: place is the element it was put in. */
+export const leap = (place) => play(place, 'starboard-diver', 1500);
+
+/** An island with palms, out at sea, over a box of `w` x `h` px: its treetops sway. */
+export function palmIsland(w, h) {
+  const hz = h * 0.66;
+  const long = Math.min(w * 0.86, h * 2);
+  const [x, y] = [w / 2, hz + long * 0.026];
+  const { behind, woods, front, crowns } = island(seeded(5), x, y, long);
+  const sky = `<div class="starboard-fills starboard-sky"></div>`;
+  const sea = block(0, hz, w, h - hz, 'url(#by-sea)') + oval(x, y + long * 0.012, long * 0.62, '#7fe0d3', long * 0.036, 0.65);
+  return painted(
+    w,
+    h,
+    sky + screen(sea + behind) + leaning(woods) + screen(front) + waving(crowns) + rolling(w, h, [[0.8, 0.3, 0.05], [0.9, 0.5, 0.08]], Math.min(w, h)),
+    'starboard-cut'
+  ); // prettier-ignore
+}
+
+/** A sea that rolls by, over a box of `w` x `h` px. */
+export const swell = (w, h) =>
+  painted(
+    w,
+    h,
+    screen(block(0, 0, w, h, 'url(#by-sea)')) +
+      rolling(w, h, [[0.16, 0.28, 0.05], [0.32, 0.4, 0.08], [0.52, 0.6, 0.12], [0.76, 0.86, 0.17]], Math.min(w, h)),
+    'starboard-cut'
+  ); // prettier-ignore
+
+/** A gull beating its wings where it is, `size` px across. */
+export const gull = (size) =>
+  painted(
+    size,
+    size,
+    `<div class="starboard-aloft"><div class="by-beat" style="--d:.34s">${gullParts('-32 -32 64 64')}</div></div>`
+  );
+
+/** A rope coiled up on the deck, `size` px across. */
+export const coiledRope = (size) =>
+  painted(size, size, screen(flatCoil(size / 2, size * 0.56, size * 0.43, 0.42, HOURS.day)));
+
+/** A coil of rope hung on a pin, `size` px tall. It swings. */
+export const hungRope = (size) =>
+  painted(
+    size,
+    size,
+    sprite(
+      'starboard-swings',
+      0,
+      0,
+      size,
+      size,
+      `0 0 ${size} ${size}`,
+      line(`M${fx(size / 2)} ${fx(size * 0.04)}V${fx(size * 0.62)}`, HOURS.day.railDark, size * 0.07) +
+        line(`M${fx(size * 0.51)} ${fx(size * 0.05)}V${fx(size * 0.18)}`, HOURS.day.railLit, size * 0.036) +
+        hungCoil(size / 2, size * 0.18, size * 0.42, HOURS.day)
+    )
+  );
+
+/** The planks of a deck in the sun, over a box of `w` x `h` px: worn, and one of them mended. */
+export function deck(w, h) {
+  const c = HOURS.day;
+  const far = -h * 0.9;
+  const { at, spot, plank } = deckPlaces(seeded(2), { cx: w / 2, W: w, y0: 0, y1: h, hz: far, n: DECK_ROWS });
+  const marks = { worn: 2, knots: 3, cracks: 4, nicks: 6, scuffs: 3 };
+  return painted(
+    w,
+    h,
+    screen(
+      deckAcross(seeded(8), w, 0, h, far, c) +
+        wear(seeded(21), at, spot, plank, marks, c) +
+        mended(at, [w * -0.12, w * 0.2], [plank * 4, plank * 5], plank * 0.05, c)
+    ),
+    'starboard-cut'
+  );
+}
+
+/** A grating over a hatch in the deck, `size` px across. */
+export const grating = (size) =>
+  painted(size, size, screen(hatch(size * 0.5, size * 0.22, size * 0.8, size * 0.44, -size * 0.9, size, HOURS.day)));
+
+/** The shrouds that a crew climbs by, over a box of `w` x `h` px, against the sky. */
+export function shroud(w, h) {
+  const q = Math.min(w, h);
+  const feet = [0.08, 0.3, 0.52, 0.74].map((x) => [x * w, h * 0.92]);
+  return painted(
+    w,
+    h,
+    `<div class="starboard-fills starboard-sky"></div>` + screen(shrouds(feet, [w * 1.05, -h * 1.6], q * 0.032, HOURS.day, 0.066)),
+    'starboard-cut'
+  );
+}
+@@helpers
+/** A box with the colors that shade the drawings in it. */
+const painted = (w, h, inside, cls) => box(w, h, dayPaint() + inside, cls);
+/** A picture that fills its place. */
+const whole = (view, drawing) => `<svg class="starboard-fills" viewBox="${view}">${drawing}</svg>`;
+/** Swells that roll by over a box w x h px: [how far down it, how long, how high (parts of `q`)] each, the far ones first. */
+const rolling = (w, h, rows, q) => {
+  const COLOURS = [['#36a9c6', '#a8e6ea'], ['#2fa2c0', '#b4ecec'], ['#2a9aba', '#c3f1ef'], ['#238fb0', '#d2f6f3']].slice(-rows.length);
+  return rows.map(([at, long, amp], i) => swells(w, h * at, h + 4, q * long, q * amp * 0.5, ...COLOURS[i], i * 0.31)).join('');
+}; // prettier-ignore
+/** Have the stylesheet play something: mark the first `cls` in `place` for `ms`. Returns whether it did (not while it's still playing). */
+function play(place, cls, ms) {
+  const it = place.querySelector(`.${cls}`);
+  if (!it || 'playing' in it.dataset || still()) return false;
+  it.dataset.playing = '';
+  setTimeout(() => delete it.dataset.playing, ms);
+  return true;
+}
+@@css
+/* what fills its place */
+.starboard-fills {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.starboard-cut {
+  overflow: hidden;
+}
+.starboard-sky {
+  background: linear-gradient(#5fb4e6, #9ad4ee 40%, #dff4f6 70%);
+}
+/* what's in the air, holding its place there */
+.starboard-aloft {
+  inset: 4%;
+  will-change: transform;
+  animation: starboard-aloft 3s ease-in-out infinite alternate;
+}
+@keyframes starboard-aloft {
+  from {
+    transform: translate(-1%, 3%) rotate(-3deg);
+  }
+  to {
+    transform: translate(1%, -3%) rotate(3deg);
+  }
+}
+.starboard-diver {
+  position: absolute;
+  inset: 0;
+}
+.starboard-diver[data-playing] {
+  animation: starboard-dive 1.5s both;
+}
+@keyframes starboard-dive {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  32% {
+    transform: translate(34%, 52%) rotate(52deg);
+    opacity: 0;
+  }
+  34% {
+    transform: translate(-40%, 58%) rotate(-52deg);
+    opacity: 0;
+  }
+  40% {
+    transform: translate(-36%, 46%) rotate(-48deg);
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  78%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+}
+.starboard-swings {
+  transform-origin: 50% 5%;
+  will-change: transform;
+  animation: starboard-swings 2.6s ease-in-out infinite alternate;
+}
+@keyframes starboard-swings {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+@@paper linear-gradient(#cfeaf4, #eef8f8)
+@@items
+{ id: 'dolphin', name: { en: 'Dolphin', es: 'Delfín' }, draw: (s) => dolphin(s), win: leap },
+{ id: 'lantern', name: { en: 'Starboard light', es: 'Luz de estribor' }, draw: (s) => lantern(s) },
+{ id: 'island', name: { en: 'Palm island', es: 'Isla con palmeras' }, fills: true, wide: true, draw: (w, h) => palmIsland(w, h) },
+{ id: 'gull', name: { en: 'Gull', es: 'Gaviota' }, draw: (s) => gull(s) },
+{ id: 'hung', name: { en: 'Rope on a pin', es: 'Cuerda colgada' }, draw: (s) => hungRope(s) },
+{ id: 'sea', name: { en: 'Rolling sea', es: 'Mar en movimiento' }, fills: true, wide: true, draw: (w, h) => swell(w, h) },
+{ id: 'coil', name: { en: 'Coiled rope', es: 'Cuerda enrollada' }, draw: (s) => coiledRope(s) },
+{ id: 'grating', name: { en: 'Hatch grating', es: 'Rejilla de escotilla' }, draw: (s) => grating(s) },
+{ id: 'deck', name: { en: 'Deck', es: 'Cubierta' }, fills: true, draw: (w, h) => deck(w, h) },
+{ id: 'shrouds', name: { en: 'Shrouds', es: 'Obenques' }, fills: true, draw: (w, h) => shroud(w, h) },
