@@ -58,8 +58,9 @@ for (const { file, src } of code) {
   // tr('key'), countOf('key', n), tr(x ? 'key.a' : 'key.b'): the quoted keys before the first comma
   for (const m of src.matchAll(/\b(?:tr|countOf)\(\s*([^,{)`]*)/g))
     for (const k of m[1].matchAll(/'([A-Za-z][\w]*\.[\w.]+)'/g)) ask(k[1], file);
-  // tr(`stats.${name}`): any key of that shape counts as used
-  for (const m of src.matchAll(/\b(?:tr|countOf)\(\s*`([A-Za-z][^`]*)`/g))
+  // `stats.${name}`, in a tr() or on its way to one (tr(x ? 'key.a' : `key.${b}`)): any key of that
+  // shape counts as used
+  for (const m of src.matchAll(/`([a-z]\w*\.[\w.]*\$\{[^`]*)`/g))
     patterns.push(new RegExp('^' + m[1].replace(/\./g, '\\.').replace(/\$\{[^}]+\}/g, '[\\w.-]+') + '$'));
   // any other 'a.b' text in the code that starts some keys (e.g. per('lb.notPlayed'))
   for (const m of src.matchAll(/'([a-z][\w]*\.[\w.]+)'/g)) prefixes.add(m[1]);
