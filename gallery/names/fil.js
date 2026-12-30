@@ -168,6 +168,15 @@ export default {
   Pine: 'Pino',
   Flag: 'Bandila',
 
+  // chart-table
+  Compass: 'Kompas',
+  Map: 'Mapa',
+  'Ship off the map': 'Barko mula sa mapa',
+  'Swinging lantern': 'Umuugoy na parol',
+  Spyglass: 'Largabista',
+  Dividers: 'Kompas na panukat',
+  'Rolled chart': 'Nakarolyong mapa',
+
   // circuit
   Processor: 'Processor',
   'Timer chip': 'Timer chip',
@@ -911,6 +920,15 @@ export default {
   'Cottage tile': 'Tile na kubo',
   'Great blue flower': 'Malaking asul na bulaklak',
 
+  // portbound
+  "Ship's wheel": 'Timon',
+  'Port light': 'Ilaw sa babor',
+  'Harbor town': 'Bayan sa daungan',
+  'Compass of stars': 'Kompas ng mga bituin',
+  'Starboard light': 'Ilaw sa estribor',
+  'Furled sail': 'Nakatiklop na layag',
+  'Deck at dusk': 'Kubyerta sa takipsilim',
+
   // potion-shop
   Cauldron: 'Kawa',
   'Love potion': 'Gayuma',
@@ -1047,6 +1065,15 @@ export default {
   'Running mouse': 'Tumatakbong daga',
   Lyre: 'Lira',
   'Wooden floor': 'Sahig na kahoy',
+
+  // starboard
+  'Palm island': 'Isla ng mga palma',
+  'Rope on a pin': 'Nakasabit na lubid',
+  'Rolling sea': 'Umaalong dagat',
+  'Coiled rope': 'Nakapulupot na lubid',
+  'Hatch grating': 'Rehas sa kubyerta',
+  Deck: 'Kubyerta',
+  Shrouds: 'Hagdang lubid',
 
   // stone
   'Floating tree': 'Lumulutang na puno',

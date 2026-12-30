@@ -1576,6 +1576,7 @@ svg {
   font-size: min(13px, 15cqi);
   font-weight: 800;
   overflow-wrap: normal;
+  text-wrap: balance; /* (a name of two lines, as even as they can be: "Starboard Serenity") */
 }
 /* (a name with one very long word in it: "Constellations", "Glowshrooms") */
 .theme-swatch span.long {

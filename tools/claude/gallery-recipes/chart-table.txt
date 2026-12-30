@@ -1,0 +1,186 @@
+@@about
+A table below deck at night: a map with an island, a harbor and a course between them, and what's used with it: compass, dividers, spyglass, inkwell and quill. A candle flickers, a lantern swings as the ship rolls, and the moon is on the sea outside the stern windows. It's all SVG, moved by CSS.
+@@one compass
+@@call compass(200)
+@@win The quill draws the course in gold, and the little ship rises off the map, sails over the table and away into the moonlight.
+@@rename
+box block
+@@things
+/** A compass in a brass bowl, `size` px across: its needle never quite settles. whirl() spins it. */
+export function compass(size) {
+  const k = size / 118;
+  const q = 36 * k;
+  const y = size * 0.48;
+  return painted(
+    size,
+    size,
+    screen(put(COMPASS.bowl, size / 2, y, k)) +
+      `<div class="by-dial" style="left:${fx(size / 2 - q)}px;top:${fx(y + 1.6 * k - q)}px;width:${fx(q * 2)}px;height:${fx(q * 2)}px"><div class="by-spun"><svg class="by-needle" viewBox="-36 -36 72 72">${COMPASS.needle}</svg></div></div>` +
+      screen(put(COMPASS.glass, size / 2, y, k))
+  );
+}
+/** Whirl a compass's needle: place is the element it was put in. */
+export const whirl = (place) => play(place, 'by-spun', 3900);
+
+/** The map, over a box of `w` x `h` px: on its side, or upright in a tall box. */
+export function map(w, h) {
+  const chart = CHARTS[h > w * 1.1 ? 'upright' : 'across'];
+  const k = Math.min(w / (chart.hw * 2 + 12), h / (chart.hh * 2 + 14));
+  /** Where a place on it is in the box. */
+  const at = ([x, y]) => [w / 2 + x * k, h / 2 + y * k];
+  return painted(w, h, screen(seaChart(seeded(6), at, chart, k * 230) + laid(at, MAP_SHIP, ...chart.ship)));
+}
+
+/** An inkwell with its quill in it, `size` px tall. write() makes the quill write. */
+export const inkwell = (size) =>
+  painted(size, size, whole('-86 -196 212 212', INKWELL.well) + `<svg class="chart-table-fills chart-table-pen" viewBox="-86 -196 212 212">${INKWELL.quill}</svg>`);
+/** Make a quill write in the air: place is the element it was put in. */
+export const write = (place) => play(place, 'chart-table-pen', 2000);
+
+/** The ship that sails up off the map, `size` px tall, riding the swell. */
+export const paperShip = (size) =>
+  painted(size, size, `<div class="chart-table-rides chart-table-fills">${whole('-86 -98 176 176', PAPER_SHIP)}</div>`);
+
+/** A candle in a brass holder, `size` px tall, its flame flickering. */
+export const candle = (size) =>
+  painted(
+    size,
+    size,
+    `<svg class="by-candlelight chart-table-fills" viewBox="-68 -128 144 144">${oval(0, -104, 60, 'url(#by-warm)')}</svg>` +
+      whole('-68 -128 144 144', CANDLE) +
+      sprite('by-flame', size * 0.32, 0, size * 0.305, size * 0.278, '-22 -128 44 40', FLAME)
+  );
+
+/** A lantern swinging on its hook, `size` px tall. */
+export const swingingLantern = (size) =>
+  painted(
+    size,
+    size,
+    sprite(
+      'by-lantern',
+      0,
+      0,
+      size,
+      size,
+      '-90 -40 180 180',
+      line('M0-49V2', HOURS.night.iron, 2.4) + oval(0, 62, 86, 'url(#by-warm)', 86, 0.85) + lantern('#ffb845', '#fff3c4', HOURS.night)
+    )
+  );
+
+/** A brass spyglass, `size` px across. */
+export const spyglass = (size) => middle(size, put(SPYGLASS, -88, -3, 0.9), -32);
+
+/** A pair of dividers for measuring on a map, `size` px tall. */
+export const dividers = (size) => middle(size, put(DIVIDERS, 0, 74, 1.7));
+
+/** A chart rolled up and tied with a ribbon, `size` px across. */
+export const rolledChart = (size) => middle(size, put(ROLLED, -82, -4, 1.08), -24);
+
+/** Pale moonlight on the sea through a window in the stern, over a box of `w` x `h` px. */
+export function moonlitSea(w, h) {
+  const r = seeded(5);
+  const hz = h * 0.56;
+  const [x, y, q] = [w * 0.64, h * 0.27, Math.min(w, h) * 0.085];
+  const road = ['', ''];
+  for (let i = 0; i < 20; i++) {
+    const t = i / 20;
+    const l = h * (0.08 + t * 0.34) * between(r, 0.4, 1.1);
+    road[i % 2] += `M${fx(x - l / 2 + between(r, -1, 1) * h * 0.05)} ${fx(hz + 3 + t * (h - hz))}h${fx(l)}`;
+  }
+  let stars = '';
+  for (let i = 0; i < 36; i++) stars += ring(r() * w, hz * r() * 0.95, between(r, 0.6, 1.4));
+  return painted(
+    w,
+    h,
+    screen(
+      block(0, 0, w, hz, 'url(#by-sky)') + area(stars, '#dbe7ff', 0.8) + oval(x, y, q * 6, 'url(#by-moon)') + oval(x, y, q, '#f7f6ea') +
+        oval(x - q * 0.3, y - q * 0.2, q * 0.2, '#dcdccf') + oval(x + q * 0.25, y + q * 0.3, q * 0.27, '#e2e2d4') + block(0, hz, w, h - hz, 'url(#by-sea)')
+    ) +
+      road.map((d, i) => sprite('by-shimmer', 0, 0, w, h, `0 0 ${w} ${h}`, line(d, '#d8e6ff', Math.max(1.5, h * 0.012), 0.85), { '--delay': `${-i * 1.6}s`, '--far': `${fx(h * 0.02)}px` })).join(''),
+    'chart-table-cut'
+  );
+} // prettier-ignore
+@@helpers
+/** A box with the colors that shade the drawings in it. */
+const painted = (w, h, inside, cls) => box(w, h, nightPaint() + inside, cls);
+/** A picture that fills its place. */
+const whole = (view, drawing) => `<svg class="chart-table-fills" viewBox="${view}">${drawing}</svg>`;
+/** A drawing made about (0, 0), 200 units across, turned `a` degrees, in the middle of a box `size` px across. */
+const middle = (size, drawing, a = 0) =>
+  painted(size, size, whole('-100 -100 200 200', `<g transform="rotate(${a})">${drawing}</g>`));
+/** Have the stylesheet play something: mark the first `cls` in `place` for `ms`. Returns whether it did (not while it's still playing). */
+function play(place, cls, ms) {
+  const it = place.querySelector(`.${cls}`);
+  if (!it || 'playing' in it.dataset || still()) return false;
+  it.dataset.playing = '';
+  setTimeout(() => delete it.dataset.playing, ms);
+  return true;
+}
+@@css
+/* what fills its place */
+.chart-table-fills {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.chart-table-cut {
+  overflow: hidden;
+}
+.by-spun[data-playing] {
+  animation: by-whirl 3.9s cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+.chart-table-rides {
+  will-change: transform;
+  animation: chart-table-rides 2.4s ease-in-out infinite alternate;
+}
+@keyframes chart-table-rides {
+  from {
+    transform: translateY(2%) rotate(-6deg);
+  }
+  to {
+    transform: translateY(-2%) rotate(5deg);
+  }
+}
+.chart-table-pen {
+  transform-origin: 42% 73%;
+}
+.chart-table-pen[data-playing] {
+  animation: chart-table-pen 2s ease-in-out both;
+}
+@keyframes chart-table-pen {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  16% {
+    transform: translate(-14%, -9%) rotate(-6deg);
+  }
+  28% {
+    transform: translate(-8%, -4%) rotate(9deg);
+  }
+  40% {
+    transform: translate(-3%, -9%) rotate(-4deg);
+  }
+  52% {
+    transform: translate(3%, -4%) rotate(9deg);
+  }
+  64% {
+    transform: translate(9%, -9%) rotate(-3deg);
+  }
+  80% {
+    transform: translate(2%, -12%) rotate(2deg);
+  }
+}
+@@paper linear-gradient(#4a3324, #2a1c12)
+@@items
+{ id: 'compass', name: { en: 'Compass', es: 'Brújula' }, draw: (s) => compass(s), win: whirl },
+{ id: 'inkwell', name: { en: 'Quill and ink', es: 'Pluma y tintero' }, draw: (s) => inkwell(s), win: write },
+{ id: 'map', name: { en: 'Map', es: 'Mapa' }, fills: true, wide: true, draw: (w, h) => map(w, h) },
+{ id: 'ship', name: { en: 'Ship off the map', es: 'Barco del mapa' }, draw: (s) => paperShip(s) },
+{ id: 'candle', name: { en: 'Candle', es: 'Vela' }, draw: (s) => candle(s) },
+{ id: 'lantern', name: { en: 'Swinging lantern', es: 'Farol' }, draw: (s) => swingingLantern(s) },
+{ id: 'spyglass', name: { en: 'Spyglass', es: 'Catalejo' }, draw: (s) => spyglass(s) },
+{ id: 'moonlight', name: { en: 'Moonlit sea', es: 'Mar a la luz de la luna' }, fills: true, wide: true, draw: (w, h) => moonlitSea(w, h) },
+{ id: 'dividers', name: { en: 'Dividers', es: 'Compás de puntas' }, draw: (s) => dividers(s) },
+{ id: 'rolled', name: { en: 'Rolled chart', es: 'Carta enrollada' }, draw: (s) => rolledChart(s) },
