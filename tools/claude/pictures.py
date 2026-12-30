@@ -239,7 +239,7 @@ options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.
 options.add_argument('--themes', default='midnight', help='ids, or light, semi-dark, dark, special, all')
 options.add_argument('--sizes', default='412x883,1280x800', help=f'windows, in CSS pixels, or any of: {" ".join(lib.SIZES)} all')
 options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} pet swiping clue clue-marked clue-marked-one definition report report-clue feedback won winning, or all')
-options.add_argument('--lang', default='en-US', help='en-US or es')
+options.add_argument('--lang', default='en-US', help='the tag of one of the game\'s languages (js/i18n/)')
 options.add_argument('--level', type=int, help='the level being played (188, or that player\'s)')
 options.add_argument('--player', default='late', choices=PLAYERS, help='new, early (some way in) or late (has everything)')
 options.add_argument('--pets', help='the pets found, or all: the first three are out, and `pet` is the page of the first')

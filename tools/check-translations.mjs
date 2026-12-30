@@ -12,7 +12,7 @@
 //    - plurals: a { one, other } value must be one in the translation too,
 //      with every form its counts use (Intl.PluralRules: Russian needs one,
 //      few, many and other; Japanese only other), and a plain text must stay
-//      plain;
+//      plain. '=1' (for exactly one) may be added to them;
 //    - {placeholders}: none left out, none made up (a made-up one would show
 //      as "{name}" in the game);
 //    - HTML tags (<b>, <br>, <small>): the same ones as in English.
@@ -159,7 +159,16 @@ for (const file of files) {
     }
     if (plural) {
       for (const c of needs) if (!(c in v)) error(`"${k}" needs its "${c}" form for ${tag}`);
-      for (const c of Object.keys(v)) if (!known.includes(c)) warn(`"${k}": ${tag} never uses "${c}"`);
+      // ('=1' is for exactly one, whatever the language's own forms are: tr() in js/i18n.js)
+      for (const c of Object.keys(v))
+        if (!known.includes(c) && !/^=\d+$/.test(c)) warn(`"${k}": ${tag} never uses "${c}"`);
+      // a language whose form for 1 is also for other numbers must say the number there
+      const forOne = rules.select(1);
+      const wider = Array.from({ length: 100 }, (_, i) => i + 2).some((n) => rules.select(n) === forOne);
+      if (wider && placeholders(en.other).has('n') && !placeholders(v[forOne] ?? '').has('n'))
+        error(
+          `"${k}": "${forOne}" is for other numbers than 1 too in ${tag}, so it needs {n} ("=1" is for just one)`
+        );
     }
     // placeholders: the English ones (all forms together); the "other" form must keep them all
     const enPh = new Set(forms(en).flatMap((f) => [...placeholders(f)]));

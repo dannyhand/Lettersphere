@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Does everything fit? This opens every page and pop-up, at every size and in both languages, and
-measures: text that's cut off, sticks out of its button or card, leaves the window or lies over other
-text, and buttons over each other. The player is one with long numbers and a name of twelve W's.
+"""Does everything fit? This opens every page and pop-up, at every size and in every language, and
+measures: text (or the top of a letter) that's cut off, sticks out of its button or card, leaves the
+window or lies over other text, and buttons over each other. The player is one with long numbers and
+a name of twelve W's.
 
     python3 tools/claude/fits.py                                       Midnight, at eight sizes
     python3 tools/claude/fits.py --themes castle,newspaper --sizes 256x560
@@ -62,6 +63,28 @@ MEASURE = r"""() => {
       if (!e.matches('button, .btn, .card, .stat, .chip, .stat-tile, .perk, .toast, .topbar, .preview')) continue;
       const tight = e.matches('button, .btn, .stat, .chip');
       if (t.left < q.left - 1.5 || t.right > q.right + 1.5 || (tight && (t.top < q.top - 3 || t.bottom > q.bottom + 3))) { wrong.push(`${t.words} sticks out of ${name(e)}`); break; }
+    }
+  }
+  // today, this week, all time: all of them have to show (the row can be scrolled, but nobody would know)
+  for (const row of root.querySelectorAll('.period-seg')) if (seen(row) && row.scrollWidth > row.clientWidth + 1) wrong.push(`the choices in ${name(row)} take ${row.scrollWidth} px of ${row.clientWidth}`);
+  // letters with their tops or tails cut off, such as the accents on accents in Vietnamese: where their ink
+  // comes (a line's box is as tall as the font says, whatever's in it), against what cuts off what's outside it
+  const ink = document.createElement('canvas').getContext('2d');
+  for (const t of texts) {
+    const s = style(t.el), words = t.words.slice(1, -1);
+    ink.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    const m = ink.measureText(s.textTransform === 'uppercase' ? words.toLocaleUpperCase(document.documentElement.lang) : words);
+    const tall = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent;
+    for (let e = t.el; e && e !== root; e = e.parentElement) {
+      if (/auto|scroll/.test(style(e).overflowY)) break; // (it can be scrolled into view)
+      if (!/hidden|clip/.test(style(e).overflowY)) continue;
+      const q = e.getBoundingClientRect(), box = document.createRange();
+      box.selectNodeContents(t.el);
+      const r = [...box.getClientRects()].find((r) => r.width > 1 && Math.abs(r.height - tall) < 3);
+      if (!r || q.top < 0 || q.bottom > innerHeight || r.top > q.bottom) break; // (not all in view)
+      const base = r.top + m.fontBoundingBoxAscent;
+      if (base - m.actualBoundingBoxAscent < q.top - 0.5 || (t.lines.length === 1 && base + m.actualBoundingBoxDescent > q.bottom + 0.5)) wrong.push(`the letters of ${t.words} are cut off by ${name(e)}`);
+      break;
     }
   }
   // (a longer name than the others would make its row of themes uneven)
@@ -207,7 +230,7 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--themes', default='midnight', help='with commas between')
     p.add_argument('--sizes', default=SIZES)
-    p.add_argument('--lang', default='en-US,es')
+    p.add_argument('--lang', default=','.join(lib.LANGUAGES))
     p.add_argument('--only', help='only the pages with this in their name')
     p.add_argument('--engine', default='chromium', choices=['chromium', 'firefox', 'webkit'])
     p.add_argument('--app', choices=['android', 'desktop'], help='the game as it is in that app')

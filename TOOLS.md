@@ -381,7 +381,9 @@ It checks that:
 - every key the code asks for is in `js/i18n/en-US.js` (keys nothing uses are
   listed as a warning);
 - each translation has every English key, with no extra or misspelled ones;
-- plural forms are complete for each language;
+- plural forms are complete for each language. (`'=1'` may be added, for a text that
+  says something else for exactly one: Vietnamese has one form for all numbers, and
+  Filipino's `one` is for 2, 3 and 5 too, so that one must say the number);
 - placeholders like `{n}` and HTML tags like `<b>` match English.
 
 A key missing from a translation is only a warning, since the game shows the
@@ -571,7 +573,8 @@ node tools/check-gallery.mjs coral          the check (all of them with no name)
   its `.css`, and no two animations share a name (the later one would win);
 - everything draws with no broken numbers at several sizes, and two drawings on
   one page don't share an `id`;
-- each thing has an address of its own, and a name in every language;
+- each thing has an address of its own, and a name in every language: in the theme's
+  own file, or by its English name in `gallery/names/<language>.js`;
 - its cards are there, and work by themselves too.
 
 [gallery.py](#gallerypy-the-gallerys-themes) looks closer, in a browser.
@@ -673,7 +676,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 
 | After changing | Run |
 |---|---|
-| Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in English and Spanish, and look at the pictures; and `fits.py` |
+| Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in each language (`--lang es`, `fil`, `vi`), and look at the pictures; and `fits.py` |
 | Text that's new or in another place, or a colour that text is in | `readable.py --themes all --only` that page (all the pages take two hours) |
 | A new theme, or its colours | `readable.py` for it, `busy.py --unseen`, and `counts.mjs --fix` |
 | How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
@@ -683,7 +686,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | A pet: its drawing, moves, clothes or tricks | `check-pets.mjs`, `pets.py` (and look at the pictures), `fits.py --only pet`, `situations.py pets`; `counts.mjs --fix` for a new one |
 | The Gallery page itself | `gallery.py behaves`, `gallery.py pages`, `apps.py` |
 | How the game works: levels, saving, pop-ups, the pages around them | `situations.py`, in all three browsers, and `monkey.py` |
-| What a new player is shown on Level 1 (`js/first-steps.js`), the row between the crossword and the wheel, or Level 1 itself | `first_steps.py`, in all three browsers, and with `--pictures --sizes all`, in English and Spanish |
+| What a new player is shown on Level 1 (`js/first-steps.js`), the row between the crossword and the wheel, or Level 1 itself | `first_steps.py`, in all three browsers, and with `--pictures --sizes all`, in each language |
 | Something new to tap, or a page or pop-up laid out in another way | `reach.py`, so that a controller gets to all of it |
 | `js/controller.js` | `situations.py controller`, in all three browsers, `reach.py`, and `monkey.py --controller` |
 | The server (`api/`) or the moderation page | `server.py` |
@@ -756,8 +759,10 @@ python3 tools/claude/fits.py --only options --lang es
 ```
 
 Opens every page and pop-up, for a player with a long name and long numbers, and
-measures: text that's cut off, sticks out of its button, leaves the window or lies
-over other text, and buttons over each other. Keeps a picture of each page where
+measures: text that's cut off (also just the top of a letter, such as Vietnamese's
+accents on accents), sticks out of its button, leaves the window or lies over other
+text, buttons over each other, and a row of today, this week and all time that's too
+wide. In every language, unless `--lang` says which. Keeps a picture of each page where
 it finds something. Try Castle or Treasure and Newspaper too: they have fonts of
 their own. A theme's name should take one line: a new one with a long name is worth
 a look at more widths (`--only themes --sizes 280x653,320x568,344x882,600x960`).
