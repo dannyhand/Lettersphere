@@ -589,7 +589,8 @@ node tools/export-cards.mjs ../Lettersphere --check   is any of them out of date
 ```
 
 A new theme has no cards until that game has a deck for it. Then make its file, and take its id
-out of `WITHOUT_CARDS`.
+out of `WITHOUT_CARDS`. Until then the main menu has no card in that theme either: the small one
+by the "?" comes from these files (`js/menu-card.js`).
 
 High contrast, Monochrome and Color-safe have no scene in the game, so their page has only the
 cards (`ONLY_CARDS` in `gallery/gallery.js`). `gallery-previews.py` makes their picture from those.

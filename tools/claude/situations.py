@@ -13,6 +13,7 @@ comes of it is checked: a list of ✓ and ✗.
   controller an Xbox controller, or a handheld's own buttons (a stand-in for one)
   again      a reset, an import and an online save loaded in the middle of a level
   feedback   a message, and reports of a word and a clue: what's sent, and what's written offline
+  card       the small card on the main menu: the theme's own, also after another theme, and none without its file
   backup     a backup file: everything comes back from it, and other files are refused
   tabs       the game open in two tabs
   storage    a browser that won't save anything, or has no room left
@@ -662,6 +663,88 @@ async def feedback(o, check):
         await page.evaluate("dispatchEvent(new Event('online'))")
         await page.wait_for_timeout(1500)
         check('online again: they go out, oldest first', [m['kind'] for m in sent] == ['clue', 'other'] and sent[1]['text'] == 'Hello 😀\nline two' and sent[0]['ago'] >= 1 and not sent[1]['level'] and not await waiting(page), sent)
+        check('no errors', not problems, problems)
+
+
+async def card(o, check):
+    """The small card on the main menu: from the deck of the theme that's on, a link to Danny's other games in a new
+    tab, and simply not there while its file can't be had. In every window it's clear of the logo, the name, the
+    buttons, and pets in the tallest hat there is; and a pet that comes by in a trick is in front of it.
+    """
+    near = """() => {
+      const svg = document.querySelector('#menu-card svg'), sway = svg.getAnimations()[0], c = { l: 1e9, t: 1e9, r: -1e9, b: -1e9 };
+      const take = (r) => { c.l = Math.min(c.l, r.left); c.t = Math.min(c.t, r.top); c.r = Math.max(c.r, r.right); c.b = Math.max(c.b, r.bottom); };
+      for (sway.pause(), sway.currentTime = 0; sway.currentTime < 7000; sway.currentTime += 500) take(svg.getBoundingClientRect()); // (the whole of its way)
+      sway.play();
+      const gap = (r) => Math.max(r.left - c.r, c.l - r.right, r.top - c.b, c.t - r.bottom);
+      const found = [], ring = document.querySelector('.logo-ring').getBoundingClientRect(), [x, y] = [ring.left + ring.width / 2, ring.top + ring.height / 2];
+      if (Math.hypot(Math.max(c.l - x, 0, x - c.r), Math.max(c.t - y, 0, y - c.b)) < ring.width / 2 + 2) found.push('the logo');
+      const name = document.createRange();
+      name.selectNodeContents(document.querySelector('.logo h1'));
+      if (gap(name.getBoundingClientRect()) < 2) found.push('the name');
+      for (const part of document.querySelectorAll('#menu-pets :is(path, circle, ellipse, rect)')) {
+        const r = part.getBoundingClientRect();
+        if (r.width && !part.closest('defs, clipPath, mask') && part.checkVisibility({ opacityProperty: true }) && gap(r) < 1) { found.push('a pet'); break; }
+      }
+      if ([...document.querySelectorAll('[data-screen=menu] :is(.menu-help, .menu-english, .btn, .menu-pills > *)')].some((e) => e.getClientRects().length && gap(e.getBoundingClientRect()) < 2)) found.push('a button');
+      if (c.l < 0 || c.t < 0 || c.r > innerWidth) found.push('the edge');
+      return found;
+    }"""
+    windows = lib.sizes('all') + [(300, 640), (268, 900), (400, 320), (480, 320), (480, 260), (533, 320), (561, 320), (568, 260), (740, 260)]
+    whose = "document.querySelector('#menu-card:not([hidden]) clipPath')?.id.replace(/-card-.*/, '')"  # (the theme whose card it is)
+
+    async def pick(page, name):
+        """Another theme, from Themes & Perks, and back to the menu."""
+        await go(page, 'themes')
+        await page.click(f'.theme-swatch:has(span:text-is("{name}"))')
+        await go(page, 'menu', 1800)
+
+    async with lib.browser(o.engine) as (page, problems):
+        await lib.open_game(page, lib.save('reef'), 'menu', 2000)
+        check("it's the theme's own card", (seen := await page.evaluate(whose)) == 'reef', seen)
+        link = await page.evaluate("(() => { const a = document.getElementById('menu-card'); return [a.href, a.target, a.rel, a.getAttribute('aria-label')]; })()")
+        check('a link to the other games, in a new tab', link == ['https://atmos.cards/', '_blank', 'noopener', 'More games at atmos.cards'], link)
+        sways = "document.querySelector('#menu-card svg').getAnimations().length"
+        check('it sways', await page.evaluate(sways) == 1)
+        await pick(page, 'Midnight')
+        check('another theme: another card', (seen := await page.evaluate(whose)) == 'midnight', seen)
+        lost = lambda route: route.abort()  # noqa: E731
+        await page.context.route('**/gallery/cards/**', lost)
+        await pick(page, 'Daylight')
+        check("without its file there's none, not even the last one", await page.evaluate(whose) is None and not await shown(page, 'menu-card'))
+        await page.context.unroute('**/gallery/cards/**')
+        problems.clear()  # (the browser names the file that it couldn't get)
+        await go(page, 'options')
+        await go(page, 'menu', 1800)
+        check('the next time that the menu is shown, it is there', (seen := await page.evaluate(whose)) == 'daylight', seen)
+        await lib.open_game(page, lib.save('reef', settings={'reduceMotion': True}), 'menu', 2000)
+        check('with less motion it stands still', await page.evaluate(whose) == 'reef' and await page.evaluate(sways) == 0)
+        for lang in ('en-US', 'es'):
+            data = lib.save('reef', lang, pets=lib.PETS, out=['snake', 'owl'], perks=['secondPet'])
+            for pet in ('snake', 'owl'):
+                data['pets']['have'][pet]['wear'] = {'hat': 'bat'}  # (a top hat)
+            await page.set_viewport_size(dict(width=412, height=883))
+            await lib.open_game(page, data, 'menu', 2200)
+            over, beside = [], []
+            for w, h in windows:
+                await page.set_viewport_size(dict(width=w, height=h))
+                await page.wait_for_timeout(150)
+                found = await page.evaluate(near)
+                for _ in range(5):  # (a pet can be there in the middle of a trick: is it when it's back?)
+                    if found == ['a pet']:
+                        await page.wait_for_timeout(1500)
+                        found = await page.evaluate(near)
+                over += [(f'{w}x{h}', *found)] if found else []
+                beside += [(w, h)] if await page.evaluate("document.getElementById('menu-card').offsetTop < 20") else []
+            check(f'{lang}: in {len(windows)} windows, over nothing', not over, over)
+            check('it is beside the "?" but for the smallest' if lang == 'en-US' else 'and always under it', len(beside) == (len(windows) - 8 if lang == 'en-US' else 0), beside)
+        await page.set_viewport_size(dict(width=412, height=883))
+        front = """(() => {
+          const pet = document.querySelector('#menu-pets .pet'), [a, b] = [document.getElementById('menu-card'), pet].map((e) => e.getBoundingClientRect());
+          pet.style.translate = `${a.left + a.width / 2 - b.left - b.width / 2}px ${a.top + a.height / 2 - b.top - b.height / 2}px`;
+          return pet.contains(document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2));
+        })()"""
+        check('a pet that comes by is in front of it', await page.evaluate(front))
         check('no errors', not problems, problems)
 
 
@@ -1451,7 +1534,7 @@ async def damaged(o, check):
             check(f'{n}: {what}', not wrong and not problems, f'{wrong} {problems[:3]}')
 
 
-SITUATIONS = [keys, mouse, clues, glow, controller, again, feedback, backup, tabs, storage, late, offline, clock, popups, tokens, unlocked, pets, end, leaving, android, release, damaged]
+SITUATIONS = [keys, mouse, clues, glow, controller, again, feedback, card, backup, tabs, storage, late, offline, clock, popups, tokens, unlocked, pets, end, leaving, android, release, damaged]
 
 
 async def main(o):

@@ -4480,6 +4480,104 @@ body.left-handed .right-bottom {
     left: 12px;
   }
 }
+/* a small playing card in the theme's own deck (js/menu-card.js): beside the "?" and as high as
+   it is, or under it where something else is there. It's never over the logo or a pet: with these
+   places it's clear of both, and a pet that comes by in the middle of a trick is in front of it. */
+.menu-card {
+  position: absolute;
+  top: 12px;
+  right: 68px;
+  z-index: 0;
+  width: 30px;
+  height: 44px;
+  perspective: 160px;
+  transition: transform 0.12s ease;
+  animation: fade 0.5s ease;
+}
+.menu-pets .pet {
+  z-index: 1;
+}
+/* (a little more room to tap it) */
+.menu-card::before {
+  content: '';
+  position: absolute;
+  inset: -6px -7px;
+}
+.menu-card:active {
+  transform: scale(0.94);
+}
+/* it sways like the big card on Atmospheric Solitaire's own menu */
+.menu-card svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2.5px;
+  box-shadow: 0 0 9px color-mix(in srgb, var(--accent) 45%, transparent);
+  transform: rotateY(0deg) rotateZ(-4deg); /* (as it stands with less motion) */
+  animation: menu-card 7s ease-in-out infinite;
+}
+@keyframes menu-card {
+  0%,
+  100% {
+    transform: rotateY(-18deg) rotateZ(-6deg);
+  }
+  50% {
+    transform: rotateY(18deg) rotateZ(2deg);
+  }
+}
+@media (hover: hover) {
+  .menu-card:hover {
+    transform: scale(1.1);
+  }
+}
+/* under the "?": beside "Switch to English", which takes its place... */
+.menu-wrap:has(> .menu-english:not([hidden])) > .menu-card {
+  top: 62px;
+  right: 19px;
+}
+/* ...and on the narrowest phones, where the logo is there. (All of the menu is a little lower on
+   those, so that a pet on the name has room for its hat.) */
+@media (max-width: 300px) {
+  .menu-card {
+    top: 62px;
+    right: 19px;
+  }
+  .menu-wrap {
+    padding-top: 56px;
+  }
+}
+/* short landscape: the "?" is on the left */
+@media (min-aspect-ratio: 6/5) and (max-height: 600px) {
+  .menu-card {
+    right: auto;
+    left: 68px;
+  }
+  .menu-wrap:has(> .menu-english:not([hidden])) > .menu-card {
+    right: auto;
+    left: 19px;
+  }
+  /* (a small window: the logo reaches up to there, so it's under the "?" as well. The name and
+     its pets make room.) */
+  @media (max-width: 560px) {
+    .menu-card {
+      top: 62px;
+      left: 19px;
+    }
+    .logo {
+      top: clamp(32px, calc(20px + (560px - 100vw) * 0.2), 52px);
+    }
+  }
+  @media (max-height: 300px) {
+    .logo {
+      top: 14px;
+    }
+  }
+  @media (max-width: 560px) and (max-height: 300px) {
+    .logo {
+      top: 60px;
+    }
+  }
+}
 /* "Switch to English" (other languages only), just left of the "?", in the
    same accent highlight as Themes & Perks (.btn-soft) */
 .menu-english {
