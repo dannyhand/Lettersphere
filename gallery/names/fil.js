@@ -794,6 +794,15 @@ export default {
   Meteors: 'Mga bulalakaw na bato',
   'Thin moon': 'Manipis na buwan',
 
+  // night-walk
+  Deer: 'Usa',
+  'Fir tree': 'Puno ng fir',
+  'Fireflies over the creek': 'Mga alitaptap sa sapa',
+  Car: 'Kotse',
+  'Guard rails': 'Barandilya ng tulay',
+  'Mist in the woods': 'Hamog sa gubat',
+  'Roadside reflector': 'Reflector sa tabi ng daan',
+
   // noir
   'Hound detective': 'Detektib na aso',
   'Neon coffee cup': 'Tasa ng kapeng neon',

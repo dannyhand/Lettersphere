@@ -1287,6 +1287,7 @@ export default {
   'theme.pharaoh': 'Pharaoh',
   'theme.blanket-fort': 'Lều chăn',
   'theme.haunted': 'Nhà ma',
+  'theme.night-walk': 'Dạo đêm',
   'theme.chart-table': 'Bàn hải đồ',
   'theme.dusk': 'Chạng vạng',
   'theme.sage': 'Xô thơm',

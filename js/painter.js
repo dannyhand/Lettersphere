@@ -6,7 +6,8 @@ import { pictureOf } from './bg-kit.js';
 
 /**
  * Paint the pictures of `job` (its kind: a name in PICTURES), calling
- * onPicture(i, blob) as each is ready: its number, and it as a PNG file.
+ * onPicture(i, picture) as each is ready: its number, and it as a PNG file (or as it
+ * was made, for one that's plain dots: { w, h, dots }).
  * Returns a function that stops the painting: call it when the pictures
  * aren't wanted any more.
  */
@@ -30,7 +31,10 @@ export function paintPictures(kind, job, onPicture) {
       const { value: canvas, done } = pictures.next();
       if (done) return;
       const n = i++;
-      if (n >= ready) canvas.toBlob((blob) => blob && !stopped && onPicture(n, blob));
+      if (n >= ready) {
+        if (canvas.dots) onPicture(n, canvas);
+        else canvas.toBlob((blob) => blob && !stopped && onPicture(n, blob));
+      }
       later();
     };
     // the next one, once a frame has been drawn
@@ -42,9 +46,9 @@ export function paintPictures(kind, job, onPicture) {
     // (a picture is ready; or the worker can't paint here; or that was the last one)
     worker.onmessage = ({ data }) => {
       if (stopped) return;
-      if (data.blob) {
+      if (data.picture) {
         ready++;
-        onPicture(data.i, data.blob);
+        onPicture(data.i, data.picture);
       } else if (data.failed) paintHere();
       else endWorker();
     };

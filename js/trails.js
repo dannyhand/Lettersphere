@@ -536,6 +536,7 @@ const THEMES = {
   pharaoh: 'glyphs',
   'blanket-fort': 'patches',
   haunted: 'spooks',
+  'night-walk': ['glow', ['#e8ffe0', '#6fe8c8', '#8fd8ff']], // (fireflies)
   'chart-table': ['ink', ['#ffd277', '#fff1cf', '#e9b45c', '#7fc3d8']], // (off the quill: its ink is gold)
   // special
   castle: ['pixels', ['#ffd84a', '#e0483a', '#5f9bea', '#ffffff']], // (its flags)

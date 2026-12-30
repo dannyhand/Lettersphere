@@ -1330,6 +1330,7 @@ export default {
   'theme.pharaoh': 'Faraón',
   'theme.blanket-fort': 'Fuerte de mantas',
   'theme.haunted': 'Embrujada',
+  'theme.night-walk': 'Paseo nocturno',
   'theme.chart-table': 'Mesa de cartas',
   'theme.dusk': 'Atardecer',
   'theme.sage': 'Salvia',

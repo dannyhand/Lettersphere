@@ -794,6 +794,15 @@ export default {
   Meteors: 'Thiên thạch',
   'Thin moon': 'Trăng mảnh',
 
+  // night-walk
+  Deer: 'Con nai',
+  'Fir tree': 'Cây linh sam',
+  'Fireflies over the creek': 'Đom đóm trên dòng suối',
+  Car: 'Ô tô',
+  'Guard rails': 'Lan can cầu',
+  'Mist in the woods': 'Sương trong rừng',
+  'Roadside reflector': 'Cọc phản quang',
+
   // noir
   'Hound detective': 'Thám tử chó săn',
   'Neon coffee cup': 'Tách cà phê neon',

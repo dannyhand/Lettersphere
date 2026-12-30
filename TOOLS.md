@@ -741,6 +741,8 @@ python3 tools/claude/pictures.py --themes daylight --scene --try 'left[0] - size
                                         with other values for a number in its code
 python3 tools/claude/pictures.py --themes reef --css 'pale=.board { opacity: .5 }'
                                         as it is, and with some CSS added
+python3 tools/claude/pictures.py --themes noir --behind /tmp/sketch.png --sizes 412x883
+                                        with a picture in place of its background
 python3 tools/claude/pictures.py --themes reef --scene --copy /tmp/idea
                                         from another copy of the repo
 ```
@@ -748,7 +750,9 @@ python3 tools/claude/pictures.py --themes reef --scene --copy /tmp/idea
 `--try` takes a piece of the code that's in `js/` or `css/` just once, with `{}` where
 the number is (or a colour, or the seed of its random numbers), and the values to
 try. No file is changed: only what the browser gets. `--at` stops the browser's own
-animations, but not what a script paints, as in Castle.
+animations, but not what a script paints, as in Castle. `--behind` shows how the game
+looks over a sketch for a theme that isn't there yet; try its colours with `--css
+'new=:root { --accent: #4ccfce !important }'`.
 
 ### fits.py: does everything fit?
 
@@ -918,8 +922,8 @@ python3 tools/claude/busy.py --themes sage --unseen     what glows where nobody 
 Three counts of four seconds each, which don't depend on how fast the computer is:
 
 - **By itself**: the frames that the page makes while nobody plays. Nearly every
-  theme has 0, so the page can sleep. Castle and Treasure have 48, as they're
-  painted 12 times a second. Near 240 it never sleeps, which wears down a battery.
+  theme has 0, so the page can sleep. Castle, Treasure and Night Walk have 48, as
+  they're painted 12 times a second. Near 240 it never sleeps, which wears down a battery.
 - **In play** and **in its win**: how often the browser works out all of its layers
   again while something else moves, such as the line that follows a finger. In play
   it should be nearly 0. 240 is once in every frame, and makes each swipe more work.
@@ -929,6 +933,18 @@ played, and why. The top of the file says what was wrong each time. Usually it's
 glow that lies just outside the window, and whether there is one depends on the
 window's size (`--sizes`). `--unseen` looks for those at seven sizes, in about 15
 seconds a theme: run it for a new theme.
+
+### painted.mjs: what Night Walk's scene costs
+
+```
+node tools/claude/painted.mjs                       how long each part takes, at four sizes of window
+node tools/claude/painted.mjs 412x883 --save /tmp   one size, and the pictures it's made of (.ppm)
+```
+
+Night Walk is painted dot by dot by the game's own code (`js/night-walk.js`,
+`js/backgrounds-night-walk.js`), so its speed is that of the code. This runs it without
+a browser. A phone of 2020 takes about 4 times as long as it says, and has 83 ms for
+each picture, or 42 in a win.
 
 ### keyframes.py: animations written in the slow way
 
@@ -998,7 +1014,8 @@ how, and how fast. It also sees whether anything stays behind afterwards.
 before its pieces are taken away, and what only an animation kept hidden is seen in
 between. It holds the win still before, between and after, says how much is different,
 and puts the three pictures side by side where that's a lot. (Castle and Treasure are
-always on its list: they're painted anew all the time.)
+always on its list: they're painted anew all the time. So is Night Walk, but too little
+of it changes to be listed.)
 
 `--start` finds what only a phone shows. The browser paints a scene in layers, and still
 parts next to each other share one. When a win puts its pieces between them, they get new
@@ -1116,10 +1133,10 @@ Things taken out of a scene that are still worth having go in its `@@extras`
 (and `@@extrascss`): they stay on its Gallery page, in a part of their own at the
 end of both files. Seaside's umbrella and sandcastle are there.
 
-Castle's and Treasure's scenes aren't SVG: a script paints them on small
+Castle's, Treasure's and Night Walk's scenes aren't SVG: a script paints them on small
 canvases. Their recipes have a part `@@painted`, which lists what there is to
-show, and `tools/claude/gallery-painted.js` goes into both files to paint and play
-it. Change it there.
+show, and `tools/claude/gallery-painted.js` goes into their files to paint and play
+it (what's only for 3D scenes is left out of a theme that has none). Change it there.
 
 Afterwards: `gallery-previews.py`, `check-gallery.mjs` and `gallery.py compare`.
 

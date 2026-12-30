@@ -1,5 +1,5 @@
 // Animated theme backgrounds — pure CSS + inline SVG, no image files.
-// (Castle's and Treasure's are drawn on a small canvas: js/backgrounds-retro.js.)
+// (Castle's, Treasure's and Night Walk's are drawn on a small canvas: js/pixel-stage.js.)
 //
 // Each theme gets its own design, a scene or a pattern, drawn into
 // <div id="bg"> (fixed, behind everything) in colours that go with the theme's.
@@ -29,7 +29,9 @@
 //      TOMB_DESIGNS in js/backgrounds-pharaoh.js, FORT_DESIGNS in
 //      js/backgrounds-fort.js, HAUNTED_DESIGNS in js/backgrounds-haunted.js,
 //      LAVA_DESIGNS in js/backgrounds-lava.js, MARDI_DESIGNS in
-//      js/backgrounds-mardi-gras.js, SHIP_DESIGNS in js/backgrounds-ship.js) that takes r (seeded random numbers, 0-1)
+//      js/backgrounds-mardi-gras.js, NIGHT_DESIGNS in
+//      js/backgrounds-night-walk.js, SHIP_DESIGNS in
+//      js/backgrounds-ship.js) that takes r (seeded random numbers, 0-1)
 //      and returns the HTML for #bg, or
 //      { html, after(box), paint(box) } (see Background.render)
 //   2. its seed in that file's list of them (EXTRA_SEEDS...): any number, fixed for good
@@ -73,6 +75,7 @@ import { HAUNTED_DESIGNS, HAUNTED_WINS, HAUNTED_SEEDS } from './backgrounds-haun
 import { SHIP_DESIGNS, SHIP_WINS, SHIP_SEEDS } from './backgrounds-ship.js';
 import { LAVA_DESIGNS, LAVA_WINS, LAVA_SEEDS } from './backgrounds-lava.js';
 import { MARDI_DESIGNS, MARDI_WINS, MARDI_SEEDS } from './backgrounds-mardi-gras.js';
+import { NIGHT_DESIGNS, NIGHT_WINS } from './backgrounds-night-walk.js';
 
 const NONE = new Set(['contrast', 'mono']);
 
@@ -103,6 +106,7 @@ const DESIGNS = {
   ...SHIP_DESIGNS,
   ...LAVA_DESIGNS,
   ...MARDI_DESIGNS,
+  ...NIGHT_DESIGNS,
 };
 // theme id -> its seed: always the same, so a theme's layout never changes between visits.
 const SEEDS = {
@@ -177,6 +181,7 @@ const WINS = {
   ...SHIP_WINS,
   ...LAVA_WINS,
   ...MARDI_WINS,
+  ...NIGHT_WINS,
 };
 
 // The win effect that's playing: { layers (its extra pieces), anims (the theme's
@@ -389,6 +394,7 @@ const PIXEL_DESIGNS = new Set([
   'haunted',
   'lava-lamp',
   'mardi-gras',
+  'night-walk',
   'starboard',
   'portbound',
   'chart-table',

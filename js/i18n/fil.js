@@ -1363,6 +1363,7 @@ export default {
   'theme.pharaoh': 'Paraon',
   'theme.blanket-fort': 'Kutang Kumot',
   'theme.haunted': 'Minumulto',
+  'theme.night-walk': 'Lakad sa Gabi',
   'theme.chart-table': 'Mesa ng Mapa',
   'theme.dusk': 'Takipsilim',
   'theme.sage': 'Sage',

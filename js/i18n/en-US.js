@@ -1314,6 +1314,7 @@ export default {
   'theme.pharaoh': 'Pharaoh',
   'theme.blanket-fort': 'Blanket Fort',
   'theme.haunted': 'Haunted',
+  'theme.night-walk': 'Night Walk',
   'theme.chart-table': 'Chart Table',
   'theme.dusk': 'Dusk',
   'theme.sage': 'Sage',
