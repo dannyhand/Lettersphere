@@ -705,6 +705,9 @@ python3 tools/claude/pictures.py --themes mint --screens winning            the 
 python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
                                                                             the wheel's line, the finger still on its way
 python3 tools/claude/pictures.py --themes mint --screens clue               a clue (a tap on an empty square)
+python3 tools/claude/pictures.py --themes neon --screens clue-marked --perks neonEverywhere
+                                                                            the same, with a bulb and a rocket on the corners of its
+                                                                            first squares (clue-marked-one: a clue to one word)
 python3 tools/claude/pictures.py --themes mint --screens pet,menu,play --pets otter,owl
                                                                             the otter's page, then both with the player
 python3 tools/claude/pictures.py --themes volcano --scene                   its background alone

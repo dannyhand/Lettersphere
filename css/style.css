@@ -468,7 +468,8 @@ svg {
 .card {
   background: var(--surface);
   border-radius: var(--radius);
-  padding: 18px;
+  --card-pad: 18px;
+  padding: var(--card-pad);
   box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
@@ -2294,7 +2295,8 @@ body.big-letters .preview {
   }
   .overlay .card {
     gap: 8px;
-    padding: 14px;
+    --card-pad: 14px;
+    padding: var(--card-pad);
   }
   .win-card h2 {
     font-size: 21px;
@@ -2321,7 +2323,8 @@ body.big-letters .preview {
   }
   .overlay .card {
     gap: 8px;
-    padding: 14px;
+    --card-pad: 14px;
+    padding: var(--card-pad);
   }
   .win-card h2 {
     font-size: 21px;
@@ -2460,7 +2463,11 @@ body.big-letters .preview {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-height: 55dvh;
+  /* It scrolls, so it cuts off what's outside it: it reaches to the edges of the card, to leave room
+     for the glow of a clue's squares, and for the bulb or rocket on the corner of one. */
+  margin: calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad)) 0;
+  padding: var(--card-pad) var(--card-pad) 0;
+  max-height: calc(55dvh + var(--card-pad));
   overflow-y: auto;
 }
 /* (two words on a phone on its side: next to each other) */
@@ -2516,15 +2523,16 @@ body.big-letters .preview {
   container-type: inline-size; /* (for the size of the squares) */
 }
 .def-item .clue-way {
+  margin-bottom: 9px; /* (the bulb on the corner of a square stays clear of it) */
   font-size: 15px;
 }
 .clue-word {
   --gap: 3px;
-  --cell: min(32px, calc((100cqi - 6px - (var(--n) - 1) * var(--gap)) / var(--n)));
+  /* (4px: the frame they have in Newspaper) */
+  --cell: min(32px, calc((100cqi - 4px - (var(--n) - 1) * var(--gap)) / var(--n)));
   display: flex;
   gap: var(--gap);
-  margin-bottom: 8px;
-  padding: 3px; /* (room for the squares' shadows: the list cuts off what's outside it) */
+  margin-bottom: 10px;
 }
 /* a thin line round the empty ones, here and in Help: in some themes they're nearly the colour of a card
    (not in the themes that draw their squares in a way of their own) */
