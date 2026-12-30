@@ -1251,6 +1251,21 @@ What a tap on an empty square says, with `___` for each word that `js/clues.js`
 leaves out. Use it after changing that file or the definitions: is the word given
 away, or a clue misleading? Better meanings go in `tools/plain-meanings.txt`.
 
+### texts.mjs: a text in every language
+
+```
+node tools/claude/texts.mjs show nudges               every text with this in its key or its English
+node tools/claude/texts.mjs show '^win' --lang vi     (a regular expression), beside one language
+node tools/claude/texts.mjs same fil                  counted texts that are the same for every number
+node tools/claude/texts.mjs set fil changes.txt       new texts for a language
+```
+
+For corrections, after somebody has read a translation. `changes.txt` has a line for
+each, `key | text`, and the forms of a counted text after each other:
+`count.star | {one} {n} bituin {other} {n} na bituin`. Run Prettier,
+`check-translations.mjs` and `fits.py --lang` afterwards. Does another text name the
+one that changed, as Help does with buttons and options? `show` finds those too.
+
 ### uncommented.py: functions without a comment
 
 `python3 tools/claude/uncommented.py` lists the functions in the repo that have
