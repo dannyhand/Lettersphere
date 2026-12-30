@@ -137,12 +137,17 @@ change, or a new one is added.
   must never be seen twice (a paw raised while the same leg still stands).
 - **Castle and Treasure** work differently from the other themes: a 3D scene
   (`js/retro-scenes.js`) painted in the worker and played on one small canvas
-  (`js/backgrounds-retro.js`), and a stylesheet that restyles every page
+  (`js/pixel-stage.js`, `js/backgrounds-retro.js`), and a stylesheet that restyles every page
   (`css/themes-retro.css`; its pictures are made by `tools/retro-art.mjs`). Their
   font must stay as its author made it (`css/fonts/retro-chat-LICENSE.txt`).
   A new kind of card or button needs a look there too. In the Gallery, their
   scenes and 3D models are played by `tools/claude/gallery-painted.js`, which
   goes into both of their files.
+- **Night Walk** is played on such a canvas too (`js/backgrounds-night-walk.js`), but it's
+  painted dot by dot (`js/night-walk.js`), with a map of how far off each dot is. What moves
+  is put on with its distance, so it goes behind the trees and rails by itself. Its code runs
+  12 times a second (24 in a win): `node tools/claude/painted.mjs` says what that costs.
+  Its files have no `const [A, B] =` at the top level, as the Gallery's maker can't read those.
 - **A new theme with only a few colours** (like High contrast or Night Red)
   needs its own line in `js/pet-colours.js`, so the pets keep to them.
 - **Words in a theme's colours**: write a word in the accent with `--accent-ink`, one

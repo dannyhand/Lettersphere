@@ -3,80 +3,20 @@
 // gold by night.
 //
 // They aren't made like the other themes' backgrounds. The scenes are 3D
-// (js/retro-scenes.js), painted once, off the game's own thread, as small
-// pictures (js/painting.js). Here they're put together on one canvas of about
-// 140 by 290 dots, shown three times as big (more on a big screen), a dozen
-// times a second: the sky, the scene, the frame each moving part has got to,
-// then smoke, sparks and glints drawn dot by dot. Drawing that few dots is
-// next to no work, and between two pictures the phone has nothing to do.
-//
-// Everything drawn depends only on the time: nothing is kept from one picture
-// to the next, so nothing can pile up or drift.
+// (js/retro-scenes.js), painted once as small pictures, and played on one small
+// canvas (js/pixel-stage.js). Here they're put together, a dozen times a second:
+// the sky, the scene, the frame each moving part has got to, then smoke, sparks
+// and glints drawn dot by dot.
 
-import { el, fx, seeded, between, pick, pictureOf } from './bg-kit.js';
-import { paintPictures } from './painter.js';
+import { seeded, between, pick } from './bg-kit.js';
+import { pixelStage, pixelWin, sketch } from './pixel-stage.js';
 import { layout, frameAt, cloudSize, CLOUDS, BREATHS, WAKES } from './retro-scenes.js';
-import { Motion } from './motion.js';
-
-const LINES = 280; // about how many dots high the picture is
-const TICK = 1000 / 12; // ms between pictures
-const WIN_TICK = 1000 / 24; // ...while a win plays
-const WIN_SECS = 4;
 
 const TAU = Math.PI * 2;
 /** Up from 0 to 1 between a and b, and down again between c and d (seconds of a win). */
 const swell = (t, a, b, c, d) => Math.max(0, Math.min(1, (t - a) / (b - a), (d - t) / (d - c)));
 /** A colour (a "r,g,b") at opacity a. */
 const ink = (c, a = 1) => `rgba(${c},${a})`;
-
-// ---------- the painted pictures ----------
-// Kept for the size of window they were made for, so coming back to a theme
-// shows it at once: scene -> { key, pics: [scene, frames, clouds] }.
-const painted = new Map();
-
-/**
- * Have a scene painted, w by h dots, if it isn't already, and give its
- * pictures to onReady. Returns a function that stops the painting.
- */
-function paintScene(scene, w, h, onReady) {
-  const key = `${w}x${h}`;
-  const kept = painted.get(scene);
-  if (kept?.key === key) {
-    onReady(kept.pics);
-    return () => {};
-  }
-  const want = scene === 'castle' ? 3 : 2; // (how many pictures js/painting.js makes of it)
-  const pics = [];
-  let stopped = false;
-  const stop = paintPictures('retro', { scene, w, h }, (i, blob) => {
-    const url = URL.createObjectURL(blob);
-    const img = pictureOf(url);
-    // The picture has been read (or can't be), so its address isn't needed any more. Once all of
-    // them are here, they're kept, and given to onReady.
-    const read = () => {
-      URL.revokeObjectURL(url);
-      if (stopped) return;
-      pics[i] = img;
-      if (pics.filter(Boolean).length < want) return;
-      painted.set(scene, { key, pics });
-      onReady(pics);
-    };
-    img.decode().then(read, read);
-  });
-  return () => {
-    stopped = true;
-    stop();
-  };
-}
-
-/** A new canvas w by h dots, and something drawn on it: draw(ctx). */
-function sketch(w, h, draw) {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  draw(c.getContext('2d'));
-  return c;
-}
 
 /** The sky, in bands: from `top` down to `low` (each [r, g, b]) at `depth` of the way down. */
 function sky(ctx, w, h, top, low, depth) {
@@ -545,73 +485,19 @@ function sceneDrawer(w, h, plan, play, still, sheet) {
   };
 }
 
-let playing = null; // the scene on the page: { celebrate() } once it's painted
-
-/**
- * A theme's background (see js/backgrounds.js): a canvas, empty (the theme's
- * own colour) until its scene has been painted. scene: 'castle' or 'treasure'.
- */
-function retro(scene) {
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  const size = Math.max(2, Math.min(8, Math.round(H / LINES))); // one dot, in the page's pixels
-  const w = Math.ceil(W / size);
-  const h = Math.ceil(H / size);
-  return {
-    html: el(
-      'rt-scene',
-      { left: `${fx((W - w * size) / 2)}px`, width: `${w * size}px`, height: `${h * size}px` },
-      `<canvas width="${w}" height="${h}"></canvas>`
-    ),
-    /** Have the scene painted, then play it. */
-    paint(box) {
-      const canvas = box.querySelector('canvas');
-      const ctx = canvas.getContext('2d');
-      let timer = 0;
-      const mine = {};
-      const stopPainting = paintScene(scene, w, h, (pics) => {
-        const plan = layout(scene, w, h);
-        const draw = sceneDrawer(w, h, plan, PLAYS[scene](w, h, plan, pics), pics[0], pics[1]);
-        const began = performance.now();
-        let won = null; // when a win began
-        /** Draw the picture for now, and see to the next. */
-        const tick = () => {
-          const now = performance.now();
-          if (won != null && now - won > WIN_SECS * 1000) won = null;
-          if (!document.hidden) draw(ctx, (now - began) / 1000 + 1, won == null ? null : (now - won) / 1000);
-          timer = setTimeout(tick, won == null ? TICK : WIN_TICK);
-        };
-        draw(ctx, 1, null);
-        canvas.parentNode.classList.add('rt-on');
-        if (Motion.reduced) return; // (it stays as it is)
-        timer = setTimeout(tick, TICK);
-        /** A win: start it from now, and draw at once. */
-        mine.celebrate = () => {
-          won = performance.now();
-          clearTimeout(timer);
-          tick();
-        };
-      });
-      playing = mine;
-      return () => {
-        clearTimeout(timer);
-        stopPainting();
-        if (playing === mine) playing = null;
-      };
+/** A theme's background (see js/pixel-stage.js). scene: 'castle' or 'treasure'. */
+const retro = (scene) =>
+  pixelStage({
+    theme: scene,
+    kind: 'retro',
+    count: scene === 'castle' ? 3 : 2, // (how many pictures js/painting.js makes of it)
+    /** Put its pictures together for one size of canvas. */
+    play(w, h, pics) {
+      const plan = layout(scene, w, h);
+      return sceneDrawer(w, h, plan, PLAYS[scene](w, h, plan, pics), pics[0], pics[1]);
     },
-  };
-}
+  });
 
-// Each gives the theme's background, as { html, paint } (see retro).
+// Each gives the theme's background, as { html, paint } (see js/pixel-stage.js).
 export const RETRO_DESIGNS = { castle: () => retro('castle'), treasure: () => retro('treasure') };
-
-// A win is drawn on the canvas with everything else (the fireworks go off
-// behind the castle), so there are no pieces to put on the page for it.
-const win = {
-  /** Start the win on the background that's playing. (Nothing goes on the page: '') */
-  draw() {
-    playing?.celebrate?.();
-    return '';
-  },
-};
-export const RETRO_WINS = { castle: win, treasure: win };
+export const RETRO_WINS = { castle: pixelWin, treasure: pixelWin };

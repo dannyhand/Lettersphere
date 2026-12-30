@@ -70,7 +70,7 @@ export const PETS = {
   // ice and snow
   penguin: ['glacier', 'aurora', 'winter-lights'],
   // the woods
-  hedgehog: ['sage', 'forest', 'autumn', 'burrow'],
+  hedgehog: ['sage', 'forest', 'autumn', 'burrow', 'night-walk'],
   // gardens
   rabbit: ['daylight', 'mint', 'greenhouse'],
   // ponds
