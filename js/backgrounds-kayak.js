@@ -29,7 +29,6 @@ import {
   sprite,
   stays,
   strip,
-  timing,
   view,
 } from './bg-kit.js';
 import { area, line, oval } from './backgrounds-rooms.js';
@@ -181,9 +180,12 @@ const FLOAT =
 /** A dragonfly at rest, seen from above with its head up, 60 across the wings about (0, 0). Its wings are apart (they beat). */
 const DRAGONFLY =
   line('M0-4V26', '#2f7fc4', 2.6) +
-  line('M0 0V24', '#9fdcff', 1, 0.8) +
-  oval(0, -5, 3.2, '#1c5c96', 4.4) +
-  oval(0, -10.6, 3.4, '#123c66', 2.6);
+  line('M0 0V24', '#9fdcff', 0.9, 0.8) +
+  line('M-1.2 5H1.2M-1.2 10H1.2M-1.2 15H1.2M-1.2 20H1.2', '#154a7c', 0.7) +
+  oval(0, -4.6, 3, '#1c5c96', 4.4) +
+  oval(0, -10.4, 2.6, '#123c66', 2.2) +
+  oval(-1.9, -11, 1.9, '#3fa9d6', 1.7) +
+  oval(1.9, -11, 1.9, '#3fa9d6', 1.7);
 const WINGS = area(
   'M0-5Q-16-15-30-12Q-26-5 0-3.4ZM0-5Q16-15 30-12Q26-5 0-3.4ZM0-2Q-15-1-27 6Q-18 9 0 .6ZM0-2Q15-1 27 6Q18 9 0 .6Z',
   '#dff4ff',
@@ -229,7 +231,7 @@ function deckOf(r, p) {
   const N = 22;
   const zs = Array.from({ length: N + 1 }, (_, i) => 1 / (1 / BOW + ((1 / (near * 0.86) - 1 / BOW) * i) / N));
   /** A strip of the deck from q0 to q1, as corners. */
-  const strip = (q0, q1, from = 0, to = N) => {
+  const plank = (q0, q1, from = 0, to = N) => {
     const part = zs.slice(from, to + 1);
     return [...part.map((z) => deck(q0, z)), ...part.map((z) => deck(q1, z)).reverse()];
   };
@@ -237,7 +239,7 @@ function deckOf(r, p) {
   const run = (q, over = 0) => `M${zs.map((z) => deck(q, z, over).map(fx).join(' ')).join('L')}`;
   let h = '';
   // the dark water right beside it, where it keeps the light off
-  const edge = strip(-1, 1);
+  const edge = plank(-1, 1);
   for (let i = 0; i < 7; i++)
     h += `<polygon points="${edge.map((at) => at.map(fx).join()).join(' ')}" style="fill:none;stroke:#07142b;stroke-opacity:.09;stroke-width:${fx(M * 0.018 * (i + 1))};stroke-linejoin:round"/>`;
   // the strips
@@ -248,15 +250,15 @@ function deckOf(r, p) {
       const [a, b] = [0.07 + (0.93 * i) / n, 0.07 + (0.93 * (i + 1)) / n];
       const pale = i === n - 2;
       h += poly(
-        strip(s * a, s * b),
+        plank(s * a, s * b),
         `fill:${pale ? '#e2b478' : CEDAR[(i * 3 + (s > 0 ? 2 : 0)) % CEDAR.length]}`
       );
       seams.push(run(s * b));
     }
   h +=
-    poly(strip(-0.075, 0.075), 'fill:#5a2d1a') +
-    poly(strip(-0.05, 0.05), 'fill:#e6bd84') +
-    poly(strip(-0.022, 0.022), 'fill:#5a2d1a');
+    poly(plank(-0.075, 0.075), 'fill:#5a2d1a') +
+    poly(plank(-0.05, 0.05), 'fill:#e6bd84') +
+    poly(plank(-0.022, 0.022), 'fill:#5a2d1a');
   h += line(seams.join(''), '#4d2412', M * 0.0016, 0.55);
   // the grain of the wood
   let grain = '';
@@ -276,14 +278,14 @@ function deckOf(r, p) {
   }
   h += line(grain, '#5b2c17', M * 0.0014, 0.3);
   // light on it from the sky ahead, and the side that's turned away from the sun
-  h += poly(strip(0.06, 1), 'fill:#2a1020;fill-opacity:.2');
+  h += poly(plank(0.06, 1), 'fill:#2a1020;fill-opacity:.2');
   h +=
-    poly(strip(0.62, 1), 'fill:#1d0c1c;fill-opacity:.24') +
-    poly(strip(-1, -0.8), 'fill:#1d0c1c;fill-opacity:.2');
+    poly(plank(0.62, 1), 'fill:#1d0c1c;fill-opacity:.24') +
+    poly(plank(-1, -0.8), 'fill:#1d0c1c;fill-opacity:.2');
   h +=
-    poly(strip(-0.62, -0.2), 'fill:url(#bj-gloss)') +
-    poly(strip(-0.5, -0.32), 'fill:url(#bj-gloss)') +
-    poly(strip(0.16, 0.26), 'fill:url(#bj-gloss)');
+    poly(plank(-0.62, -0.2), 'fill:url(#bj-gloss)') +
+    poly(plank(-0.5, -0.32), 'fill:url(#bj-gloss)') +
+    poly(plank(0.16, 0.26), 'fill:url(#bj-gloss)');
   // the edge where the deck meets the hull
   h +=
     line(run(-1) + run(1), '#4a2212', M * 0.012) +
@@ -490,11 +492,9 @@ function rodOf(rod) {
 function kayak(r) {
   const p = seat();
   const { W, H, M, wide, hy, eye } = p;
-  layout.kayak = p;
   // where the sun will come up (a gap in the trees), and the camp
   const sun = W * (wide ? 0.33 : 0.27);
   const camp = [W * (wide ? 0.86 : 0.74), hy + M * 0.052];
-  Object.assign(p, { sun, camp });
 
   // ---- the sky, with the morning star and thin clouds lit from below
   let sky =
@@ -530,7 +530,7 @@ function kayak(r) {
       `M${fx(a - c * 0.5 * k)} ${fx(b + dy)}Q${fx(a - c * 0.2)} ${fx(b + dy - t * 2.2)} ${fx(a)} ${fx(b + dy - t * 0.9)}T${fx(a + c * 0.5 * k)} ${fx(b + dy)}Q${fx(a + c * 0.1)} ${fx(b + dy + t * 1.5)} ${fx(a - c * 0.5 * k)} ${fx(b + dy)}Z`;
     sky += area(bank(0, 1), '#8197b4', 0.5) + area(bank(t * 0.6, 0.86), '#f3b99a', 0.32 + y * 0.4);
   }
-  let h = defs(PAINT) + screen(sky);
+  let h = defs(PAINT + PLAID_AND_RAYS) + screen(sky);
   // geese, far off
   const g = M * 0.011;
   const geese = [0, 1, 2, 3, 4, 5, 6].map((i) => [Math.abs(i - 2) * 2.6, (i - 2) * 1.5]);
@@ -668,12 +668,36 @@ function kayak(r) {
       grass += `M${fx(x)} ${fx(y)}q${fx(a * M * 0.002)} ${fx(-M * 0.01)} ${fx(a * M * 0.007)} ${fx(-M * between(r, 0.012, 0.022))}`;
   }
   shore += line(grass, '#3f6358', M * 0.0024, 0.95);
+  // light on the water: strokes that get longer and further apart toward us. The bright ones come
+  // and go, in two lots; the dark ones are painted on the lake.
+  const glints = ['', ''];
+  const darks = [];
+  const rows = wide ? 34 : 50;
+  for (let i = 0; i < rows; i++) {
+    const t = (i + r() * 0.8) / rows;
+    const y = hy + M * 0.02 + (H - hy) * t ** 1.7;
+    const size = 0.012 + 0.09 * t ** 1.2; // of the shorter side
+    const many = Math.max(2, Math.round((W / M / size) * 0.13));
+    for (let k = 0; k < many; k++) {
+      const x = W * between(r, -0.02, 1.02);
+      const w = M * size * between(r, 0.6, 1.5);
+      if (x > sx0 - M * 0.05 && y < hy + M * 0.125) continue; // (that's sand)
+      // a crescent, thin at both ends
+      const dip = w * between(r, 0.05, 0.1);
+      const d = `M${fx(x - w / 2)} ${fx(y)}Q${fx(x - w * 0.1)} ${fx(y - dip * 2)} ${fx(x + w / 2)} ${fx(y - dip * 0.4)}Q${fx(x)} ${fx(y - dip * 0.7)} ${fx(x - w / 2)} ${fx(y)}Z`;
+      const bySun = Math.max(0, 1 - Math.abs(x - sun) / (W * (0.12 + 0.2 * t)));
+      const colour =
+        r() < bySun * 1.1 ? pick(r, ['#ffd9b0', '#f9c3a0']) : mix('#a9c4d8', '#4f83b4', Math.min(1, t * 1.4));
+      if (r() < 0.3) darks.push(area(d, '#091935', 0.45));
+      else glints[(i + k) % 2] += area(d, colour, fx(0.8 - 0.32 * t));
+    }
+  }
+  shore += darks.join('');
   // the camp
   const c = M * (wide ? 0.00165 : 0.0019);
   const tent = [camp[0] + 30 * c, camp[1]];
   const fire = [camp[0] - 78 * c, camp[1] + 12 * c];
   const bear = [camp[0] - 128 * c, camp[1] + 10 * c];
-  Object.assign(p, { c, fire, bear });
   shore +=
     oval(fire[0], fire[1] + 2 * c, 92 * c, 'url(#bj-firelight)', 26 * c) +
     oval(tent[0] - 14 * c, tent[1] + 4 * c, 70 * c, 'url(#bj-firelight)', 16 * c);
@@ -708,30 +732,7 @@ function kayak(r) {
   const bearBox = [bear[0] - 28 * c, bear[1] - 54 * c, 56 * c, 60 * c, '-28 -54 56 60'];
   h += sprite('bj-bear', ...bearBox, BEAR_SITS) + sprite('bj-cheer', ...bearBox, BEAR_CHEERS);
 
-  // ---- light on the water: strokes that get longer and further apart toward us, in three lots
-  const glints = ['', ''];
-  const darks = [];
-  const rows = wide ? 34 : 50;
-  for (let i = 0; i < rows; i++) {
-    const t = (i + r() * 0.8) / rows;
-    const y = hy + M * 0.02 + (H - hy) * t ** 1.7;
-    const size = 0.012 + 0.09 * t ** 1.2; // of the shorter side
-    const many = Math.max(2, Math.round((W / M / size) * 0.13));
-    for (let k = 0; k < many; k++) {
-      const x = W * between(r, -0.02, 1.02);
-      const w = M * size * between(r, 0.6, 1.5);
-      if (x > sx0 - M * 0.05 && y < hy + M * 0.125) continue; // (that's sand)
-      // a crescent, thin at both ends
-      const dip = w * between(r, 0.05, 0.1);
-      const d = `M${fx(x - w / 2)} ${fx(y)}Q${fx(x - w * 0.1)} ${fx(y - dip * 2)} ${fx(x + w / 2)} ${fx(y - dip * 0.4)}Q${fx(x)} ${fx(y - dip * 0.7)} ${fx(x - w / 2)} ${fx(y)}Z`;
-      const bySun = Math.max(0, 1 - Math.abs(x - sun) / (W * (0.12 + 0.2 * t)));
-      const colour =
-        r() < bySun * 1.1 ? pick(r, ['#ffd9b0', '#f9c3a0']) : mix('#a9c4d8', '#4f83b4', Math.min(1, t * 1.4));
-      if (r() < 0.3) darks.push(area(d, '#091935', 0.45));
-      else glints[(i + k) % 2] += area(d, colour, fx(0.8 - 0.32 * t));
-    }
-  }
-  h += strip(darks.join(''), hy);
+  // ---- the light on the water
   glints.forEach((art, i) => {
     // (one of the two)
     h += band(
@@ -787,7 +788,6 @@ function kayak(r) {
         [0.13, 0.5, 0.2, 1, 0.1, 41],
         [0.91, 0.47, 0.14, 0, -0.05, 47],
       ];
-  p.loons = loons;
   for (const [x, y, k, chick, by, secs] of loons) {
     const w = M * k;
     const flip = by < 0 ? -1 : 1;
@@ -853,7 +853,7 @@ function kayak(r) {
       };
   const float = wide ? [W * 0.34, H * 0.61] : [W * 0.27, H * 0.585];
   const [tx, ty] = rodAt(rod, rod.bend);
-  Object.assign(p, { rod, float });
+  layout.kayak = { W, H, M, wide, hy, sun, rod, float };
   const f = M * (wide ? 0.0019 : 0.0024);
   const lineArt = `M${fx(tx)} ${fx(ty)}Q${fx(tx + (float[0] - tx) * 0.62)} ${fx(ty + (float[1] - ty) * 0.72)} ${fx(float[0])} ${fx(float[1] - 18 * f)}`;
   for (let i = 0; i < 2; i++)
@@ -930,11 +930,11 @@ const TROUT =
   area('M-14 23Q-20 38-34 42Q-34 30-32 18ZM-40 15Q-46 27-58 30Q-58 20-54 11Z', '#e58f77') +
   // its body, dark above and white below, and the pink along its side
   area(
-    'M99-1Q88-20 62-26Q20-36-24-25Q-50-18-66-9V8Q-40 20-8 26Q40 34 74 20Q93 13 97 5L88 4Z',
+    'M99-1Q88-20 62-26Q20-36-24-25Q-50-18-66-9Q-75 0-66 8Q-40 20-8 26Q40 34 74 20Q93 13 97 5L88 4Z',
     'url(#bj-trout)'
   ) +
-  area('M74 20Q40 34-8 26Q-40 20-66 8V3Q-30 14 8 17Q50 19 78 10Z', '#f6f1e2') +
-  area('M70-7Q30-13-14-9Q-46-6-66-3V3Q-40 6-4 7Q36 9 68 5Z', '#f0808c', 0.85) +
+  area('M74 20Q40 34-8 26Q-40 20-66 8Q-70 6-69 3Q-30 14 8 17Q50 19 78 10Z', '#f6f1e2') +
+  area('M70-7Q30-13-14-9Q-46-6-66-3Q-73 0-66 3Q-40 6-4 7Q36 9 68 5Z', '#f0808c', 0.85) +
   area('M66-4Q30-8-14-5Q-40-3-58-1Q-30 1 0 1Q36 1 66 0Z', '#ffc2bd', 0.7) +
   // its head: the gill cover, the mouth, the eye
   area('M70-23Q58-12 60 4Q62 18 72 21Q90 14 96 6L88 4L99-1Q90-17 70-23Z', '#8fa58b', 0.75) +
@@ -957,10 +957,10 @@ const LITTLE_TROUT =
   ) +
   area('M-14 23Q-20 38-34 42Q-34 30-32 18ZM-40 15Q-46 27-58 30Q-58 20-54 11Z', '#e58f77') +
   area(
-    'M99-1Q88-20 62-26Q20-36-24-25Q-50-18-66-9V8Q-40 20-8 26Q40 34 74 20Q93 13 97 5L88 4Z',
+    'M99-1Q88-20 62-26Q20-36-24-25Q-50-18-66-9Q-75 0-66 8Q-40 20-8 26Q40 34 74 20Q93 13 97 5L88 4Z',
     'url(#bj-trout)'
   ) +
-  area('M70-7Q30-13-14-9Q-46-6-66-3V3Q-40 6-4 7Q36 9 68 5Z', '#f0808c', 0.85) +
+  area('M70-7Q30-13-14-9Q-46-6-66-3Q-73 0-66 3Q-40 6-4 7Q36 9 68 5Z', '#f0808c', 0.85) +
   area('M52 10Q44 26 28 30Q32 16 44 7Z', '#e58f77') +
   FRECKLES +
   oval(82, -9, 5, '#f3d98e') +
@@ -1264,8 +1264,6 @@ const PAINT =
     [0.5, '#dfe9f2', 0.2],
     [1, '#dfe9f2', 0],
   ]) +
-  // (the sun's rays: about the middle of the drawing, not of each ray)
-  '<radialGradient id="bj-ray" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop offset="0" stop-color="#fff0c4" stop-opacity=".75"/><stop offset=".3" stop-color="#ffd9a0" stop-opacity=".4"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>' +
   lin('bj-trout', [
     [0, '#5a7355'],
     [0.32, '#8fa684'],
@@ -1281,5 +1279,9 @@ const PAINT =
     [0, '#1a0a14', 0],
     [0.3, '#1a0a14', 0.1],
     [1, '#1a0a14', 0.7],
-  ]) +
+  ]);
+// ...and two that those can't make: the sun's rays, which fade from the middle of the drawing and
+// not of each ray, and the blanket's plaid
+const PLAID_AND_RAYS =
+  '<radialGradient id="bj-ray" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop offset="0" stop-color="#fff0c4" stop-opacity=".75"/><stop offset=".3" stop-color="#ffd9a0" stop-opacity=".4"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>' +
   '<pattern id="bj-plaid" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="rotate(6)"><path d="M0 0H22V44H0Z" style="fill:#1b1420;fill-opacity:.5"/><path d="M0 0H44V22H0Z" style="fill:#1b1420;fill-opacity:.5"/><path d="M33 0V44M0 33H44" style="stroke:#f0d9b8;stroke-opacity:.35;stroke-width:1.6"/></pattern>';

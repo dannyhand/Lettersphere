@@ -135,7 +135,10 @@ goes away.
   of ghosts waltz round the house; `js/backgrounds-haunted.js`) and Lava Lamp
   (wax that rises, merges and splits, one big lamp on a phone and a row of them on
   wide screens; win: the lamp overheats and the blobs burst into hundreds of
-  little ones; `js/backgrounds-lava.js`). A new
+  little ones; `js/backgrounds-lava.js`). Kayak is seen from the seat of a wooden
+  kayak on a lake at first light: a rod with its line out, loons, fish deep down,
+  and a bear by its tent on a sand bar (win: a trout leaps on the line and the sun
+  comes up; `js/backgrounds-kayak.js`). A new
   background fades in a moment after the theme changes.
   Locked themes can be tried before unlocking.
 - Special themes also change how the squares and wheel look
@@ -214,7 +217,7 @@ goes away.
   much faster or slower; every fastest run's word times are kept, perk or
   not: `Pace` in `js/progress.js`), Second Pet and Third Pet (1 token each: one
   more pet out at once; Third Pet can't be unlocked before Second Pet), Swipe
-  Trails (a swipe leaves little pieces on the wheel that suit the theme: 31 looks shared by the 85 themes, such as
+  Trails (a swipe leaves little pieces on the wheel that suit the theme: 32 looks shared by the 85 themes, such as
   bubbles on the sea themes, embers on the fire ones, stars on the night
   skies, leaves, petals, snow, confetti, cogs, little envelopes, notes of
   music, stitches that lie along the swipe, beads threaded on it, hieroglyphs,
