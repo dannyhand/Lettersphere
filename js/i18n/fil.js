@@ -15,7 +15,7 @@
 // palyado, bonus word = bonus na salita, special token = espesyal na token, theme =
 // tema, Theme Shuffle = Halo-halong Tema, Streak Shield = Panangga ng Streak, pet =
 // alaga, wheel = bilog, square = kahon, free = libre, Shop = Tindahan, Nudges = Mga
-// pahiwatig.
+// gabay, time stars = bituin sa bilis.
 export default {
   // ---- Used in several places ----
   'page.title': 'Lettersphere: Libreng Online na Larong Word Puzzle at Crossword',
@@ -91,7 +91,7 @@ export default {
   'play.challenge': 'Challenge level: {n} letra!',
   'play.freeHintsEarned': {
     one: 'Nakakuha ka ng {n} libreng hint!',
-    other: 'Nakakuha ka ng {n} libreng hint!',
+    other: 'Nakakuha ka ng {n} na libreng hint!',
   },
   'play.lengthLocked': 'Hindi binibilang sa puzzle na ito ang mga salitang may {n} letra',
   'play.pace.target': 'Pinakamabilis mong oras: {time}',
@@ -106,12 +106,12 @@ export default {
   'play.rocketPending': '🚀 Rocket: makukuha mo pag natapos mo ang level',
   'play.rocketFound': {
     '=1': '🚀 May nahanap kang rocket!',
-    one: '🚀 May nahanap kang rocket: {n} rocket (bonus sa event)!',
-    other: '🚀 May nahanap kang rocket: {n} rocket (bonus sa event)!',
+    one: '🚀 May nahanap kang {n} rocket (bonus sa event)!',
+    other: '🚀 May nahanap kang {n} na rocket (bonus sa event)!',
   },
-  'play.megaUsed': 'May nagamit nang Mega Rocket sa level na ito',
+  'play.megaUsed': 'Nagamit na ang Mega Rocket sa level na ito',
   'play.allFirstLetters': 'Kita na ang unang letra ng bawat salita',
-  'play.bulb': { one: '💡 {n} libreng hint!', other: '💡 {n} libreng hint!' },
+  'play.bulb': { one: '💡 {n} libreng hint!', other: '💡 {n} na libreng hint!' },
   'play.freeHintUsed': 'Libreng hint: walang nabawas na bituin',
   'play.moreHints': 'Dagdag na libreng hint',
   'play.paidHintTitle': 'Ubos na ang libreng hint',
@@ -134,11 +134,11 @@ export default {
   'win.dailyTitle': 'Puzzle ng Araw · {day}',
   'win.hintsWithFree': '{n} +{free} libre',
   'win.newBest': 'Bagong best mo sa level na ito! (dati {n})',
-  'win.hintStars': { one: '−{n} bituin dahil sa hint', other: '−{n} bituin dahil sa hint' },
-  'win.finishUnder': 'Tapusin nang wala pang {time} para sa {n} bituin sa oras',
+  'win.hintStars': { one: '−{n} bituin dahil sa hint', other: '−{n} na bituin dahil sa hint' },
+  'win.finishUnder': 'Tapusin nang wala pang {time} para sa {n} bituin sa bilis',
   'win.paceFaster': 'Mas mabilis nang {time} kaysa sa best time mo',
   'win.paceSlower': 'Mas mabagal nang {time} kaysa sa best time mo',
-  'win.rank': 'Ika-{rank} sa {n} sa level na ito',
+  'win.rank': 'Pang-{rank} sa {n} sa level na ito',
   'win.streak': '{n} araw na streak!',
   'win.streakStarted': 'Nagsimula na ang streak mo! Bumalik ka bukas',
   'win.earlierDay': 'Puzzle ito ng nakaraang araw: ang puzzle lang ngayong araw ang bilang sa streak mo',
@@ -148,7 +148,7 @@ export default {
   'win.rocketsWon': {
     '=1': '🚀 Nanalo ka ng rocket!',
     one: '🚀 Nanalo ka ng {n} rocket!',
-    other: '🚀 Nanalo ka ng {n} rocket!',
+    other: '🚀 Nanalo ka ng {n} na rocket!',
   },
   'win.moreSoon': 'May mga bagong level pang darating',
   'win.shareDaily': 'Lettersphere, puzzle ng {date} · ★{stars} · {time}',
@@ -176,7 +176,7 @@ export default {
   'feedback.choice.notWord': 'Hindi totoong salita',
   'feedback.choice.meaning': 'Maling kahulugan',
   'feedback.choice.rude': 'Bastos ito',
-  'feedback.choice.gives': 'Ibinubunyag ang salita',
+  'feedback.choice.gives': 'Ipinapakita ang sagot',
   'feedback.choice.unclear': 'Mahirap intindihin',
   'feedback.write': 'Isulat dito ang mensahe mo',
   'feedback.more': 'Magdagdag pa kung gusto mo',
@@ -195,7 +195,7 @@ export default {
   'scores.dailyPuzzleScores': 'Mga score sa Puzzle ng Araw',
   'scores.dailyPuzzleScoresTitle': 'Mga score sa Puzzle ng Araw',
   'scores.thisWeek': 'Linggong ito',
-  'scores.allTime': 'Lahat',
+  'scores.allTime': 'Kabuuan',
   'scores.scoresPeriod': 'Panahon ng leaderboard',
   'scores.slower': 'mas mabagal',
   'scores.share': 'I-share ang best na resulta',
@@ -237,11 +237,11 @@ export default {
   'global.period.day': 'Ngayon',
   'global.period.week': 'Linggong ito',
   'global.period.month': 'Buwang ito',
-  'global.period.all': 'Lahat',
+  'global.period.all': 'Kabuuan',
   'global.offline': 'Offline ka.',
   'global.failed': 'Hindi ma-load ang global stats ngayon.',
   'global.retry': 'Subukan ulit',
-  'global.topTheme': 'Pinakapiniling tema',
+  'global.topTheme': 'Pinakasikat na tema',
   'global.utcNote': 'Nagsisimula ang araw, linggo at buwan sa hatinggabi UTC; Lunes ang simula ng linggo.',
   'global.themeStats': 'Stats ng mga tema',
   'global.themeStatsNote':
@@ -263,10 +263,10 @@ export default {
     one: '{n} salitang nagsisimula sa “{start}”',
     other: '{n} na salitang nagsisimula sa “{start}”',
   },
-  'dictionary.foundWords': { one: '{n} nahanap na salita', other: '{n} nahanap na salita' },
+  'dictionary.foundWords': { one: '{n} salitang nahanap', other: '{n} na salitang nahanap' },
   'dictionary.foundWordsFrom': {
-    one: '{n} nahanap na salitang nagsisimula sa “{start}”',
-    other: '{n} nahanap na salitang nagsisimula sa “{start}”',
+    one: '{n} salitang nahanap na nagsisimula sa “{start}”',
+    other: '{n} na salitang nahanap na nagsisimula sa “{start}”',
   },
   'dictionary.foundCount': ' · {n} nahanap',
   'dictionary.wiktionary': 'Wiktionary ↗',
@@ -281,7 +281,7 @@ export default {
     '=1': '🎁 Pumili ng isang libreng tema! I-tap ang naka-lock na tema para subukan ito, tapos kunin nang libre.',
     one: '🎁 Pumili ng {n} libreng tema! I-tap ang naka-lock na tema para subukan ito, tapos kunin nang libre.',
     other:
-      '🎁 Pumili ng {n} libreng tema! I-tap ang naka-lock na tema para subukan ito, tapos kunin nang libre.',
+      '🎁 Pumili ng {n} na libreng tema! I-tap ang naka-lock na tema para subukan ito, tapos kunin nang libre.',
   },
   'themes.lockedLabel': '{name} (naka-lock: i-tap para subukan)',
   'themes.mode.light': 'Maliwanag',
@@ -309,7 +309,7 @@ export default {
   'gallery.use': 'Libreng gamitin sa sarili mong mga proyekto (lisensyang MIT):',
   'gallery.failed': 'Hindi na-load ang {theme}. Tingnan ang koneksyon mo at subukan ulit.',
   // ---- Options ----
-  'options.optMotionNote': 'Hindi gagalaw ang background; walang effect ang panalo',
+  'options.optMotionNote': 'Hindi gagalaw ang background; walang effect kapag nanalo',
   'options.hintButtonOnThe': 'Nasa kaliwa ang hint, nasa kanan ang paghahalo at mga bonus na salita',
   'options.largerLettersOnThe': 'Mas malalaking letra sa bilog at sa crossword',
   'options.whenYouReStuck':
@@ -351,14 +351,14 @@ export default {
   'options.reduceMotion': 'Bawasan ang galaw',
   'options.leftHanded': 'Ayos para sa kaliwete',
   'options.bigLetters': 'Malalaking letra',
-  'options.nudges': 'Mga pahiwatig',
+  'options.nudges': 'Mga gabay',
   'options.swapButtons': 'Pagpalitin ang mga button ng controller',
   'options.swapButtonsNote': 'Kung ang kanang button ang pumipili at ang nasa ibaba ang bumabalik',
   'options.dailyReminder': 'Paalala sa Puzzle ng Araw',
   'options.cloudSaveSwitch': 'I-save online ang progreso ko',
   'options.updateOnStart': 'Tingnan pagbukas ng app',
   'options.motionSystem': 'Naka-on sa accessibility settings ng device mo',
-  'options.motionNote': 'Hindi gagalaw ang background; walang effect ang panalo',
+  'options.motionNote': 'Hindi gagalaw ang background; walang effect kapag nanalo',
   'options.version': 'Lettersphere v{v}',
   'options.exportShare': 'I-export / i-share ang backup',
   'options.debugOn': 'Naka-on ang debug mode: 1000 token',
@@ -369,7 +369,7 @@ export default {
   'options.playerIdSaved': 'Na-save ang player ID',
   'options.motionTitle': 'Bawasan ang galaw?',
   'options.motionText':
-    'Hindi gagalaw ang background at walang effect ang mga panalo. Puwede mo itong i-off ulit kahit kailan.',
+    'Hindi gagalaw ang background at walang effect kapag nanalo ka. Puwede mo itong i-off ulit kahit kailan.',
   'options.motionYes': 'I-on',
   'options.notificationsOff':
     'Naka-off ang mga notification para sa Lettersphere: payagan muna ang mga ito sa settings ng Android.',
@@ -468,7 +468,7 @@ export default {
   'item.eyes.hedgehog': 'Salaming bulaklak',
   'item.eyes.rabbit': 'Salaming puso',
   'item.eyes.turtle': 'Salaming bituin',
-  'item.eyes.snail': 'Salaming paikot',
+  'item.eyes.snail': 'Salaming paikot-ikot',
   'item.eyes.snake': 'Shades',
   'item.eyes.dragon': 'Pixel shades',
   'item.eyes.bat': '3D glasses',
@@ -551,7 +551,7 @@ export default {
   'trick.snail.rainbow': 'Magpinta ng bahaghari',
   'trick.snail.house': 'Munting bahay',
   'trick.snake.sway': 'Umindayog',
-  'trick.snake.hiss': 'Sumutsot',
+  'trick.snake.hiss': 'Sumitsit',
   'trick.snake.rattle': 'Kalansingin ang buntot',
   'trick.snake.nap': 'Umidlip',
   'trick.snake.knot': 'Magbuhol',
@@ -587,10 +587,10 @@ export default {
   'trick.mouse.umbrella': 'Lumipad sa payong',
   'trick.parrot.dance': 'Sumayaw',
   'trick.parrot.flap': 'Pumagaspas',
-  'trick.parrot.squawk': 'Pumutak',
+  'trick.parrot.squawk': 'Tumili',
   'trick.parrot.preen': 'Maglinis ng balahibo',
   'trick.parrot.juggle': 'Mag-juggle ng prutas',
-  'trick.parrot.speak': 'Sabihin ang huli mong salita',
+  'trick.parrot.speak': 'Sabihin ang salitang nahanap',
   'trick.parrot.treasure': 'Buksan ang kayamanan',
   'trick.otter.rock': 'Umugoy',
   'trick.otter.snack': 'Magbukas ng kabibe',
@@ -609,9 +609,9 @@ export default {
   'trick.goat.charge': 'Sumugod',
   'trick.goat.can': 'Kumain ng lata',
   'trick.goat.buck': 'Sumipa',
-  'trick.goat.bleat': 'Umunga',
+  'trick.goat.bleat': 'Mag-mee',
   'trick.goat.faint': 'Himatayin',
-  'trick.goat.words': 'Kainin ang huli mong salita',
+  'trick.goat.words': 'Kainin ang salitang nahanap',
   'trick.goat.summit': 'Umakyat ng bundok',
   'pets.title': 'Mga Alaga',
   'pets.count': '{n} sa {of} ang nahanap',
@@ -624,7 +624,7 @@ export default {
     '=1': 'Isang alaga lang ang puwedeng sumama sa iyo. Dagdag na puwesto ang bigay ng mga perk na Ikalawang Alaga at Ikatlong Alaga.',
     one: '{n} alaga ang puwedeng sumama sa iyo nang sabay. May puwesto para sa ikatlo kung may isa ka pang perk.',
     other:
-      '{n} alaga ang puwedeng sumama sa iyo nang sabay. May puwesto para sa ikatlo kung may isa ka pang perk.',
+      '{n} na alaga ang puwedeng sumama sa iyo nang sabay. May puwesto para sa ikatlo kung may isa ka pang perk.',
   },
   'pets.roomAll': 'Hanggang {n} alaga ang puwedeng sumama sa iyo nang sabay.',
   'pets.tap': 'I-tap ang alagang nahanap mo na para makita ang mga upgrade nito.',
@@ -724,8 +724,8 @@ export default {
   'help.helpJump': 'Mga paksa sa tulong',
   'help.basics.chip': 'Mga Batayan',
   'help.basics.title': 'Paano maglaro',
-  'help.screen.chip': 'Ang Laruan',
-  'help.screen.title': 'Ang Laruan',
+  'help.screen.chip': 'Game Board',
+  'help.screen.title': 'Game Board',
   'help.stars.chip': 'Mga Bituin',
   'help.stars.title': 'Mga Bituin',
   'help.free.chip': 'Libreng hint',
@@ -769,13 +769,13 @@ export default {
   'help.basics.3':
     'Ang mga totoong salitang wala sa crossword ay mga <b>bonus na salita</b>. May puntos ang mga ito para sa mga libreng hint.',
   'help.basics.4':
-    'Kailangan ng salita ang di-bababa sa {n} letra. Kung may kandadong {lock} sa hanay ng stats, hindi binibilang sa puzzle na ito ang mga salitang ganoon kaikli.',
+    'Dapat may hindi bababa sa {n} letra ang salita. Kung may kandadong {lock} sa hanay ng stats, hindi binibilang sa puzzle na ito ang mga salitang ganoon kaikli.',
   'help.basics.5':
     'Ang maliit na <b>◆</b> sa tabi ng numero ng level ay tanda ng <b>challenge level</b>, na mas maraming letra kaysa karaniwan.',
   'help.basics.6':
     '<b>I-tap ang kahon</b> para makita ang kahulugan ng salita. Kung hindi mo pa nahahanap ang salita, nakatago pa rin ito: isang libreng clue.',
   'help.basics.7':
-    '<b>Hindi makausad?</b> Kapag matagal kang walang nahahanap na salita, iguguhit ng bilog kung paano nagsisimula ang isa, sa malabong linya. Umuulit ito hanggang makahanap ka ng salita sa crossword (Mga Opsyon → Mga pahiwatig).',
+    '<b>Hindi makausad?</b> Kapag matagal kang walang nahahanap na salita, iguguhit ng bilog kung paano nagsisimula ang isa, sa malabong linya. Umuulit ito hanggang makahanap ka ng salita sa crossword (Mga Opsyon → Mga gabay).',
   'help.basics.8':
     'Keyboard: <b>Backspace</b> para magbura ng letra, <b>Esc</b> para burahin lahat, <b>Space</b> para haluin, <b>?</b> para buksan ang tulong na ito.',
   'help.topBar': 'Bar sa itaas',
@@ -866,7 +866,7 @@ export default {
   'help.daily.1':
     'May bagong puzzle araw-araw, pareho para sa lahat. 10 letra ang mga Puzzle ng Araw, at ang mga salitang may 5 letra pataas lang ang binibilang.',
   'help.daily.2':
-    'Tapusin ito sa araw mismo para magkaroon ng <b>streak</b>. Inililigtas ng perk na <b>{perk}</b> ang streak mo kung may araw na lumipas (isang beses sa isang linggo).',
+    'Tapusin ito sa araw mismo para magkaroon ng <b>streak</b>. Inililigtas ng perk na <b>{perk}</b> ang streak mo kung may araw na hindi ka nakapaglaro (isang beses sa isang linggo).',
   'help.daily.3':
     'I-tap ang pamagat ng puzzle, o ang kalendaryo sa ilalim ng Ulitin, para laruin ang puzzle ng nakaraang araw sa taong ito. Ang ngayong araw lang ang bilang sa streak mo.',
   'help.tokens.1':
@@ -891,7 +891,7 @@ export default {
     '<b>Diksyunaryo</b>: hanapin ang kahit anong salita, at tingnan ang bawat salitang nahanap mo.',
   'help.more.4': '<b>Pangalan</b>: ang pangalang kasama ng mga score mo.',
   'help.more.5':
-    '<b>Mga Opsyon</b> → Cloud save: pinapanatili online ang progreso mo. Para lumipat sa ibang device, ilagay roon ang cloud code mo. Puwede ka ring mag-export ng backup file.',
+    '<b>Mga Opsyon</b> → Cloud save: sine-save online ang progreso mo. Para lumipat sa ibang device, ilagay roon ang cloud code mo. Puwede ka ring mag-export ng backup file.',
   'help.more.gameSaves':
     'Sa app, naka-save din ang progreso mo sa Google Play Games o Game Center account mo. Iaalok ng bagong teleponong naka-sign in sa parehong account na i-load ito.',
   'help.more.offlineDict':
@@ -930,7 +930,7 @@ export default {
   'event.added': '🎁 Naidagdag: {what}',
   // ---- Bonus words ----
   'bonus.about':
-    'Mga totoong salitang nahanap mo na wala sa crossword (i-tap ang isa para sa kahulugan). Isang puntos ang bawat bago:',
+    'Mga totoong salitang nahanap mo na wala sa crossword (i-tap ang isa para sa kahulugan). Isang puntos ang bawat bagong salita:',
   'bonus.noneYet': 'Wala pa. Bilang ang kahit anong totoong salita mula sa mga letrang ito.',
   'bonus.foundBefore': 'Nahanap sa naunang laro (wala nang puntos ulit):',
   'bonus.points': '{have}/{per} puntos, {need} pa para sa libreng hint',
@@ -943,14 +943,14 @@ export default {
   'bonus.noBonus': 'Walang bonus na salita ang level na ito.',
   'bonus.allFound': 'Nahanap mo ang bawat bonus na salita rito!',
   'bonus.left': {
-    one: '{n} bonus na salita pa ang nakatago rito.',
-    other: '{n} bonus na salita pa ang nakatago rito.',
+    one: 'May {n} pang bonus na salitang nakatago rito.',
+    other: 'May {n} pang bonus na salitang nakatago rito.',
   },
   // ---- Sharing a result ----
   'share.copied': 'Nakopya na. I-paste ito kahit saan',
   'share.failed': 'Hindi ma-share',
   // ---- Counts ("3 stars") ----
-  'count.freeHint': { one: '{n} libreng hint', other: '{n} libreng hint' },
+  'count.freeHint': { one: '{n} libreng hint', other: '{n} na libreng hint' },
   'count.token': { one: '{n} token', other: '{n} na token' },
   'count.star': { one: '{n} bituin', other: '{n} na bituin' },
   'count.dailyPuzzle': { one: '{n} Puzzle ng Araw', other: '{n} na Puzzle ng Araw' },
@@ -966,8 +966,8 @@ export default {
   'dud.have': 'May {hints} ka',
   'dud.repaired': {
     '=1': '🚀 Naayos ang rocket!',
-    one: '🚀 Naayos ang rocket: {n} rocket!',
-    other: '🚀 Naayos ang rocket: {n} rocket!',
+    one: '🚀 Naayos ang rocket: may {n} rocket ka!',
+    other: '🚀 Naayos ang rocket: may {n} na rocket ka!',
   },
   // ---- Rockets ----
   'rocket.halfPriceToday': ' (kalahating presyo ngayon!)',
@@ -984,17 +984,17 @@ export default {
   'carry.back': {
     '=1': '🚀 Bumalik ang mga letra ng isang rocket: −1 bituin',
     one: '🚀 Bumalik ang mga letra ng {n} rocket: −{n} bituin',
-    other: '🚀 Bumalik ang mga letra ng {n} rocket: −{n} bituin',
+    other: '🚀 Bumalik ang mga letra ng {n} na rocket: −{n} na bituin',
   },
   'carry.title': 'Bumalik ang mga letra ng rocket',
   'carry.text': {
     '=1': 'Narito pa rin ang mga unang letrang ipinakita ng isang rocket sa level na ito. Bilang ang mga ito na hint: −1 bituin, maliban kung ipapalit mo ang {price} sa {have} libreng hint mo.',
     one: 'Narito pa rin ang mga unang letrang ipinakita ng {n} rocket sa level na ito. Bilang ang mga ito na hint: −{n} bituin, maliban kung ipapalit mo ang {price} sa {have} libreng hint mo.',
     other:
-      'Narito pa rin ang mga unang letrang ipinakita ng {n} rocket sa level na ito. Bilang ang mga ito na hint: −{n} bituin, maliban kung ipapalit mo ang {price} sa {have} libreng hint mo.',
+      'Narito pa rin ang mga unang letrang ipinakita ng {n} na rocket sa level na ito. Bilang ang mga ito na hint: −{n} na bituin, maliban kung ipapalit mo ang {price} sa {have} libreng hint mo.',
   },
   'carry.trade': 'Ipalit ang {n} libreng hint',
-  'carry.keep': { one: 'Panatilihin, −{n} bituin', other: 'Panatilihin, −{n} bituin' },
+  'carry.keep': { one: 'Panatilihin, −{n} bituin', other: 'Panatilihin, −{n} na bituin' },
   // ---- Leaderboards ----
   'lb.name': 'Pangalan',
   'lb.stars': 'Bituin',
@@ -1084,8 +1084,8 @@ export default {
   'stats.tokensEarned': 'Nakuhang token',
   'stats.toSpend': '{n} ang magagamit',
   'stats.bonusPoints': 'Mga bonus na puntos',
-  'stats.hintsSaved': { one: '{n} libreng hint ang naka-save', other: '{n} libreng hint ang naka-save' },
-  'stats.shuffles': 'Mga paghalo',
+  'stats.hintsSaved': { one: '{n} libreng hint ang naka-save', other: '{n} na libreng hint ang naka-save' },
+  'stats.shuffles': 'Beses na hinalo',
   'stats.dailyStreak': 'Streak sa araw-araw',
   'stats.doneToday': 'tapos na ngayong araw',
   'stats.daysInRow': 'sunod-sunod na araw',
@@ -1191,7 +1191,7 @@ export default {
   'cloud.badCode': 'Parang hindi iyan cloud code (12 letra at numero).',
   'cloud.ownCode': 'Iyan ang sariling code ng device na ito.',
   'cloud.keepTitle': 'Panatilihin ang progreso ng device na ito?',
-  'cloud.keepText': 'Papalitan ang save online ng progreso ng device na ito, na mas kaunti.',
+  'cloud.keepText': 'Papalitan ang save online ng mas kaunting progreso mula sa device na ito.',
   'cloud.keepYes': 'Palitan ang nasa online',
   'cloud.unreachable': 'Hindi maabot ang cloud save ngayon.',
   'cloud.browserCant': 'Hindi mabuksan ng browser na ito ang mga cloud save.',
@@ -1408,7 +1408,7 @@ export default {
     'Doble ang bilang ng bawat libreng hint na nakukuha mo sa mga bonus na salita at bombilya.',
   'perk.streakShield': 'Panangga ng Streak',
   'perk.streakShield.about':
-    'Kahit may araw na lumipas, tuloy ang streak mo sa Puzzle ng Araw. Isang araw sa isang linggo ang sagot nito.',
+    'Kahit may araw na hindi ka nakapaglaro, tuloy ang streak mo sa Puzzle ng Araw. Isang araw sa isang linggo ang sagot nito.',
   'perk.luckyBulbs': 'Masuwerteng Bombilya',
   'perk.luckyBulbs.about':
     'May dagdag na salitang may bombilya ang kalahati ng lahat ng level, sa kahit anong laki ng puzzle.',
