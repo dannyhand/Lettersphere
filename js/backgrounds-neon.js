@@ -26,6 +26,7 @@ import {
   mix,
   view,
   strip,
+  stays,
   go,
   rad,
   defs,
@@ -361,11 +362,13 @@ function neon(r) {
   // the mountains, and the floor with its road
   const reach = wide ? 0.4 : 0.44;
   const facets = wide ? 11 : 8;
-  h += strip(
-    cutMountains(r, -M * 0.05, W * reach, hz, M * (wide ? 0.3 : 0.27), 0, facets) +
-      cutMountains(r, W * (1 - reach), W + M * 0.05, hz, M * (wide ? 0.27 : 0.23), 1, facets),
-    hz - M * 0.36,
-    hz + 2
+  h += stays(
+    strip(
+      cutMountains(r, -M * 0.05, W * reach, hz, M * (wide ? 0.3 : 0.27), 0, facets) +
+        cutMountains(r, W * (1 - reach), W + M * 0.05, hz, M * (wide ? 0.27 : 0.23), 1, facets),
+      hz - M * 0.36,
+      hz + 2
+    )
   );
   h += gridRoad(W, H, hz, gap);
   h += '<div class="bl-onroad"></div>'; // (and what it puts on the road goes here)
@@ -380,10 +383,12 @@ function neon(r) {
         [-0.01, 0.79, 0.82, 0.42],
         [1.01, 0.77, 0.72, -0.42],
       ];
-  h += strip(
-    palms.map(([x, y, tall, lean]) => duskPalm(r, W * x, H * y, M * tall, lean, x < 0.5 ? 1 : -1)).join(''),
-    Math.min(...palms.map(([, y, tall]) => H * y - M * tall * 1.45)),
-    Math.max(...palms.map(([, y, tall]) => H * y + M * tall * 0.03))
+  h += stays(
+    strip(
+      palms.map(([x, y, tall, lean]) => duskPalm(r, W * x, H * y, M * tall, lean, x < 0.5 ? 1 : -1)).join(''),
+      Math.min(...palms.map(([, y, tall]) => H * y - M * tall * 1.45)),
+      Math.max(...palms.map(([, y, tall]) => H * y + M * tall * 0.03))
+    )
   );
   // the car
   const c = M * (wide ? 0.27 : 0.3);

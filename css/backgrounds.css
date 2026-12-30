@@ -26,8 +26,9 @@
 }
 .bg-shape,
 .bg-pan,
-.bg-drift {
-  will-change: transform;
+.bg-drift,
+.bg-stays {
+  will-change: transform; /* (a layer of its own; what .bg-stays is for: `stays` in js/bg-kit.js) */
 }
 .bg-shape > svg,
 .bg-drift > svg {

@@ -315,6 +315,14 @@ export const strip = (inner, top, bottom = window.innerHeight) => {
 };
 
 /**
+ * A still part of a scene (what `strip` gives), in a layer of its own from the start: for the first one after
+ * a place where a win puts its pieces. Otherwise it shares a layer with what's under it, until those pieces
+ * come between them: then it gets a new one, and a phone may show a frame before it has painted that, with
+ * the part gone.
+ */
+export const stays = (svg) => svg.replace('<svg ', '<svg class="bg-stays" ');
+
+/**
  * A strip (as `strip`) that moves or fades: the element is no bigger than the
  * strip itself, so the phone keeps no more of the screen for it than it needs.
  */
