@@ -63,6 +63,7 @@ import { Levels } from './levels.js';
 import { Dictionary, lowerBound } from './dictionary.js';
 import { getDefinitions, Definitions } from './definitions.js';
 import { clueTo } from './clues.js';
+import { Feedback } from './feedback.js';
 import { Scores, formatTime } from './scores.js';
 import { Leaderboard } from './leaderboard.js';
 import { Daily, todayKey, daysBefore, firstDay, isPlayable } from './daily.js';
@@ -976,13 +977,20 @@ function defBase(...lines) {
   box.append(...lines);
   return box;
 }
+/** The row under a word's definitions or its clue, with these in it (null: not in this build). */
+function defLinks(...links) {
+  const row = document.createElement('div');
+  row.className = 'def-links';
+  row.append(...links.filter(Boolean));
+  return row;
+}
 /**
  * The game's onDefine: a popup with each word's definitions (loaded as it
- * opens: js/definitions.js) and a Wiktionary link, with the credit to
- * Wiktionary under them. A definition of the game's own ("chocobo") has no
- * page to link to; when they all are, the credit isn't shown either. Under a
- * definition that only points to another word ("plural of dog") comes what
- * that word means.
+ * opens: js/definitions.js), a Wiktionary link and a button to report the word
+ * (js/feedback.js), with the credit to Wiktionary under them. A definition of
+ * the game's own ("chocobo") has no page to link to; when they all are, the
+ * credit isn't shown either. Under a definition that only points to another
+ * word ("plural of dog") comes what that word means.
  */
 function showDefinitions(words, onOpen, onClose) {
   const items = words.map((word) => {
@@ -1003,7 +1011,7 @@ function showDefinitions(words, onOpen, onClose) {
     more.rel = 'noopener';
     more.className = 'dict-link';
     more.textContent = tr('def.more');
-    item.append(more);
+    item.append(defLinks(more, Feedback.reportButton('word', word)));
     Definitions.get(word).then(async (defs) => {
       // they're here: a line for each, and then, under any that only points to another word, what
       // that word means
@@ -1069,6 +1077,7 @@ function showClues(clues, onOpen, onClose) {
       ];
       body.replaceChildren(...lines.flatMap(withBase));
     });
+    item.append(defLinks(Feedback.reportButton('clue', word)));
     return item;
   });
   openDefinitions(items, onOpen, onClose);
@@ -1092,6 +1101,7 @@ $('def-overlay').addEventListener('click', (e) => {
 // win card: what comes after it is the player's choice.
 const POPUPS = {
   'confirm-overlay': () => $('confirm-no').click(),
+  'feedback-overlay': () => Feedback.close(), // (what's written on it is kept)
   'pad-overlay': () => closePadCard(),
   'event-overlay': () => Events.close(),
   'rank-overlay': () => ($('rank-overlay').hidden = true),
@@ -1169,9 +1179,11 @@ document.addEventListener('keyup', (e) => {
 
 // ---------------- pop-ups over a level ----------------
 let questionHolds = false; // the question that's up keeps the timer stopped too (confirmBox's `hold`)
-/** Help, an event's popup, the controller's card or a question over a level keeps its timer stopped until they're all closed. */
+/** Help, an event's popup, the controller's card, the feedback card or a question over a level keeps its timer stopped until they're all closed. */
 function holdForPopups() {
-  const open = questionHolds || ['help-overlay', 'event-overlay', 'pad-overlay'].some((id) => !$(id).hidden);
+  const open =
+    questionHolds ||
+    ['help-overlay', 'event-overlay', 'pad-overlay', 'feedback-overlay'].some((id) => !$(id).hidden);
   if (!open) game.hold(false);
   else if (document.querySelector('[data-screen="play"].active')) game.hold(true);
 }
@@ -1192,6 +1204,18 @@ Events.init({
   // the popup's "Pick your free theme" button
   openThemes: () => go('themes'),
 });
+
+// ---------------- feedback ----------------
+// A message from Options, or a report of a word or a clue from its card (js/feedback.js)
+Feedback.init({
+  toast,
+  // the card opened or closed: a level's timer stops, or runs again
+  hold: () => holdForPopups(),
+  // where it was written: the level or Daily Puzzle on the screen
+  level: () => (document.querySelector('[data-screen="play"].active') && game.level ? game.key : ''),
+});
+$('feedback-option').hidden = !Feedback.enabled;
+$('btn-feedback').addEventListener('click', () => Feedback.open());
 
 // ---------------- help ----------------
 // One page for the whole game (js/help.js), over whatever screen is showing:
@@ -3762,6 +3786,7 @@ function startAgain() {
   location.reload();
 }
 
+// Reset everything: asks first, clears what's saved, and puts back what a player keeps
 $('btn-reset').addEventListener('click', async () => {
   const ok = await confirmBox(tr('options.resetTitle'), tr('options.resetText'), tr('options.resetYes'));
   if (!ok) return;
@@ -3774,6 +3799,7 @@ $('btn-reset').addEventListener('click', async () => {
   const seen = Store.get('eventsSeen', null);
   const rank = Store.get('starRank', null); // (Star Ranks earned: js/ranks.js)
   const pets = Store.get('pets', null);
+  const told = Store.get('feedbackOutbox', null); // (messages that aren't sent yet: js/feedback.js)
   Store.clearAll();
   Store.set('settings', settings);
   Store.set('playerId', id); // the player ID survives a reset
@@ -3788,6 +3814,7 @@ $('btn-reset').addEventListener('click', async () => {
   if (seen) Store.set('eventsSeen', seen);
   if (rank) Store.set('starRank', rank); // a rank is for good, like a token
   if (pets) Store.set('pets', pets); // and nobody loses a pet
+  if (told) Store.set('feedbackOutbox', told);
   // Free hints and rockets stay too: some were bought, and a child who taps
   // through the warning shouldn't lose what was saved up.
   Wallet.gift(wallet.freeHints, wallet.rockets);
@@ -3815,15 +3842,21 @@ function openLink(url) {
 }
 
 /**
- * Resolves once no other popup (an "Are you sure?", Help, an event, a new Star Rank or pet, or what
- * a new controller's buttons do) is open.
+ * Resolves once no other popup (an "Are you sure?", feedback, Help, an event, a new Star Rank or pet,
+ * or what a new controller's buttons do) is open.
  */
 function noPopups() {
   // is one of them open right now?
   const open = () =>
-    ['confirm-overlay', 'pad-overlay', 'help-overlay', 'event-overlay', 'rank-overlay', 'pet-overlay'].some(
-      (id) => !$(id).hidden
-    );
+    [
+      'confirm-overlay',
+      'feedback-overlay',
+      'pad-overlay',
+      'help-overlay',
+      'event-overlay',
+      'rank-overlay',
+      'pet-overlay',
+    ].some((id) => !$(id).hidden);
   return new Promise((done) => {
     // look again every 0.4 s until they're all closed
     const wait = () => (open() ? setTimeout(wait, 400) : done());

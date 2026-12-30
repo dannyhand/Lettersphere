@@ -115,6 +115,7 @@ const SHELL = [
     'game',
     'help',
     'events',
+    'feedback',
     'first-steps',
     'leaderboard',
     'levels',

@@ -971,6 +971,12 @@
             <button class="btn" id="btn-update" data-i18n="options.btnUpdate"></button>
             <p class="muted small update-result" id="update-result" aria-live="polite" hidden></p>
           </div>
+          <!-- a message to Danny (js/feedback.js) -->
+          <div class="card" id="feedback-option" hidden>
+            <h3 data-i18n="feedback.title"></h3>
+            <p class="muted small" data-i18n="feedback.about"></p>
+            <button class="btn" id="btn-feedback" data-i18n="feedback.send"></button>
+          </div>
           <!-- hidden in the Google Play build (CONFIG.PLAY_STORE_BUILD) -->
           <div class="card" id="support-card" hidden>
             <h3 data-i18n="options.supportLettersphere"></h3>
@@ -1043,6 +1049,39 @@
           <button class="btn btn-primary" id="confirm-alt" hidden></button>
           <button class="btn" id="confirm-no" data-i18n="confirm.confirmNo"></button>
         </div>
+      </div>
+      <!-- a message to Danny, or a report of a word or a clue (js/feedback.js) -->
+      <div
+        class="overlay"
+        id="feedback-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="feedback-title"
+        hidden
+      >
+        <form class="card feedback-card" id="feedback-card" tabindex="-1">
+          <h2 id="feedback-title"></h2>
+          <p class="feedback-word" id="feedback-word" hidden></p>
+          <div
+            class="seg feedback-choices"
+            id="feedback-choices"
+            role="group"
+            aria-labelledby="feedback-title"
+          ></div>
+          <textarea class="text-input" id="feedback-text" rows="4"></textarea>
+          <p class="muted small" id="feedback-left" aria-live="polite" hidden></p>
+          <div class="btn-pair">
+            <button class="btn" type="button" id="feedback-close" data-i18n="confirm.confirmNo"></button>
+            <button
+              class="btn btn-primary"
+              type="submit"
+              id="feedback-send"
+              data-i18n="feedback.sendIt"
+            ></button>
+          </div>
+          <p class="muted small" id="feedback-answer"></p>
+          <p class="muted small" data-i18n="feedback.sentAlong"></p>
+        </form>
       </div>
       <!-- Help: every "?" opens it at the top (js/help.js) -->
       <div

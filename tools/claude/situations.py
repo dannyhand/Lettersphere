@@ -12,6 +12,7 @@ comes of it is checked: a list of ✓ and ✗.
   glow       the light round a swipe's line, with Neon Everywhere and on a Neon theme
   controller an Xbox controller, or a handheld's own buttons (a stand-in for one)
   again      a reset, an import and an online save loaded in the middle of a level
+  feedback   a message, and reports of a word and a clue: what's sent, and what's written offline
   backup     a backup file: everything comes back from it, and other files are refused
   tabs       the game open in two tabs
   storage    a browser that won't save anything, or has no room left
@@ -578,6 +579,89 @@ async def again(o, check):
         await page.click('#confirm-yes')
         await page.wait_for_timeout(1800)
         check('so does an online save', await lib.saved(page, 'progress') == {} and await lib.saved(page, 'currentLevel') == 9)
+        check('no errors', not problems, problems)
+
+
+async def feedback(o, check):
+    """A message from Options, and reports of a word and of a clue: the clock waits, what's written stays when the card
+    is closed, and what can't be sent waits until it can, also after a reset.
+    """
+    sent, online = [], True
+
+    def take(body):
+        """The server: notes the feedback that it gets, or can't be reached."""
+        if body.get('action') != 'feedback':
+            return {}
+        if not online:
+            return None
+        sent.append(body)
+        return {'ok': True}
+
+    async def waiting(page):
+        """The messages that are kept to be sent later."""
+        return await lib.saved(page, 'feedbackOutbox') or []
+
+    level, words = 9, lib.level_words(9)
+    async with lib.browser(o.engine) as (page, problems):
+        await lib.open_game(page, lib.save(level=level), 'play')
+        await server(page, take)
+        await lib.typed(page, words[0])
+        await page.click('#board .cell.filled')
+        await page.wait_for_timeout(500)
+        await page.click('.report-link')
+        await page.wait_for_timeout(300)
+        time = await text(page, 'stat-time')
+        await page.wait_for_timeout(2300)
+        check('the card says which word it is, and the clock waits', (await text(page, 'feedback-word')).lower() == words[0] and await text(page, 'stat-time') == time, (await text(page, 'feedback-word'), time, await text(page, 'stat-time')))
+        check("nothing can be sent before there's a reason", await page.is_disabled('#feedback-send'))
+        await page.click('[data-choice=other]')
+        check('"Something else" has to be explained', await page.is_disabled('#feedback-send'))
+        await page.fill('#feedback-text', 'word')
+        await page.keyboard.press('Escape')
+        await page.wait_for_timeout(300)
+        check("Escape closes it, and only it", not await shown(page, 'feedback-overlay') and await shown(page, 'def-overlay'))
+        await page.click('.report-link')
+        await page.wait_for_timeout(300)
+        check('opened again, what was written is still there', await page.input_value('#feedback-text') == 'word' and await page.get_attribute('[data-choice=other]', 'aria-pressed') == 'true')
+        await page.click('[data-choice=meaning]')
+        await page.click('#feedback-send')
+        await page.wait_for_timeout(900)
+        got = sent.pop() if sent else {}
+        check('the report is sent, with the level and the game', got.get('kind') == 'word' and got['reason'] == 'meaning' and got['word'] == words[0] and got['text'] == 'word' and got['level'] == '9' and got['about']['version'] and got['about']['size'] == '412 × 883', got)
+        check('with a thank you, and nothing left to send', 'Thank you' in await text(page, 'toast') and not await waiting(page), await waiting(page))
+        await page.click('#btn-def-close')
+
+        await lib.open_clue(page, 1)
+        await page.wait_for_timeout(400)
+        await page.click('.report-link')
+        await page.wait_for_timeout(300)
+        card = (await text(page, 'feedback-card')).lower()
+        await page.click('[data-choice=gives]')
+        online = False
+        await page.click('#feedback-send')
+        await page.wait_for_timeout(900)
+        kept = await waiting(page)
+        check("a clue's card doesn't say the word", len(kept) == 1 and kept[0]['kind'] == 'clue' and kept[0]['word'] in words and kept[0]['word'] not in card, (kept, card))
+        await page.click('#btn-def-close')
+
+        await go(page, 'options')
+        await page.click('#btn-feedback')
+        await page.wait_for_timeout(300)
+        check('a message needs something written', await page.is_disabled('#feedback-send'))
+        await page.fill('#feedback-text', '  ' + 'x' * 950)
+        check('nearly full: how much room is left', '48' in await text(page, 'feedback-left'), await text(page, 'feedback-left'))
+        await page.fill('#feedback-text', 'Hello 😀\nline two')
+        await page.click('#feedback-send')
+        await page.wait_for_timeout(700)
+        check('with no answer from the server, both wait', [m['kind'] for m in await waiting(page)] == ['clue', 'other'] and not sent, await waiting(page))
+        await page.click('#btn-reset')
+        await page.click('#confirm-yes')
+        await page.wait_for_timeout(1800)
+        check('and "Reset everything" keeps them', len(await waiting(page)) == 2)
+        online = True
+        await page.evaluate("dispatchEvent(new Event('online'))")
+        await page.wait_for_timeout(1500)
+        check('online again: they go out, oldest first', [m['kind'] for m in sent] == ['clue', 'other'] and sent[1]['text'] == 'Hello 😀\nline two' and sent[0]['ago'] >= 1 and not sent[1]['level'] and not await waiting(page), sent)
         check('no errors', not problems, problems)
 
 
@@ -1367,7 +1451,7 @@ async def damaged(o, check):
             check(f'{n}: {what}', not wrong and not problems, f'{wrong} {problems[:3]}')
 
 
-SITUATIONS = [keys, mouse, clues, glow, controller, again, backup, tabs, storage, late, offline, clock, popups, tokens, unlocked, pets, end, leaving, android, release, damaged]
+SITUATIONS = [keys, mouse, clues, glow, controller, again, feedback, backup, tabs, storage, late, offline, clock, popups, tokens, unlocked, pets, end, leaving, android, release, damaged]
 
 
 async def main(o):

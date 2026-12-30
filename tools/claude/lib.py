@@ -321,6 +321,24 @@ async def open_pet(page, pet):
     await page.wait_for_timeout(600)
 
 
+async def open_feedback(page, about='feedback'):
+    """Open the feedback card, with something picked and written on it. about: 'feedback' (a message, from
+    Options), or on a level 'report' (a word that's found) or 'report-clue' (one that isn't).
+    """
+    if about == 'feedback':
+        await page.evaluate("document.getElementById('btn-feedback').click()")
+    else:
+        if about == 'report-clue':
+            await open_clue(page, 1)
+        else:
+            await page.evaluate("document.querySelector('#board .cell.filled').click()")
+        await page.wait_for_timeout(500)
+        await page.evaluate("document.querySelector('.report-link').click()")
+    await page.evaluate("document.querySelector('#feedback-choices button').click()")
+    await page.fill('#feedback-text', 'The picture behind the crossword is gone after I turn my phone.')
+    await page.wait_for_timeout(500)
+
+
 async def open_clue(page, words=2, marked=False):
     """Tap a square that isn't solved, for its clue: one that this many words share (1 or 2). Of those, the
     one with the longest word. Gives the square's key ("row,col"), or None if there's no such square.

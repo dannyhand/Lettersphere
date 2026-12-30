@@ -686,6 +686,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | Something new to tap, or a page or pop-up laid out in another way | `reach.py`, so that a controller gets to all of it |
 | `js/controller.js` | `situations.py controller`, in all three browsers, `reach.py`, and `monkey.py --controller` |
 | The server (`api/`) or the moderation page | `server.py` |
+| The feedback card (`js/feedback.js`) | `situations.py feedback`, `pictures.py --screens feedback,report,report-clue`, and `server.py moderation` for its tab |
 | What the apps do differently, or which files they get | `apps.py`, and `situations.py android` for reminders, the Shop and Play Games |
 | The release's steps for the Android app | `android.py --against main` |
 | Anything that animates, or runs often | `speed.py`, with `--against main` |
@@ -705,6 +706,7 @@ python3 tools/claude/pictures.py --themes mint --screens winning            the 
 python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
                                                                             the wheel's line, the finger still on its way
 python3 tools/claude/pictures.py --themes mint --screens clue               a clue (a tap on an empty square)
+python3 tools/claude/pictures.py --themes mint --screens definition,report,report-clue,feedback     a word's meaning, and the feedback card
 python3 tools/claude/pictures.py --themes neon --screens clue-marked --perks neonEverywhere
                                                                             the same, with a bulb and a rocket on the corners of its
                                                                             first squares (clue-marked-one: a clue to one word)
@@ -805,7 +807,7 @@ python3 tools/claude/situations.py damaged --tries 200 --first 40
 ```
 
 Makes each one in a real browser, and prints a ✓ or ✗ for each thing that should
-come of it: the keyboard, a controller, other mouse buttons, clues, the light round a
+come of it: the keyboard, a controller, other mouse buttons, clues, feedback, the light round a
 swipe's line, a reset in the middle of a level, two tabs, a browser that saves nothing, a slow connection or none, midnight and
 New Year, several pop-ups at once, every level unlocked, pets' tricks that need
 room beside them, the last level, leaving

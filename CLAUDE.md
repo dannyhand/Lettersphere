@@ -166,6 +166,10 @@ change, or a new one is added.
   the first request and makes a copy of the database first. The cloud saves
   database (`cloud.sqlite`) has its own tables and version number, in
   `cloudDb()` in `api/cloud-saves.php`.
+- **The feedback card's choices** ("Not a real word"...) are in three places: `REASONS`
+  in `js/feedback.js`, `FEEDBACK_KINDS` in `api/leaderboard.php` (which turns away what it
+  doesn't know) and `REASON` in `admin/index.html`. When more is sent with a message,
+  the privacy policy has to say so.
 - **Anything that must survive an update** (settings made on the moderation
   page, for example) goes in the database: installing a release replaces
   every file from the `-web.zip`.

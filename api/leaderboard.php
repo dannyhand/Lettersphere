@@ -45,6 +45,14 @@
 //     -> { "remove": [...], "add": [...], "defs": {...}, "titles": {...} }
 //        the moderation page's changes to the word list (data/words/), and what
 //        the added words mean
+//   { "action": "feedback", "id": "1234567890", "name": "Danny", "key": "<16 to 40 letters and digits>",
+//     "kind": "problem", "reason": "", "word": "", "text": "...", "level": "12", "ago": 5,
+//     "about": { "version": "1.0.3", "app": "Android app", ... } }
+//        a message from Options, or a report of a word or a clue (FEEDBACK_KINDS
+//        and FEEDBACK_ABOUT, below), for the moderation page's Feedback tab. The
+//        game makes up the key, so a message that's sent twice is kept once.
+//        "ago": seconds since it was written. 422: it will never be taken (the
+//        game keeps it and tries again after any other error)
 //   { "action": "global", "id": "1234567890" }
 //     -> { "periods": { "day": {...}, "week": {...}, "month": {...}, "all": {...} },
 //          "themes": { "day": { "10": 57, ... }, ... }, "at": "..." }
@@ -89,6 +97,19 @@ const RATE_LIMIT = 120;
 const STARS_PAGE = 25; // star totals per page
 const STARS_MAX = 500; // places listed in the star totals
 const REJECTED_MAX = 5000; // rejected scores kept (the newest)
+const FEEDBACK_MAX = 1000; // characters in a message (js/feedback.js)
+const FEEDBACK_RATE = 10; // messages per IP address per 10 minutes...
+const FEEDBACK_DAY = 20; // ...and per player per day
+const FEEDBACK_OPEN = 2000; // messages waiting to be looked at, at most: no more are taken until some are done
+const FEEDBACK_KEPT = 365; // days that one is kept after it's marked done
+// What a message can be about, with the reasons a report can have (js/feedback.js has the same)
+const FEEDBACK_KINDS = [
+    'problem' => [''], 'idea' => [''], 'other' => [''], // (written in Options)
+    'word' => ['rude', 'notWord', 'meaning', 'other'],
+    'clue' => ['gives', 'unclear', 'rude', 'other'],
+];
+// What the game says about itself with a message, to help find a problem
+const FEEDBACK_ABOUT = ['version', 'app', 'device', 'language', 'theme', 'size'];
 
 // ---------- helpers ----------
 /** Send $body as JSON with this HTTP status, and stop. */
@@ -134,18 +155,19 @@ function clientAddress(): string
 }
 
 /**
- * The guard against floods: counts this request against its address (RATE_LIMIT
- * per 10 minutes, for everything that writes: scores, claims, new names).
- * False when the address has used them up. Call inside a write transaction.
+ * The guard against floods: counts this request against its address ($most per
+ * 10 minutes: RATE_LIMIT for everything that writes: scores, claims, new names;
+ * feedback has a count of its own). False when the address has used them up.
+ * Call inside a write transaction.
  */
-function allowed(PDO $pdo, string $ip, int $now): bool
+function allowed(PDO $pdo, string $ip, int $now, int $most = RATE_LIMIT): bool
 {
     $pdo->prepare('DELETE FROM hits WHERE t < ?')->execute([$now - 600]);
     $count = $pdo->prepare('SELECT COUNT(*) FROM hits WHERE ip = ?');
     $count->execute([$ip]);
     $recent = (int) $count->fetchColumn();
     $count->closeCursor();
-    if ($recent >= RATE_LIMIT) return false;
+    if ($recent >= $most) return false;
     $pdo->prepare('INSERT INTO hits (ip, t) VALUES (?, ?)')->execute([$ip, $now]);
     return true;
 }
@@ -176,7 +198,7 @@ function secret(string $dir): string
 
 // Bumped whenever the tables or indexes change; older databases are brought up
 // to date on their next request (scores are kept).
-const SCHEMA_VERSION = 16;
+const SCHEMA_VERSION = 17;
 
 /**
  * The leaderboard database ($dir/leaderboard.sqlite, shared by every site on
@@ -423,7 +445,25 @@ function setUp(PDO $pdo): void
             change TEXT NOT NULL,      -- "remove" or "add"
             t INTEGER NOT NULL,
             PRIMARY KEY (word, change)
-        );'
+        );
+        -- Feedback (v17; the moderation page\'s Feedback tab): messages from
+        -- players, and their reports of words and clues
+        CREATE TABLE IF NOT EXISTS feedback (
+            id INTEGER PRIMARY KEY,
+            t INTEGER NOT NULL,        -- when it was written
+            player TEXT NOT NULL,      -- keyed hash of the player ID
+            key TEXT NOT NULL,         -- made up by the game: the same message sent twice has the same one
+            name TEXT NOT NULL,        -- their name at the time
+            kind TEXT NOT NULL,        -- FEEDBACK_KINDS
+            reason TEXT NOT NULL,      -- why a word or clue is reported, or empty
+            word TEXT NOT NULL,        -- the word reported, or empty
+            message TEXT NOT NULL,     -- what they wrote (a report can do without)
+            level TEXT NOT NULL,       -- where they were ("12", "daily-2026-12-13"), or empty
+            about TEXT NOT NULL,       -- the game and the device, as JSON (FEEDBACK_ABOUT)
+            done INTEGER NOT NULL DEFAULT 0, -- when it was marked done (0: still to look at)
+            UNIQUE (player, key)
+        );
+        CREATE INDEX IF NOT EXISTS feedback_done ON feedback (done, t);'
     );
     // the first event: Christmas 2026 (only into an empty list, so deleting it sticks)
     if ((int) $pdo->query('SELECT COUNT(*) FROM events')->fetchColumn() === 0) {
@@ -1043,6 +1083,31 @@ function answerAt(string $word): ?string
     return $at[$word] ?? null;
 }
 
+// ---------- feedback ----------
+/** What a player wrote, tidied: no control characters, at most one empty line in a row, $max characters. */
+function written($v, int $max): string
+{
+    $s = str_replace(["\r\n", "\r"], "\n", text($v));
+    $s = (string) preg_replace('/[^\P{C}\n\x{200D}]+/u', '', $s); // (a zero-width joiner stays: emoji are made with it)
+    $s = (string) preg_replace("/\n{3,}/", "\n\n", $s);
+    return trim(firstChars(trim($s), $max));
+}
+
+/**
+ * How many things on the Feedback tab wait to be looked at: messages, and
+ * words reported (one word counts once, however many players reported it).
+ */
+function feedbackWaiting(PDO $pdo): int
+{
+    return (int) $pdo->query("SELECT COUNT(DISTINCT CASE WHEN word = '' THEN id ELSE word END) FROM feedback WHERE done = 0")->fetchColumn();
+}
+
+/** Delete what was marked done more than FEEDBACK_KEPT days ago. Call inside a write transaction. */
+function pruneFeedback(PDO $pdo, int $now): void
+{
+    $pdo->prepare('DELETE FROM feedback WHERE done > 0 AND done < ?')->execute([$now - FEEDBACK_KEPT * 86400]);
+}
+
 // ---------- events ----------
 // The corner icons an event's popup can have (drawn by the game, js/events.js)
 const EVENT_ICONS = ['holly', 'snowflake', 'star', 'heart', 'pumpkin', 'party', 'none'];
@@ -1234,7 +1299,7 @@ $isLevel = preg_match('/^[1-9]\d{0,3}$/', $level) && (int) $level <= MAX_LEVEL;
 $isDaily = preg_match('/^daily-(\d{4})-(\d\d)-(\d\d)$/', $level, $d) && checkdate((int) $d[2], (int) $d[3], (int) $d[1])
     && substr($level, 6) >= DAILY_FROM;
 $action = $in['action'] ?? '';
-if (!in_array($action, ['stars', 'global', 'events', 'claim', 'words'], true) && !$isLevel && !$isDaily) fail(400, 'Bad level.');
+if (!in_array($action, ['stars', 'global', 'events', 'claim', 'words', 'feedback'], true) && !$isLevel && !$isDaily) fail(400, 'Bad level.');
 // "day" (Today), "week" (This week) or "all" (All time, the default)
 $which = $in['period'] ?? 'all';
 if (!in_array($which, ['day', 'week', 'all'], true)) fail(400, 'Bad period.');
@@ -1474,6 +1539,60 @@ try {
             fail(429, 'Too many at once — try again later.');
         }
         $pdo->prepare('INSERT OR IGNORE INTO event_claims (event, player, t) VALUES (?, ?, ?)')->execute([$event, $me, $now]);
+        $pdo->exec('COMMIT');
+        reply(200, ['ok' => true]);
+    }
+
+    // A message from Options, or a report of a word or a clue: kept for the moderation page's Feedback tab.
+    if ($action === 'feedback') {
+        $now = time();
+        $kind = text($in['kind'] ?? '');
+        $reason = text($in['reason'] ?? '');
+        $word = strtolower(text($in['word'] ?? ''));
+        $key = text($in['key'] ?? '');
+        $message = written($in['text'] ?? '', FEEDBACK_MAX);
+        if (!in_array($reason, FEEDBACK_KINDS[$kind] ?? [], true) || !preg_match('/^[A-Za-z0-9-]{16,40}$/', $key)) fail(422, 'Bad feedback.');
+        // (only a report has a word, and only a report that says why can do without a message)
+        $report = $kind === 'word' || $kind === 'clue';
+        if ($report ? !preg_match('/^[a-z]{' . WORD_MIN . ',' . WORD_MAX . '}$/', $word) : $word !== '') fail(422, 'Bad word.');
+        if ($message === '' && (!$report || $reason === 'other')) fail(422, 'Nothing written.');
+        $about = [];
+        foreach (FEEDBACK_ABOUT as $k) {
+            $v = written(is_array($in['about'] ?? null) ? $in['about'][$k] ?? '' : '', 60);
+            if ($v !== '') $about[$k] = str_replace("\n", ' ', $v);
+        }
+        // (written without a connection, it arrives later)
+        $ago = is_int($in['ago'] ?? null) ? max(0, min(60 * 86400, $in['ago'])) : 0;
+
+        $pdo->exec('BEGIN IMMEDIATE');
+        pruneFeedback($pdo, $now);
+        // it's here already (the game didn't hear that the first time): that's fine
+        $q = $pdo->prepare('SELECT 1 FROM feedback WHERE player = ? AND key = ?');
+        $q->execute([$me, $key]);
+        $have = $q->fetchColumn() !== false;
+        $q->closeCursor();
+        if ($have) {
+            $pdo->exec('COMMIT');
+            reply(200, ['ok' => true]);
+        }
+        $q = $pdo->prepare('SELECT (SELECT COUNT(*) FROM feedback WHERE player = ? AND t > ?) AS today,
+                                   (SELECT COUNT(*) FROM feedback WHERE done = 0) AS open');
+        $q->execute([$me, $now - 86400]);
+        $sent = $q->fetch();
+        $q->closeCursor();
+        if ($sent['today'] >= FEEDBACK_DAY || $sent['open'] >= FEEDBACK_OPEN
+            || !allowed($pdo, hashOf('feedback:' . clientAddress(), $secret), $now, FEEDBACK_RATE)) {
+            $pdo->exec('ROLLBACK');
+            fail(429, 'Too many messages at once — try again later.');
+        }
+        // (a player's new report of the same word takes the place of the one before, if that's still waiting)
+        if ($report) {
+            $pdo->prepare('DELETE FROM feedback WHERE player = ? AND word = ? AND kind = ? AND done = 0')->execute([$me, $word, $kind]);
+        }
+        $pdo->prepare('INSERT INTO feedback (t, player, key, name, kind, reason, word, message, level, about)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+            ->execute([$now - $ago, $me, $key, cleanName($in['name'] ?? ''), $kind, $reason, $word, $message,
+                       $isLevel || $isDaily ? $level : '', json_encode($about, JSON_UNESCAPED_UNICODE | JSON_FORCE_OBJECT)]);
         $pdo->exec('COMMIT');
         reply(200, ['ok' => true]);
     }

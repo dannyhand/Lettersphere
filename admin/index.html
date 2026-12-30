@@ -13,10 +13,10 @@
       for setting the password.
 
       One file: the styles, then the markup (a sign-in card, then tabs: Players,
-      Rejected, Log, Events, Words, and a player's detail page), then the script.
-      Every request goes through call(action, body). Anything a player wrote
-      (names) or that came from the server is put in with esc() or textContent,
-      never as raw HTML.
+      Feedback, Rejected, Log, Events, Words, Saves, and a player's detail page),
+      then the script. Every request goes through call(action, body). Anything a
+      player wrote (names, messages) or that came from the server is put in with
+      esc() or textContent, never as raw HTML.
     -->
     <style>
       :root {
@@ -146,9 +146,24 @@
         background: none;
         padding: 8px;
       }
-      .tabs button[aria-selected='true'] {
+      .tabs button[aria-selected='true'],
+      .tabs button[aria-pressed='true'] {
         background: var(--card);
         box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+      }
+      /* how much feedback is waiting, on the corner of its tab */
+      [data-tab='feedback'] {
+        position: relative;
+      }
+      .tab-count {
+        position: absolute;
+        top: -5px;
+        right: -2px;
+        padding: 1px 6px;
+        border-radius: 99px;
+        background: var(--danger);
+        color: #fff;
+        font-size: 12px;
       }
       .search {
         display: flex;
@@ -197,15 +212,44 @@
         margin: 10px auto 0;
         display: block;
       }
-      /* a cloud save's row: its two buttons under its details */
-      .save-row .row-actions {
+      /* a cloud save's row, or a player's feedback: its buttons under its details */
+      .row .row-actions {
         display: flex;
+        flex-wrap: wrap;
         gap: 8px;
         margin-top: 8px;
       }
-      .save-row .row-actions button {
+      .row .row-actions button {
         padding: 6px 12px;
         font-size: 14px;
+      }
+      /* feedback: what was written, and each report of a word */
+      .fb-text {
+        margin: 6px 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .fb-meaning {
+        margin: 4px 0;
+        font-size: 14px;
+      }
+      .fb-report {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--line);
+      }
+      .fb-report .fb-text {
+        margin: 2px 0;
+      }
+      .row .fb-who {
+        display: inline;
+        padding: 0;
+        background: none;
+        color: var(--accent);
+        font: inherit;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+        text-align: left;
       }
       .reason {
         color: var(--danger);
@@ -496,10 +540,15 @@
           font-size: 14px;
         }
       }
-      /* a narrow phone: the six tabs in two rows of three, instead of running off the side */
-      @media (max-width: 350px) {
-        .tabs {
+      /* a phone: the seven tabs in two rows (three on the narrowest), instead of running off the side */
+      @media (max-width: 560px) {
+        #tabs {
           display: grid;
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      @media (max-width: 350px) {
+        #tabs {
           grid-template-columns: repeat(3, 1fr);
         }
       }
@@ -533,8 +582,11 @@
         </header>
 
         <div id="lists">
-          <div class="tabs" role="tablist">
+          <div class="tabs" id="tabs" role="tablist">
             <button role="tab" data-tab="players" aria-selected="true">Players</button>
+            <button role="tab" data-tab="feedback" aria-selected="false">
+              Feedback<span class="tab-count" id="feedback-count" hidden></span>
+            </button>
             <button role="tab" data-tab="rejected" aria-selected="false">Rejected</button>
             <button role="tab" data-tab="log" aria-selected="false">Log</button>
             <button role="tab" data-tab="events" aria-selected="false">Events</button>
@@ -550,6 +602,29 @@
             <p class="muted" id="players-note"></p>
             <div class="list" id="players"></div>
             <button class="more" id="players-more" hidden>Show more</button>
+          </div>
+
+          <div data-panel="feedback" hidden>
+            <p class="muted" style="margin-top: 0">
+              What players sent from Options, and the words and clues they reported. The number on the tab is
+              how many are waiting. What's done is kept <span id="feedback-days">365</span> days.
+            </p>
+            <form class="search" id="feedback-form">
+              <input
+                id="feedback-search"
+                type="search"
+                placeholder="Text, word, name or player ID"
+                autocomplete="off"
+              />
+              <button class="primary" type="submit">Find</button>
+            </form>
+            <div class="tabs" id="feedback-show">
+              <button type="button" data-show="open" aria-pressed="true">Waiting</button>
+              <button type="button" data-show="done" aria-pressed="false">Done</button>
+            </div>
+            <p class="muted" id="feedback-note"></p>
+            <div class="list" id="feedback"></div>
+            <button class="more" id="feedback-more" hidden>Show more</button>
           </div>
 
           <div data-panel="rejected" hidden>
@@ -930,16 +1005,20 @@
         $('lists').hidden = false;
         document.querySelector('[data-tab="players"]').click();
         loadPlayers(true);
+        countFeedback();
       }
 
       // ---------- tabs ----------
       let tab = 'players';
       const loaded = {};
+      // each tab...
       document.querySelectorAll('[data-tab]').forEach((b) =>
+        // ...shows its panel, and loads what's on it afresh
         b.addEventListener('click', () => {
           tab = b.dataset.tab;
           document.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-selected', x === b));
           document.querySelectorAll('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== tab));
+          if (tab === 'feedback') loadFeedback(true);
           if (tab === 'rejected') loadRejected(true);
           if (tab === 'log') loadLog(true);
           if (tab === 'events') loadEvents();
@@ -1026,6 +1105,241 @@
         }
       }
       $('rejected-more').addEventListener('click', () => loadRejected(false));
+
+      // ---------- feedback ----------
+      let feedbackOff = 0;
+      let feedbackQuery = '';
+      let feedbackShow = 'open'; // the ones waiting, or 'done'
+      const things = new Map(); // the ones on the list, by their number on it (data-thing)
+      let thingId = 0;
+      let addedWords = null; // the Words tab's lists, asked for once (meaningOf)
+      // what players picked on the card (js/feedback.js), in words
+      const KIND = { problem: 'Problem', idea: 'Idea', other: 'Message' };
+      const REASON = {
+        notWord: 'Not a real word',
+        meaning: 'Wrong meaning',
+        rude: 'Rude',
+        gives: 'Gives the word away',
+        unclear: 'Hard to understand',
+        other: 'Something else',
+      };
+
+      /** Show how much is waiting: on the tab, and in the browser tab's title. */
+      function showWaiting(x) {
+        $('feedback-count').hidden = !x;
+        $('feedback-count').textContent = x > 99 ? '99+' : x;
+        document.title = `${x ? `(${x}) ` : ''}Lettersphere moderation`;
+      }
+      /** Ask the server how much is waiting (after signing in, and when the page is looked at again). */
+      async function countFeedback() {
+        try {
+          showWaiting((await call('status')).feedback || 0);
+        } catch {
+          // offline, say: the next time
+        }
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !$('app').hidden) countFeedback();
+      });
+
+      /** "Spanish" for "es" (what isn't a language's code stays as it is). */
+      function languageName(tag) {
+        try {
+          return tag && new Intl.DisplayNames('en', { type: 'language' }).of(tag);
+        } catch {
+          return tag;
+        }
+      }
+      /**
+       * Who sent this, when and from where, in two small lines. The name leads to the player's page,
+       * if the leaderboard knows them. (All of it comes from the player's game: escaped.)
+       */
+      function sentBy(r) {
+        const a = r.about;
+        const where = [
+          r.level && levelName(r.level),
+          a.version && `v${a.version}`,
+          a.app,
+          a.device,
+          a.size,
+          languageName(a.language),
+          a.theme && `${a.theme} theme`,
+        ].filter(Boolean);
+        const who = r.ref
+          ? `<button type="button" class="fb-who" data-player="${esc(r.ref)}">${esc(r.name)}</button>`
+          : esc(r.name);
+        return `<small>${who} · ${ago(r.t)} (${when(r.t)})</small><small>${esc(where.join(' · '))}</small>`;
+      }
+
+      /** One thing on the Feedback list: a message, or a word with everybody's reports of it. `id`: its number here. */
+      function feedbackLine(x, id) {
+        const done = feedbackShow === 'done';
+        const [first] = x.sent;
+        const buttons =
+          // (an answer on a puzzle can't be taken out here: the puzzle would break)
+          (x.word && !x.answer && !x.removed && !done
+            ? '<button type="button" data-fb="remove">Remove from the game</button>'
+            : '') +
+          `<button type="button" class="${done ? '' : 'primary'}" data-fb="${done ? 'open' : 'done'}">${done ? 'Not done yet' : 'Done'}</button>` +
+          '<button type="button" class="danger" data-fb="delete">Delete</button>';
+        const body = x.word
+          ? `<b>${esc(x.word.toUpperCase())}</b>` +
+            (x.sent.length > 1 ? `<span class="badge red">${count(x.sent.length, 'report')}</span>` : '') +
+            (x.answer ? `<span class="badge">Answer on ${esc(x.answer)}</span>` : '') +
+            (x.removed ? '<span class="badge green">Removed</span>' : '') +
+            '<p class="fb-meaning muted">…</p>' +
+            x.sent
+              .map(
+                // one player's report: why, what they wrote, and who they are
+                (r) =>
+                  `<div class="fb-report"><b>${r.kind === 'clue' ? 'Clue: ' : ''}${esc(REASON[r.reason] || r.reason)}</b>` +
+                  (r.text ? `<p class="fb-text">${esc(r.text)}</p>` : '') +
+                  sentBy(r) +
+                  '</div>'
+              )
+              .join('')
+          : `<b>${KIND[first.kind] || esc(first.kind)}</b><p class="fb-text">${esc(first.text)}</p>${sentBy(first)}`;
+        return `<div class="row" data-thing="${id}">${body}<span class="row-actions">${buttons}</span></div>`;
+      }
+
+      /**
+       * What a reported word means, as the game says it: from the game's own files
+       * (data/definitions/), or a word added on the Words tab from there. '' if there's none.
+       */
+      async function meaningOf(word) {
+        try {
+          const res = await fetch(`../data/definitions/${word.slice(0, 2)}.json`);
+          const file = res.ok ? await res.json() : {};
+          let found = Object.hasOwn(file, word) ? file[word] : null;
+          if (!found) {
+            await (addedWords ??= loadWords());
+            found = addInfo.get(word)?.definition;
+          }
+          return (found || []).map((s) => s.replace('|', ': ')).join(' · ');
+        } catch {
+          return '';
+        }
+      }
+
+      /** The Feedback list (fresh: from the top; else the next page). */
+      async function loadFeedback(fresh) {
+        if (fresh) feedbackOff = 0;
+        try {
+          const d = await call('feedback', { show: feedbackShow, q: feedbackQuery, offset: feedbackOff });
+          if (fresh) {
+            things.clear();
+            $('feedback').textContent = '';
+          }
+          for (const x of d.feedback) {
+            const id = ++thingId;
+            things.set(id, x);
+            $('feedback').insertAdjacentHTML('beforeend', feedbackLine(x, id));
+            const spot = $('feedback').lastElementChild.querySelector('.fb-meaning');
+            if (spot)
+              meaningOf(x.word).then((text) => (spot.textContent = text || 'No meaning in the game.'));
+          }
+          feedbackOff += d.feedback.length;
+          $('feedback-more').hidden = !d.more;
+          $('feedback-days').textContent = d.days;
+          showWaiting(d.waiting);
+          $('feedback-note').textContent = things.size
+            ? feedbackQuery
+              ? `With “${feedbackQuery}” in it, newest first.`
+              : feedbackShow === 'done'
+                ? `${n(d.all)} done, the last one first.`
+                : `${n(d.waiting)} waiting, newest first.`
+            : feedbackQuery
+              ? `Nothing with “${feedbackQuery}” in it.`
+              : feedbackShow === 'done'
+                ? 'Nothing is marked done yet.'
+                : 'Nothing is waiting.';
+        } catch (err) {
+          if (err.message !== 'signed out') $('feedback-note').textContent = err.message;
+        }
+      }
+      // Find
+      $('feedback-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        feedbackQuery = $('feedback-search').value.trim();
+        loadFeedback(true);
+      });
+      $('feedback-more').addEventListener('click', () => loadFeedback(false));
+      // Waiting or Done
+      $('feedback-show').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-show]');
+        if (!b) return;
+        feedbackShow = b.dataset.show;
+        for (const x of $('feedback-show').children) x.setAttribute('aria-pressed', x === b);
+        loadFeedback(true);
+      });
+
+      /**
+       * Take a word out of the game, as the Words tab's Remove does. True if it's out now; else a
+       * toast says why it isn't.
+       */
+      async function removeWord(word) {
+        const d = await call('wordsChange', { change: 'remove', words: [word] });
+        if (d.done.length || d.already.length) return true;
+        toast(
+          d.answers.length
+            ? `It's an answer, so it stays: ${d.answers[0]}`
+            : `“${word}” isn't in the word list`
+        );
+        return false;
+      }
+      // the buttons under a message or a word, and the players' names
+      $('feedback').addEventListener('click', async (e) => {
+        const player = e.target.closest('[data-player]');
+        if (player) return openPlayer(player.dataset.player);
+        const b = e.target.closest('[data-fb]');
+        if (!b) return;
+        const row = b.closest('[data-thing]');
+        const x = things.get(Number(row.dataset.thing));
+        const ids = x.sent.map((r) => r.id);
+        const what = b.dataset.fb;
+        if (
+          what === 'delete' &&
+          !confirm(
+            `Delete ${x.word ? `every report of “${x.word}” here` : 'this message'}? This can't be undone.`
+          )
+        )
+          return;
+        if (
+          what === 'remove' &&
+          !confirm(`Take “${x.word}” out of the game? (The Words tab can put it back.)`)
+        )
+          return;
+        b.disabled = true;
+        try {
+          if (what === 'remove' && !(await removeWord(x.word))) return;
+          const d = await call(
+            { done: 'feedbackDone', remove: 'feedbackDone', open: 'feedbackOpen', delete: 'feedbackDelete' }[
+              what
+            ],
+            { ids }
+          );
+          toast(
+            {
+              done: 'Done',
+              remove: `“${x.word}” is out of the game`,
+              open: 'Back on the list',
+              delete: 'Deleted',
+            }[what]
+          );
+          // off this list, which stays where it is
+          row.remove();
+          feedbackOff--;
+          showWaiting(d.waiting);
+          if (feedbackShow === 'open' && !feedbackQuery)
+            $('feedback-note').textContent = d.waiting
+              ? `${n(d.waiting)} waiting, newest first.`
+              : 'Nothing is waiting.';
+        } catch (err) {
+          if (err.message !== 'signed out') toast(err.message);
+        } finally {
+          b.disabled = false;
+        }
+      });
 
       // ---------- cloud saves ----------
       let savesOff = 0;
@@ -1716,6 +2030,7 @@
         current = null;
         // the lists may have changed (a rename, a deletion)
         if (tab === 'players') loadPlayers(true);
+        if (tab === 'feedback') loadFeedback(true);
         if (tab === 'rejected') loadRejected(true);
         if (tab === 'log') loadLog(true);
       }
@@ -1779,7 +2094,7 @@
           '<button class="danger" data-act="deletePlayer">Delete player</button>' +
           '<button data-act="saves">Cloud saves with this name</button>' +
           '<p class="muted">Rename: if they send that name again it stays “Player”. Hide: off every board; they still see their own scores. ' +
-          'Delete scores: their board scores and star totals (they come back if they play on). Delete player: everything kept about them, for a deletion request.</p>' +
+          'Delete scores: their board scores and star totals (they come back if they play on). Delete player: everything kept about them, their feedback too, for a deletion request.</p>' +
           '</div>' +
           '<h3>Rejected scores</h3>' +
           (d.rejected.length
@@ -1830,8 +2145,9 @@
         unhide: (p) => `Show “${p.name}” on the boards again?`,
         deleteScores: (p) =>
           `Delete all ${n(p.scores)} of “${p.name}”’s scores and their star total? This can't be undone.`,
+        // (all that the server has under their player ID, but for a cloud save: that's on the Saves tab)
         deletePlayer: (p) =>
-          `Delete “${p.name}” completely: scores, star totals, play history and rejected scores? This can't be undone.`,
+          `Delete “${p.name}” completely: scores, star totals, play history, rejected scores and feedback? This can't be undone.`,
       };
       // ...and what the toast says once it is done.
       const DONE = {

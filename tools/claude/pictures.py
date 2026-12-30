@@ -173,7 +173,8 @@ async def take(a, out, root=lib.REPO, more=''):
                     ends = screen in ('won', 'winning')
                     if ends:
                         data['scores'].pop(str(data['currentLevel']), None)  # (as a first win)
-                    shown = 'play' if ends or screen in ('swiping', 'clue', 'clue-marked', 'clue-marked-one') else 'pets' if screen == 'pet' else screen
+                    shown = 'play' if ends or screen in ('swiping', 'clue', 'clue-marked', 'clue-marked-one', 'definition', 'report', 'report-clue') else screen
+                    shown = {'pet': 'pets', 'feedback': 'options'}.get(shown, shown)
                     await lib.open_game(page, data, shown, 100 if css else a.wait)
                     if css:
                         await page.add_style_tag(content=css)
@@ -186,6 +187,13 @@ async def take(a, out, root=lib.REPO, more=''):
                         await start_swipe(page)
                     if screen.startswith('clue'):
                         await lib.open_clue(page, 1 if screen == 'clue-marked-one' else 2, marked=screen != 'clue')
+                    if screen in ('definition', 'report'):
+                        await lib.typed(page, lib.level_words(data['currentLevel'])[0])
+                    if screen == 'definition':
+                        await page.click('#board .cell.filled')
+                        await page.wait_for_timeout(700)
+                    if screen in ('feedback', 'report', 'report-clue'):
+                        await lib.open_feedback(page, screen)
                     if bare:
                         await lib.only_scene(page)
                     for selector in a.click:
@@ -230,7 +238,7 @@ async def main(a):
 options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 options.add_argument('--themes', default='midnight', help='ids, or light, semi-dark, dark, special, all')
 options.add_argument('--sizes', default='412x883,1280x800', help=f'windows, in CSS pixels, or any of: {" ".join(lib.SIZES)} all')
-options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} pet swiping clue clue-marked clue-marked-one won winning, or all')
+options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} pet swiping clue clue-marked clue-marked-one definition report report-clue feedback won winning, or all')
 options.add_argument('--lang', default='en-US', help='en-US or es')
 options.add_argument('--level', type=int, help='the level being played (188, or that player\'s)')
 options.add_argument('--player', default='late', choices=PLAYERS, help='new, early (some way in) or late (has everything)')

@@ -12,6 +12,7 @@ import { Ranks, RANKS } from './ranks.js';
 import { tr, num } from './i18n.js';
 import { Purchases } from './purchases.js';
 import { GameSaves } from './game-saves.js';
+import { Feedback } from './feedback.js';
 
 /**
  * Sections in page order, by id. The label on the jump chips is
@@ -234,6 +235,7 @@ export function helpHtml({ mega = false, lefty = false, offlineDict = false } = 
       // an app that saves to the player's Google / Apple account
       ...(GameSaves.available ? [tr('help.more.gameSaves')] : []),
       ...(offlineDict ? [tr('help.more.offlineDict')] : []),
+      ...(Feedback.enabled ? [tr('help.more.feedback')] : []),
     ]),
   };
 
