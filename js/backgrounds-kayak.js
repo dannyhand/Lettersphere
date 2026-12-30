@@ -224,6 +224,87 @@ function seat() {
 
 const CEDAR = ['#9a5530', '#a9623a', '#8a4728', '#b57043', '#7d3f24', '#a55c34', '#94502e', '#bb7a4a'];
 
+/**
+ * What years on the lake did to the deck: patches where the varnish went dull, scratches, dents,
+ * and an edge that has lost some of its paint. Places on it are
+ * [q, u]: q as in `seat`, u from 0 at the tip of the bow to 1 at the window's bottom edge.
+ */
+function wear({ M, F, BOW, near, deck }) {
+  /** The place [q, u] in px. */
+  const at = (q, u) => deck(q, BOW - u * (BOW - near));
+  let h = '';
+  for (const [q, u, w, long] of [
+    [0.5, 0.86, 0.24, 0.12],
+    [-0.74, 0.8, 0.2, 0.14],
+    [0.34, 0.52, 0.26, 0.12],
+    [0.72, 0.66, 0.2, 0.1],
+    [-0.3, 0.94, 0.24, 0.06],
+    [0.12, 0.2, 0.4, 0.1],
+  ])
+    h += poly(
+      Array.from({ length: 24 }, (_, i) => {
+        // (a place on its outline)
+        const a = (i / 12) * Math.PI;
+        return at(q + Math.cos(a) * w, u + Math.sin(a) * long);
+      }),
+      'fill:url(#bj-worn)'
+    );
+  // scratches: [q, u, how far across, how far along]
+  const scratches = [
+    [0.27, 0.66, 0.05, 0.15],
+    [0.32, 0.71, 0.03, 0.08],
+    [0.56, 0.78, -0.06, 0.1],
+    [0.64, 0.48, 0.03, 0.13],
+    [0.2, 0.4, 0.09, 0.07],
+    [0.27, 0.42, 0.06, 0.04],
+    [-0.7, 0.7, 0.03, 0.15],
+    [-0.76, 0.75, 0.02, 0.09],
+    [-0.5, 0.86, 0.05, 0.08],
+    [0.42, 0.28, -0.05, 0.1],
+    [0.84, 0.84, -0.03, 0.09],
+  ]
+    .map(([q, u, dq, du]) => {
+      // (it bends a little)
+      const [a, b, c] = [at(q, u), at(q + dq * 0.35, u + du * 0.5), at(q + dq, u + du)];
+      return `M${a.map(fx).join(' ')}Q${b.map(fx).join(' ')} ${c.map(fx).join(' ')}`;
+    })
+    .join('');
+  h += line(scratches, '#3a180c', M * 0.0024, 0.35) + line(scratches, '#ffd9a8', M * 0.0012, 0.6);
+  // chips, dark with light on the side toward you: [q, u, how big, which way it slants]
+  for (const [q, u, k, slant] of [
+    [0.44, 0.6, 1, 0.5],
+    [0.47, 0.615, 0.6, 0.2],
+    [-0.62, 0.87, 1.1, -0.4],
+    [0.66, 0.9, 1.1, 0.6],
+    [-0.88, 0.6, 0.8, -0.8],
+    [0.13, 0.34, 0.7, 0.3],
+  ]) {
+    const [x, y] = at(q, u);
+    const s = (F * 0.0055 * k) / (BOW - u * (BOW - near));
+    /** The chip, `down` px lower. */
+    const chip = (down) =>
+      `M${fx(x - s)} ${fx(y + down - s * slant)}q${fx(s * 1.1)} ${fx(s * (slant - 0.35))} ${fx(s * 2)} ${fx(s * slant * 2)}q${fx(-s * 1.3)} ${fx(s * (0.5 - slant))} ${fx(-s * 2)} ${fx(-s * slant * 2)}Z`;
+    h += area(chip(s * 0.32), '#f3c592', 0.75) + area(chip(0), '#35150a', 0.85);
+  }
+  // the deck's edge, rubbed down to the bare wood here and there: slivers, thin at both ends
+  for (const [s, a, b] of [
+    [-1, 0.28, 0.38],
+    [-1, 0.63, 0.8],
+    [1, 0.16, 0.24],
+    [1, 0.44, 0.6],
+    [1, 0.72, 0.79],
+  ]) {
+    /** One side of the sliver, `k` wide. */
+    const side = (k) =>
+      Array.from({ length: 9 }, (_, i) =>
+        /* (a place along it) */
+        at(s * (1 - k * Math.sin((i / 8) * Math.PI)), a + ((b - a) * i) / 8)
+      );
+    h += poly([...side(-0.004), ...side(0.032).reverse()], 'fill:#f0cd9a;fill-opacity:.85');
+  }
+  return h;
+}
+
 /** The kayak's deck, W x H px: cedar strips that run to the bow, varnish with the sky in it, cords, a paddle and the rim of the cockpit. */
 function deckOf(r, p) {
   const { H, M, BOW, near, deck, eye, half, deckUp } = p;
@@ -291,14 +372,111 @@ function deckOf(r, p) {
     line(run(-1) + run(1), '#4a2212', M * 0.012) +
     line(run(-1, 0.004) + run(1, 0.004), '#e9b985', M * 0.0036, 0.85);
 
+  h += wear(p);
+
+  // the paddle lies flat on the left half of the deck, its blade under the cords, and its shaft
+  // comes to you over the cockpit
+  const [b0, b1] = [near * 1.32, Math.min(near * 2, BOW * 0.86)];
+  const [xNear, xFar] = [-half(near) * 0.27, -half(b1) * 0.6];
+  const broad = half((b0 + b1) / 2) * 0.32;
+  /** Its middle at z, in metres across. */
+  const mid = (z) => xNear + ((xFar - xNear) * (z - near)) / (b1 - near);
+  /** Half as wide as the blade is, `t` of the way from the shaft to its round end. */
+  const bladeAt = (t) =>
+    broad *
+    (t < 0.62
+      ? 0.2 + 0.8 * Math.sin((t / 0.62) * Math.PI * 0.5) ** 1.3
+      : Math.sqrt(Math.max(0, 1 - ((t - 0.62) / 0.38) ** 2.4)));
+  // the shaft: straight, from where it lies on the blade to where it rests on the rim, and on
+  const [s0, s1] = [near * 1.02, b0 + (b1 - b0) * 0.34];
+  const [up0, up1] = [deckUp(-0.27, s0) + 0.046, deckUp(mid(s1) / half(s1), s1) + 0.016];
+  /** How high it is at z. */
+  const shaftUp = (z) => up0 + ((up1 - up0) * (z - s0)) / (s1 - s0);
+  /** The shaft between two places ahead, from x = a to b (in parts of its thickness), `dx(z)` metres to the right. `tip`: how thick its far end is. */
+  const pole = (za, zb, a, b, dx = () => 0, tip = 1) => {
+    /** A corner of it. */
+    const at = (z, k) => eye(mid(z) + half(near) * 0.042 * k + dx(z), shaftUp(z), z);
+    return [at(za, a), at(zb, a * tip), at(zb, b * tip), at(za, b)];
+  };
+  /** The shaft drawn, from za to zb. */
+  const shaft = (za, zb, tip) =>
+    [
+      [-1.14, 1.14, '#4f2814'],
+      [-1, 1, '#c58d55'],
+      [-0.72, -0.1, '#efcf9e'],
+      [0.5, 1, '#99633a'],
+    ]
+      .map(([a, b, colour], i) =>
+        /* (the dark edge stops just short of its end, so that it shows no seam) */
+        poly(pole(za, i ? zb : zb - 0.006, a, b, undefined, tip), `fill:${colour}`)
+      )
+      .join('');
+  /** Its shadow, further off the higher it is. */
+  const shade = (za, zb) =>
+    poly(
+      pole(za, zb, -1, 1, (z) => (half(near) * 0.075 * (s1 - z)) / (s1 - s0)),
+      'fill:#1a0a10;fill-opacity:.35'
+    );
+  /** The blade from x = a to b (in parts of its width at each place), and from t0 to t1 along it. It follows the deck, but for the end that the shaft holds up. */
+  const blade = (a, b, t0 = 0, t1 = 1, dx = 0) => {
+    const steps = Array.from({ length: 25 }, (_, i) => t0 + ((t1 - t0) * i) / 24);
+    /** Its edge at `k` of its width. */
+    const side = (k) =>
+      steps.map((t) => {
+        // (a place on that edge)
+        const z = b0 + (b1 - b0) * t;
+        const over = dx ? 0 : Math.max(0.012, shaftUp(z) - deckUp(mid(z) / half(z), z) - 0.005);
+        return deck((mid(z) + bladeAt(t) * k + dx * Math.min(1, t * 2.5)) / half(z), z, over);
+      });
+    return [...side(a), ...side(b).reverse()];
+  };
+  h +=
+    poly(blade(-1, 1, 0, 1, broad * 0.2), 'fill:#1a0a10;fill-opacity:.4') +
+    poly(blade(-1, 1), 'fill:#d8a467') +
+    poly(blade(-1, -0.42), 'fill:#efcb95') +
+    poly(blade(-0.42, -0.3), 'fill:#8a4d2a') +
+    poly(blade(0.3, 0.42), 'fill:#8a4d2a') +
+    poly(blade(0.42, 1), 'fill:#c48a52') +
+    // (its end is painted red, or was)
+    poly(blade(-1, 1, 0.76, 0.8), 'fill:#fbeed3') +
+    poly(blade(-1, 1, 0.8), 'fill:#c2463a') +
+    poly(blade(0.2, 1, 0.8), 'fill:#7d2426;fill-opacity:.45') +
+    poly(blade(-1, 1), `fill:none;stroke:#4f2814;stroke-width:${fx(M * 0.0026)};stroke-linejoin:round`);
+  // it has been used too: scratches along the blade, and chips out of its end
+  h +=
+    line(
+      [
+        [-0.7, 0.42, -0.62, 0.6],
+        [-0.6, 0.46, -0.55, 0.56],
+        [0.1, 0.5, 0.02, 0.74],
+        [0.62, 0.52, 0.7, 0.68],
+        [-0.2, 0.7, 0.16, 0.8],
+      ]
+        .map(([a, t0, b, t1]) => {
+          // (one scratch, from a place on the blade to another)
+          const [from, to] = [blade(a, a, t0, t0)[0], blade(b, b, t1, t1)[0]];
+          return `M${from.map(fx).join(' ')}L${to.map(fx).join(' ')}`;
+        })
+        .join(''),
+      '#7a4526',
+      M * 0.0015,
+      0.55
+    ) +
+    poly(blade(0.25, 0.6, 0.965, 1), 'fill:#e6c08c') +
+    poly(blade(-0.75, -0.3, 0.9, 0.95), 'fill:#e6c08c;fill-opacity:.7') +
+    poly(blade(-1, -0.8, 0.82, 0.93), 'fill:#e6c08c;fill-opacity:.8');
+  h += shaft(s1 - 0.03, s1 + (b1 - b0) * 0.22, 0.12) + shade(near * 1.2, s1) + shaft(near * 1.2, s1);
+
   // cords over the deck, through little loops at its edges
   const [z0, z1] = [near * 1.42, near * 1.8].map((z) => Math.min(z, BOW * 0.86));
-  /** A cord over the deck from (q, z) to another place. */
+  /** A cord over the deck from (q, z) to another place. It goes up over the paddle. */
   const cord = ([qa, za], [qb, zb]) =>
-    `M${Array.from({ length: 13 }, (_, i) => {
+    `M${Array.from({ length: 29 }, (_, i) => {
       // (a place on the way, just over the wood)
-      const t = i / 12;
-      return deck(qa + (qb - qa) * t, za + (zb - za) * t, 0.012)
+      const t = i / 28;
+      const [q, z] = [qa + (qb - qa) * t, za + (zb - za) * t];
+      const off = Math.min(1, Math.abs(q * half(z) - mid(z)) / (broad * 1.8));
+      return deck(q, z, 0.012 + 0.02 * Math.cos((off * Math.PI) / 2) ** 2 * Math.sin(t * Math.PI) ** 0.6)
         .map(fx)
         .join(' ');
     }).join('L')}`;
@@ -320,31 +498,6 @@ function deckOf(r, p) {
       [-0.8, z1],
     ],
   ].map(([a, b]) => cord(a, b));
-
-  // the paddle lies along the left side, its blade under the cords
-  /** A place on the paddle: `x` across from its shaft, z ahead. */
-  const oar = (x, z) => eye(-half(near * 1.2) * 0.5 - (z - near) * 0.045 + x, deckUp(-0.4, z) + 0.035, z);
-  const [b0, b1] = [near * 1.36, Math.min(near * 2.2, BOW * 1.03)];
-  const shaft = `M${[near * 0.8, b0 * 1.12].map((z) => oar(0, z).map(fx).join(' ')).join('L')}`;
-  // its blade: how wide it is, from the shaft to the far end
-  const BLADE = [0.012, 0.022, 0.034, 0.043, 0.049, 0.052, 0.052, 0.048, 0.039, 0.024, 0.006];
-  /** The blade from x = a to b (in parts of its width at each place), and from step `from` on. */
-  const part = (a, b, from = 0) => {
-    const steps = BLADE.map((w, i) => [w, b0 + ((b1 - b0) * i) / (BLADE.length - 1)]).slice(from);
-    return [...steps.map(([w, z]) => oar(w * a, z)), ...steps.map(([w, z]) => oar(w * b, z)).reverse()];
-  };
-  const thick = (p.F * 0.016) / near;
-  h += line(shaft, '#2a1010', thick * 1.6, 0.3);
-  h +=
-    poly(part(-1, 1), 'fill:#d8a467') +
-    poly(part(-1, -0.45), 'fill:#efcb95') +
-    poly(part(-0.45, -0.32), 'fill:#8a4d2a');
-  h +=
-    poly(part(0.32, 0.45), 'fill:#8a4d2a') +
-    poly(part(0.45, 1), 'fill:#c48a52') +
-    poly(part(-1, 1, 8), 'fill:#6d3820');
-  h += poly(part(-1, 1), `fill:none;stroke:#5a2d1a;stroke-width:${fx(M * 0.0024)};stroke-linejoin:round`);
-  h += line(shaft, '#c98f56', thick) + line(shaft, '#f3d3a2', thick * 0.3);
   h += line(cords.join(''), '#10131c', M * 0.009) + line(cords.join(''), '#e58a4a', M * 0.0022, 0.9);
   for (const [q, z] of [
     [-0.8, z0],
@@ -379,6 +532,26 @@ function deckOf(r, p) {
     poly(rim(1.03, 0.034), 'fill:#e8bd86') +
     poly(rim(0.985, 0.034), 'fill:#b57c49') +
     poly(inside, 'fill:#120d16');
+  // the rim's varnish has gone where hands and the paddle rub it, and it has a few nicks
+  const top = rim(1.008, 0.034);
+  for (const [a, b] of [
+    [7, 13],
+    [22, 25],
+    [29, 34],
+  ])
+    h += line(
+      `M${top
+        .slice(a, b + 1)
+        .map((at) => at.map(fx).join(' '))
+        .join('L')}`,
+      '#f8e0b8',
+      M * 0.006,
+      0.6
+    );
+  for (const i of [9, 17, 24, 27, 32]) {
+    const [[x, y], [u, v]] = [rim(1.03, 0.034)[i], top[i]];
+    h += line(`M${fx(x)} ${fx(y)}L${fx((x + u) / 2)} ${fx((y + v) / 2)}`, '#7c4a28', M * 0.004, 0.8);
+  }
   // a wool blanket over your knees
   const a = p.cx - inside[0][0];
   const lap = inside[20][1] + (Math.min(H * 1.02, inside[0][1]) - inside[20][1]) * 0.42;
@@ -386,6 +559,8 @@ function deckOf(r, p) {
   const at = (x, y) => `${fx(p.cx + a * x)} ${fx(lap + a * y)}`;
   const blanket = `M${at(-1.02, 3)}V${fx(lap + a * 0.5)}C${at(-0.84, 0.1)} ${at(-0.6, -0.02)} ${at(-0.4, 0)}S${at(-0.12, 0.13)} ${at(0, 0.15)}S${at(0.2, 0)} ${at(0.4, 0)}S${at(0.84, 0.1)} ${at(1.02, 0.5)}V${fx(lap + a * 3)}Z`;
   h += `<clipPath id="bj-in">${poly(inside, '')}</clipPath><g style="clip-path:url(#bj-in)">${area(blanket, '#a5382f')}${area(blanket, 'url(#bj-plaid)')}${area(blanket, 'url(#bj-folds)')}${line(blanket, '#e8d3b4', M * 0.0036, 0.75)}</g>`;
+  // the rest of the paddle's shaft: over the rim, the opening and your knees
+  h += shade(near * 0.6, near * 1.2) + shaft(near * 0.6, near * 1.24);
 
   // a loop of cord to carry it by, at the tip
   const [tx, ty] = deck(0, BOW * 0.985);
@@ -629,8 +804,14 @@ function kayak(r) {
   shore += oval(sun, hy, W * (wide ? 0.2 : 0.34), 'url(#bj-dawn)', M * 0.3, 0.75);
   shore += `<g transform="matrix(1 0 0 -.82 0 ${fx(hy * 1.82)})" style="opacity:.42">${hills}${trees}</g>`;
   shore += hills + trees;
-  // the sand bar: a low tongue of sand, with pale water over the sand that goes on under it
-  const [sx0, sx1] = [W * (wide ? 0.44 : 0.33), W + past];
+  // the camp's place, and the sand bar under all of it: a low tongue of sand, with pale water
+  // over the sand that goes on under it
+  const c = M * (wide ? 0.00165 : 0.0019);
+  const tent = [camp[0] + 30 * c, camp[1]];
+  const fire = [camp[0] - 78 * c, camp[1] + 12 * c];
+  const bear = [camp[0] - 128 * c, camp[1] + 10 * c];
+  const end = bear[0] - 32 * c; // (where the bear's log ends, and a little more)
+  const [sx0, sx1] = [Math.min(W * (wide ? 0.44 : 0.3), end - 60 * c), W + past];
   /** The sand's outline, let out by `k` toward us. */
   const bar = (k) =>
     lumps([
@@ -639,10 +820,11 @@ function kayak(r) {
       [W * 0.75, hy + M * 0.008],
       [sx1, hy + M * 0.004],
       [sx1 + 4, hy + M * 0.06],
-      [sx1, hy + M * (0.094 + k * 0.42)],
-      [W * 0.86, hy + M * (0.104 + k * 0.4)],
-      [W * 0.7, hy + M * (0.082 + k * 0.36)],
-      [W * 0.55, hy + M * (0.066 + k * 0.3)],
+      [sx1, camp[1] + 28 * c + k * M * 0.42],
+      [tent[0], camp[1] + 32 * c + k * M * 0.4],
+      [fire[0], camp[1] + 31 * c + k * M * 0.36],
+      [end, camp[1] + 27 * c + k * M * 0.3],
+      [sx0 + (end - sx0) * 0.45, hy + M * 0.066 + k * M * 0.18],
       [sx0 - k * M * 0.7, hy + M * 0.036 + k * M * 0.1],
     ]) + 'Z';
   shore +=
@@ -681,7 +863,7 @@ function kayak(r) {
     for (let k = 0; k < many; k++) {
       const x = W * between(r, -0.02, 1.02);
       const w = M * size * between(r, 0.6, 1.5);
-      if (x > sx0 - M * 0.05 && y < hy + M * 0.125) continue; // (that's sand)
+      if (x > sx0 - M * 0.05 && y < hy + M * 0.135) continue; // (that's sand)
       // a crescent, thin at both ends
       const dip = w * between(r, 0.05, 0.1);
       const d = `M${fx(x - w / 2)} ${fx(y)}Q${fx(x - w * 0.1)} ${fx(y - dip * 2)} ${fx(x + w / 2)} ${fx(y - dip * 0.4)}Q${fx(x)} ${fx(y - dip * 0.7)} ${fx(x - w / 2)} ${fx(y)}Z`;
@@ -694,10 +876,6 @@ function kayak(r) {
   }
   shore += darks.join('');
   // the camp
-  const c = M * (wide ? 0.00165 : 0.0019);
-  const tent = [camp[0] + 30 * c, camp[1]];
-  const fire = [camp[0] - 78 * c, camp[1] + 12 * c];
-  const bear = [camp[0] - 128 * c, camp[1] + 10 * c];
   shore +=
     oval(fire[0], fire[1] + 2 * c, 92 * c, 'url(#bj-firelight)', 26 * c) +
     oval(tent[0] - 14 * c, tent[1] + 4 * c, 70 * c, 'url(#bj-firelight)', 16 * c);
@@ -1099,7 +1277,7 @@ function brightLake(r, { W, H, M, wide, hy, sun }) {
         [0.05, 0.93, 0.16, 0.09, 2.3],
       ]
     : [
-        [0.72, 0.46, 0.1, 0.12, 0.8],
+        [0.6, 0.5, 0.1, 0.12, 0.8],
         [0.95, 0.54, 0.12, -0.14, 1.25],
         [0.56, 0.42, 0.07, -0.09, 1.7],
         [0.04, 0.72, 0.17, 0.13, 1.55],
@@ -1108,7 +1286,9 @@ function brightLake(r, { W, H, M, wide, hy, sun }) {
       ];
   for (const [x, down, k, far, at] of jumps) {
     const w = M * k;
-    const y = Math.max(down, (hy + M * 0.15) / H); // (not on the sand)
+    // (so far down that it stays clear of the sand bar all the way)
+    const sandy = Math.max(x, x + far) > (wide ? 0.42 : 0.26);
+    const y = sandy ? Math.max(down, (hy + M * (0.125 + k * 1.3)) / H) : down;
     const s = far < 0 ? -1 : 1;
     h += splash(r, W * x, H * y, w * 0.62, at, 3) + splash(r, W * (x + far), H * y, w * 0.62, at + 0.72, 3);
     h += sprite(
@@ -1274,6 +1454,11 @@ const PAINT =
     [0, '#ffe6cc', 0.5],
     [0.35, '#d5e4f5', 0.2],
     [1, '#b5d0ee', 0.04],
+  ]) +
+  rad('bj-worn', [
+    [0, '#e3c4a0', 0.42],
+    [0.55, '#d9b48c', 0.24],
+    [1, '#d9b48c', 0],
   ]) +
   lin('bj-folds', [
     [0, '#1a0a14', 0],
