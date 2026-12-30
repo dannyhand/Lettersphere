@@ -5,6 +5,7 @@
     python3 tools/claude/wins.py                               every theme, against main (about eight minutes)
     python3 tools/claude/wins.py --themes volcano,reef --against HEAD~1
     python3 tools/claude/wins.py --end                         does anything flash as a win ends? (about ten minutes)
+    python3 tools/claude/wins.py --start                       does anything flash as one begins? (about ten minutes)
 
 It plays each win here and as things were there, with the dice loaded alike, and compares every animation
 in the background at two moments: what moves, how, and how fast. Then it looks whether everything of the
@@ -18,6 +19,13 @@ flash. (Mardi Gras' pelican had his great wings up again after he had landed.) I
 before its animations stop, just after, and once its pieces are gone, and says how much is only in the picture
 in the middle (a flash), and how much changes at once (a jump). The pictures of what it names are in --out:
 the three side by side. What hides a piece must be its own style, not only an animation's last step.
+
+--start looks at something no picture here shows. The browser paints a scene in layers, and still parts that
+lie next to each other share one. When a win puts its pieces between them, they're dealt out over new layers,
+and a phone may show a frame before it has painted those: the parts are gone for a moment. (Neon's palms and
+mountains were.) It names the parts of a scene that are in a new layer once the win has begun, or once it's
+over, and how much of the window each may cover. The cure is a layer of their own from the start: `stays` in
+js/bg-kit.js.
 Needs what lib.py needs.
 """
 import argparse, asyncio, io, json, pathlib
@@ -152,12 +160,77 @@ async def end(a, ids):
     print(f'{found} of {len(ids)} to look at' + (f': {out}' if found else ''))
 
 
+# Whose a layer is: the element of the scene it starts with, in words. Null for one of the win's own pieces.
+WHOSE = """function () {
+  const on = this.nodeType === 1 ? this : this.parentElement;
+  if (!on?.closest('#bg') || on.closest('.bg-win')) return null;
+  const about = (el) => (el.id ? '#' + el.id : el.tagName.toLowerCase() + [...el.classList].map((c) => '.' + c).join(''));
+  const inside = on.tagName === 'svg' ? ` (${[...on.querySelectorAll('*')].length} shapes)` : '';
+  return `${about(on.parentElement)} > ${about(on)}:nth-child(${[...on.parentElement.children].indexOf(on) + 1})${inside}`;
+}"""
+
+
+async def start(a, ids):
+    """Which parts of each scene get a new layer as the win begins, and as it ends."""
+    w, h = lib.sizes(a.size)[0]
+    found = 0
+    for theme in ids:
+        async with lib.browser(size=(w, h)) as (page, problems):
+            await lib.open_game(page, lib.save(theme, level=300), 'play', 1200)
+            await lib.only_scene(page)
+            cdp = await page.context.new_cdp_session(page)
+            layers = {}
+
+            def told(event):
+                """The browser's list of its layers has changed."""
+                if event.get('layers') is not None:
+                    layers.clear()
+                    layers.update({layer['layerId']: layer for layer in event['layers']})
+
+            async def new(known):
+                """The parts of the scene in layers that weren't there: [how much of the window (%), whose]."""
+                parts = []
+                for layer in [one for key, one in layers.items() if key not in known and one['drawsContent']]:
+                    try:
+                        node = await cdp.send('DOM.resolveNode', {'backendNodeId': layer['backendNodeId']})
+                        call = {'objectId': node['object']['objectId'], 'functionDeclaration': WHOSE, 'returnByValue': True}
+                        whose = (await cdp.send('Runtime.callFunctionOn', call))['result'].get('value')
+                    except Exception:  # (it has gone since, or the browser doesn't say)
+                        continue
+                    much = 100 * min(w, layer['width']) * min(h, layer['height']) / (w * h)
+                    if whose and much >= 1:
+                        parts.append([much, whose])
+                return sorted(parts, reverse=True)
+
+            cdp.on('LayerTree.layerTreeDidChange', told)
+            await cdp.send('DOM.enable')
+            await cdp.send('LayerTree.enable')
+            await page.evaluate("document.body.style.outline = '1px solid red'")  # (or it has nothing new to tell)
+            await page.wait_for_timeout(1500)
+            known = set(layers)
+            await lib.play_win(page, theme)
+            await page.wait_for_timeout(500)
+            begun, known = await new(known), known | set(layers)
+            await page.wait_for_timeout(4300)
+            ended = await new(known)
+        found += bool(begun or ended)
+        print(f'{theme:18s}' + ('nothing' if not begun + ended else ''), flush=True)
+        for when, parts in (('begins', begun), ('ends', ended)):
+            for much, whose in parts[:6]:
+                print(f'    as it {when}: {much:3.0f}%  {whose}')
+        for problem in problems[:3]:
+            print('   ', problem)
+    print(f'{found} of {len(ids)} to look at')
+
+
 async def main(a):
     """Watch them all in both, and say where they differ (or how they end)."""
     async with lib.browser() as (page, _):
         ids = await lib.theme_ids(page, a.themes)
     if a.end:
         return await end(a, ids)
+    if a.start:
+        return await start(a, ids)
     there = lib.old_copy(a.against)
     known = (there / 'js/themes.js').read_text()
     new = [theme for theme in ids if f"'{theme}'" not in known]
@@ -179,7 +252,8 @@ p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDes
 p.add_argument('--themes', default='all', help='ids, or light, semi-dark, dark, special, all')
 p.add_argument('--against', metavar='REF', default='main', help='the branch, tag or commit to compare with')
 p.add_argument('--end', action='store_true', help='look at how each win ends instead')
-p.add_argument('--size', default='411x860', help='the window for --end, in CSS pixels')
+p.add_argument('--start', action='store_true', help='look for parts of a scene that may flash off as its win begins')
+p.add_argument('--size', default='411x860', help='the window for --end and --start, in CSS pixels')
 p.add_argument('--out', default=lib.OUT, help='where the pictures of --end go')
 if __name__ == '__main__':
     asyncio.run(main(p.parse_args()))
