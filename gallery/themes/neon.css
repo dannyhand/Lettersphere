@@ -28,6 +28,11 @@
   stroke-linejoin: round;
 }
 
+.neon-shape,
+.neon-stays {
+  will-change: transform; /* (a layer of its own; what .neon-stays is for: `stays` in neon.js) */
+}
+
 .neon-full {
   position: absolute;
   inset: 0;
@@ -484,10 +489,6 @@
     opacity: 1;
   }
 }
-.neon-shape {
-  will-change: transform;
-}
-
 .neon-shape > svg {
   width: 100%;
   height: 100%;

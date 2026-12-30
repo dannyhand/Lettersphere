@@ -676,7 +676,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | Text that's new or in another place, or a colour that text is in | `readable.py --themes all --only` that page (all the pages take two hours) |
 | A new theme, or its colours | `readable.py` for it, `busy.py --unseen`, and `counts.mjs --fix` |
 | How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
-| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `wins.py --end`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
+| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `wins.py --end`, `wins.py --start`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
 | The code that all the wins share (`js/backgrounds.js`) | `wins.py`: every theme's win should be the same as on main |
 | The swipe's line, trails or light (`js/trails.js`, Neon Everywhere), or a new theme's | `swipes.py` |
 | A pet: its drawing, moves, clothes or tricks | `check-pets.mjs`, `pets.py` (and look at the pictures), `fits.py --only pet`, `situations.py pets`; `counts.mjs --fix` for a new one |
@@ -979,6 +979,7 @@ light and without. A ✗ where either is hard to see.
 python3 tools/claude/wins.py                                every theme, against main (about eight minutes)
 python3 tools/claude/wins.py --themes volcano,reef --against HEAD~1
 python3 tools/claude/wins.py --end                          does anything flash or jump as a win ends? (about ten)
+python3 tools/claude/wins.py --start                        may parts of a scene flash off as its win begins? (about ten)
 ```
 
 For a change to the code that the wins share. It plays each win here and as it was
@@ -990,6 +991,13 @@ before its pieces are taken away, and what only an animation kept hidden is seen
 between. It holds the win still before, between and after, says how much is different,
 and puts the three pictures side by side where that's a lot. (Castle and Treasure are
 always on its list: they're painted anew all the time.)
+
+`--start` finds what only a phone shows. The browser paints a scene in layers, and still
+parts next to each other share one. When a win puts its pieces between them, they get new
+layers, and a phone may show one frame before it has painted those: the parts blink off,
+as Neon's palms and mountains did. It names the parts that get a new layer as the win
+begins, or as it ends, and how much of the window each may cover. Give them a layer of
+their own from the start, with `stays` from `js/bg-kit.js`. Try `--size 1280x800` too.
 
 ### pets.py: the pets, move by move
 

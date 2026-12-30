@@ -116,6 +116,10 @@ change, or a new one is added.
   and nothing of a win may still be on its way after 4 seconds: the animations stop a
   tenth of a second before the win's pieces go, and what they hid flashes up in between.
   `tools/claude/wins.py --end` looks for that.
+- **A still part that a win puts its pieces behind** (`into` in a theme's win) needs
+  `stays` (`js/bg-kit.js`), a layer of its own. Without it the browser puts it in a new
+  layer as the win begins, and on a phone it's gone for a frame.
+  `tools/claude/wins.py --start` finds those; some older themes still have them.
 - **Painting on canvases** for a background goes in `js/painting.js`, which runs
   in a worker (`js/painter.js`) so the game never waits for it: nothing there
   may use the page (`document`, `window`, CSS variables).
