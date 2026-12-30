@@ -117,7 +117,7 @@ export default {
   'steps.fill': 'Tốt lắm! Giờ hãy điền hết các ô để thắng.',
   'steps.hint': 'Bí rồi? Chạm vào bóng đèn để hiện một chữ cái.',
   // ---- Level complete (the win card) ----
-  'win.levelComplete': 'Hoàn thành màn chơi',
+  'win.levelComplete': 'Đã qua màn!',
   'win.winToken': 'Nhận được xu đặc biệt',
   'win.btnWinRetry': 'Chơi lại',
   'win.btnWinView': 'Xem',
