@@ -47,7 +47,7 @@ export default {
   // The menu's button back to English, shown in every other language. It stays
   // in English on purpose (someone who can't read the language picked by
   // mistake has to be able to read it): translations leave it out.
-  // the small playing card under the "?" (js/menu-card.js)
+  // the small playing card beside the "?" (js/menu-card.js)
   'menu.moreGames': 'More games at atmos.cards',
   'menu.switchToEnglish': 'Switch to English',
   // ---- Player Name ----

@@ -1,4 +1,4 @@
-// The small card under the main menu's "?": the back of a playing card, swaying,
+// The small card beside the main menu's "?" (or under it: css/style.css .menu-card): the back of a playing card, swaying,
 // that opens atmos.cards, where Danny's other games are. It's from the deck that
 // Atmospheric Solitaire has for the theme that's on, and so another one for
 // every theme.
