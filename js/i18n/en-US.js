@@ -1305,6 +1305,7 @@ export default {
   'theme.needlework': 'Needlework',
   'theme.shortwave': 'Shortwave',
   'theme.lava-lamp': 'Lava Lamp',
+  'theme.kayak': 'Kayak',
   'theme.temple': 'Temple',
   'theme.museum': 'Museum',
   'theme.codebreaker': 'Codebreaker',

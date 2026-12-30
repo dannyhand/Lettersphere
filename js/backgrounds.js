@@ -29,9 +29,9 @@
 //      TOMB_DESIGNS in js/backgrounds-pharaoh.js, FORT_DESIGNS in
 //      js/backgrounds-fort.js, HAUNTED_DESIGNS in js/backgrounds-haunted.js,
 //      LAVA_DESIGNS in js/backgrounds-lava.js, MARDI_DESIGNS in
-//      js/backgrounds-mardi-gras.js) that takes r (seeded random numbers, 0-1)
-//      and returns the HTML for #bg, or
-//      { html, after(box), paint(box) } (see Background.render)
+//      js/backgrounds-mardi-gras.js, KAYAK_DESIGNS in js/backgrounds-kayak.js)
+//      that takes r (seeded random numbers, 0-1) and returns the HTML for #bg,
+//      or { html, after(box), paint(box) } (see Background.render)
 //   2. its seed in that file's list of them (EXTRA_SEEDS...): any number, fixed for good
 //   3. its styles and animations in css/backgrounds.css (or -extra.css, with
 //      bx- classes; -more.css, bm-), using the shared ones there where they fit
@@ -72,6 +72,7 @@ import { FORT_DESIGNS, FORT_WINS, FORT_SEEDS } from './backgrounds-fort.js';
 import { HAUNTED_DESIGNS, HAUNTED_WINS, HAUNTED_SEEDS } from './backgrounds-haunted.js';
 import { LAVA_DESIGNS, LAVA_WINS, LAVA_SEEDS } from './backgrounds-lava.js';
 import { MARDI_DESIGNS, MARDI_WINS, MARDI_SEEDS } from './backgrounds-mardi-gras.js';
+import { KAYAK_DESIGNS, KAYAK_WINS, KAYAK_SEEDS } from './backgrounds-kayak.js';
 
 const NONE = new Set(['contrast', 'mono']);
 
@@ -101,6 +102,7 @@ const DESIGNS = {
   ...HAUNTED_DESIGNS,
   ...LAVA_DESIGNS,
   ...MARDI_DESIGNS,
+  ...KAYAK_DESIGNS,
 };
 // theme id -> its seed: always the same, so a theme's layout never changes between visits.
 const SEEDS = {
@@ -124,6 +126,7 @@ const SEEDS = {
   ...HAUNTED_SEEDS,
   ...LAVA_SEEDS,
   ...MARDI_SEEDS,
+  ...KAYAK_SEEDS,
 };
 
 // ---------------- win effects ----------------
@@ -173,6 +176,7 @@ const WINS = {
   ...HAUNTED_WINS,
   ...LAVA_WINS,
   ...MARDI_WINS,
+  ...KAYAK_WINS,
 };
 
 // The win effect that's playing: { layers (its extra pieces), anims (the theme's
@@ -385,6 +389,7 @@ const PIXEL_DESIGNS = new Set([
   'haunted',
   'lava-lamp',
   'mardi-gras',
+  'kayak',
 ]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;

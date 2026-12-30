@@ -94,7 +94,7 @@ goes away.
 
 ## Themes, tokens and perks
 
-- 84 themes: 21 light, 24 semi-dark, 24 dark and 15 special, with their own
+- 85 themes: 21 light, 25 semi-dark, 24 dark and 15 special, with their own
   animated backgrounds and win effects (`js/themes.js`, `js/backgrounds*.js`);
   High contrast, Monochrome and Color-safe have none, to keep the game clear.
   Most are moving scenes (Daylight: a raccoon and a skunk flying kites above the clouds;
@@ -167,7 +167,7 @@ goes away.
   while it plays do nothing) over a grid of everything in it. Each thing opens
   to fill the window, with arrows, swipes
   and arrow keys to the next one. Every theme that has a scene is there: 21 light,
-  24 semi-dark, 24 dark and 12 special (all but High contrast, Monochrome and
+  25 semi-dark, 24 dark and 12 special (all but High contrast, Monochrome and
   Color-safe, whose pages have only their cards). Under Extras, last, are themes that aren't in the game (`EXTRAS` in
   `js/themes.js`): Codebreaker, a cipher machine at work (win: its wheels stop at
   stars and tape flies out). Cosmos and Rainy Window also have their older scene there, as
@@ -202,7 +202,7 @@ goes away.
   GitHub APK keep the links. Not tried in a real store yet.
 - Special tokens: 149 earned at level milestones up to 2000, quickest up to
   level 80 (`TOKEN_LEVELS`).
-  62 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
+  63 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
 - Perks (`PERKS` in `js/unlocks.js`): Theme Shuffle (free, on by default: a new
   token theme every 2 levels and each day, with group filters: Light,
   Semi-dark, Dark, Neon, Special; the free Neon takes its turn in the Neon
@@ -214,7 +214,7 @@ goes away.
   much faster or slower; every fastest run's word times are kept, perk or
   not: `Pace` in `js/progress.js`), Second Pet and Third Pet (1 token each: one
   more pet out at once; Third Pet can't be unlocked before Second Pet), Swipe
-  Trails (a swipe leaves little pieces on the wheel that suit the theme: 31 looks shared by the 84 themes, such as
+  Trails (a swipe leaves little pieces on the wheel that suit the theme: 31 looks shared by the 85 themes, such as
   bubbles on the sea themes, embers on the fire ones, stars on the night
   skies, leaves, petals, snow, confetti, cogs, little envelopes, notes of
   music, stitches that lie along the swipe, beads threaded on it, hieroglyphs,

@@ -662,6 +662,19 @@ export const THEMES = [
     cellEmpty: '#7c3153',
     shadow: '28, 4, 16',
   }),
+  theme('kayak', 'Kayak', 'semi', {
+    premium: true,
+    bg: '#1f3f68',
+    surface: '#2c507c',
+    surface2: '#3b6291',
+    text: '#f4f8fc',
+    muted: '#bdd0e4',
+    accent: '#f2a35c',
+    accentText: '#331a06',
+    accent2: '#ffe08f',
+    cellEmpty: '#416a9a',
+    shadow: '6, 16, 38',
+  }),
 
   // ---------------- dark ----------------
   theme('midnight', 'Midnight', 'dark', {
@@ -1328,6 +1341,7 @@ const THEME_CODES = {
   haunted: '83',
   'lava-lamp': '84',
   'mardi-gras': '85',
+  kayak: '86',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {

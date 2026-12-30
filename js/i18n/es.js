@@ -1321,6 +1321,7 @@ export default {
   'theme.needlework': 'Bordado',
   'theme.shortwave': 'Onda corta',
   'theme.lava-lamp': 'Lámpara de lava',
+  'theme.kayak': 'Kayak',
   'theme.temple': 'Templo',
   'theme.museum': 'Museo',
   'theme.codebreaker': 'Descifrador',

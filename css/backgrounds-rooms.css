@@ -1274,8 +1274,8 @@
   height: 100%;
 }
 
-/* ---------- all three, Museum, Embroidery, Pharaoh, Blanket Fort, Haunted, Lava Lamp and Mardi Gras ---------- */
-/* rooms (and a street) full of things, right behind the letters: the veil behind
+/* ---------- all three, Museum, Embroidery, Pharaoh, Blanket Fort, Haunted, Lava Lamp, Mardi Gras and Kayak ---------- */
+/* rooms (and a street, and a lake) full of things, right behind the letters: the veil behind
    the crossword is firmer, its empty squares have an edge (Mardi Gras' are glass:
    css/themes-special.css), and so do the menu's buttons and the shuffle button
    (they're nearly the room's own colour), and the game's name gets a veil of its
@@ -1289,7 +1289,8 @@
 :root[data-theme='blanket-fort'],
 :root[data-theme='haunted'],
 :root[data-theme='lava-lamp'],
-:root[data-theme='mardi-gras'] {
+:root[data-theme='mardi-gras'],
+:root[data-theme='kayak'] {
   --veil: 68%;
 }
 :root:is(
@@ -1301,7 +1302,8 @@
     [data-theme='pharaoh'],
     [data-theme='blanket-fort'],
     [data-theme='haunted'],
-    [data-theme='lava-lamp']
+    [data-theme='lava-lamp'],
+    [data-theme='kayak']
   )
   .cell:not(.void):not(.filled):not(.hinted) {
   background: var(--room-cell);
@@ -1319,7 +1321,8 @@
     [data-theme='blanket-fort'],
     [data-theme='haunted'],
     [data-theme='lava-lamp'],
-    [data-theme='mardi-gras']
+    [data-theme='mardi-gras'],
+    [data-theme='kayak']
   )
   :is(#btn-shuffle, .menu-wrap .btn:not(.btn-primary, .btn-soft)) {
   box-shadow:
@@ -1365,6 +1368,10 @@
 :root[data-theme='mardi-gras'] {
   --room-edge: rgba(214, 180, 255, 0.3);
 }
+:root[data-theme='kayak'] {
+  --room-cell: #41699a;
+  --room-edge: rgba(190, 220, 250, 0.32);
+}
 :root:is(
     [data-theme='tavern'],
     [data-theme='theater'],
@@ -1375,7 +1382,8 @@
     [data-theme='blanket-fort'],
     [data-theme='haunted'],
     [data-theme='lava-lamp'],
-    [data-theme='mardi-gras']
+    [data-theme='mardi-gras'],
+    [data-theme='kayak']
   )
   body.bg-on
   .logo
@@ -1392,7 +1400,8 @@
     [data-theme='blanket-fort'],
     [data-theme='haunted'],
     [data-theme='lava-lamp'],
-    [data-theme='mardi-gras']
+    [data-theme='mardi-gras'],
+    [data-theme='kayak']
   )
   body.bg-on
   .logo
@@ -1454,7 +1463,8 @@
     [data-theme='pharaoh'],
     [data-theme='haunted'],
     [data-theme='lava-lamp'],
-    [data-theme='mardi-gras']
+    [data-theme='mardi-gras'],
+    [data-theme='kayak']
   )
   #win-overlay.see-through
   .win-card {
