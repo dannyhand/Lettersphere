@@ -216,7 +216,7 @@ async def player(a, seed):
 
 async def main(a):
     """The players asked for, one after another."""
-    first, last = map(int, a.seeds.split('-'))
+    first, last = map(int, f'{a.seeds}-{a.seeds}'.split('-')[:2])  # (or only one: 53)
     total = sum([await player(a, seed) for seed in range(first, last + 1)])
     print(f'{total} wrong in all' if total else 'Nothing wrong')
 

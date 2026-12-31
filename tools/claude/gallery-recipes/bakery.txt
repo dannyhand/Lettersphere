@@ -50,6 +50,18 @@ export const macaronTower = (size) => onItsOwn(size, MACARON_TOWER, [88, 98]);
 /** A croissant, `size` px across, just out of the oven. */
 export const croissant = (size) => onItsOwn(size, CROISSANT, [68, 60], 0.78, steamOver(size));
 
+/** A sparrow, `size` px across, pecking at crumbs. */
+export function sparrow(size) {
+  const k = size / 76;
+  const [x, y] = [size * 0.49, size * 0.74];
+  return painted(
+    size,
+    size,
+    screen(oval(x + 3 * k, y + 1.6 * k, 15 * k, '#5a4a3a', 2.6 * k, 0.2) + put(line('M-22 2h.01M-28 0h.01M-17 4.500h.01M-33 3.500h.01M-25 5h.01', '#d99a4e', 2.2), x, y, k)) +
+      sprite('bi-kpecks', x - 30 * k, y - 38 * k, 64 * k, 42 * k, '-30 -38 64 42', SPARROW, { '--hop': `${fx(5 * k)}px` })
+  );
+}
+
 /** A round loaf, `size` px across, steaming. */
 export const loaf = (size) => onItsOwn(size, LOAF, [66, 62], 0.8, steamOver(size));
 
@@ -198,6 +210,7 @@ function party(place, html) {
 { id: 'chocolate', name: { en: 'Chocolate cake', es: 'Pastel de chocolate' }, draw: (s) => turningCakeOf(s, 'chocolate') },
 { id: 'pistachio', name: { en: 'Pistachio cake', es: 'Pastel de pistacho' }, draw: (s) => turningCakeOf(s, 'pistachio') },
 { id: 'bread', name: { en: 'Bread basket', es: 'Cesta de pan' }, draw: (s) => breadBasket(s) },
+{ id: 'sparrow', name: { en: 'Sparrow', es: 'Gorrión' }, draw: (s) => sparrow(s) },
 { id: 'loaf', name: { en: 'Round loaf', es: 'Hogaza' }, draw: (s) => loaf(s) },
 { id: 'jar', name: { en: 'Jar of sweets', es: 'Frasco de dulces' }, draw: (s) => sweetJar(s) },
 { id: 'rosettes', name: { en: 'Rosettes', es: 'Rosetas' }, draw: (s) => rosettes(s) },

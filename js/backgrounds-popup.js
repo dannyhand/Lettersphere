@@ -1,7 +1,7 @@
 // Pop-Up Book: a picture book that stands open on a desk. Its lower page lies flat and its upper
 // page stands up behind it, and paper scenery folds up between the two: a sea with a whale, a wood,
 // and mountains with a friendly dragon. Every 13 seconds it all folds down, the page is turned,
-// and the next land folds up. In the win the pages fly over one after the other, until a giant
+// and the next land folds up. In the win it all folds flat and the pages fly over one after the other, until a giant
 // paper tree springs out of the last one, with letters for leaves and full of birds.
 //
 // A land (`LANDS`) is what's printed on the two pages, and pieces that stand on the lower one, each
@@ -17,6 +17,7 @@ import {
   deg,
   el,
   fx,
+  limb,
   lin,
   mix,
   pick,
@@ -96,6 +97,8 @@ const BEACON =
   cut('M-5.500-38H5.500V-41H-5.500Z', '#2b4162', 0.5) +
   cut('M-3.800-41H3.800V-48H-3.800Z', '#ffe08a', 0.5) +
   cut('M-6-48L0-54L6-48Z', '#f2664b', 0.6);
+/** The light of its lamp to one side: it sweeps round. */
+const BEACON_LIGHT = print('M3.500-45.500L34-53V-36L3.500-43.500Z', '#fff0b8', 0.85);
 /** The sun: a wheel of rays cut from paper, 52 across, and its face, which doesn't turn. */
 const SUN_RAYS = cut(
   `M${Array.from({ length: 28 }, (_, i) => {
@@ -113,6 +116,8 @@ const SUN_FACE =
   line('M-4.500 3Q0 7 4.500 3', '#7a4a20', 1.2) +
   oval(-8.5, 2, 2.3, '#f79a6b', 1.7, 0.8) +
   oval(8.5, 2, 2.3, '#f79a6b', 1.7, 0.8);
+// a cloud's colour, and that of the darker sheet along its foot
+const CLOUD_FOOT = { '#ffffff': '#dfeaf2', '#fff3dd': '#f7e0b9', '#fff6df': '#f7e0b9', '#fde0e6': '#f8c6d2' };
 /** A cloud on two strings that are `long`, 40 wide with its middle at (0, 0). */
 const HUNG_CLOUD = (colour, long) =>
   line(`M-9-6V${fx(-long)}M9-6V${fx(-long)}`, '#c9a98f', 0.5) +
@@ -120,6 +125,11 @@ const HUNG_CLOUD = (colour, long) =>
     'M-16 7Q-21 7-21 1.500Q-21-4-15-4Q-14-11-6-11Q-2-15 4-12Q12-13 13-5Q21-5 21 1.500Q21 7 15 7Z',
     colour,
     0.9
+  ) +
+  // (a second, darker sheet along its foot)
+  print(
+    'M-20.500 2.500Q-16-1.500-11 1.500Q-6-3 0 .5Q6-3 10.500 1.200Q16-2 20.500 2Q20.300 6.500 15 6.600H-16Q-20.300 6.500-20.500 2.500Z',
+    CLOUD_FOOT[colour]
   );
 const FISH_CUT =
   cut('M11 0Q4-7-5-3L-11-7Q-8 0-11 7L-5 3Q4 7 11 0Z', '#f2664b', 0.7) +
@@ -157,15 +167,46 @@ function treeRow(r, w, every, tones, ground, big = 1) {
   for (let x = 0; x < w; x += 16) d += `q4 -3.500 8 -1.500t8 1.500`;
   return h + cut(`${d}V9Z`, ground, 0.8);
 }
+const HIDE = '#cf8650';
+const HIDE_DARK = '#b06d3c';
+/** The deer without its head, looking right, its feet on y = 0. */
 const DEER_BODY =
-  cut('M-13 0V-15Q-16-17-15-22Q-12-27-2-26H8Q12-26 13-22L12-12V0H9V-11L-7-12L-9-8V0Z', '#c9814c', 0.8) +
-  line('M-10-22h.01M-5-23h.01M0-21h.01M-7-18.500h.01M4-23h.01', '#fff3dd', 1.9) +
-  cut('M-15-22Q-19-25-18-20Q-16-18-14-19Z', '#fff3dd', 0.5);
+  // (the legs on its far side, and its tail)
+  cut('M-9.500-13L-7.500 0H-4L-4.500-13ZM4.500-13L4 0H7.500L9-13Z', HIDE_DARK, 0.7) +
+  cut('M-15-22.500Q-20-24-20-19.500Q-18.500-16-14-18Z', EDGE, 0.5) +
+  cut(
+    'M-13.500 0L-13-11.500Q-17-16-15.500-22Q-12.500-27.500-4-27H3.500Q8-28 9.500-34L11-41H19.500Q20-30 17-23.500Q14.500-18 13.500-13.500L12.800 0H9.300L8.700-11Q0-8.500-8-11.500L-10 0Z',
+    HIDE,
+    0.8
+  ) +
+  print(
+    'M18.500-34Q18-26 15.500-21.500Q12.800-16.500 11.500-12.500Q9-14 11-20Q14.500-26 14.500-33Z',
+    '#f3dcbc'
+  ) +
+  line(
+    'M-11.500-22.500h.01M-6.500-24h.01M-1.500-23h.01M3.500-24.500h.01M-9-18.500h.01M-4-19.500h.01M1-18.500h.01',
+    '#fff3dd',
+    1.9
+  ) +
+  print('M-13.500 0L-13.300-3H-9.700L-10 0ZM9.300 0L9.200-3H12.900L12.800 0Z', '#6d4630');
+const ANTLERS =
+  'M13-45Q8-51 10-60M10.500-51.500L4.500-56M9.600-55.500L13.500-62M18-46Q19-53 24-58M20-52.500L26-52.500M21.500-55L20.500-62';
+/** Its head, which nods on its neck at (15, -35). */
 const DEER_HEAD =
-  cut('M-1 5L1-9Q-3-12-6-12Q-3-15 1-13Q3-16 7-15L15-11Q17-9 14-8L8-7L8 6Z', '#c9814c', 0.8) +
-  line('M3-15Q0-20 2-26M1.500-20L-3-23M5-15.500Q6-21 10-25M6.500-20.500L11-20', '#8a5a3c', 1.3) +
-  oval(8, -12, 1, '#2b2f45') +
-  oval(15, -9.5, 1.3, '#2b2f45', 1);
+  line(ANTLERS, EDGE, 3) +
+  line(ANTLERS, '#8a5a3c', 1.6) +
+  cut('M12.500-42Q4-48 2.500-43Q5-37.500 12.500-39Z', HIDE_DARK, 0.6) +
+  print('M10.500-41.500Q6-44.500 4.800-42.300Q6.500-39.800 10.500-40.200Z', '#f4b8a8') +
+  cut(
+    'M10.500-37Q9.500-46 16-46.500Q20.500-47 23.500-43.500L30.500-40.500Q33-38.500 31.500-36Q29-34 24.500-34.500Q20-31.500 15.500-32.500Q11-33.500 10.500-37Z',
+    HIDE,
+    0.8
+  ) +
+  print('M24-36.500Q28.500-39.500 32-37.500Q32-36.300 31-35.500Q28.500-34.300 24.500-34.800Z', '#f3dcbc') +
+  oval(31, -39, 1.6, '#4a2f2a', 1.3) +
+  oval(21.5, -40.5, 1.5, '#2b2f45', 1.7) +
+  oval(21, -41.2, 0.5, '#fff') +
+  oval(18.5, -36.8, 1.7, '#f2917a', 1.1, 0.7);
 const COTTAGE =
   cut('M-11 0Q-13-14-9-20H9Q13-14 11 0Z', '#fff3dd', 0.8) +
   cut('M-23-16Q-22-38 0-40Q22-38 23-16Q0-10-23-16Z', '#e0533d', 0.9) +
@@ -239,31 +280,45 @@ const TOWERS =
   cut('M-5 0V-8Q-5-12 0-12T5-8V0Z', '#8a5a3c', 0.6) +
   line('M-20-22V-19M20-19V-16M0-34V-30M-11-8V-5.500M11-8V-5.500', '#7a5a6a', 2.2);
 const PENNON = cut('M0 0L10-3L0-6Z', '#f6b93b', 0.5) + line('M0 3V-7', '#8a5a3c', 0.8);
-// the dragon: its body comes up behind the hills in two humps, and its neck and head are apart
+// the dragon sits behind a hill: its back and its tail, a wing that beats slowly on its shoulder at (4, -9), and
+// its neck and head, which sway on its foot at (-25, 4)
+const SCALY = '#5fae7d';
+const SCALY_DARK = '#458f63';
+const BELLY = '#cfe9b4';
+const SPIKY = '#f6b93b';
 const DRAGON_BACK =
-  cut('M-34 8Q-32-18-14-18T6 8Z', '#5fae7d', 0.8) +
-  cut('M10 8Q14-8 24-8T38 8Z', '#5fae7d', 0.8) +
-  cut('M36 6Q46 2 47-9L42-7L48-17L53-8L49.500-8.500Q50 6 38 12Z', '#5fae7d', 0.7) +
-  cut('M-27-12L-25-19L-20-16L-16-23L-11-17L-6-20L-3-13Z', '#f6b93b', 0.6) +
-  cut('M18-7L20-13L24-9L28-13L30-6Z', '#f6b93b', 0.6);
+  cut(limb([26, 8], [60, 8], [47, -22], 10, 3.6), SCALY, 0.8) +
+  cut('M48.500-19L40.500-23Q46-27 45-34Q51.500-30 55-23Z', SPIKY, 0.7) +
+  cut('M-12-15L-6-29L2-18ZM1-17L9-30L15-15ZM13-14L23-24L26-6ZM24-6L33-12L33 3Z', SPIKY, 0.6) +
+  cut('M-36 12Q-36-14-12-19Q12-22 26-8Q34 0 38 12Z', SCALY, 0.8) +
+  line('M12-9Q15-11.500 18-9M20-2Q23-4.500 26-2M-10-13Q-7-15.500-4-13', SCALY_DARK, 1, 0.7);
+const DRAGON_WING =
+  cut('M2-8Q3-32 13-52Q32-52 48-38Q39-37 36-27Q27-32 21-21Q13-24 8-8Z', '#f49ab0', 0.8) +
+  line('M13-51L35-28M13-51L20.500-22.500', '#d96f8c', 0.9) +
+  cut(limb([4, -7], [3, -30], [13.5, -51], 4.2, 1.8), SCALY, 0.6);
 const DRAGON_NECK =
+  cut('M-30-2L-40-6L-32-12ZM-34-12L-43-19L-33-23ZM-33-23L-40-32L-29-33ZM-28-33L-33-44L-21-41Z', SPIKY, 0.6) +
+  cut('M-15-51Q-17-60-12-63Q-10-57-8-52Z', '#fff3dd', 0.5) +
+  cut(limb([-25, 4], [-36, -22], [-15, -40], 19, 13), SCALY, 0.8) +
+  print(limb([-20, 7], [-30, -20], [-12.5, -36], 9, 6), BELLY) +
+  line(
+    'M-24.500 6L-15.500 4.500M-26-1L-18-3M-26-8L-19-11M-24.500-15L-18-19M-21.500-22L-15.500-26.500',
+    '#9fce94',
+    1
+  ) +
   cut(
-    'M-9 10C-11-8-14-18-8-30Q-5-38 4-38L22-35Q27-33 25-28Q22-24 12-25Q5-25 5-17C6-8 10 0 11 10Z',
-    '#5fae7d',
+    'M-22-44Q-20-55-9-55Q-3-55 0-50.500Q9-51.500 13-47Q15.500-41.500 10-38Q0-34-9-34Q-21-34-22-44Z',
+    SCALY,
     0.8
   ) +
-  print('M-1 10C-2-6-3-16 0-24Q3-27 8-26Q4-24 5-17C6-8 10 0 11 10Z', '#c9e6b0') +
-  line('M-.6 4L8.500 2M-1.500-3L6.500-4.500M-2-10L5.300-11.500M-1.500-17L4.800-18', '#8fc48a', 0.9) +
-  cut('M-8-31L-14-36L-9-37L-12-43L-5-39L-4-44L2-38Z', '#f6b93b', 0.6) +
-  cut('M-3-37L-6-46L1-39Z', '#fff3dd', 0.5) +
-  oval(8, -32.5, 2.6, '#fffaf0') +
-  oval(8.7, -32.3, 1.4, '#2b2f45') +
-  oval(21.5, -32.5, 0.9, '#2f6a4a') +
-  line('M12-27.500Q19-26.500 23.500-29.500', '#2f6a4a', 0.9) +
-  oval(13, -30, 2, '#f49ab0', 1.3, 0.8);
-const DRAGON_WING =
-  cut('M0 0C-6-12-18-20-30-19Q-24-15-24-10Q-19-12-16-6Q-11-8-8-1Q-4-3 0 0Z', '#f49ab0', 0.8) +
-  line('M-2-2L-26-17M-3-2L-20-11M-3-1.500L-13-6', '#d96f8c', 0.8);
+  cut('M-19-51Q-28-54-29-49Q-25-44-18-46Z', SCALY_DARK, 0.5) +
+  print('M0-39.500Q9-39 14-43.500Q13.500-39.800 10-38Q2-34.800-5-34.200Q-4-38.500 0-39.500Z', BELLY) +
+  oval(-6, -47, 4.2, '#fffaf0', 4.6) +
+  oval(-4.7, -46.6, 2.4, '#2b2f45', 2.8) +
+  oval(-5.6, -47.8, 0.9, '#fff') +
+  oval(9, -47, 1, SCALY_DARK, 0.8) +
+  line('M-3-40.500Q5-38.500 12.500-43', '#2f6a4a', 1.1) +
+  oval(-5, -40.5, 2.4, '#f49ab0', 1.5, 0.85);
 const HEART = cut(
   'M0 5C-5 1-6-1.500-6-3.500C-6-7-1.500-7.500 0-4.500C1.500-7.500 6-7 6-3.500C6-1.500 5 1 0 5Z',
   '#f2664b',
@@ -278,7 +333,11 @@ const SHEEP_CUT =
 // ---------- the lands ----------
 // Each has what's printed on its pages, and its pieces, from the back to the front. `t` is how far
 // in front of the fold a piece stands (0 to 1), `x` where across the page (0 to 1; none for a sheet
-// right across it), and `box` its drawing's box [left, top, wide, tall], with its foot at y = 0.
+// right across it), and `box` its drawing's box [left, top, wide, tall], with its foot at y = 0. It may have
+// a size (`k`; 1 without), and `foot`, how far to each side its shadow on the page goes. On a phone the page
+// is narrow (`slim`), and things stand elsewhere, and smaller: nobody's face may be behind something else.
+/** Is a page of this width (in the units of the drawings) a phone's? */
+const slim = (w) => w < 163;
 /** Rays from the middle of the fold, printed on the upper page: [colour, how strong]. */
 const rayPrint = (w, h, colour, o, n = 22) => {
   let d = '';
@@ -322,7 +381,9 @@ const LANDS = [
     pieces: (r, w) => [
       {
         t: 0.02,
-        x: 0.74,
+        x: slim(w) ? 0.79 : 0.74,
+        k: slim(w) ? 0.74 : 1,
+        up: slim(w) ? 8 : 0,
         box: [-28, -62, 56, 62],
         art: line('M0 0V-34', '#c9a98f', 2),
         on: [
@@ -330,12 +391,20 @@ const LANDS = [
           ['', [-28, -62, 56, 56], put(SUN_FACE, 0, -34, 1)],
         ],
       },
-      { t: 0.12, x: 0.15, box: [-24, -56, 48, 58], art: BEACON },
+      {
+        t: 0.12,
+        x: slim(w) ? 0.2 : 0.16,
+        k: slim(w) ? 0.84 : 1,
+        box: [-24, -56, 48, 58],
+        art: BEACON,
+        on: [['bi-pbeam', [-36, -56, 72, 24], BEACON_LIGHT]],
+      },
       { t: 0.2, slide: 5, box: [0, -9, w + 60, 24], art: waveRow(w + 60, 20, '#2f8fa3', '#bfe9ec') },
       {
         t: 0.32,
-        x: 0.6,
-        up: 11,
+        x: slim(w) ? 0.7 : 0.62,
+        k: slim(w) ? 0.72 : 1,
+        up: slim(w) ? 13 : 11,
         box: [-36, -30, 84, 42],
         art: '',
         on: [
@@ -346,8 +415,9 @@ const LANDS = [
       { t: 0.44, slide: -6, box: [0, -10, w + 60, 25], art: waveRow(w + 60, 24, '#3aa5b3', '#d3f1f1', 7) },
       {
         t: 0.56,
-        x: 0.36,
-        up: 11,
+        x: slim(w) ? 0.27 : 0.33,
+        k: slim(w) ? 0.84 : 1,
+        up: slim(w) ? 13 : 11,
         box: [-24, -48, 50, 58],
         art: '',
         on: [['bi-prock', [-24, -48, 50, 58], SAILBOAT]],
@@ -355,8 +425,9 @@ const LANDS = [
       { t: 0.7, slide: 6, box: [0, -11, w + 60, 26], art: waveRow(w + 60, 28, '#5cc3c6', '#f0fbf7', 8) },
       {
         t: 0.82,
-        x: 0.84,
-        up: 15,
+        x: slim(w) ? 0.74 : 0.84,
+        k: slim(w) ? 0.8 : 1,
+        up: slim(w) ? 18 : 15,
         box: [-14, -44, 28, 44],
         art: '',
         on: [['bi-pleap', [-14, -14, 28, 20], FISH_CUT]],
@@ -404,34 +475,40 @@ const LANDS = [
       { t: 0.18, box: [0, -60, w, 70], art: treeRow(r, w, 26, AUTUMNAL, '#6fae7a', 1.1) },
       {
         t: 0.34,
-        x: 0.57,
-        box: [-22, -46, 54, 48],
+        x: slim(w) ? 0.5 : 0.55,
+        k: slim(w) ? 0.76 : 0.92,
+        foot: 15,
+        box: [-22, -46, 54, 50],
         art: DEER_BODY,
-        on: [['bi-pnod', [2, -48, 32, 38], put(DEER_HEAD, 11, -20, 1)]],
+        on: [['bi-pnod', [0, -66, 36, 36], DEER_HEAD]],
       },
       {
         t: 0.42,
-        x: 0.24,
-        box: [-26, -44, 52, 46],
+        x: slim(w) ? 0.18 : 0.24,
+        k: slim(w) ? 0.78 : 1,
+        foot: 13,
+        box: [-26, -44, 52, 48],
         art: COTTAGE,
         on: [['bi-ppeek', [2, -14, 9, 9], put(HEADS.fox, 4.5, 8, 0.95)]],
       },
       {
         t: 0.5,
-        x: 0.88,
-        box: [-34, -104, 64, 106],
+        x: slim(w) ? 0.94 : 0.88,
+        k: slim(w) ? 0.82 : 1,
+        box: [-34, -104, 64, 108],
         art:
+          oval(10, 1.5, 11, '#5a3b33', 2.2, 0.2) +
           cut('M4 2V-84H13V2Z', '#8a5a3c', 0.8) +
           cut(ring(-9, -78, 12), '#f0a04b', 0.8) +
           cut(ring(17, -76, 11), '#e0704a', 0.8) +
           cut(ring(5, -88, 14), '#e0704a', 0.8) +
           line('M5-76V-97M5-82L-1-88M5-82L11-88M-9-70V-85M17-69V-83', '#ffd9b8', 1.1) +
-          put(OWL, -2, -36, 1),
-        on: [['bi-pblink', [-14, -56, 24, 14], put(OWL_EYES, -2, -36, 1)]],
+          put(OWL, -2, -44, 1),
+        on: [['bi-pblink', [-14, -64, 24, 14], put(OWL_EYES, -2, -44, 1)]],
       },
       {
         t: 0.68,
-        box: [0, -10, w, 20],
+        box: [0, -20, w, 30],
         art:
           hillRow(r, w, 34, 5, '#7ab55c', '#dcefb4') +
           put(TOADSTOOL('#e0533d'), w * 0.42, 1, 0.8) +
@@ -503,7 +580,8 @@ const LANDS = [
       },
       {
         t: 0.28,
-        x: 0.73,
+        x: slim(w) ? 0.77 : 0.76,
+        k: slim(w) ? 0.8 : 1,
         box: [-32, -64, 64, 66],
         art: TOWERS,
         on: [['bi-pflag', [-2, -74, 14, 16], put(PENNON, 0, -60, 1)]],
@@ -511,16 +589,20 @@ const LANDS = [
       { t: 0.36, box: [0, -16, w, 26], art: hillRow(r, w, 44, 6, '#8fc46a', '#dcefb4') },
       {
         t: 0.44,
-        x: 0.41,
-        box: [-42, -48, 100, 58],
-        art: put(DRAGON_WING, -12, -12, 1) + DRAGON_BACK,
+        x: slim(w) ? 0.35 : 0.36,
+        k: slim(w) ? 0.68 : 1,
+        up: slim(w) ? 0 : 3,
+        box: [-46, -64, 106, 78],
+        art: '',
         on: [
-          ['bi-pdragon', [-52, -52, 66, 66], put(DRAGON_NECK, -26, 2, 1)],
+          ['', [-46, -64, 106, 78], DRAGON_BACK],
+          ['bi-pbeat', [-2, -56, 54, 56], DRAGON_WING],
+          ['bi-pdragon', [-46, -66, 64, 84], DRAGON_NECK],
           // (its hearts, one after the other)
           ...[0, 1, 2].map((i) => [
             'bi-pheart',
-            [-4, -42, 12, 14],
-            put(HEART, 2, -34, 1),
+            [10, -52, 12, 14],
+            put(HEART, 16, -44, 1),
             { '--delay': `${-i * 1.4}s` },
           ]),
         ],
@@ -528,20 +610,23 @@ const LANDS = [
       { t: 0.58, box: [0, -13, w, 23], art: hillRow(r, w, 36, 5, '#a9d06c', '#f4f9d2') },
       {
         t: 0.74,
-        x: 0.62,
+        x: slim(w) ? 0.52 : 0.62,
+        foot: 9,
         box: [-16, -18, 34, 24],
         art: '',
         on: [['bi-pgraze', [-16, -18, 34, 24], SHEEP_CUT]],
       },
       {
         t: 0.95,
-        x: 0.1,
+        x: slim(w) ? 0.07 : 0.1,
+        k: slim(w) ? 0.8 : 1,
         box: [-22, -54, 44, 58],
         art: put(TREES.round(...GREENS[1]), -4, 2, 1.1) + put(TREES.pine(...GREENS[2]), 12, 3, 0.7),
       },
       {
         t: 0.95,
-        x: 0.92,
+        x: slim(w) ? 0.95 : 0.92,
+        k: slim(w) ? 0.8 : 1,
         box: [-22, -54, 44, 58],
         art: put(TREES.pine(...GREENS[0]), 2, 2, 1) + put(TREES.round('#f49ab0', '#fde0e6'), -13, 3, 0.7),
       },
@@ -758,7 +843,7 @@ function standing(land, r, { W, wide, fold, top, lip, pw, x0, flare, u }, hung, 
   }
   pieces.forEach((it, j) => {
     // (one piece)
-    const s = u * (0.98 + it.t * 0.2);
+    const s = u * (0.98 + it.t * 0.2) * (it.k ?? 1);
     // (waves are measured from the bottom of their sheet, and `up`: how far a piece is lifted)
     const foot =
       fold + deep * (0.03 + it.t * 0.9) - (it.slide ? it.box[1] + it.box[3] - 2 : (it.up ?? 0)) * s;
@@ -779,8 +864,8 @@ function standing(land, r, { W, wide, fold, top, lip, pw, x0, flare, u }, hung, 
     let art = '';
     if (it.slide)
       art = `<div class="bi-pcut bg-full">${sprite('bi-pslide', it.slide < 0 ? it.slide * k : 0, 0, bw * k, bh * s, it.box.join(' '), it.art, { '--dx': `${fx(it.slide * k)}px`, '--d': `${fx(3.4 + it.t * 2)}s` })}</div>`;
-    else if (it.art)
-      art = `<svg class="${across ? 'bi-pcut ' : ''}bg-full" viewBox="${it.box.join(' ')}"${across ? ' preserveAspectRatio="none"' : ''}>${it.art}</svg>`;
+    else if (it.art || it.foot)
+      art = `<svg class="${across ? 'bi-pcut ' : ''}bg-full" viewBox="${it.box.join(' ')}"${across ? ' preserveAspectRatio="none"' : ''}>${it.foot ? oval(2, 0.6, it.foot, '#5a3b33', 2.2, 0.2) : ''}${it.art}</svg>`;
     for (const [cls, [a, b, c, d], drawing, more = {}] of it.on ?? [])
       art += sprite(cls, (a - bx) * s, (b - by) * s, c * s, d * s, `${a} ${b} ${c} ${d}`, drawing, {
         '--u': `${fx(s)}px`,
@@ -822,6 +907,26 @@ function turnPages(box) {
   return () => clearTimeout(timer);
 }
 
+/** The lower page and the upper one, with nothing on them, in this colour: [top, how tall, view box, drawing] each. */
+const blankPages = ({ W, M, fold, top, lip, x0, x1, flare }, colour = '#fff8e8') =>
+  [
+    [
+      fold,
+      lip - fold,
+      `M${fx(x0)} ${fx(fold)}L${fx(x0 - flare)} ${fx(lip)}H${fx(x1 + flare)}L${fx(x1)} ${fx(fold)}Z`,
+    ],
+    [top, fold - top, `M${fx(x0)} ${fx(fold)}V${fx(top)}H${fx(x1)}V${fx(fold)}Z`],
+  ]
+    // (one of the two)
+    .map(([y, tall, d]) => [
+      y,
+      tall,
+      `0 ${fx(y)} ${fx(W)} ${fx(tall)}`,
+      area(d, colour) +
+        `<path d="${d}" style="stroke:#e6d3b1;stroke-width:${fx(M * 0.004)}"/>` +
+        area(d, 'url(#bi-pcrease)', 0.5),
+    ]);
+
 /** Pop-Up Book. */
 function popup(r) {
   const p = bookPlan();
@@ -861,31 +966,14 @@ function popup(r) {
     );
   });
   // ---- the page that's turned: it lifts off the lower one, and comes down on the upper one
-  const blank = (y, tall, d) => [
-    `0 ${fx(y)} ${fx(W)} ${fx(tall)}`,
-    area(d, '#fff8e8') +
-      `<path d="${d}" style="stroke:#e6d3b1;stroke-width:${fx(M * 0.004)}"/>` +
-      area(d, 'url(#bi-pcrease)', 0.5),
-  ];
-  const sheets = (p.sheets = [
-    [
-      fold,
-      deep,
-      ...blank(
-        fold,
-        deep,
-        `M${fx(x0)} ${fx(fold)}L${fx(x0 - flare)} ${fx(lip)}H${fx(x1 + flare)}L${fx(x1)} ${fx(fold)}Z`
-      ),
-    ],
-    [top, fold - top, ...blank(top, fold - top, `M${fx(x0)} ${fx(fold)}V${fx(top)}H${fx(x1)}V${fx(fold)}Z`)],
-  ]);
+  const sheets = blankPages(p);
   const turning = { '--delay': `${-FIRST}s` };
   h += sprite('bi-pturnup', 0, sheets[1][0], W, sheets[1][1], sheets[1][2], sheets[1][3], {
     ...turning,
     'transform-origin': '50% 100%',
   });
   // ---- the lands: every piece in its own place, folding up from its foot
-  h += '<div class="bi-pstage bg-full">';
+  h += `<div class="bi-pstage bg-full" style="--fold:${fx(fold)}px">`;
   LANDS.forEach((land, i) => {
     // (its pieces)
     const early = FIRST + (LANDS.length - i) * TURN;
@@ -963,6 +1051,8 @@ const PAPER_BIRD = (a, b) =>
   print('M-6 8Q4 11 10 5Q4 1-3 4Z', b);
 /** The wing of a paper bird, on its shoulder at (0, 0). */
 const PAPER_WING = (b) => cut('M6 2C0-8-10-20-22-22C-18-14-16-6-8 3Q0 6 6 2Z', b, 0.9);
+// the colours of the pages that fly over
+const FLYING = ['#c9ebee', '#ffe3bd', '#e6dcf5', '#d3ecc0', '#fde0e6', '#fff0c2'];
 const LEAFY = ['#f2664b', '#f6b93b', '#7ab55c', '#2f9aa0', '#f49ab0', '#a58ac4', '#4f9a62', '#f0904b'];
 /** The giant tree, 200 wide and 236 tall with its foot at (0, 0): trunk and boughs. */
 const TRUNK =
@@ -1006,29 +1096,29 @@ function crown(r) {
 function popupWin(r) {
   const p = layout.popup;
   if (!p) return '';
-  const { W, H, M, wide, fold, top, lip, sheets, x0, x1, pw } = p;
+  const { W, H, M, wide, fold, lip, pw } = p;
+  const sheets = blankPages(p);
   let h = '';
-  // ---- the pages: each lifts off the lower one and comes down on the upper one
-  const n = 7;
+  // ---- the pages, each of another colour: they lift off the lower one and come down on the upper one
   // (first the two pages are blank, under all that)
   h +=
     sprite('bi-pcover', 0, sheets[1][0], W, sheets[1][1], sheets[1][2], sheets[1][3], {
-      '--t': '1.1s',
+      '--t': '0.85s',
     }) +
-    sprite('bi-pcover', 0, sheets[0][0], W, sheets[0][1], sheets[0][2], sheets[0][3], { '--t': '0.05s' });
-  for (let i = 0; i < n; i++) {
-    const t = 0.05 + i * 0.13;
-    h += sprite('bi-pflapup', 0, sheets[1][0], W, sheets[1][1], sheets[1][2], sheets[1][3], {
+    sprite('bi-pcover', 0, sheets[0][0], W, sheets[0][1], sheets[0][2], sheets[0][3], { '--t': '0.02s' });
+  const flying = FLYING.map((colour, i) => [0.02 + i * 0.11, blankPages(p, colour)]);
+  for (const [t, [, up]] of flying)
+    h += sprite('bi-pflapup', 0, up[0], W, up[1], up[2], up[3], {
       'transform-origin': '50% 100%',
       '--t': `${fx(t + 0.13)}s`,
     });
-  }
-  for (let i = n - 1; i >= 0; i--)
-    h += sprite('bi-pflap', 0, sheets[0][0], W, sheets[0][1], sheets[0][2], sheets[0][3], {
+  // (the first to go lies on top)
+  for (const [t, [flat]] of flying.toReversed())
+    h += sprite('bi-pflap', 0, flat[0], W, flat[1], flat[2], flat[3], {
       'transform-origin': '50% 0',
-      '--t': `${fx(0.05 + i * 0.13)}s`,
+      '--t': `${fx(t)}s`,
     });
-  h += sprite('bi-pcover', 0, sheets[1][0], W, sheets[1][1], sheets[1][2], rayBurst(p), { '--t': '1.3s' });
+  h += sprite('bi-pcover', 0, sheets[1][0], W, sheets[1][1], sheets[1][2], rayBurst(p), { '--t': '0.95s' });
   // ---- the tree
   const k = Math.min((pw * 1.12) / 200, (fold + (lip - fold) * 0.4 - H * 0.02) / 232) * (wide ? 1 : 0.98);
   const [tx, ty] = [W / 2, fold + (lip - fold) * 0.42];
@@ -1046,10 +1136,10 @@ function popupWin(r) {
     24 * k,
     '-90 -12 180 24',
     oval(0, 0, 84, '#5a3b33', 9, 0.22),
-    { '--t': '1.3s' }
+    { '--t': '1s' }
   );
-  h += part('bi-pgrow', TRUNK, 1.1);
-  crown(r).forEach((art, i) => (h += part('bi-punfold', art, 1.3 + i * 0.14)));
+  h += part('bi-pgrow', TRUNK, 0.8);
+  crown(r).forEach((art, i) => (h += part('bi-punfold', art, 1 + i * 0.14)));
   // ---- birds that fly out of it, and leaves that come down
   for (let i = 0; i < 9; i++) {
     const right = i % 2 ? 1 : -1;
@@ -1066,7 +1156,7 @@ function popupWin(r) {
         '--dx': `${fx(right * W * between(r, 0.4, 0.75))}px`,
         '--dy': `${fx(-H * between(r, 0.08, 0.36))}px`,
         '--flip': right,
-        '--t': `${fx(1.55 + i * 0.13)}s`,
+        '--t': `${fx(1.3 + i * 0.14)}s`,
       },
       `<svg class="bg-full" viewBox="-30 -30 60 60">${PAPER_BIRD(a, b)}</svg>${el('bi-pwing bg-full', flat, `<svg class="bg-full" viewBox="-30 -30 60 60">${PAPER_WING(b)}</svg>`)}`
     );
@@ -1085,7 +1175,7 @@ function popupWin(r) {
         '--dx': `${fx(M * between(r, -0.16, 0.16))}px`,
         '--dy': `${fx(H * between(r, 0.35, 0.6))}px`,
         '--a': deg(between(r, -260, 260)),
-        '--t': `${fx(1.5 + (i % 10) * 0.1)}s`,
+        '--t': `${fx(1.3 + (i % 10) * 0.1)}s`,
       }
     );
   }

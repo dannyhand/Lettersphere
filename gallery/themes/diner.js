@@ -319,19 +319,21 @@ function drawWin(r, W, H) {
   const p = layout.diner;
   if (!p) return '';
   const { M, wide, cx, cy, q, chef, s } = p;
-  // ---- behind it: beams that turn, and notes
+  // ---- behind it: a fan of beams that sways, and notes
   const far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
   let beams = '';
-  for (let i = 0; i < 12; i++) {
-    const [a, b] = [((i - 0.24) / 12) * Math.PI * 2, ((i + 0.24) / 12) * Math.PI * 2];
+  for (let i = 0; i < 7; i++) {
+    // (from the left over the top to the right: what's lower is behind the jukebox)
+    const [a, b] = [-0.27, 0.27].map((c) => ((i - 3 + c) / 12) * Math.PI * 2 - Math.PI / 2);
     beams += area(
       `M0 0L${fx(Math.cos(a) * 100)} ${fx(Math.sin(a) * 100)}L${fx(Math.cos(b) * 100)} ${fx(Math.sin(b) * 100)}Z`,
       `url(#diner-jray${i % 3})`
     );
   }
-  let back = sprite('diner-beams', cx - far, cy - far, far * 2, far * 2, '-100 -100 200 200', beams);
-  for (let i = 0; i < 16; i++) {
-    const a = ((i + between(r, 0.1, 0.9)) / 16 - 0.5) * (wide ? 2.6 : 2);
+  const long = far * 0.76; // (what turns costs the more to draw the bigger it is)
+  let back = sprite('diner-beams', cx - long, cy - long, long * 2, long, '-100 -100 200 100', beams);
+  for (let i = 0; i < 12; i++) {
+    const a = ((i + between(r, 0.1, 0.9)) / 12 - 0.5) * (wide ? 2.6 : 2);
     const size = M * between(r, 0.055, 0.1);
     back += sprite(
       'diner-notefly',
@@ -362,7 +364,7 @@ function drawWin(r, W, H) {
     [bx, by, R * 2, bh].map(fx).join(' '),
     hoop(cx, cy, q * TUBE[0], q * TUBE[1], H + 20, '#fffbe8')
   );
-  const n = 11;
+  const n = 9;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2 + between(r, -0.14, 0.14);
     const size = M * between(r, 0.24, 0.36);
@@ -382,7 +384,7 @@ function drawWin(r, W, H) {
         '--flat': fx(between(r, 0.36, 0.72)),
         '--spin': deg(between(r, 500, 900) * (i % 2 ? 1 : -1)),
         '--d': `${fx(between(r, 1.5, 2))}s`,
-        '--t': `${fx(0.1 + ((i * 5) % n) * 0.17)}s`,
+        '--t': `${fx(0.1 + ((i * 5) % n) * 0.2)}s`,
       }
     );
   }
@@ -1005,38 +1007,69 @@ const WEAR = {
   mouse: ['#d3525a', '#97303c', '#2f4a5c', '#b9bdcd', '#9297ab'],
 };
 
-/** A back in a shirt: its colour, the darker one for its folds, and the trousers'. */
-function backOf(shirt, shade, legs) {
+/** A back in a shirt with braces, from the collar down to the seat, and the arms, whose elbows are on the counter: the colours are those in WEAR. */
+function backOf(shirt, shade, legs, fur, furDark) {
+  // the arms: a sleeve, and an arm that goes away from us
   return (
-    area('M-6.4 14.6Q-7 10-6 9H6Q7 10 6.4 14.6Q3 16.4 0 16.2T-6.4 14.6Z', legs) +
-    area('M-5.8 13Q-8.2 6-5.6 1.4Q-4-1 0-1T5.6 1.4Q8.2 6 5.8 13Q0 14.6-5.8 13Z', shirt) +
-    area('M2.4-.6Q5.4 0 5.6 1.4Q8.2 6 5.8 13Q4 13.6 2.6 13.8Q5.4 7 2.4-.6Z', shade, 0.55) +
-    // braces
-    line('M-3.4-.2L2.2 12.8M3.4-.2L-2.2 12.8', shade, 0.8, 0.8)
+    both(
+      area(limb([-6.7, 5.6], [-8.9, 8.9], [-4, 9.7], 2.6, 2.2), fur) +
+        line('M-8.500 8.200Q-7.500 10.600-4.500 10.600', furDark, 0.5, 0.6) +
+        area(
+          'M-4.900 1.300Q-7 1.900-7.900 4.700Q-8.500 6.500-8.400 7.100Q-7 8.100-5.300 7.300Q-4.700 5-3.900 3.200Z',
+          mix(shirt, shade, 0.18)
+        ) +
+        line('M-8.300 6.400Q-7 7.400-5.200 6.600', shade, 0.6, 0.9)
+    ) +
+    // the trousers
+    area(
+      'M-6.300 15.200Q-7.300 11.600-5 10.900H5Q7.300 11.600 6.300 15.200Q3 16.700 0 16.300Q-3 16.700-6.300 15.200Z',
+      legs
+    ) +
+    area(
+      'M2.500 11H5Q7.300 11.600 6.300 15.200Q4.900 15.900 3.500 16.100Q5.600 13 2.500 11Z',
+      '#1a1526',
+      0.18
+    ) +
+    // the shirt
+    area(
+      'M-5.300 2.100Q-3.900-.9 0-.9T5.300 2.100Q6.300 6.500 5.300 12.600Q0 14.200-5.300 12.600Q-6.300 6.500-5.300 2.100Z',
+      shirt
+    ) +
+    area(
+      'M2.300-.6Q4.700 0 5.300 2.100Q6.300 6.500 5.300 12.600Q4 13.100 2.700 13.300Q4.800 6.500 2.300-.6Z',
+      shade,
+      0.5
+    ) +
+    // the braces, which cross, and the collar
+    line('M-3.300-.1L2.500 12.700M3.300-.1L-2.500 12.700', shade, 0.85, 0.85) +
+    area('M0 5.200L1.300 7.100L0 9L-1.300 7.100Z', shade) +
+    area('M-3.100-.4Q0 1.700 3.100-.4L2.600 1.300Q0 2.700-2.600 1.300Z', mix(shirt, '#ffffff', 0.42))
   );
 }
 
+const CAT_TAIL = 'M0 0C-1 6 1 9 5 9.600S11 6.600 8.400 4.400';
+
 const BACKS = {
   fox: [
-    both(
-      area('M-1.2-7L-4.4-11.2Q-5.2-8-4.6-4.4Z', '#e9753a') + area('M-3.6-10L-4.4-11.2L-4.9-8.8Z', '#4a3038')
-    ) +
+    backOf(...WEAR.fox) +
+      both(
+        area('M-1.2-7L-4.4-11.2Q-5.2-8-4.6-4.4Z', '#e9753a') + area('M-3.6-10L-4.4-11.2L-4.9-8.8Z', '#4a3038')
+      ) +
       oval(0, -3.8, 4.7, '#e9753a', 4.2) +
-      area('M-4.5-2.4Q0-.6 4.5-2.4Q3.6 .6 0 .6T-4.5-2.4Z', '#c95a28') +
-      backOf(...WEAR.fox),
+      area('M-4.5-2.4Q0-.6 4.5-2.4Q3.6 .6 0 .6T-4.5-2.4Z', '#c95a28'),
     area('M0 0Q7 1 9 6Q11.4 12 7 17Q5.600 13 3 11Q-1.6 7-1.6 1Z', '#e9753a') +
       area('M7 17Q11.4 12 9.400 7Q8.6 10 5 13Q6.600 15 7 17Z', '#fff3e2'),
   ],
   rabbit: [
-    both(
-      area(
-        'M-.8-7Q-2-10-2.300-14Q-2.100-16.600-3.500-16.600Q-5-16.200-4.800-12.600Q-4.600-9.200-3.200-6Z',
-        '#c9a184'
-      )
-    ) +
+    backOf(...WEAR.rabbit) +
+      both(
+        area(
+          'M-.8-7Q-2-10-2.300-14Q-2.100-16.600-3.500-16.600Q-5-16.200-4.800-12.600Q-4.600-9.200-3.200-6Z',
+          '#c9a184'
+        )
+      ) +
       oval(0, -3.8, 4.4, '#d2ab8b', 4) +
-      area('M-4.200-2.300Q0-.6 4.200-2.300Q3.400 .5 0 .5T-4.200-2.300Z', '#b98d6c') +
-      backOf(...WEAR.rabbit),
+      area('M-4.200-2.300Q0-.6 4.200-2.300Q3.400 .5 0 .5T-4.200-2.300Z', '#b98d6c'),
     [
       [0, 0],
       [-1.8, 1],
@@ -1047,13 +1080,13 @@ const BACKS = {
       .join(''),
   ],
   raccoon: [
-    both(
-      area('M-1.400-7.200Q-3-10.400-4.600-9.600Q-5.600-8-4.700-5Z', '#6d6577') +
-        area('M-2.400-7.600Q-3.200-9.300-4.200-8.900Q-4.700-7.900-4.300-6.300Z', '#a9a3b1')
-    ) +
+    backOf(...WEAR.raccoon) +
+      both(
+        area('M-1.400-7.200Q-3-10.400-4.600-9.600Q-5.600-8-4.700-5Z', '#6d6577') +
+          area('M-2.400-7.600Q-3.200-9.300-4.200-8.900Q-4.700-7.900-4.300-6.300Z', '#a9a3b1')
+      ) +
       oval(0, -3.8, 4.8, '#8b8496', 4.1) +
-      area('M-4.500-2.400Q0-.6 4.500-2.400Q3.600 .6 0 .6T-4.500-2.400Z', '#6d6577') +
-      backOf(...WEAR.raccoon),
+      area('M-4.500-2.400Q0-.6 4.500-2.400Q3.600 .6 0 .6T-4.500-2.400Z', '#6d6577'),
     area('M-1.400 0Q-1 6 3 9.400Q6 12.400 9.600 11.400Q11 8 7.600 5.600Q4 3 2.600-.4Z', '#8b8496') +
       line(
         'M.2 4.800Q2.600 4.600 4 2.800M3 9Q5 7.600 5.400 4.800M7.200 11.600Q8.400 9.600 7.800 6.200',
@@ -1062,19 +1095,20 @@ const BACKS = {
       ),
   ],
   cat: [
-    both(area('M-1-7L-4.200-10.800Q-5.200-7.600-4.600-4.400Z', '#f0a04d')) +
+    backOf(...WEAR.cat) +
+      both(area('M-1-7L-4.200-10.800Q-5.200-7.600-4.600-4.400Z', '#f0a04d')) +
       oval(0, -3.8, 4.7, '#f0a04d', 4.1) +
       line('M0-7.700V-5.400M-1.800-7.300L-1.500-5.500M1.800-7.300L1.500-5.500', '#c56f26', 0.8) +
-      line('M-4.400-3.600H-2.800M-4.200-2.200H-2.900M4.400-3.600H2.800M4.200-2.200H2.900', '#c56f26', 0.7) +
-      backOf(...WEAR.cat),
-    line('M0 0C-1 6 1 9 5 9.600S11 6.600 8.400 4.400', '#f0a04d', 2) +
-      line('M.2 4H.4M2.200 8.100L2.300 8.200M5.600 9.500H5.700M8.800 8L8.900 7.900', '#c56f26', 2),
+      line('M-4.400-3.600H-2.800M-4.200-2.200H-2.900M4.400-3.600H2.800M4.200-2.200H2.900', '#c56f26', 0.7),
+    line(CAT_TAIL, '#f0a04d', 2.1) +
+      // (its bands: the same line, in dashes)
+      `<path d="${CAT_TAIL}" style="stroke:#c56f26;stroke-width:2.1;stroke-linecap:butt;stroke-dasharray:1 1.9;stroke-dashoffset:-2"/>`,
   ],
   mouse: [
-    both(oval(-4.3, -7.3, 2.9, '#9da2b6') + oval(-4.3, -7.3, 1.9, '#8a8fa5')) +
+    backOf(...WEAR.mouse) +
+      both(oval(-4.3, -7.3, 2.9, '#9da2b6') + oval(-4.3, -7.3, 1.9, '#8a8fa5')) +
       oval(0, -3.7, 4.4, '#b9bdcd', 4) +
-      area('M-4.200-2.300Q0-.6 4.200-2.300Q3.400 .5 0 .5T-4.200-2.300Z', '#9da2b6') +
-      backOf(...WEAR.mouse),
+      area('M-4.200-2.300Q0-.6 4.200-2.300Q3.400 .5 0 .5T-4.200-2.300Z', '#9da2b6'),
     line('M0 0C1 7 6 5 7 10S12 14 13 10', '#eaa3a0', 0.9),
   ],
 };
@@ -1457,7 +1491,7 @@ function dinerWall(p) {
 
 /** The counter you see the front of, and the floor: chrome, teal panels, a checkered floor that runs away from you. */
 function dinerCounter(p) {
-  const { W, H, M, wide, top, edge, foot } = p;
+  const { W, H, M, wide, top, edge, foot, cx } = p;
   let h = block(0, top, W, edge - top, '#f2dfc2') + block(0, top, W, (edge - top) * 0.3, '#fffaf0', 0, 0.8);
   h += block(0, edge, W, H * 0.016, 'url(#diner-chrome)');
   for (const y of [0.35, 0.62]) h += block(0, edge + H * 0.016 * y, W, 1.2, '#4b626c', 0, 0.6);
@@ -1500,6 +1534,9 @@ function dinerCounter(p) {
         dark += `M${fx(W / 2 + j * across * k0)} ${fx(y0)}H${fx(W / 2 + (j + 1) * across * k0)}L${fx(W / 2 + (j + 1) * across * k1)} ${fx(y1)}H${fx(W / 2 + j * across * k1)}Z`;
   }
   h += area(dark, '#1f6b70') + block(0, foot, W, H - foot, 'url(#diner-tiles)');
+  // polished: the evening shines in it, and the jukebox
+  h += block(0, foot, W, (H - foot) * 0.5, 'url(#diner-shine)');
+  h += oval(cx, H, M * (wide ? 0.85 : 0.62), 'url(#diner-glowing)', (H - foot) * 1.1);
   return h;
 }
 
@@ -1688,7 +1725,7 @@ function jukeboxPlays(r, { cx, cy, q, H }) {
   h += sprite('', cx - q * 0.97, cy - q * 0.97, q * 1.94, q * 1.94, '-100 -100 200 200', SHEEN);
   // bubbles, up the sides and round to the top
   const mid = (q * (TUBE[0] + TUBE[1])) / 2;
-  const n = 9;
+  const n = 6;
   for (let i = 0; i < n * 2; i++) {
     const side = i % 2 ? 1 : -1;
     const b = q * between(r, 0.034, 0.072);
@@ -1818,6 +1855,15 @@ const DINER_PAINT =
     [0.82, '#ff9d6c'],
     [1, '#ffd08c'],
   ]) +
+  lin('diner-shine', [
+    [0, '#ff9d9c', 0.34],
+    [1, '#ff9d6c', 0],
+  ]) +
+  rad('diner-glowing', [
+    [0, '#ff7a6a', 0.55],
+    [0.55, '#ff6a7a', 0.22],
+    [1, '#ff6a7a', 0],
+  ]) +
   rad('diner-sunset', [
     [0, '#fff0bd', 0.95],
     [0.22, '#ffd08c', 0.65],
@@ -1879,7 +1925,7 @@ const DINER_PAINT =
   ['#ffd27a', '#ff8fc0', '#7fe8e0']
     .map(
       (c, i) =>
-        `<radialGradient id="diner-jray${i}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset=".45" stop-color="${c}" stop-opacity=".18"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`
+        `<radialGradient id="diner-jray${i}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop offset="0" stop-color="${c}" stop-opacity=".6"/><stop offset=".6" stop-color="${c}" stop-opacity=".42"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`
     )
     .join('') +
   lin('diner-tube', [
