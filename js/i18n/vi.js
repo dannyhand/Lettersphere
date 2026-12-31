@@ -1331,7 +1331,7 @@ export default {
   'theme.prism': 'Lăng kính',
   'theme.winter-lights': 'Đèn mùa đông',
   'theme.mardi-gras': 'Mardi Gras',
-  'theme.st-patricks': 'Ngày Thánh Patrick',
+  'theme.emerald-jig': 'Vũ điệu lục bảo',
   // ---- Perks ----
   'perk.themeShuffle': 'Chủ đề ngẫu nhiên',
   'perk.themeShuffle.about':

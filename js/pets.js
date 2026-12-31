@@ -124,7 +124,7 @@ export const PETS = {
   // sweet smells, for once
   skunk: ['lilac', 'lavender', 'citrus'],
   // the farm (and somebody's picnic, and a green coast)
-  goat: ['sunflower', 'meadow', 'picnic', 'st-patricks'],
+  goat: ['sunflower', 'meadow', 'picnic', 'emerald-jig'],
 };
 // The themes in no list (High contrast, Monochrome, Color-safe, Night Red, and
 // any new one not given a home yet) are home to all of them: a player who needs

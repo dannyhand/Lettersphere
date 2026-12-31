@@ -1,0 +1,257 @@
+@@about
+A green coast just after a shower, for St. Patrick's Day: a rainbow that ends in a pot of gold, five animals that dance in a line, and four more who play for them on a stone wall. It's all SVG, moved by CSS. (The standing stone says LETTERSPHERE in ogham, the old Irish letters, read upward.)
+@@one dancer
+@@call dancer(240, 'goose')
+@@win A gosling, a lamb and a fox cub slide down the rainbow into the pot of gold and look out of it, coins and clover fly up, the dancers leap, and a second rainbow comes out.
+@@things
+/** All five dancers on their boards, filling a box of `w` x `h` px. (`leap` makes them jump.) */
+export function lineDance(w, h) {
+  const q = Math.min(w / 400, h / 200);
+  const [x, foot, half] = [w / 2, h / 2 + 78 * q, 190 * q];
+  const top = foot - 138 * q;
+  return lit(
+    w,
+    h,
+    meadow(w, h, foot - 60 * q) +
+      '<div class="bi-sky"></div>' +
+      screen(stage(x, foot, half, q, top)) +
+      piece('bi-sway', x, top, 1, [half, 2, half, 34 * q], bunting(-half * 0.97, half * 0.97, 0, 15 * q, 17, 11 * q)) +
+      theLine([0, 1, 2, 3, 4], x, foot, q, 72),
+    'emerald-jig-cut'
+  );
+}
+/** One of the dancers, `size` px tall: 'goose', 'setter', 'sheep', 'puffin' or 'goat'. (`leap` makes them jump.) */
+export const dancer = (size, who = 'goose') =>
+  box(size, size, '<div class="bi-sky"></div>' + theLine([['goose', 'setter', 'sheep', 'puffin', 'goat'].indexOf(who)], size / 2, size * 0.965, size / 126, 72), 'emerald-jig-free');
+/** Dancers leap for three seconds: place is the element they were put in. */
+export function leap(place) {
+  const joy = place.querySelector('.bi-sky');
+  if (!joy || joy.firstChild || still()) return;
+  joy.innerHTML = '<i></i>'; // (they jump while there's anything in it)
+  setTimeout(() => (joy.innerHTML = ''), WIN_MS);
+}
+
+/** One of the band on their wall, `size` px across: 'fox', 'hare', 'hedgehog' or 'badger'. (`tune` makes notes fly up.) */
+export function player(size, who = 'fox') {
+  const q = size / (who === 'hedgehog' ? 142 : 176);
+  const seat = size * 0.79;
+  return lit(
+    size,
+    size,
+    screen(dryWall(seeded(4), size, seat - 4 * q, size + 4, size * 0.12)) +
+      `<div class="emerald-jig-seat" data-at="${fx(seat)} ${fx(q)}">${musician(who, size / 2 + (who === 'fox' ? 4 * q : 0), seat, q)}</div>`,
+    'emerald-jig-cut'
+  );
+}
+/** Notes fly up from one of the band for four seconds: place is the element they were put in. */
+export function tune(place) {
+  const at = place.querySelector('.emerald-jig-seat');
+  if (!at) return;
+  const [seat, q] = at.dataset.at.split(' ').map(Number);
+  const r = seeded(Math.random() * 1e9);
+  let h = '';
+  for (let i = 0; i < 7; i++) h += note(r, at.parentElement.clientWidth / 2 + between(r, -44, 44) * q, seat - between(r, 70, 100) * q, q * 1.2, i, 0.1 + i * 0.375);
+  add(at.parentElement, h);
+}
+
+/** The pot of gold, `size` px across. (`spill` makes coins fly out of it.) */
+export function potOfGold(size) {
+  const q = size / 84;
+  const [x, foot] = [size / 2, size * 0.9];
+  return lit(size, size, screen(`<circle cx="${fx(x)}" cy="${fx(foot - 42 * q)}" r="${fx(42 * q)}" ${paint('bi-gleam')}/><path d="${oval(x, foot, 40 * q, 6 * q)}" ${paint('bi-shade')}/>${put(heap(), x, foot, q)}${put(pot(), x, foot, q)}`) + glints(x, foot, q), 'emerald-jig-free emerald-jig-cauldron');
+}
+/** Coins and clover fly out of a pot for two seconds: place is the element it was put in. */
+export function spill(place) {
+  const it = place.querySelector('.emerald-jig-cauldron');
+  if (!it) return;
+  const size = it.clientWidth;
+  const r = seeded(Math.random() * 1e9);
+  add(it, splash(r, 16, size / 2, size * 0.42, size * 0.0042, size * 0.6, 0, size * 0.62, 0.05) + splash(r, 14, size / 2, size * 0.42, size * 0.0042, size * 0.6, 0, size * 0.62, 0.7));
+}
+
+/** The rainbow that ends in the pot of gold, filling a box of `w` x `h` px. (`ride` sends somebody down it.) */
+export function rainbowSlide(w, h) {
+  const { cx, cy, R, thick, px, foot, q } = bend(w, h);
+  return lit(
+    w,
+    h,
+    meadow(w, h, foot - 26 * q) +
+      screen(rainbow('bi-bow', cx, cy, R, thick, 0.8) + `<path d="M0 ${fx(cy - thick * 0.5)}Q${fx(cx * 0.6)} ${fx(cy - thick * 0.75)} ${fx(cx + R * 0.1)} ${fx(foot - 10 * q)}T${fx(w)} ${fx(h)}H0Z" ${paint('bi-near')}/>`) +
+      '<div class="bi-slide"></div>' +
+      piece('bi-cloud', cx + R * 0.02, cy - R + thick * 0.42, (thick * 2.4) / 100, [53, 38, 53, 17], cloud('#dfeee4', '#9cc3bd'), { '--dx': `${fx(thick * 0.1)}px`, '--d': '24s', '--delay': '-6s' }) +
+      piece('', px, foot, q, [42, 72, 42, 6], heap()) +
+      '<div class="bi-pot"></div>' +
+      piece('', px, foot, q, [42, 48, 42, 6], pot()),
+    'emerald-jig-cut emerald-jig-bend'
+  );
+}
+/** Where the rainbow is in a box of `w` x `h` px: its middle, how far out and how thick it is, and the pot at its end. */
+function bend(w, h) {
+  const foot = h * 0.94;
+  const R = Math.min(w * 0.76, h * 0.72);
+  const [thick, q] = [R * 0.17, (R * 0.21) / 62];
+  const px = w / 2 + R * 0.46;
+  return { cx: px + thick / 2 - R, cy: foot - 44 * q, R, thick, px, foot, q };
+}
+/** The gosling, the lamb and the fox cub slide down a rainbow into the gold, in four seconds: place is the element it was put in. */
+export function ride(place) {
+  const it = place.querySelector('.emerald-jig-bend');
+  if (!it || it.querySelector('.bg-win') || still()) return;
+  const [w, h] = [it.clientWidth, it.clientHeight];
+  const { cx, cy, R, thick, px, foot, q } = bend(w, h);
+  const r = seeded(Math.random() * 1e9);
+  let [down, out, coins] = ['', '', ''];
+  for (const [i, t] of [0.1, 0.75, 1.4].entries()) {
+    down += sliding(i, cx, cy, R, thick, t);
+    out += peeking(i, px, foot, q, t + 1.375);
+    coins += splash(r, 9, px, foot - 44 * q, R * 0.0034, R * 0.6, R * 0.2, R * 0.6, t + 1.075);
+  }
+  add(it.querySelector('.bi-slide'), down);
+  add(it.querySelector('.bi-pot'), out);
+  add(it, coins);
+}
+
+/** One of those who slide, `size` px tall, rocking: 'gosling', 'lamb' or 'cub'. */
+export function slider(size, who = 'gosling') {
+  const [body, head, up] = SLIDERS[['gosling', 'lamb', 'cub'].indexOf(who)];
+  return box(size, size, sprite('emerald-jig-rock', 0, 0, size, size, '-38 -70 76 76', `${body}<g transform="translate(0 ${-up})">${head}</g>`));
+}
+
+/** The coast with its cliffs, and fields behind stone walls, filling a box of `w` x `h` px. */
+export function coast(w, h) {
+  const r = seeded(6);
+  const M = Math.min(w, h);
+  const sea = h * 0.42;
+  /** The edge of the hill in front. */
+  const hill = (x) => h * (0.6 - 0.08 * Math.sin((x / w) * 2.6 - 0.6));
+  let art = `<path d="M0 ${fx(sea)}H${fx(w)}V${fx(h)}H0Z" ${paint('bi-sea')}/>`;
+  for (const [u, up, haze] of [[0.62, 0.09, 0.62], [0.46, 0.14, 0.32], [0.28, 0.2, 0]]) // prettier-ignore
+    art += headland(r, w * u, sea - h * up, sea + h * 0.02, M * 1.6, haze);
+  art += `<clipPath id="bi-hill"><path d="${hillShape(w, hill, h + 4)}"/></clipPath>${put(TOWER, w * 0.8, hill(w * 0.8) + h * 0.02, (h * 0.36) / 118)}<g style="clip-path:url(#bi-hill)">${fields(r, w, hill, h + 4, 5, 3, ['#4fa352', '#6bb757', '#3d8f4c', '#83c25d', '#57ab6a', '#a3c763'], Math.max(1.4, M * 0.009))}</g>`;
+  return lit(w, h, el('bg-glow', { background: `linear-gradient(#1d3f4c, #6a9a90 26%, #e8d79a 42%)` }) + screen(art), 'emerald-jig-cut');
+}
+
+/** A cottage under thatch, `size` px across, with smoke from its chimney. */
+export function home(size) {
+  const q = size / 150;
+  const [x, y] = [size / 2, size * 0.76];
+  return lit(size, size, screen(`<path d="${oval(x, y + 1, 72 * q, 7 * q)}" ${paint('bi-shade')}/>${put(cottage(), x, y, q)}`) + smoke(x, y, q, size * 0.1, size * 0.2), 'emerald-jig-free');
+}
+
+/** The standing stone, `size` px tall: it says LETTERSPHERE, from its foot up. */
+export const oldStone = (size) => lit(size, size, screen(`<path d="${oval(size / 2, size * 0.95, size * 0.24, size * 0.035)}" ${paint('bi-shade')}/>${put(oghamStone(), size / 2, size * 0.95, size / 145)}`));
+
+/** The round tower, `size` px tall. */
+export const roundTower = (size) => lit(size, size, screen(`<path d="${oval(size / 2, size * 0.96, size * 0.18, size * 0.03)}" ${paint('bi-shade')}/>${put(TOWER, size / 2, size * 0.96, size / 130)}`));
+
+/** A gorse bush in flower, `size` px across. */
+export const bush = (size) => lit(size, size, screen(`<path d="${oval(size / 2, size * 0.8, size * 0.42, size * 0.06)}" ${paint('bi-shade')}/>${gorse(seeded(12), size / 2, size * 0.8, size * 0.86)}`));
+
+/** Bunting in green, white and orange across a box of `w` x `h` px, swaying. */
+export function flags(w, h) {
+  const q = Math.min(h * 0.2, w * 0.05);
+  const n = Math.max(5, Math.round(w / (q * 1.6)));
+  const rows = [0.16, 0.56].map((u) => /* (a string of them, this far down the box) */ piece('bi-sway', w / 2, h * u, 1, [w / 2 + 8, 4, w / 2 + 8, h * 0.44], bunting(-w / 2 - 6, w / 2 + 6, 0, h * 0.09, n, q)));
+  return box(w, h, rows.join(''), 'emerald-jig-cut');
+}
+
+/** A shamrock, `size` px across, or with leaves = 4 a lucky clover, swaying. */
+export const clover = (size, leaves = 3) => box(size, size, sprite('emerald-jig-rock', 0, 0, size, size, leaves === 4 ? '-20 -20 40 40' : '-19 -20 38 38', leaves === 4 ? shamrock('#6fe08a', '#1f8f4a', 4) : shamrock()));
+
+/** A gold coin with a shamrock on it, `size` px across, turning. */
+export const goldCoin = (size) => box(size, size, sprite('emerald-jig-turning', size * 0.12, size * 0.12, size * 0.76, size * 0.76, '-10.5 -10.5 21 21', FLYING));
+@@helpers
+/** A box with what its drawing is painted with. */
+const lit = (w, h, inside, cls) => box(w, h, defs(PAINT()) + inside, cls);
+/** The sky after the shower in a box of `w` x `h` px, and grass from `y` down. */
+const meadow = (w, h, y) =>
+  el('bg-glow', { background: `linear-gradient(#1d3f4c, #6a9a90 ${fx((y / h) * 70)}%, #e8d79a ${fx((y / h) * 100)}%)` }) +
+  screen(`<path d="M0 ${fx(y + h * 0.02)}Q${fx(w * 0.3)} ${fx(y - h * 0.05)} ${fx(w * 0.62)} ${fx(y + h * 0.01)}T${fx(w)} ${fx(y - h * 0.01)}V${fx(h)}H0Z" ${paint('bi-near')}/>`);
+/** Put a win's pieces in `where` for four seconds, unless some are there already. */
+function add(where, pieces) {
+  if (where.querySelector(':scope > .bg-win') || still()) return;
+  const layer = document.createElement('div');
+  layer.className = 'bg-win emerald-jig-extra';
+  layer.innerHTML = pieces;
+  where.append(layer);
+  setTimeout(() => layer.remove(), WIN_MS);
+}
+@@css
+.emerald-jig-cut {
+  overflow: hidden;
+}
+.emerald-jig-free {
+  overflow: visible;
+}
+/* (coins and notes may fly out of the box, and each comes and goes by itself) */
+.emerald-jig-extra {
+  overflow: visible;
+  contain: none;
+  animation: none;
+}
+/* somebody (or a clover) that rocks from side to side */
+.emerald-jig-rock {
+  position: absolute;
+  transform-origin: 50% 92%;
+  will-change: transform;
+  animation: emerald-jig-rock 1.6s ease-in-out infinite alternate;
+}
+.emerald-jig-rock > svg {
+  display: block;
+}
+@keyframes emerald-jig-rock {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+/* a coin that turns */
+.emerald-jig-turning {
+  position: absolute;
+  will-change: transform;
+  animation: emerald-jig-turning 5s ease-in-out infinite;
+}
+.emerald-jig-turning > svg {
+  display: block;
+}
+@keyframes emerald-jig-turning {
+  0%,
+  30% {
+    transform: rotateY(0);
+  }
+  50%,
+  80% {
+    transform: rotateY(180deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+@@paper linear-gradient(#1f6a48, #0f3b2a)
+@@items
+{ id: 'dance', name: { en: 'Line dance', es: 'Baile en fila' }, fills: true, wide: true, draw: (w, h) => lineDance(w, h), win: leap },
+{ id: 'fox', name: { en: 'Fox with a fiddle', es: 'Zorro con violín' }, draw: (s) => player(s, 'fox'), win: tune },
+{ id: 'goose', name: { en: 'Goose', es: 'Ganso' }, draw: (s) => dancer(s, 'goose'), win: leap },
+{ id: 'slide', name: { en: 'Rainbow slide', es: 'Tobogán arcoíris' }, fills: true, wide: true, draw: (w, h) => rainbowSlide(w, h), win: ride },
+{ id: 'pot', name: { en: 'Pot of gold', es: 'Olla de oro' }, draw: (s) => potOfGold(s), win: spill },
+{ id: 'hare', name: { en: 'Hare with a tin whistle', es: 'Liebre con flautín' }, draw: (s) => player(s, 'hare'), win: tune },
+{ id: 'setter', name: { en: 'Red setter', es: 'Setter irlandés' }, draw: (s) => dancer(s, 'setter'), win: leap },
+{ id: 'sheep', name: { en: 'Sheep', es: 'Oveja' }, draw: (s) => dancer(s, 'sheep'), win: leap },
+{ id: 'coast', name: { en: 'Green coast', es: 'Costa verde' }, fills: true, wide: true, draw: (w, h) => coast(w, h) },
+{ id: 'hedgehog', name: { en: 'Hedgehog with a concertina', es: 'Erizo con concertina' }, draw: (s) => player(s, 'hedgehog'), win: tune },
+{ id: 'puffin', name: { en: 'Puffin', es: 'Frailecillo' }, draw: (s) => dancer(s, 'puffin'), win: leap },
+{ id: 'badger', name: { en: 'Badger with a drum', es: 'Tejón con tambor' }, draw: (s) => player(s, 'badger'), win: tune },
+{ id: 'goat', name: { en: 'Goat', es: 'Cabra' }, draw: (s) => dancer(s, 'goat'), win: leap },
+{ id: 'gosling', name: { en: 'Gosling', es: 'Gansito' }, draw: (s) => slider(s, 'gosling') },
+{ id: 'lamb', name: { en: 'Lamb', es: 'Cordero' }, draw: (s) => slider(s, 'lamb') },
+{ id: 'cub', name: { en: 'Fox cub', es: 'Cachorro de zorro' }, draw: (s) => slider(s, 'cub') },
+{ id: 'cottage', name: { en: 'Cottage', es: 'Casita' }, draw: (s) => home(s) },
+{ id: 'bunting', name: { en: 'Bunting', es: 'Banderines' }, fills: true, wide: true, draw: (w, h) => flags(w, h) },
+{ id: 'stone', name: { en: 'Standing stone', es: 'Piedra antigua' }, draw: (s) => oldStone(s) },
+{ id: 'tower', name: { en: 'Round tower', es: 'Torre redonda' }, draw: (s) => roundTower(s) },
+{ id: 'gorse', name: { en: 'Gorse in flower', es: 'Tojo en flor' }, draw: (s) => bush(s) },
+{ id: 'shamrock', name: { en: 'Shamrock', es: 'Trébol' }, draw: (s) => clover(s) },
+{ id: 'lucky', name: { en: 'Four-leaf clover', es: 'Trébol de cuatro hojas' }, draw: (s) => clover(s, 4) },
+{ id: 'coin', name: { en: 'Gold coin', es: 'Moneda de oro' }, draw: (s) => goldCoin(s) },

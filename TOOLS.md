@@ -1372,7 +1372,7 @@ languages), it keeps both; where only numbers are different, it takes the other 
 It leaves the rest for you, and names the theme codes that are used twice. Then run
 `counts.mjs --fix`, Prettier and the checks.
 
-### knot-ring.mjs: the gold braid round St. Patrick's Day's wheel
+### knot-ring.mjs: the gold braid round Emerald Jig's wheel
 
 `node tools/claude/knot-ring.mjs` prints it as CSS, for `css/themes-special.css`: two strands
 that go over and under each other all the way round. `--svg` gives the picture itself;

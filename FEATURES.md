@@ -178,12 +178,12 @@ goes away.
   village whose lights come on at a win), Mardi Gras (squares of coloured glass, beads
   round the wheel, and a night parade between wrought-iron balconies: a band of
   animals, and a pelican king on his float; win: he flies up and shakes beads and coins out of his bill, and the
-  band plays: `js/backgrounds-mardi-gras.js`), St. Patrick's Day (clover on the empty
+  band plays: `js/backgrounds-mardi-gras.js`), Emerald Jig (for St. Patrick's Day: clover on the empty
   squares, words in green, ivory and orange enamel with gold frames and shamrocks that
   come up on them, a gold braid round the wheel, and a green coast with a rainbow, five
   animals that dance in a line and four who play for them on a wall; win: a gosling, a
   lamb and a fox cub slide down the rainbow into the pot of gold:
-  `js/backgrounds-st-patricks.js`).
+  `js/backgrounds-emerald-jig.js`).
 - Castle and Treasure (free) look like an old computer game: 3D scenes in big
   pixels (a castle by day with a windmill, sheep, ducks and waving flags; a dragon
   asleep on its gold, and a mouse that runs off with a coin now and then), with
@@ -515,7 +515,7 @@ goes away.
 - The menu's playing card in the Google Play version: once Atmospheric Solitaire is on
   Google Play, it links to its page there (`CONFIG.GAMES_URL_STORE`).
 - One more theme Danny liked the idea of: Balloons (light).
-- Mardi Gras is February 9 in 2027, and St. Patrick's Day is March 17: their themes could
+- Mardi Gras is February 9 in 2027, and St. Patrick's Day (Emerald Jig) is March 17: their themes could
   be an event's gift then.
 - Rare pets, a second one for each home (jellyfish, seal, raccoon, butterfly,
   crocodile, duck, camel, phoenix, spider, alien, black cat, peacock; none picked

@@ -1290,7 +1290,7 @@
 :root[data-theme='haunted'],
 :root[data-theme='lava-lamp'],
 :root[data-theme='mardi-gras'],
-:root[data-theme='st-patricks'],
+:root[data-theme='emerald-jig'],
 :root[data-theme='kayak'] {
   --veil: 68%;
 }
@@ -1324,7 +1324,7 @@
     [data-theme='haunted'],
     [data-theme='lava-lamp'],
     [data-theme='mardi-gras'],
-    [data-theme='st-patricks'],
+    [data-theme='emerald-jig'],
     [data-theme='night-walk'],
     [data-theme='kayak']
   )
@@ -1372,7 +1372,7 @@
 :root[data-theme='mardi-gras'] {
   --room-edge: rgba(214, 180, 255, 0.3);
 }
-:root[data-theme='st-patricks'] {
+:root[data-theme='emerald-jig'] {
   --room-edge: rgba(190, 245, 205, 0.3);
 }
 :root[data-theme='night-walk'] {
@@ -1423,7 +1423,7 @@
     [data-theme='haunted'],
     [data-theme='lava-lamp'],
     [data-theme='mardi-gras'],
-    [data-theme='st-patricks'],
+    [data-theme='emerald-jig'],
     [data-theme='kayak']
   )
   #win-overlay.see-through

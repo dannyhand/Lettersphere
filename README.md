@@ -248,7 +248,7 @@ The Special themes also change how the squares and the wheel are drawn
 (`css/themes-special.css`, `css/themes-retro.css`). Free: High contrast,
 Monochrome, Color-safe (blue and orange with patterns, for colour-blind
 players), Night Red, Castle, Treasure (both like an old computer game) and Neon. Token:
-three more Neons, Newspaper, Blueprint, Prism, Winter Lights, Mardi Gras and St. Patrick's Day. New
+three more Neons, Newspaper, Blueprint, Prism, Winter Lights, Mardi Gras and Emerald Jig. New
 players start on Midnight. A locked theme can be tried before it's unlocked.
 
 **Special tokens** (`js/unlocks.js`): **149** in all, one for completing each of

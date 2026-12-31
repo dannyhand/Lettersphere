@@ -1358,7 +1358,7 @@ export default {
   'theme.prism': 'Prism',
   'theme.winter-lights': 'Winter Lights',
   'theme.mardi-gras': 'Mardi Gras',
-  'theme.st-patricks': "St. Patrick's Day",
+  'theme.emerald-jig': 'Emerald Jig',
   // ---- Perks ----
   'perk.themeShuffle': 'Theme Shuffle',
   'perk.themeShuffle.about':

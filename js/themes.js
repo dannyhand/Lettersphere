@@ -1309,10 +1309,10 @@ export const THEMES = [
     wheelBg: '#291257',
     scheme: 'dark',
   }),
-  // A green coast after a shower, with a rainbow and animals that dance. Clover grows on
+  // For St. Patrick's Day: a green coast after a shower, with a rainbow and animals that dance. Clover grows on
   // the squares, words turn to green, ivory and orange enamel in gold, and a gold braid
   // goes round the wheel.
-  theme('st-patricks', "St. Patrick's Day", 'special', {
+  theme('emerald-jig', 'Emerald Jig', 'special', {
     premium: true,
     bg: '#0f3b2a',
     surface: '#17523a',
@@ -1446,7 +1446,7 @@ const THEME_CODES = {
   kayak: '90',
   'seaside-station': '91',
   'after-the-rain': '92',
-  'st-patricks': '93',
+  'emerald-jig': '93',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {

@@ -29,8 +29,8 @@
 //      TOMB_DESIGNS in js/backgrounds-pharaoh.js, FORT_DESIGNS in
 //      js/backgrounds-fort.js, HAUNTED_DESIGNS in js/backgrounds-haunted.js,
 //      LAVA_DESIGNS in js/backgrounds-lava.js, MARDI_DESIGNS in
-//      js/backgrounds-mardi-gras.js, PATRICK_DESIGNS in
-//      js/backgrounds-st-patricks.js, NIGHT_DESIGNS in
+//      js/backgrounds-mardi-gras.js, JIG_DESIGNS in
+//      js/backgrounds-emerald-jig.js, NIGHT_DESIGNS in
 //      js/backgrounds-night-walk.js, SHIP_DESIGNS in
 //      js/backgrounds-ship.js, KAYAK_DESIGNS in js/backgrounds-kayak.js,
 //      STATION_DESIGNS in js/backgrounds-station.js, RAIN_DESIGNS in
@@ -78,7 +78,7 @@ import { HAUNTED_DESIGNS, HAUNTED_WINS, HAUNTED_SEEDS } from './backgrounds-haun
 import { SHIP_DESIGNS, SHIP_WINS, SHIP_SEEDS } from './backgrounds-ship.js';
 import { LAVA_DESIGNS, LAVA_WINS, LAVA_SEEDS } from './backgrounds-lava.js';
 import { MARDI_DESIGNS, MARDI_WINS, MARDI_SEEDS } from './backgrounds-mardi-gras.js';
-import { PATRICK_DESIGNS, PATRICK_WINS, PATRICK_SEEDS } from './backgrounds-st-patricks.js';
+import { JIG_DESIGNS, JIG_WINS, JIG_SEEDS } from './backgrounds-emerald-jig.js';
 import { KAYAK_DESIGNS, KAYAK_WINS, KAYAK_SEEDS } from './backgrounds-kayak.js';
 import { NIGHT_DESIGNS, NIGHT_WINS } from './backgrounds-night-walk.js';
 import { STATION_DESIGNS, STATION_WINS } from './backgrounds-station.js';
@@ -113,7 +113,7 @@ const DESIGNS = {
   ...SHIP_DESIGNS,
   ...LAVA_DESIGNS,
   ...MARDI_DESIGNS,
-  ...PATRICK_DESIGNS,
+  ...JIG_DESIGNS,
   ...KAYAK_DESIGNS,
   ...NIGHT_DESIGNS,
   ...STATION_DESIGNS,
@@ -142,7 +142,7 @@ const SEEDS = {
   ...SHIP_SEEDS,
   ...LAVA_SEEDS,
   ...MARDI_SEEDS,
-  ...PATRICK_SEEDS,
+  ...JIG_SEEDS,
   ...KAYAK_SEEDS,
 };
 
@@ -194,7 +194,7 @@ const WINS = {
   ...SHIP_WINS,
   ...LAVA_WINS,
   ...MARDI_WINS,
-  ...PATRICK_WINS,
+  ...JIG_WINS,
   ...KAYAK_WINS,
   ...NIGHT_WINS,
   ...STATION_WINS,
@@ -411,7 +411,7 @@ const PIXEL_DESIGNS = new Set([
   'haunted',
   'lava-lamp',
   'mardi-gras',
-  'st-patricks',
+  'emerald-jig',
   'kayak',
   'night-walk',
   'seaside-station',

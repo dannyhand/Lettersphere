@@ -20,7 +20,7 @@ HERE = pathlib.Path(__file__).parent
 
 
 def called(kind, id):
-    """The English name of a theme or a pet, fit for a file's name (St. Patrick's Day: St Patricks Day)."""
+    """The English name of a theme or a pet, fit for a file's name (with no apostrophe in it, say)."""
     words = (lib.REPO / 'js/i18n/en-US.js').read_text()
     name = re.search(rf"'{kind}\.{re.escape(id)}': (['\"])(.+?)\1,", words)[2]
     return re.sub(r'[^\w -]', '', name)

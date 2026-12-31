@@ -383,7 +383,7 @@ const FAMILIES = {
     move: [piece('minnow', 'twinkle', 1, [4, 5.6], [620, 900], 0, { along: true, s: [0.8, 1] })],
     step: 7.4,
   },
-  // St. Patrick's Day: shamrocks that flutter down, and glints of gold
+  // the jig: shamrocks that flutter down, and glints of gold
   shamrocks: {
     colours: ['#5fdc7c', '#35b85a', '#8df0a0'],
     pick: [
@@ -580,7 +580,7 @@ const THEMES = {
   prism: ['crystals', ['#e5484d', '#f59e0b', '#22a559', '#2b82d9', '#7c4ddb']],
   'winter-lights': 'snow',
   'mardi-gras': 'beads',
-  'st-patricks': 'shamrocks',
+  'emerald-jig': 'shamrocks',
   // (High contrast, Monochrome, Color-safe, Night Red: 'sparkles', in their own colours)
 };
 

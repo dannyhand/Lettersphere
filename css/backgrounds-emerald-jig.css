@@ -1,4 +1,4 @@
-/* Background of St. Patrick's Day (built by js/backgrounds-st-patricks.js). Same rule as
+/* Background of Emerald Jig (built by js/backgrounds-emerald-jig.js). Same rule as
    css/backgrounds.css: only transform and opacity animate. How the theme draws
    the squares and the wheel: css/themes-special.css. */
 
@@ -144,17 +144,22 @@
     transform: rotate(4deg);
   }
 }
-/* the fox's bow, along its own length */
-.bi-bowing {
+/* the fox's forearm, about his elbow, and the bow the other way about his hand: so it keeps its
+   slant, and goes along its own length */
+.bi-bowing,
+.bi-bow {
   will-change: transform;
   animation: bi-bowing 0.3s ease-in-out infinite alternate;
 }
+.bi-bow {
+  animation-direction: alternate-reverse;
+}
 @keyframes bi-bowing {
   from {
-    transform: translate(calc(var(--u) * -3), calc(var(--u) * 6.6));
+    transform: rotate(-10deg);
   }
   to {
-    transform: translate(calc(var(--u) * 3), calc(var(--u) * -6.6));
+    transform: rotate(10deg);
   }
 }
 /* the concertina: its folds, and the two hands that pull them */

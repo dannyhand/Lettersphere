@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The gold braid round the wheel in St. Patrick's Day: two strands that go over and under each other all
+// The gold braid round the wheel in Emerald Jig: two strands that go over and under each other all
 // the way round, as a picture for css/themes-special.css.
 //
 //   node tools/claude/knot-ring.mjs                   the CSS for it: url("data:image/svg+xml,...")

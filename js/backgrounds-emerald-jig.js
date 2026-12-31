@@ -1,10 +1,10 @@
-// Background and win effect for St. Patrick's Day (a token theme among the Special
-// ones): a green coast just after a shower. A rainbow comes down in a pot of gold,
-// five animals dance in a line with perfectly serious faces, and a fox, a hare, a
-// hedgehog and a badger play for them on a stone wall. Same rules as the other
-// background files: only transform and opacity animate, the layout comes from a
-// seeded random generator so it always looks the same, and what moves is kept small.
-// Styles: css/backgrounds-st-patricks.css (classes start with bi-). How the theme
+// Background and win effect for Emerald Jig (a token theme among the Special ones, for
+// St. Patrick's Day): a green coast just after a shower. A rainbow comes down in a pot of
+// gold, five animals dance in a line, all smiles, and a fox, a hare, a hedgehog and a
+// badger play for them on a stone wall. Same rules as the other background files: only
+// transform and opacity animate, the layout comes from a seeded random generator so it
+// always looks the same, and what moves is kept small.
+// Styles: css/backgrounds-emerald-jig.css (classes start with bi-). How the theme
 // draws the squares and the wheel: css/themes-special.css.
 //
 // (A day out for all ages: nobody has a glass in their hand. And there are two
@@ -48,8 +48,8 @@ const ink = (c, o = 1) => `style="fill:${c}${o < 1 ? `;fill-opacity:${o}` : ''}"
 /** Text for a style: a line of one colour, `w` thick, with round ends. */
 const pen = (c, w, o = 1) =>
   `style="fill:none;stroke:${c};stroke-width:${fx(w)};stroke-linecap:round;stroke-linejoin:round${o < 1 ? `;stroke-opacity:${o}` : ''}"`;
-/** Text for a style: the gradient PAINT calls bi-`name`. */
-const paint = (name) => `style="fill:url(#bi-${name})"`;
+/** Text for a style: one of PAINT's gradients, by its id. */
+const paint = (id) => `style="fill:url(#${id})"`;
 /** Many circles in one path: [x, y, radius] each, all made `d` smaller and moved by (x, y). */
 const puffs = (list, d = 0, x = 0, y = 0) => list.map(([a, b, q]) => ring(a + x, b + y, q - d)).join('');
 
@@ -70,7 +70,7 @@ const shamrock = (c = CLOVER, d = STEM, n = 3) =>
 // ---------- the dancers ----------
 // Each faces us, its toes on y = 0 and its middle at x = 0, about 104 high. They're drawn
 // without their legs (STEPS), with their arms or wings held straight down, as the dance has
-// them, a sash in the colour c, and not a smile among them.
+// them, a sash in the colour c, and big smiles.
 
 const WOOL = '#fffaf0';
 const WOOL_SHADE = '#d9cfc6';
@@ -93,9 +93,15 @@ const STEPS = [
   [[-6, -26, -6, -18, -3, -9, 6], [6, -26, 22, -24, 33, -37, -128]],
 ]; // prettier-ignore
 
-/** Two eyes that take the dance very seriously, dx to each side of the middle at y: `lid` their lids' colour, `q` their size. */
-const dour = (dx, y, lid, q = 1) =>
-  `<path d="${oval(-dx, y, 3.3 * q, 3.6 * q)}${oval(dx, y, 3.3 * q, 3.6 * q)}" ${ink('#ffffff')}/><path d="${ring(0.4 - dx, y + 0.8, 1.7 * q)}${ring(dx - 0.4, y + 0.8, 1.7 * q)}" ${ink('#17131c')}/><path d="${[-dx, dx].map((x) => `M${fx(x - 3.7 * q)} ${fx(y - 0.9 * q)}Q${x} ${fx(y - 6 * q)} ${fx(x + 3.7 * q)} ${fx(y - 0.9 * q)}Z`).join('')}" ${ink(lid)}/>`;
+/** Two bright eyes, dx to each side of the middle at y, `q` their size, under eyebrows in the colour `brow`. */
+const bright = (dx, y, brow, q = 1) =>
+  `<path d="${oval(-dx, y, 3.5 * q, 4.1 * q)}${oval(dx, y, 3.5 * q, 4.1 * q)}" ${ink('#ffffff')}/><path d="${ring(0.4 - dx, y + 0.2, 2.3 * q)}${ring(dx - 0.4, y + 0.2, 2.3 * q)}" ${ink('#17131c')}/><path d="${ring(-0.4 - dx, y - 0.8, 0.8 * q)}${ring(dx - 1.2, y - 0.8, 0.8 * q)}" ${ink('#ffffff')}/><path d="${[-dx, dx].map((x) => `M${fx(x - 2.8 * q)} ${fx(y - 5.4 * q)}Q${x} ${fx(y - 7.6 * q)} ${fx(x + 2.8 * q)} ${fx(y - 5.4 * q)}`).join('')}" ${pen(brow, 1.3)}/>`;
+/** Eyes shut with joy, dx to each side of the middle at y and `w` wide, and a gentle smile `down` below them: the sheep's and the lamb's. */
+const merry = (dx, y, w, down) =>
+  `<path d="${[-dx, dx].map((x) => `M${fx(x - w / 2)} ${fx(y + w * 0.22)}Q${x} ${fx(y - w * 0.62)} ${fx(x + w / 2)} ${fx(y + w * 0.22)}`).join('')}M${-w * 0.8} ${fx(y + down)}Q0 ${fx(y + down + w * 0.95)} ${w * 0.8} ${fx(y + down)}" ${pen('#fff1e6', 1.9)}/>`;
+/** An open smile, its corners `w` to each side of the middle at y and `deep` deep, with a tongue in it. */
+const grin = (y, w, deep) =>
+  `<path d="M${-w} ${y}Q0 ${fx(y + deep * 0.5)} ${w} ${y}Q${fx(w * 0.8)} ${fx(y + deep)} 0 ${fx(y + deep)}Q${fx(-w * 0.8)} ${fx(y + deep)} ${-w} ${y}Z" ${ink('#7a1f33')}/><path d="${oval(0, y + deep * 0.78, w * 0.5, deep * 0.2)}" ${ink('#f58a94')}/>`;
 /** A sash in the colour c with gold edges, from one shoulder to the other hip of somebody `w` to each side of the middle. */
 const sash = (c, w = 18) =>
   `<path d="M${-w}-61L${8 - w}-68L${w + 1}-37L${w - 5}-30Z" ${ink(c)}/><path d="M${-w}-61L${w - 5}-30M${8 - w}-68L${w + 1}-37" ${pen(GOLD, 1.8)}/>`;
@@ -106,7 +112,7 @@ const sheep = (c) =>
   sash(c, 19) +
   `<path d="M-7-83Q-20-90-27-82Q-20-74-8-77ZM7-83Q20-90 27-82Q20-74 8-77Z" ${ink(FACE)}/><path d="M-11-82Q-19-85-23-81.500M11-82Q19-85 23-81.500" ${pen('#8d6f7c', 2.2)}/>` +
   `<path d="M-10.500-90Q-12-74-6-67Q0-62 6-67Q12-74 10.500-90Q0-98-10.500-90Z" ${ink(FACE)}/><path d="M4-92Q8-76 2-64.500Q5-65.500 6-67Q12-74 10.500-90Z" ${ink('#241f2a', 0.7)}/><path d="${puffs(CURLS)}" ${ink(WOOL_SHADE)}/><path d="${puffs(CURLS, 1, -0.8, -1)}" ${ink(WOOL)}/>` +
-  `<path d="${oval(-4.6, -82, 3.3, 3.6)}${oval(4.6, -82, 3.3, 3.6)}" ${ink('#ffffff')}/><path d="${ring(-4.2, -81.2, 1.7)}${ring(4.2, -81.2, 1.7)}" ${ink('#17131c')}/><path d="M-8.200-83.400Q-4.600-87.500-1-83.400ZM1-83.400Q4.600-87.500 8.200-83.400Z" ${ink('#5a5262')}/><path d="M-2.400-71.500h.1M2.400-71.500h.1M-2.500-67.300H2.500" ${pen('#a08c9c', 1.5)}/>` +
+  `${merry(4.9, -81.5, 5.4, 11)}<path d="M-1.800-74.500h.1M1.800-74.500h.1" ${pen('#a08c9c', 1.5)}/>` +
   `<g transform="translate(3 -99) rotate(12) scale(.62)">${shamrock('#35c268', '#137a3e')}</g>`;
 
 const RED = '#b9552b';
@@ -115,21 +121,21 @@ const RED_LIGHT = '#dd8450';
 /** The red setter. */
 const setter = (c) =>
   `<path d="M-17-60Q-25-46-21-29M17-60Q25-46 21-29" ${pen(RED_DARK, 6.4)}/><path d="M-17-62Q-22-40-15-24Q0-17 15-24Q22-40 17-62Q0-76-17-62Z" ${ink(RED)}/><path d="M9-68Q17-46 6-20.500Q11-21.500 15-24Q22-40 17-62Q13-66 9-68Z" ${ink(RED_DARK, 0.6)}/><path d="M-9-66Q-12-46-5-34L-3-38L0-30L3-38L6-34Q12-46 9-66Z" ${ink(RED_LIGHT)}/>${sash(c)}` +
-  `<path d="M-13-92Q-14-104 0-105Q14-104 13-92Q12-80 8-73Q0-64-8-73Q-12-80-13-92Z" ${ink(RED)}/><path d="M-3-103Q0-104 3-103Q3-92 7-84Q9-74 0-68Q-9-74-7-84Q-3-92-3-103Z" ${ink(RED_LIGHT)}/><path d="M-10-101C-20-104-25-92-24-80C-24-70-19-64-14-68C-11-74-13-84-10-92ZM10-101C20-104 25-92 24-80C24-70 19-64 14-68C11-74 13-84 10-92Z" ${ink(RED_DARK)}/><path d="M-20-88Q-21-76-18-70M20-88Q21-76 18-70" ${pen(RED, 1.6)}/><path d="M-4.500-81Q0-84 4.500-81Q3.500-76.500 0-76.500Q-3.500-76.500-4.500-81Z" ${ink(DARK)}/><path d="M0-76.500V-73M-4-72.500H4" ${pen(DARK, 1.5)}/>${dour(5.6, -90, RED_DARK)}`;
+  `<path d="M-13-92Q-14-104 0-105Q14-104 13-92Q12-80 8-73Q0-64-8-73Q-12-80-13-92Z" ${ink(RED)}/><path d="M-3-103Q0-104 3-103Q3-92 7-84Q9-74 0-68Q-9-74-7-84Q-3-92-3-103Z" ${ink(RED_LIGHT)}/><path d="M-10-101C-20-104-25-92-24-80C-24-70-19-64-14-68C-11-74-13-84-10-92ZM10-101C20-104 25-92 24-80C24-70 19-64 14-68C11-74 13-84 10-92Z" ${ink(RED_DARK)}/><path d="M-20-88Q-21-76-18-70M20-88Q21-76 18-70" ${pen(RED, 1.6)}/><path d="M-4.500-81Q0-84 4.500-81Q3.500-76.500 0-76.500Q-3.500-76.500-4.500-81Z" ${ink(DARK)}/>${grin(-75.6, 5.4, 7)}${bright(5.7, -90, RED_DARK)}`;
 
 const BILL = '#ff8a2a';
 const DOWN_SHADE = '#d5dbe2';
 /** The goose, who also wears a bow tie. */
 const goose = (c) =>
-  `<path d="M-15-61C-26-54-29-38-23-25C-17-30-12-42-12-56ZM15-61C26-54 29-38 23-25C17-30 12-42 12-56Z" ${ink(DOWN_SHADE)}/><path d="M-7-66C-20-62-23-44-18-30Q0-14 18-30C23-44 20-62 7-66Z" ${ink('#ffffff')}/><path d="M8-66C16-52 15-34 6-21.500Q13-24 18-30C23-44 20-62 8-66Z" ${ink(DOWN_SHADE, 0.8)}/>${sash(c, 16.5)}<path d="M-6.500-64C-5-72-7-80-7-90H7C7-80 5-72 6.500-64Q0-60-6.500-64Z" ${ink('#ffffff')}/><path d="M3-90H7C7-80 5-72 6.500-64L3-62.500Q4-76 3-90Z" ${ink(DOWN_SHADE, 0.8)}/>` +
-  `<path d="M-10-96C-10-106 10-106 10-96C10-88 6-84 0-84C-6-84-10-88-10-96Z" ${ink('#ffffff')}/><path d="M-5.500-93.500Q0-97.500 5.500-93.500Q7.500-85 0-82.500Q-7.500-85-5.500-93.500Z" ${ink(BILL)}/><path d="M-5.500-87.500H5.500" ${pen('#c75a10', 1.5)}/><path d="M-1.700-92v.1M1.700-92v.1" ${pen('#c75a10', 1.3)}/>${dour(6, -97.5, '#9fb0c0', 0.95)}<path d="M-9-69L0-65L9-69V-60L0-64L-9-60Z" ${ink(c)}/><path d="${ring(0, -64.7, 2.4)}" ${ink(GOLD)}/>`;
+  `<path d="M-15-61C-26-54-29-38-23-25C-17-30-12-42-12-56ZM15-61C26-54 29-38 23-25C17-30 12-42 12-56Z" ${ink(DOWN_SHADE)}/><path d="M-7-66C-20-62-23-44-18-30Q0-14 18-30C23-44 20-62 7-66Z" ${ink('#ffffff')}/><path d="M8-66C16-52 15-34 6-21.500Q13-24 18-30C23-44 20-62 8-66Z" ${ink(DOWN_SHADE, 0.8)}/><g transform="translate(0 2)">${sash(c, 15.5)}</g><path d="M-6.500-64C-5-72-7-80-7-90H7C7-80 5-72 6.500-64Q0-60-6.500-64Z" ${ink('#ffffff')}/><path d="M3-90H7C7-80 5-72 6.500-64L3-62.500Q4-76 3-90Z" ${ink(DOWN_SHADE, 0.8)}/>` +
+  `<path d="M-10-96C-10-106 10-106 10-96C10-88 6-84 0-84C-6-84-10-88-10-96Z" ${ink('#ffffff')}/><path d="M-5.500-93.500Q0-97.500 5.500-93.500Q7.500-85 0-82.500Q-7.500-85-5.500-93.500Z" ${ink(BILL)}/>${grin(-89.2, 5.8, 5.6)}<path d="M-6.600-90Q-5.800-89-4.500-88.700M6.600-90Q5.800-89 4.500-88.700" ${pen('#c75a10', 1.3)}/><path d="M-1.700-92v.1M1.700-92v.1" ${pen('#c75a10', 1.3)}/>${bright(6, -97.5, '#9fb0c0', 0.92)}<path d="M-9-69L0-65L9-69V-60L0-64L-9-60Z" ${ink(c)}/><path d="${ring(0, -64.7, 2.4)}" ${ink(GOLD)}/>`;
 
 const SLATE = '#39455c';
 const SLATE_LIGHT = '#56657f';
 /** The puffin. */
 const puffin = (c) =>
   `<path d="M-16-62C-27-52-29-38-22-26C-16-32-13-44-13-56ZM16-62C27-52 29-38 22-26C16-32 13-44 13-56Z" ${ink(SLATE_LIGHT)}/><path d="M-13-70C-23-58-24-40-17-28Q0-14 17-28C24-40 23-58 13-70Z" ${ink(SLATE)}/><path d="M-9-66C-17-54-17-38-12-27Q0-18 12-27C17-38 17-54 9-66Z" ${ink('#ffffff')}/><path d="M7-67C13-52 11-34 4-21.500Q9-23.500 12-27C17-38 17-54 9-66Z" ${ink('#d8dde6')}/>${sash(c, 17)}` +
-  `<path d="M-17-86C-17-102-9-108 0-108C9-108 17-102 17-86C17-74 10-68 0-68C-10-68-17-74-17-86Z" ${ink(SLATE)}/><path d="M-15.500-87C-15-97-6-99-3.500-92C-2-84-4-74-8-71C-13-74-16-79-15.500-87ZM15.500-87C15-97 6-99 3.500-92C2-84 4-74 8-71C13-74 16-79 15.500-87Z" ${ink('#ffffff')}/><path d="M-5-91Q0-96 5-91Q6.500-79 0-71Q-6.500-79-5-91Z" ${ink('#ff7a2e')}/><path d="M-5-91Q0-96 5-91L5.400-86.500Q0-89.500-5.400-86.500Z" ${ink('#56657f')}/><path d="M-5.500-85.500Q0-88.500 5.500-85.500" ${pen('#ffd84f', 1.8)}/><path d="M-4.200-79.500Q0-81.500 4.200-79.500" ${pen('#c9430f', 1.4)}/>${dour(9, -88, '#a9b4c6', 0.95)}<path d="M-13-82.500L-9.500-81M13-82.500L9.500-81" ${pen('#ff7a2e', 1.6)}/>`;
+  `<path d="M-17-86C-17-102-9-108 0-108C9-108 17-102 17-86C17-74 10-68 0-68C-10-68-17-74-17-86Z" ${ink(SLATE)}/><path d="M-15.500-87C-15-97-6-99-3.500-92C-2-84-4-74-8-71C-13-74-16-79-15.500-87ZM15.500-87C15-97 6-99 3.500-92C2-84 4-74 8-71C13-74 16-79 15.500-87Z" ${ink('#ffffff')}/><path d="M-5-91Q0-96 5-91Q6.500-79 0-71Q-6.500-79-5-91Z" ${ink('#ff7a2e')}/><path d="M-5-91Q0-96 5-91L5.400-86.500Q0-89.500-5.400-86.500Z" ${ink('#56657f')}/><path d="M-5.500-85.500Q0-88.500 5.500-85.500" ${pen('#ffd84f', 1.8)}/>${grin(-81.6, 5, 7)}${bright(9, -88, '#a9b4c6', 0.95)}<path d="M-13-82.500L-9.500-81M13-82.500L9.500-81" ${pen('#ff7a2e', 1.6)}/>`;
 
 const TAN = '#c9955c';
 const TAN_DARK = '#a87440';
@@ -137,7 +143,7 @@ const TAN_DARK = '#a87440';
 const goat = (c) =>
   `<path d="M-17-60Q-25-46-21-29M17-60Q25-46 21-29" ${pen(TAN_DARK, 6)}/><path d="M-17-62Q-22-40-15-24Q0-16 15-24Q22-40 17-62Q0-76-17-62Z" ${ink(TAN)}/><path d="M9-68Q17-46 6-20Q11-21 15-24Q22-40 17-62Q13-66 9-68Z" ${ink(TAN_DARK, 0.6)}/>${sash(c)}` +
   `<path d="M-4-98C-9-104-9-114-16-120C-7-120 1-110 1-99ZM4-98C9-104 9-114 16-120C7-120-1-110-1-99Z" ${ink('#e6dcc6')}/><path d="M-7.500-109L-3.500-111M-5.500-104L-1-106M7.500-109L3.500-111M5.500-104L1-106" ${pen('#bfae8e', 1.5)}/><path d="M-9-91Q-22-97-27-88Q-20-81-9-84ZM9-91Q22-97 27-88Q20-81 9-84Z" ${ink(TAN_DARK)}/><path d="M-11-89.500Q-19-92-23-88M11-89.500Q19-92 23-88" ${pen('#efc0a4', 2.2)}/>` +
-  `<path d="M-5-70Q-3-58 0-55Q3-58 5-70Z" ${ink(CREAM)}/><path d="M-11-92Q-12-78-7-71Q0-65 7-71Q12-78 11-92Q8-101 0-101Q-8-101-11-92Z" ${ink(TAN)}/><path d="M-3.500-100Q0-101 3.500-100Q3-88 7.500-79Q8-70 0-67.500Q-8-70-7.500-79Q-3-88-3.500-100Z" ${ink(CREAM)}/><path d="M-2.600-76.500L-1-75M2.600-76.500L1-75M-3-71.500H3" ${pen('#8a5a4a', 1.5)}/>${dour(5.8, -87, TAN_DARK)}`;
+  `<path d="M-5-70Q-3-58 0-55Q3-58 5-70Z" ${ink(CREAM)}/><path d="M-11-92Q-12-78-7-71Q0-65 7-71Q12-78 11-92Q8-101 0-101Q-8-101-11-92Z" ${ink(TAN)}/><path d="M-3.500-100Q0-101 3.500-100Q3-88 7.500-79Q8-70 0-67.500Q-8-70-7.500-79Q-3-88-3.500-100Z" ${ink(CREAM)}/><path d="M-2.600-76.500L-1-75M2.600-76.500L1-75" ${pen('#8a5a4a', 1.5)}/>${grin(-73.4, 5, 5.8)}${bright(5.8, -87, TAN_DARK)}`;
 
 /** Who dances, from the left (a phone has room for the first four): each one's drawing, and the colour of its legs. */
 const DANCERS = [
@@ -181,7 +187,7 @@ const LAMB_HEAD = `<path d="M-7-14Q-19-19-23-11Q-16-5-7-8ZM7-14Q19-19 23-11Q16-5
     [0, -23, 6.5],
     [7, -20, 5],
   ]
-)}" ${ink(WOOL)}/><path d="${oval(-4.4, -12, 3.2, 3.8)}${oval(4.4, -12, 3.2, 3.8)}" ${ink('#ffffff')}/><path d="${ring(-4, -11.6, 1.8)}${ring(4, -11.6, 1.8)}" ${ink('#17131c')}/><path d="M-4.500-5H4.500Q4 .800 0 .800Q-4 .800-4.500-5Z" ${ink('#f58a94')}/>`;
+)}" ${ink(WOOL)}/>${merry(4.8, -12, 5.6, 9)}`;
 
 const FUR = '#ef7d32'; // (the fox's too, in the band)
 const FUR_DARK = '#cf5f1f';
@@ -231,10 +237,12 @@ const foxHead = () =>
   `<g transform="rotate(11 0 -70)"><path d="M-19-88L-19-113L-4-98ZM19-88L19-113L4-98Z" ${ink(FUR_DARK)}/><path d="M-16-93L-16-105L-8-97ZM16-93L16-105L8-97Z" ${ink('#3a2430')}/><path d="M0-58C-7-58-22-73-22-86C-22-98-11-102 0-102C11-102 22-98 22-86C22-73 7-58 0-58Z" ${ink(FUR)}/><path d="M0-58C-7-58-22-73-22-84C-14-87-6-82 0-71C6-82 14-87 22-84C22-73 7-58 0-58Z" ${ink(CREAM)}/><path d="M-3.600-63Q0-66 3.600-63Q2-59 0-59Q-2-59-3.600-63Z" ${ink(DARK)}/>${shut(-9.5, -83)}${shut(9.5, -83)}` +
   `<path d="M-22-93Q-20-111 0-111Q21-111 22-94Q0-102-22-93Z" ${ink('#7d6a4f')}/><path d="M-22-93Q0-103 22-94Q22-90 17-91Q0-97-17-90Q-23-89-22-93Z" ${ink('#5f4f3a')}/><path d="M-12-107Q-9-102-9-99M2-111Q3-105 2-101M14-107Q13-102 12-99" ${pen('#978264', 1.4)}/></g>` +
   `<g transform="translate(5 -61) rotate(24)">${FIDDLE}</g><path d="${ring(41, -43, 5)}" ${ink(FUR_DARK)}/>`;
-/** His other arm from the elbow, with the bow. */
-const BOW_ARM = `<path d="M-19-22L9-29" ${pen(CREAM, 8.5)}/><path d="M7-23L35-88" ${pen('#6b341a', 2.2)}/><path d="M10-25L36.500-86" ${pen('#fff7e6', 1.2)}/><path d="${ring(10, -29, 5)}" ${ink(FUR_DARK)}/>`;
-/** Its upper half, which keeps still. */
-const FOX_ARM = `<path d="M-16-46Q-27-32-20-22" ${pen(CREAM, 9)}/>`;
+/** His other arm, lifted out to the side: down to the elbow, at (-29, -37)... */
+const FOX_ARM = `<path d="M-14-46L-29-37" ${pen(CREAM, 9)}/>`;
+/** ...from the elbow, at (0, 0) here, to the hand... */
+const FOREARM = `<path d="M0 0L36 9.500" ${pen(CREAM, 8.5)}/><path d="M-2.500 3.500Q2 6 8 6.500" ${pen('#dcc9ae', 1.5)}/>`;
+/** ...and the hand, at (0, 0), with the bow. */
+const BOW_HAND = `<path d="M-3 6L25-59" ${pen('#6b341a', 2.2)}/><path d="M0 4L26.500-57" ${pen('#fff7e6', 1.2)}/><path d="${ring(0, 0, 5)}" ${ink(FUR_DARK)}/>`;
 
 const HARE = '#b98a5e';
 const HARE_DARK = '#99683f';
@@ -383,7 +391,7 @@ function headland(r, x, y, foot, M, haze) {
     face.push([x + M * (0.004 * i + between(r, -0.008, 0.008)), y + (high * i) / 7]);
   const down = face.map((p) => `L${p.map(fx).join(' ')}`).join('');
   const top = `M-4 ${fx(y - high * 0.16)}Q${fx(x * 0.45)} ${fx(y - high * 0.2)} ${fx(x)} ${fx(y)}`;
-  let h = `<path d="${top}${down}H-4Z" ${paint('cliff')}/>`;
+  let h = `<path d="${top}${down}H-4Z" ${paint('bi-cliff')}/>`;
   let layers = '';
   for (let i = 1; i < 6; i++) {
     const [a, b] = face[i];
@@ -453,15 +461,18 @@ function bunting(x0, x1, y, sag, n, q) {
 /** A gorse bush in flower, its foot at (x, y), `q` px wide. */
 function gorse(r, x, y, q) {
   let [dark, green, gold] = ['', '', ''];
-  for (let i = 0; i < 13; i++) {
-    const [u, v] = [between(r, -0.42, 0.42), r()];
-    const [cx, cy] = [x + u * q, y - q * (0.12 + 0.42 * v * (1 - u * u * 3))];
-    dark += ring(cx, cy + q * 0.02, q * 0.13);
-    green += ring(cx - q * 0.02, cy - q * 0.02, q * 0.1);
+  /** How high it is `u` of its width from the middle. */
+  const top = (u) => q * 0.5 * Math.sqrt(Math.max(0, 1 - (u / 0.52) ** 2));
+  for (let i = 0; i < 24; i++) {
+    // (from side to side, three high)
+    const u = -0.4 + (0.8 * (i + between(r, -0.3, 0.3))) / 23;
+    const [cx, cy] = [x + u * q, y - top(u) * [0.3, 0.62, 0.86][i % 3]];
+    dark += ring(cx, cy + q * 0.02, q * 0.1);
+    green += ring(cx - q * 0.015, cy - q * 0.02, q * 0.075);
   }
-  for (let i = 0; i < 46; i++) {
-    const [u, v] = [between(r, -0.5, 0.5), r()];
-    gold += ring(x + u * q, y - q * (0.08 + 0.56 * v * (1 - u * u * 2.6)), q * between(r, 0.014, 0.03));
+  for (let i = 0; i < 64; i++) {
+    const u = between(r, -0.46, 0.46);
+    gold += ring(x + u * q, y - top(u) * between(r, 0.2, 1.06), q * between(r, 0.013, 0.026));
   }
   return `<path d="${dark}" ${ink('#1d5a34')}/><path d="${green}" ${ink('#2f7d42')}/><path d="${gold}" ${ink('#ffd23f')}/>`;
 }
@@ -547,16 +558,15 @@ const piece = (cls, x, y, q, [l, u, r, d], inner, vars = {}) =>
   sprite(`bi-piece${cls && ` ${cls}`}`, x - l * q, y - u * q, (l + r) * q, (u + d) * q, `${-l} ${-u} ${l + r} ${u + d}`, inner, { 'transform-origin': `${fx(l * q)}px ${fx(u * q)}px`, ...vars }); // prettier-ignore
 
 /**
- * The dancers in a row: n of them, the middle of the row at x and their toes on y, `apart` units between
- * them, at q px to a unit. Their legs are four pictures of the whole row that take turns.
+ * Dancers in a row: `who` says which (places in DANCERS), the middle of the row is at x and their toes are
+ * on y, `apart` units between them, at q px to a unit. Their legs are four pictures of the whole row that
+ * take turns.
  */
-function theLine(n, x, y, q, apart) {
+function theLine(who, x, y, q, apart) {
+  const n = who.length;
   /** The whole row, one drawing for each. */
   const row = (draw) =>
-    Array.from(
-      { length: n },
-      (_, i) => `<g transform="translate(${fx((i - (n - 1) / 2) * apart)} 0)">${draw(i)}</g>`
-    ).join('');
+    who.map((d, i) => `<g transform="translate(${fx((i - (n - 1) / 2) * apart)} 0)">${draw(d)}</g>`).join('');
   const half = ((n - 1) / 2) * apart;
   let h = '';
   for (const [k, step] of STEPS.entries())
@@ -576,45 +586,71 @@ function theLine(n, x, y, q, apart) {
   return joint('bi-line', x, y, h, { '--u': `${fx(q)}px` });
 }
 
-/** The four musicians on the wall: each at [x, y], at q px to a unit. */
-function theBand(at, q) {
-  const [f, hr, hg, b] = at;
-  /** One of them, sitting at `place`: what's in it is measured from there. */
-  const sits = (place, inside) => joint('', ...place, inside, { '--u': `${fx(q)}px` });
-  return (
-    sits(
-      f,
-      piece('', 0, 0, q, [58, 64, 48, 32], fox()) +
-        piece('bi-nod', 0, -50 * q, q, [26, 72, 56, 24], put(foxHead(), 0, 50, 1), { '--delay': '0s' }) +
-        piece('bi-bowing', 0, 0, q, [26, 92, 40, -14], BOW_ARM) +
-        piece('', 0, 0, q, [30, 53, -10, -16], FOX_ARM)
-    ) +
-    sits(
-      hr,
-      piece('bi-flop', 0, -86 * q, q, [26, 50, 38, 2], put(HARE_EARS, 0, 86, 1)) +
-        piece('', 0, 0, q, [22, 55, 22, 32], hare()) +
-        piece('bi-nod', 0, -50 * q, q, [24, 46, 26, 30], put(hareHead(), 0, 50, 1), { '--delay': '-.45s' })
-    ) +
-    sits(
-      hg,
-      piece('', 0, 0, q, [34, 92, 34, 26], hedgehog()) +
-        piece('bi-bellows', 0, -24 * q, q, [16, 12, 16, 12], put(BELLOWS, 0, 24, 1)) +
-        piece('bi-pull', 0, 0, q, [32, 40, -12, -8], pulling(-1), { '--way': '-1' }) +
-        piece('bi-pull', 0, 0, q, [-12, 40, 32, -8], pulling(1), { '--way': '1' })
-    ) +
-    sits(
-      b,
-      piece('', 0, 0, q, [28, 62, 40, 32], badger()) +
-        piece('bi-nod', 0, -56 * q, q, [27, 48, 27, 6], put(badgerHead(), 0, 56, 1), { '--delay': '-.6s' }) +
-        piece('', 0, 0, q, [6, 58, 46, -6], DRUM) +
-        piece('bi-beat', -24 * q, -24 * q, q, [6, 26, 40, 6], put(BEATER, 24, 24, 1)) +
-        piece('', 0, 0, q, [36, 55, -12, -16], BADGER_ARM)
-    )
-  );
+/** The four musicians, each sitting at (0, 0) at q px to a unit, with every part that moves apart. */
+const MUSICIANS = {
+  /** The fox, on the fiddle. */
+  fox: (q) =>
+    piece('', 0, 0, q, [58, 64, 48, 32], fox()) +
+    piece('bi-nod', 0, -50 * q, q, [26, 72, 56, 24], put(foxHead(), 0, 50, 1), { '--delay': '0s' }) +
+    piece('', 0, 0, q, [35, 52, -8, -31], FOX_ARM) +
+    // (the forearm turns about the elbow, and the bow back again by as much about the hand, so it
+    // only goes up and down)
+    joint(
+      'bi-bowing',
+      -29 * q,
+      -37 * q,
+      piece('', 0, 0, q, [6, 6, 42, 16], FOREARM) +
+        piece('bi-bow', 39 * q, 10 * q, q, [8, 63, 31, 10], BOW_HAND)
+    ),
+  /** The hare, on a tin whistle. */
+  hare: (q) =>
+    piece('bi-flop', 0, -86 * q, q, [26, 50, 38, 2], put(HARE_EARS, 0, 86, 1)) +
+    piece('', 0, 0, q, [22, 55, 22, 32], hare()) +
+    piece('bi-nod', 0, -50 * q, q, [24, 46, 26, 30], put(hareHead(), 0, 50, 1), { '--delay': '-.45s' }),
+  /** The hedgehog, on a concertina. */
+  hedgehog: (q) =>
+    piece('', 0, 0, q, [34, 92, 34, 26], hedgehog()) +
+    piece('bi-bellows', 0, -24 * q, q, [16, 12, 16, 12], put(BELLOWS, 0, 24, 1)) +
+    piece('bi-pull', 0, 0, q, [32, 40, -12, -8], pulling(-1), { '--way': '-1' }) +
+    piece('bi-pull', 0, 0, q, [-12, 40, 32, -8], pulling(1), { '--way': '1' }),
+  /** The badger, on the bodhrán, a drum. */
+  badger: (q) =>
+    piece('', 0, 0, q, [28, 62, 40, 32], badger()) +
+    piece('bi-nod', 0, -56 * q, q, [27, 48, 27, 6], put(badgerHead(), 0, 56, 1), { '--delay': '-.6s' }) +
+    piece('', 0, 0, q, [6, 58, 46, -6], DRUM) +
+    piece('bi-beat', -24 * q, -24 * q, q, [6, 26, 40, 6], put(BEATER, 24, 24, 1)) +
+    piece('', 0, 0, q, [36, 55, -12, -16], BADGER_ARM),
+};
+/** One of them, by name, sitting at (x, y), at q px to a unit. */
+const musician = (name, x, y, q) => joint('', x, y, MUSICIANS[name](q), { '--u': `${fx(q)}px` });
+
+/** The boards they dance on, the middle of them at (x, y) and `half` px to each side, at q px to a unit, with a pole at each end up to `top`. */
+function stage(x, y, half, q, top) {
+  const deep = 15 * q;
+  let h = `<path d="${oval(x, y + deep * 1.5, half * 1.08, deep * 0.9)}" ${paint('bi-shade')}/>`;
+  h += poly([[x - half * 0.95, y - deep * 0.75], [x + half * 0.95, y - deep * 0.75], [x + half, y + deep * 0.5], [x - half, y + deep * 0.5]], 'fill:url(#bi-deck)'); // prettier-ignore
+  h += `<path d="M${fx(x - half)} ${fx(y + deep * 0.5)}h${fx(half * 2)}v${fx(deep * 0.62)}h${fx(-half * 2)}Z" ${ink('#7d4f28')}/>`;
+  let boards = '';
+  for (let i = 1; i < 13; i++) {
+    const t = (i / 13) * 2 - 1;
+    boards += `M${fx(x + half * 0.95 * t)} ${fx(y - deep * 0.75)}L${fx(x + half * t)} ${fx(y + deep * 0.5)}v${fx(deep * 0.55)}`;
+  }
+  h += `<path d="${boards}" ${pen('#8f5d30', Math.max(0.8, q * 1.3), 0.7)}/>`;
+  for (const s of [-1, 1])
+    h += `<path d="M${fx(x + s * half * 0.97)} ${fx(y)}V${fx(top)}" ${pen('#8a5a30', 4.4 * q)}/><path d="${ring(x + s * half * 0.97, top, 4.4 * q)}" ${ink(GOLD)}/>`;
+  return h;
 }
 
-/** St. Patrick's Day: the scene (see the top of this file). */
-function stPatricks(r) {
+/** Glints on the gold of a pot whose foot is at (x, y), at q px to a unit. */
+const glints = (x, y, q) =>
+  [[-13, -50], [9, -57], [20, -45]].map(([a, b], i) => /* (one of them, each at a moment of its own) */ piece('bi-glint', x + a * q, y + b * q, q, [9, 9, 9, 9], `<path d="M0-9Q1-1 9 0Q1 1 0 9Q-1 1-9 0Q-1-1 0-9Z" ${ink('#fffbe0')}/>`, { '--delay': `${-i * 1.1}s` })).join(''); // prettier-ignore
+
+/** Smoke from the chimney of a cottage whose door is at (x, y), at q px to a unit; it goes `dx` px to the right and `up` px up. */
+const smoke = (x, y, q, dx, up) =>
+  [0, 1, 2].map((i) => /* (a puff: the next one three seconds later) */ piece('bi-smoke', x + 46.5 * q, y - 78 * q, q, [9, 9, 9, 9], `<circle r="9" ${paint('bi-puff')}/>`, { '--dx': `${fx(dx)}px`, '--dy': `${fx(-up)}px`, '--delay': `${-i * 3}s` })).join(''); // prettier-ignore
+
+/** Emerald Jig: the scene (see the top of this file). */
+function emeraldJig(r) {
   const { W, H, M, wide } = view();
   const sea = H * (wide ? 0.43 : 0.37); // (the horizon)
   let h =
@@ -624,7 +660,7 @@ function stPatricks(r) {
     });
 
   // the sea, the cliffs at its left and the mountains at its right
-  let far = `<path d="M0 ${fx(sea)}H${fx(W)}V${fx(sea + H * 0.14)}H0Z" ${paint('sea')}/>`;
+  let far = `<path d="M0 ${fx(sea)}H${fx(W)}V${fx(sea + H * 0.14)}H0Z" ${paint('bi-sea')}/>`;
   let glitter = '';
   for (let i = 0; i < 26; i++)
     glitter += `M${fx(r() * W)} ${fx(sea + H * (0.006 + 0.07 * r()))}h${fx(M * between(r, 0.012, 0.045))}`;
@@ -695,7 +731,7 @@ function stPatricks(r) {
       ? H * (0.655 - 0.045 * Math.sin(t * 3.4 + 1.1) - 0.012 * Math.sin(t * 9))
       : H * (0.532 - 0.026 * Math.sin(t * 3.6 + 1.2) - 0.045 * Math.exp(-(((t - 0.19) / 0.24) ** 2)));
   };
-  let near = `<path d="${hillShape(W, hillB, H + 6)}" ${paint('near')}/>`;
+  let near = `<path d="${hillShape(W, hillB, H + 6)}" ${paint('bi-near')}/>`;
   // the lane, from the cottage down to the wall
   const wallTop = H * (wide ? 0.915 : 0.9);
   const [hx, hq] = wide
@@ -717,10 +753,10 @@ function stPatricks(r) {
       ring(x, y - q, q) + ring(x - q * 0.95, y + q * 0.45, q) + ring(x + q * 0.95, y + q * 0.45, q);
   }
   near += lots.map((d, i) => `<path d="${d}" ${ink(['#6cc95f', '#2f8f47', '#4db257'][i], 0.62)}/>`).join('');
-  near += `<path d="${lane(1.12)}" ${ink('#2a7a3f')}/><path d="${lane(1)}" ${paint('lane')}/>`;
-  near += `<path d="${oval(hx, hy + 2, 74 * hq, 6 * hq)}" ${paint('shade')}/>${put(cottage(), hx, hy, hq)}`;
+  near += `<path d="${lane(1.12)}" ${ink('#2a7a3f')}/><path d="${lane(1)}" ${paint('bi-lane')}/>`;
+  near += `<path d="${oval(hx, hy + 2, 74 * hq, 6 * hq)}" ${paint('bi-shade')}/>${put(cottage(), hx, hy, hq)}`;
   // the shade the pot stands in, and the light of its gold
-  near += `<path d="${oval(px, foot, 46 * potQ, 8 * potQ)}" ${paint('shade')}/><circle cx="${fx(px)}" cy="${fx(cy)}" r="${fx(62 * potQ)}" ${paint('gleam')}/>${put(heap(), px, foot, potQ)}`;
+  near += `<path d="${oval(px, foot, 46 * potQ, 8 * potQ)}" ${paint('bi-shade')}/><circle cx="${fx(px)}" cy="${fx(cy)}" r="${fx(62 * potQ)}" ${paint('bi-gleam')}/>${put(heap(), px, foot, potQ)}`;
   // the boards they dance on, between two poles with bunting
   const n = wide ? 5 : 4;
   const lq = wide
@@ -728,46 +764,22 @@ function stPatricks(r) {
     : Math.min(H * 0.00094, (W * 0.66) / (n * 72));
   const [lx, ly] = wide ? [W * 0.475, H * 0.785] : [W * 0.36, H * 0.604];
   const half = ((n - 1) / 2) * 72 * lq + 48 * lq;
-  const deep = 15 * lq;
-  near += `<path d="${oval(lx, ly + deep * 1.5, half * 1.08, deep * 0.9)}" ${paint('shade')}/>`;
-  near += poly([[lx - half * 0.95, ly - deep * 0.75], [lx + half * 0.95, ly - deep * 0.75], [lx + half, ly + deep * 0.5], [lx - half, ly + deep * 0.5]], 'fill:url(#bi-deck)'); // prettier-ignore
-  near += `<path d="M${fx(lx - half)} ${fx(ly + deep * 0.5)}h${fx(half * 2)}v${fx(deep * 0.62)}h${fx(-half * 2)}Z" ${ink('#7d4f28')}/>`;
-  let boards = '';
-  for (let i = 1; i < 13; i++) {
-    const t = (i / 13) * 2 - 1;
-    boards += `M${fx(lx + half * 0.95 * t)} ${fx(ly - deep * 0.75)}L${fx(lx + half * t)} ${fx(ly + deep * 0.5)}v${fx(deep * 0.55)}`;
-  }
-  near += `<path d="${boards}" ${pen('#8f5d30', Math.max(0.8, lq * 1.3), 0.7)}/>`;
   const flagTop = ly - 138 * lq;
-  for (const s of [-1, 1])
-    near += `<path d="M${fx(lx + s * half * 0.97)} ${fx(ly)}V${fx(flagTop)}" ${pen('#8a5a30', 4.4 * lq)}/><path d="${ring(lx + s * half * 0.97, flagTop, 4.4 * lq)}" ${ink(GOLD)}/>`;
+  near += stage(lx, ly, half, lq, flagTop);
   h += strip(near, Math.min(hillB(0), hy - 80 * hq, flagTop, cy - 62 * potQ) - 6);
   h += '<div class="bi-pot"></div>'; // (the win's sliders again, who look out of the gold)
   h += stays(piece('', px, foot, potQ, [42, 48, 42, 6], pot()));
-  // smoke from the cottage's chimney
-  for (let i = 0; i < 3; i++)
-    h += piece('bi-smoke', hx + 46.5 * hq, hy - 78 * hq, hq, [9, 9, 9, 9], `<circle r="9" ${paint('puff')}/>`, {
-      '--dx': `${fx(M * 0.07)}px`,
-      '--dy': `${fx(-H * 0.09)}px`,
-      '--delay': `${-i * 3}s`,
-    }); // prettier-ignore
-  // glints on the gold
-  for (const [i, [x, y]] of [
-    [-13, -50],
-    [9, -57],
-    [20, -45],
-  ].entries())
-    h += piece('bi-glint', px + x * potQ, foot + y * potQ, potQ, [9, 9, 9, 9], `<path d="M0-9Q1-1 9 0Q1 1 0 9Q-1 1-9 0Q-1-1 0-9Z" ${ink('#fffbe0')}/>`, { '--delay': `${-i * 1.1}s` }); // prettier-ignore
+  h += smoke(hx, hy, hq, M * 0.07, H * 0.09) + glints(px, foot, potQ);
 
   h += piece('bi-sway', lx, flagTop, 1, [half, 2, half, 34 * lq], bunting(-half * 0.97, half * 0.97, 0, 15 * lq, wide ? 17 : 13, 11 * lq)); // prettier-ignore
-  h += theLine(n, lx, ly, lq, 72);
+  h += theLine(DANCERS.map((_, i) => i).slice(0, n), lx, ly, lq, 72);
 
   // the standing stone and a gorse bush, one at each side, and one clover with four leaves
   let by = '';
   const [sx, sy, sq] = wide ? [W * 0.252, H * 0.865, H * 0.0013] : [W * 0.058, H * 0.8, H * 0.00098];
-  by += `<path d="${oval(sx, sy + 1, 30 * sq, 5 * sq)}" ${paint('shade')}/>${put(oghamStone(), sx, sy, sq)}`;
+  by += `<path d="${oval(sx, sy + 1, 30 * sq, 5 * sq)}" ${paint('bi-shade')}/>${put(oghamStone(), sx, sy, sq)}`;
   const [gx, gy, gq] = wide ? [W * 0.955, H * 0.79, M * 0.2] : [W * 0.955, H * 0.8, M * 0.26];
-  by += `<path d="${oval(gx, gy, gq * 0.5, gq * 0.08)}" ${paint('shade')}/>${gorse(r, gx, gy, gq)}`;
+  by += `<path d="${oval(gx, gy, gq * 0.5, gq * 0.08)}" ${paint('bi-shade')}/>${gorse(r, gx, gy, gq)}`;
   const k = M * (wide ? 0.0011 : 0.0014);
   by += put(shamrock('#7fe08d', '#2c9450', 4), sx + 32 * sq, sy + 8 * sq, k);
   for (const [dx, dy, s] of [
@@ -785,65 +797,18 @@ function stPatricks(r) {
   const q = wide ? Math.min(H * 0.00152, W * 0.00088) : Math.min(H * 0.00112, W * 0.00225);
   const seat = wallTop + 4 * q;
   const seats = (wide ? [0.088, 0.186, 0.815, 0.915] : [0.155, 0.4, 0.63, 0.868]).map((u) => [W * u, seat]);
-  h += theBand(seats, q);
+  for (const [i, name] of Object.keys(MUSICIANS).entries()) h += musician(name, ...seats[i], q);
   for (const [x, turn, s, delay] of [
     [0.012, 24, 1, 0],
     [0.988, -20, 1.1, -3],
   ])
     h += piece('bi-leaf', W * x, H + M * 0.03, M * (wide ? 0.0032 : 0.0056) * s, [18, 34, 18, 0], `<g transform="translate(0 -15) rotate(${turn})">${shamrock('#2fa457', '#14643a')}</g>`, { '--delay': `${delay}s` }); // prettier-ignore
 
-  layout.stPatricks = { M, wide, cx, cy, R, w, px, foot, potQ, seats: seats.map(([x]) => x), seat, q };
+  layout.emeraldJig = { M, wide, cx, cy, R, w, px, foot, potQ, seats: seats.map(([x]) => x), seat, q };
   return h;
 }
 
 // ---------- the win ----------
-
-/**
- * St. Patrick's Day's win: a second rainbow comes out, a gosling, a lamb and a fox cub slide down the first one into the pot of gold,
- * which splashes, and look out of it. (What the scene's own pieces do is in css/backgrounds-st-patricks.css,
- * from .bi-sky:not(:empty) on.)
- */
-function stPatricksWin(r, W, H) {
-  const { M, wide, cx, cy, R, w, px, foot, potQ, seats, seat, q } = layout.stPatricks;
-  // the second rainbow, outside the first
-  const out = R + w * 1.5;
-  const sky = sprite(
-    'bi-second',
-    0,
-    Math.max(0, cy - out),
-    W,
-    Math.min(cy, out),
-    `0 ${fx(Math.max(0, cy - out))} ${fx(W)} ${fx(Math.min(cy, out))}`,
-    rainbow('bi-bow2', cx, cy, out, w * 0.7, 0.5, true)
-  );
-  // the sliders: each turns about the middle of the rainbow
-  const mid = R - w * 0.42;
-  const lq = (w * 0.98) / 40;
-  const starts = [0.375, 1, 1.625];
-  let slide = '';
-  let peek = '';
-  let coins = '';
-  for (const [i, t] of starts.entries()) {
-    const lands = t + 1.125; // (when it's in the pot)
-    const [who, head, up, coat] = SLIDERS[i];
-    slide += piece('bi-slides', cx, cy, lq, [34, mid / lq + 70, 36, -mid / lq + 8], `<g transform="translate(0 ${fx(-mid / lq)}) rotate(6)">${who}<g transform="translate(0 ${-up})">${head}</g></g>`, { '--t': `${t}s` }); // prettier-ignore
-    const x = [0, -20, 20][i];
-    peek += piece('bi-peek', px + x * potQ, foot - [63, 49, 49][i] * potQ, potQ * 0.8, [25, 36, 25, 12], `<path d="M-13 12Q-14-2 0-2Q14-2 13 12Z" ${ink(coat)}/>${head}<g transform="translate(2 -28) rotate(${[8, -12, 14][i]})">${coin(0, 0, 1.2)}</g>`, { '--t': `${fx(lands + 0.25)}s`, '--d': `${fx(3.9 - lands - 0.25)}s` }); // prettier-ignore
-    // the splash
-    for (let k = 0; k < [9, 10, 17][i]; k++) {
-      const a = between(r, -1, 1);
-      const far = a * M * (wide ? 0.42 : 0.36) - (wide ? 0 : M * 0.12);
-      const d = between(r, 1, 1.375);
-      coins += piece(k % 4 === 3 ? 'bi-coin bi-green' : 'bi-coin', px, foot - 44 * potQ, M * between(r, 0.0016, 0.0024), [12, 16, 12, 14], k % 4 === 3 ? shamrock('#6fe08a', '#1f8f4a') : FLYING, { '--x': `${fx(far)}px`, '--up': `${fx(-H * between(r, 0.14, 0.34))}px`, '--down': `${fx(H * between(r, 0.1, 0.34))}px`, '--turn': deg(between(r, -500, 500)), '--t': `${fx(lands - 0.05 + (k % 3) * 0.05)}s`, '--d': `${fx(d)}s` }); // prettier-ignore
-    }
-  }
-  // notes from the band
-  for (let i = 0; i < 8; i++) {
-    const x = seats[i % 4] + between(r, -20, 20) * q;
-    coins += piece('bi-note', x, seat - 96 * q, q * 1.3, [10, 16, 10, 6], NOTES[i % 2], { '--x': `${fx(between(r, -30, 30) * q)}px`, '--t': `${fx(0.25 + i * 0.375)}s` }); // prettier-ignore
-  }
-  return [sky, slide, peek, coins];
-}
 
 // a note, and two joined ones, about (0, 0)
 const NOTES = [
@@ -851,10 +816,63 @@ const NOTES = [
   `<path d="M-5 3V-12L7-14V1" ${pen('#ffe08a', 2.2)}/><path d="M-5-12L7-14" ${pen('#ffe08a', 4)}/><path d="${oval(-7.4, 3, 3.6, 2.7, -20)}${oval(4.6, 1, 3.6, 2.7, -20)}" ${ink('#ffe08a')}/>`,
 ];
 
-export const PATRICK_DESIGNS = { 'st-patricks': stPatricks };
+/** One of them floating up from (x, y), at q px to a unit, `t` seconds into the win. n: which kind. */
+const note = (r, x, y, q, n, t) =>
+  piece('bi-note', x, y, q * 1.3, [10, 16, 10, 6], NOTES[n % 2], { '--x': `${fx(between(r, -30, 30) * q)}px`, '--t': `${fx(t)}s` }); // prettier-ignore
+
+/** Slider i on its way down the rainbow about (cx, cy), whose outer edge is at R and which is `w` wide, from `t` seconds into the win: 1.125 seconds later it's in the pot. */
+function sliding(i, cx, cy, R, w, t) {
+  const [who, head, up] = SLIDERS[i];
+  const mid = R - w * 0.42;
+  const q = (w * 0.98) / 40;
+  return piece('bi-slides', cx, cy, q, [34, mid / q + 70, 36, -mid / q + 8], `<g transform="translate(0 ${fx(-mid / q)}) rotate(6)">${who}<g transform="translate(0 ${-up})">${head}</g></g>`, { '--t': `${t}s` }); // prettier-ignore
+}
+/** Slider i looking out of the gold, a coin on its head, in a pot whose foot is at (x, y), at q px to a unit, from `t` seconds into the win. */
+function peeking(i, x, y, q, t) {
+  const [, head, , coat] = SLIDERS[i];
+  return piece('bi-peek', x + [0, -20, 20][i] * q, y - [63, 49, 49][i] * q, q * 0.8, [25, 36, 25, 12], `<path d="M-13 12Q-14-2 0-2Q14-2 13 12Z" ${ink(coat)}/>${head}<g transform="translate(2 -28) rotate(${[8, -12, 14][i]})">${coin(0, 0, 1.2)}</g>`, { '--t': `${fx(t)}s`, '--d': `${fx(3.9 - t)}s` }); // prettier-ignore
+}
+/** Coins (and some clover) out of a pot, n of them from (x, y): `size` px to a unit, up to `far` px to each side (and `left` px that way), `high` px up and down, `t` seconds into the win. */
+function splash(r, n, x, y, size, far, left, high, t) {
+  let h = '';
+  for (let k = 0; k < n; k++) {
+    const green = k % 4 === 3;
+    const dx = between(r, -1, 1) * far - left;
+    const d = between(r, 1, 1.375);
+    h += piece('bi-coin', x, y, size * between(r, 0.8, 1.2), [12, 16, 12, 14], green ? shamrock('#6fe08a', '#1f8f4a') : FLYING, { '--x': `${fx(dx)}px`, '--up': `${fx(-high * between(r, 0.42, 1))}px`, '--down': `${fx(high * between(r, 0.3, 1))}px`, '--turn': deg(between(r, -500, 500)), '--t': `${fx(t + (k % 3) * 0.05)}s`, '--d': `${fx(d)}s` }); // prettier-ignore
+  }
+  return h;
+}
+
+/**
+ * Emerald Jig's win: a second rainbow comes out, a gosling, a lamb and a fox cub slide down the first one
+ * into the pot of gold, which splashes, and look out of it. (What the scene's own pieces do is in
+ * css/backgrounds-emerald-jig.css, from .bi-sky:not(:empty) on.)
+ */
+function emeraldJigWin(r, W, H) {
+  const { M, wide, cx, cy, R, w, px, foot, potQ, seats, seat, q } = layout.emeraldJig;
+  // the second rainbow, outside the first
+  const out = R + w * 1.5;
+  const [y0, high] = [Math.max(0, cy - out), Math.min(cy, out)];
+  const sky = sprite('bi-second', 0, y0, W, high, `0 ${fx(y0)} ${fx(W)} ${fx(high)}`, rainbow('bi-bow2', cx, cy, out, w * 0.7, 0.5, true)); // prettier-ignore
+  let [slide, peek, top] = ['', '', ''];
+  for (const [i, t] of [0.375, 1, 1.625].entries()) {
+    const lands = t + 1.125;
+    slide += sliding(i, cx, cy, R, w, t);
+    peek += peeking(i, px, foot, potQ, lands + 0.25);
+    // (on a phone the pot is near the right edge: most of it goes to the left)
+    top += splash(r, [9, 10, 17][i], px, foot - 44 * potQ, M * 0.002, M * (wide ? 0.42 : 0.36), wide ? 0 : M * 0.12, H * 0.34, lands - 0.05); // prettier-ignore
+  }
+  // and notes from the band
+  for (let i = 0; i < 8; i++)
+    top += note(r, seats[i % 4] + between(r, -20, 20) * q, seat - 96 * q, q, i, 0.25 + i * 0.375);
+  return [sky, slide, peek, top];
+}
+
+export const JIG_DESIGNS = { 'emerald-jig': emeraldJig };
 // One fixed seed per theme, so its layout never changes between visits.
-export const PATRICK_SEEDS = { 'st-patricks': 317 };
-export const PATRICK_WINS = {
+export const JIG_SEEDS = { 'emerald-jig': 317 };
+export const JIG_WINS = {
   // a gosling, a lamb and a fox cub slide down the rainbow into the pot of gold
-  'st-patricks': { speed: 1.6, draw: stPatricksWin, into: ['.bi-sky', '.bi-slide', '.bi-pot', null] },
+  'emerald-jig': { speed: 1.6, draw: emeraldJigWin, into: ['.bi-sky', '.bi-slide', '.bi-pot', null] },
 };

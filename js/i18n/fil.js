@@ -1407,7 +1407,7 @@ export default {
   'theme.prism': 'Prisma',
   'theme.winter-lights': 'Ilaw sa Taglamig',
   'theme.mardi-gras': 'Mardi Gras',
-  'theme.st-patricks': 'Araw ni San Patricio',
+  'theme.emerald-jig': 'Emerald Jig',
   // ---- Perks ----
   'perk.themeShuffle': 'Halo-halong Tema',
   'perk.themeShuffle.about':

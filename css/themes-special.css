@@ -4,10 +4,10 @@
 
    Color-safe, Night Red       free   (so are Castle and Treasure: css/themes-retro.css)
    Newspaper, Blueprint, Prism, Winter Lights, Mardi Gras,
-   St. Patrick's Day           token themes
+   Emerald Jig                 token themes
 
    Their backgrounds: js/backgrounds-special.js, css/backgrounds-special.css
-   (and js/backgrounds-mardi-gras.js, js/backgrounds-st-patricks.js, and the css/ files
+   (and js/backgrounds-mardi-gras.js, js/backgrounds-emerald-jig.js, and the css/ files
    with the same names). */
 
 /* ---------- Color-safe: squares differ by pattern, not only by colour ---------- */
@@ -358,15 +358,15 @@
   }
 }
 
-/* ---------- St. Patrick's Day: words in enamel and gold, clover on the squares, a gold braid round the wheel ---------- */
+/* ---------- Emerald Jig: words in enamel and gold, clover on the squares, a gold braid round the wheel ---------- */
 /* Each word found takes one of three colours of enamel (data-w: which word found the square first,
    js/board.js), green, ivory or orange, set in a gold frame with a knot in every corner. --c: the enamel,
    --d: the same, deeper, for its foot; --knot: how clear the knots are. */
-:root[data-theme='st-patricks'] .cell {
+:root[data-theme='emerald-jig'] .cell {
   --gold: linear-gradient(135deg, #fff3b8, #e8ad2b 34%, #ffe58c 52%, #b87a12 78%, #f2c247);
   --knots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23ffe08a' stroke-width='1.100' stroke-linecap='round'%3E%3Cg id='c'%3E%3Cpath d='M3.500 11.500C3.500 5 5 3.500 11.500 3.500M3.500 11.500Q8.500 11.500 8.500 8.500T11.500 3.500'/%3E%3C/g%3E%3Cuse href='%23c' transform='rotate(90 20 20)'/%3E%3Cuse href='%23c' transform='rotate(180 20 20)'/%3E%3Cuse href='%23c' transform='rotate(270 20 20)'/%3E%3C/svg%3E");
 }
-:root[data-theme='st-patricks'] .cell.filled {
+:root[data-theme='emerald-jig'] .cell.filled {
   --c: #0c8a4a;
   --d: #056034;
   position: relative;
@@ -385,14 +385,14 @@
   color: #fffdf2;
   text-shadow: 0 0.05em 0.08em rgb(0 40 18 / 0.6);
 }
-:root[data-theme='st-patricks'] .cell.filled:is([data-w='1'], [data-w='4'], [data-w='7']) {
+:root[data-theme='emerald-jig'] .cell.filled:is([data-w='1'], [data-w='4'], [data-w='7']) {
   --c: #fffaec;
   --d: #eadfc0;
   --knots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23d9a534' stroke-width='1.100' stroke-linecap='round'%3E%3Cg id='c'%3E%3Cpath d='M3.500 11.500C3.500 5 5 3.500 11.500 3.500M3.500 11.500Q8.500 11.500 8.500 8.500T11.500 3.500'/%3E%3C/g%3E%3Cuse href='%23c' transform='rotate(90 20 20)'/%3E%3Cuse href='%23c' transform='rotate(180 20 20)'/%3E%3Cuse href='%23c' transform='rotate(270 20 20)'/%3E%3C/svg%3E");
   color: #0a5530;
   text-shadow: none;
 }
-:root[data-theme='st-patricks'] .cell.filled:is([data-w='2'], [data-w='5']) {
+:root[data-theme='emerald-jig'] .cell.filled:is([data-w='2'], [data-w='5']) {
   --c: #ffa648;
   --d: #f58420;
   --knots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23fff0b8' stroke-width='1.100' stroke-linecap='round'%3E%3Cg id='c'%3E%3Cpath d='M3.500 11.500C3.500 5 5 3.500 11.500 3.500M3.500 11.500Q8.500 11.500 8.500 8.500T11.500 3.500'/%3E%3C/g%3E%3Cuse href='%23c' transform='rotate(90 20 20)'/%3E%3Cuse href='%23c' transform='rotate(180 20 20)'/%3E%3Cuse href='%23c' transform='rotate(270 20 20)'/%3E%3C/svg%3E");
@@ -401,10 +401,10 @@
 }
 /* a shamrock comes up on some of them as the word is found. (Not where a bulb or a rocket has its badge,
    which is this same ::before: css/style.css.) */
-:root[data-theme='st-patricks'] .cell.filled:is(:nth-child(5n + 2), :nth-child(7n + 4)):not(.bulb, .rocket) {
+:root[data-theme='emerald-jig'] .cell.filled:is(:nth-child(5n + 2), :nth-child(7n + 4)):not(.bulb, .rocket) {
   z-index: 1;
 }
-:root[data-theme='st-patricks']
+:root[data-theme='emerald-jig']
   .cell.filled:is(:nth-child(5n + 2), :nth-child(7n + 4)):not(.bulb, .rocket)::before {
   content: '';
   position: absolute;
@@ -427,7 +427,7 @@
   }
 }
 /* the ones still empty: green glass, with clover growing along the top of each */
-:root[data-theme='st-patricks'] .cell:not(.void):not(.filled):not(.hinted) {
+:root[data-theme='emerald-jig'] .cell:not(.void):not(.filled):not(.hinted) {
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M2.37 2.8a2.23 2.23 0 1 1 4.45 0a2.23 2.23 0 1 1-4.45 0M0.07 6.44a2.23 2.23 0 1 1 4.45 0a2.23 2.23 0 1 1-4.45 0M4.67 6.44a2.23 2.23 0 1 1 4.45 0a2.23 2.23 0 1 1-4.45 0M11.16 1.9a2.04 2.04 0 1 1 4.07 0a2.04 2.04 0 1 1-4.07 0M9.06 5.22a2.04 2.04 0 1 1 4.07 0a2.04 2.04 0 1 1-4.07 0M13.27 5.22a2.04 2.04 0 1 1 4.07 0a2.04 2.04 0 1 1-4.07 0M19.25 2.87a2.35 2.35 0 1 1 4.71 0a2.35 2.35 0 1 1-4.71 0M16.82 6.71a2.35 2.35 0 1 1 4.71 0a2.35 2.35 0 1 1-4.71 0M21.68 6.71a2.35 2.35 0 1 1 4.71 0a2.35 2.35 0 1 1-4.71 0M27.96 2a2.04 2.04 0 1 1 4.07 0a2.04 2.04 0 1 1-4.07 0M25.86 5.32a2.04 2.04 0 1 1 4.07 0a2.04 2.04 0 1 1-4.07 0M30.07 5.32a2.04 2.04 0 1 1 4.07 0a2.04 2.04 0 1 1-4.07 0M34.36 3.1a2.04 2.04 0 1 1 4.07 0a2.04 2.04 0 1 1-4.07 0M32.26 6.42a2.04 2.04 0 1 1 4.07 0a2.04 2.04 0 1 1-4.07 0M36.47 6.42a2.04 2.04 0 1 1 4.07 0a2.04 2.04 0 1 1-4.07 0' fill='%230b3a22'/%3E%3Cpath d='M11.28 1.12a1.92 1.92 0 1 1 3.84 0a1.92 1.92 0 1 1-3.84 0M9.3 4.25a1.92 1.92 0 1 1 3.84 0a1.92 1.92 0 1 1-3.84 0M13.26 4.25a1.92 1.92 0 1 1 3.84 0a1.92 1.92 0 1 1-3.84 0M28.08 1.22a1.92 1.92 0 1 1 3.84 0a1.92 1.92 0 1 1-3.84 0M26.1 4.35a1.92 1.92 0 1 1 3.84 0a1.92 1.92 0 1 1-3.84 0M30.06 4.35a1.92 1.92 0 1 1 3.84 0a1.92 1.92 0 1 1-3.84 0' fill='%2338b15c'/%3E%3Cpath d='M2.5 2.03a2.1 2.1 0 1 1 4.2 0a2.1 2.1 0 1 1-4.2 0M0.33 5.46a2.1 2.1 0 1 1 4.2 0a2.1 2.1 0 1 1-4.2 0M4.67 5.46a2.1 2.1 0 1 1 4.2 0a2.1 2.1 0 1 1-4.2 0M19.38 2.11a2.22 2.22 0 1 1 4.44 0a2.22 2.22 0 1 1-4.44 0M17.09 5.73a2.22 2.22 0 1 1 4.44 0a2.22 2.22 0 1 1-4.44 0M21.67 5.73a2.22 2.22 0 1 1 4.44 0a2.22 2.22 0 1 1-4.44 0M34.48 2.32a1.92 1.92 0 1 1 3.84 0a1.92 1.92 0 1 1-3.84 0M32.5 5.45a1.92 1.92 0 1 1 3.84 0a1.92 1.92 0 1 1-3.84 0M36.46 5.45a1.92 1.92 0 1 1 3.84 0a1.92 1.92 0 1 1-3.84 0' fill='%236fdc80'/%3E%3Cpath d='M4.6 4.2v-2.4M4.6 4.2l-2.1 1.2M4.6 4.2l2.1 1.2M13.2 3.1v-2.2M13.2 3.1l-1.9 1.1M13.2 3.1l1.9 1.1M21.6 4.4v-2.6M21.6 4.4l-2.2 1.3M21.6 4.4l2.2 1.3M30 3.2v-2.2M30 3.2l-1.9 1.1M30 3.2l1.9 1.1M36.4 4.3v-2.2M36.4 4.3l-1.9 1.1M36.4 4.3l1.9 1.1' stroke='%2317703a' stroke-width='.55' stroke-linecap='round'/%3E%3C/svg%3E")
       0 0 / 100% 100% no-repeat,
@@ -438,7 +438,7 @@
     inset 0 0 0 0.04em rgb(190 245 205 / 0.42);
 }
 /* a letter from a hint or a rocket: gold on dark green */
-:root[data-theme='st-patricks'] .cell.hinted {
+:root[data-theme='emerald-jig'] .cell.hinted {
   border: 0.085em solid transparent;
   background:
     linear-gradient(#0d4229, #0a3320) padding-box,
@@ -447,24 +447,24 @@
   color: #ffd766;
 }
 /* (a little less see-through than in other themes: a band plays behind its letters) */
-[data-theme='st-patricks'] body.bg-on .wheel {
+[data-theme='emerald-jig'] body.bg-on .wheel {
   background: color-mix(in srgb, var(--wheel-bg) 82%, transparent);
 }
 /* The wheel's braid (::before: `node tools/claude/knot-ring.mjs` makes it), and two gleams that run
    round it (::after). */
-[data-theme='st-patricks'] .wheel::before,
-[data-theme='st-patricks'] .wheel::after {
+[data-theme='emerald-jig'] .wheel::before,
+[data-theme='emerald-jig'] .wheel::after {
   content: '';
   position: absolute;
   inset: -3.2%;
   border-radius: 50%;
   pointer-events: none;
 }
-[data-theme='st-patricks'] .wheel::before {
+[data-theme='emerald-jig'] .wheel::before {
   background: center / 100% 100% no-repeat
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-103 -103 206 206' fill='none'%3E%3Cdefs%3E%3Cpath id='a' d='M0 -97Q7.4 -104.1 13.8 -96Q19 -87.6 27.3 -93.1Q36.5 -97.8 40.3 -88.2Q42.9 -78.6 52.4 -81.6Q62.6 -83.6 63.5 -73.3Q63.4 -63.4 73.3 -63.5Q83.6 -62.6 81.6 -52.4Q78.6 -42.9 88.2 -40.3Q97.8 -36.5 93.1 -27.3Q87.6 -19 96 -13.8Q104.1 -7.4 97 0Q89.4 6.4 96 13.8Q102 22.2 93.1 27.3Q84 31.3 88.2 40.3Q91.6 50 81.6 52.4Q71.7 53.7 73.3 63.5Q73.8 73.8 63.5 73.3Q53.7 71.7 52.4 81.6Q50 91.6 40.3 88.2Q31.3 84 27.3 93.1Q22.2 102 13.8 96Q6.4 89.4 0 97Q-7.4 104.1 -13.8 96Q-19 87.6 -27.3 93.1Q-36.5 97.8 -40.3 88.2Q-42.9 78.6 -52.4 81.6Q-62.6 83.6 -63.5 73.3Q-63.4 63.4 -73.3 63.5Q-83.6 62.6 -81.6 52.4Q-78.6 42.9 -88.2 40.3Q-97.8 36.5 -93.1 27.3Q-87.6 19 -96 13.8Q-104.1 7.4 -97 0Q-89.4 -6.4 -96 -13.8Q-102 -22.2 -93.1 -27.3Q-84 -31.3 -88.2 -40.3Q-91.6 -50 -81.6 -52.4Q-71.7 -53.7 -73.3 -63.5Q-73.8 -73.8 -63.5 -73.3Q-53.7 -71.7 -52.4 -81.6Q-50 -91.6 -40.3 -88.2Q-31.3 -84 -27.3 -93.1Q-22.2 -102 -13.8 -96Q-6.4 -89.4 0 -97Z'/%3E%3Cpath id='b' d='M0 -97Q6.4 -89.4 13.8 -96Q22.2 -102 27.3 -93.1Q31.3 -84 40.3 -88.2Q50 -91.6 52.4 -81.6Q53.7 -71.7 63.5 -73.3Q73.8 -73.8 73.3 -63.5Q71.7 -53.7 81.6 -52.4Q91.6 -50 88.2 -40.3Q84 -31.3 93.1 -27.3Q102 -22.2 96 -13.8Q89.4 -6.4 97 0Q104.1 7.4 96 13.8Q87.6 19 93.1 27.3Q97.8 36.5 88.2 40.3Q78.6 42.9 81.6 52.4Q83.6 62.6 73.3 63.5Q63.4 63.4 63.5 73.3Q62.6 83.6 52.4 81.6Q42.9 78.6 40.3 88.2Q36.5 97.8 27.3 93.1Q19 87.6 13.8 96Q7.4 104.1 0 97Q-6.4 89.4 -13.8 96Q-22.2 102 -27.3 93.1Q-31.3 84 -40.3 88.2Q-50 91.6 -52.4 81.6Q-53.7 71.7 -63.5 73.3Q-73.8 73.8 -73.3 63.5Q-71.7 53.7 -81.6 52.4Q-91.6 50 -88.2 40.3Q-84 31.3 -93.1 27.3Q-102 22.2 -96 13.8Q-89.4 6.4 -97 0Q-104.1 -7.4 -96 -13.8Q-87.6 -19 -93.1 -27.3Q-97.8 -36.5 -88.2 -40.3Q-78.6 -42.9 -81.6 -52.4Q-83.6 -62.6 -73.3 -63.5Q-63.4 -63.4 -63.5 -73.3Q-62.6 -83.6 -52.4 -81.6Q-42.9 -78.6 -40.3 -88.2Q-36.5 -97.8 -27.3 -93.1Q-19 -87.6 -13.8 -96Q-7.4 -104.1 0 -97Z'/%3E%3Cpath id='o' d='M10.8 -99.1Q13.8 -96 16.6 -92.8M38.3 -92.1Q40.3 -88.2 42.1 -84.4M62.7 -77.5Q63.5 -73.3 64.2 -69.1M82 -56.7Q81.6 -52.4 81 -48.2M94.6 -31.3Q93.1 -27.3 91.3 -23.5M99.6 -3.4Q97 0 94.2 3.2M96.6 24.8Q93.1 27.3 89.5 29.7M85.7 51Q81.6 52.4 77.5 53.7M67.8 73.1Q63.5 73.3 59.3 73.3M44.5 89.2Q40.3 88.2 36.2 87.1M17.6 98.1Q13.8 96 10.2 93.7M-10.8 99.1Q-13.8 96 -16.6 92.8M-38.3 92.1Q-40.3 88.2 -42.1 84.4M-62.7 77.5Q-63.5 73.3 -64.2 69.1M-82 56.7Q-81.6 52.4 -81 48.2M-94.6 31.3Q-93.1 27.3 -91.3 23.5M-99.6 3.4Q-97 0 -94.2 -3.2M-96.6 -24.8Q-93.1 -27.3 -89.5 -29.7M-85.7 -51Q-81.6 -52.4 -77.5 -53.7M-67.8 -73.1Q-63.5 -73.3 -59.3 -73.3M-44.5 -89.2Q-40.3 -88.2 -36.2 -87.1M-17.6 -98.1Q-13.8 -96 -10.2 -93.7'/%3E%3C/defs%3E%3Ccircle r='97' stroke='%230a3a22' stroke-width='11.4'/%3E%3Cuse href='%23a' stroke='%235a3a08' stroke-width='4.8'/%3E%3Cuse href='%23a' stroke='%23e9b233' stroke-width='3'/%3E%3Cuse href='%23a' stroke='%23fff0b0' stroke-width='0.9'/%3E%3Cuse href='%23b' stroke='%235a3a08' stroke-width='4.8'/%3E%3Cuse href='%23b' stroke='%23e9b233' stroke-width='3'/%3E%3Cuse href='%23b' stroke='%23fff0b0' stroke-width='0.9'/%3E%3Cuse href='%23o' stroke='%235a3a08' stroke-width='4.8'/%3E%3Cuse href='%23o' stroke='%23e9b233' stroke-width='3'/%3E%3Cuse href='%23o' stroke='%23fff0b0' stroke-width='0.9'/%3E%3C/svg%3E");
 }
-[data-theme='st-patricks'] .wheel::after {
+[data-theme='emerald-jig'] .wheel::after {
   background: center / 100% 100% no-repeat
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-103 -103 206 206'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.95'/%3E%3Cstop offset='.3' stop-color='%23fff6c0' stop-opacity='.7'/%3E%3Cstop offset='1' stop-color='%23ffe27a' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg fill='url(%23g)'%3E%3Ccircle cx='95' r='8' cy='0'/%3E%3Ccircle cx='-95' r='8' cy='0'/%3E%3C/g%3E%3Cpath d='M95-7.500Q95.600-.6 102.500 0Q95.600.6 95 7.500Q94.400.6 87.500 0Q94.400-.6 95-7.500ZM-95-7.500Q-94.400-.6-87.500 0Q-94.400.6-95 7.500Q-95.600.6-102.500 0Q-95.600-.6-95-7.500Z' fill='%23fff'/%3E%3C/svg%3E");
   animation: ts-round 9s linear infinite;
@@ -518,8 +518,8 @@
     var(--edges);
 }
 
-/* St. Patrick's Day: gold light round its frames */
-:root[data-theme='st-patricks'] body.neon-everywhere .cell.filled {
+/* Emerald Jig: gold light round its frames */
+:root[data-theme='emerald-jig'] body.neon-everywhere .cell.filled {
   box-shadow:
     0 0 10px color-mix(in srgb, var(--accent) 80%, transparent),
     0 0 24px color-mix(in srgb, var(--c) 80%, transparent),
