@@ -1368,8 +1368,9 @@ export const EXTRAS = [
 /** The themes unlocked with theme tokens (see js/unlocks.js). */
 export const PREMIUM = THEMES.filter((t) => t.premium).map((t) => t.id);
 
-// Two-digit code for each theme, sent with leaderboard scores (not shown
-// anywhere; might be useful later). Fixed numbers: never reuse or change one.
+// A code for each theme, sent with leaderboard scores and counted in Theme Stats
+// (js/app.js). Two digits, and three from '100' on: the server takes nothing else
+// (api/leaderboard.php). Fixed numbers: never reuse or change one.
 const THEME_CODES = {
   daylight: '01',
   mint: '02',
@@ -1466,12 +1467,12 @@ const THEME_CODES = {
   bluegrass: '93',
   'emerald-jig': '99',
 };
-/** The theme with this two-digit code (null if none has it). */
+/** The theme with this code (null if none has it). */
 export function themeByCode(code) {
   const id = Object.keys(THEME_CODES).find((k) => THEME_CODES[k] === code);
   return id ? THEMES.find((t) => t.id === id) || null : null;
 }
-/** The theme's two-digit code ('00' if it has none). */
+/** The theme's code ('00' if it has none). */
 export function themeCode(id) {
   return THEME_CODES[getTheme(id).id] ?? '00';
 }

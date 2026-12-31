@@ -13,6 +13,8 @@ folder that's thrown away. Nothing here goes near the real one. A list of ✓ an
               and everything that can be done to a player, a save, a word, an event and their feedback
   tokens      new token levels, on the beta first: Global Stats counts by them, and the main site, which
               shares the database, doesn't undo that
+  codes       the themes' codes: Theme Stats counts each, of two digits or three, and nothing that isn't one;
+              and the game names a theme with three
 
 Needs PHP with SQLite, and what lib.py needs.
 """
@@ -133,10 +135,14 @@ async def go(page, screen, wait=900):
     await page.wait_for_timeout(wait)
 
 
-async def device(browser, address, on='#/menu'):
-    """A new device with the game open on it. page.problems fills with its errors."""
+async def device(browser, address, on='#/menu', changes=None):
+    """A new device with the game open on it. page.problems fills with its errors. changes: files to give it
+    instead of the real ones, as in lib.browser().
+    """
     context = await browser.new_context(viewport=dict(width=412, height=883), service_workers='block', accept_downloads=True)
     await context.route(lambda url: url.startswith('http') and not url.startswith(address), lambda route: route.abort())
+    for file, text in (changes or {}).items():
+        await context.route(address + file, lambda route, request, text=text: route.fulfill(body=text, content_type='text/javascript'))
     page = await context.new_page()
     page.problems = []
     page.on('pageerror', lambda e: lib.noted('error', str(e), page.problems))
@@ -147,17 +153,18 @@ async def device(browser, address, on='#/menu'):
     return page
 
 
+async def win(page, level):
+    """Win the level that's open, in a time that the server believes."""
+    *words, last = lib.level_words(level)
+    for word in words:
+        await lib.typed(page, word)
+    await page.clock.fast_forward(25000)
+    await lib.typed(page, last)
+    await page.wait_for_timeout(1500)
+
+
 async def devices(check):
     """The game with the server behind it, on three devices."""
-
-    async def win(page, level):
-        """Win the level that's open, in a time that the server believes."""
-        *words, last = lib.level_words(level)
-        for word in words:
-            await lib.typed(page, word)
-        await page.clock.fast_forward(25000)
-        await lib.typed(page, last)
-        await page.wait_for_timeout(1500)
 
     async def saves(page):
         """Wait until it has saved online, or been told that it's behind."""
@@ -507,7 +514,46 @@ async def tokens(check):
         check('and PHP has nothing to complain about', not complaints(), complaints()[:800])
 
 
-PARTS = [requests, devices, moderation, tokens]
+def counted(address):
+    """Theme Stats for today, as Global Stats has them: {a theme's code: how many scores}."""
+    return json.loads(ask(f'{address}api/leaderboard.php', {'action': 'global', 'id': '1234567890'})[1])['themes']['day']
+
+
+async def codes(check):
+    """The themes' codes (THEME_CODES in js/themes.js), which come with every score. Each theme has its own, Theme
+    Stats counts them, of two digits or of three, and what isn't a code is left out. Then the game itself, with
+    three digits for Midnight's: a win counts for it, and Global Stats names it.
+    """
+    code = (lib.REPO / 'js/themes.js').read_text()
+    listed = re.findall(r"^  '?([a-z-]+)'?: '(\d+)',", code, re.M)
+    themes = re.findall(r"\btheme\(\s*'([a-z-]+)'", code)
+    check(f'every theme has a code ({len(themes)})', not set(themes) - {name for name, _ in listed}, set(themes) - {name for name, _ in listed})
+    check('and no two have the same', len({n for _, n in listed}) == len(listed), [n for _, n in listed])
+    with server() as (address, complaints):
+        good, bad = ['01', '10', '99', '100', '101', '250'], ['7', '010', '1000', '1a0', ' 100', '-10', 100, '']
+        replies = [ask(f'{address}api/leaderboard.php', {**SUBMIT, 'id': f'{n:010d}', 'theme': theme})[0] for n, theme in enumerate(good + bad, 1)]
+        check('a score is taken, whatever is said of its theme', set(replies) == {200}, replies)
+        check('Theme Stats counts what is a code, and nothing else', counted(address) == dict.fromkeys(good, 1), counted(address))
+        check('and PHP has nothing to complain about', not complaints(), complaints()[:800])
+    with server() as (address, complaints):
+        async with async_playwright() as p:
+            browser = await p.chromium.launch()
+            page = await device(browser, address, '#/play', changes={'js/themes.js': code.replace("midnight: '10'", "midnight: '100'")})
+            # (Theme Shuffle is on for a new player, and a win then counts for that instead)
+            await page.evaluate("localStorage.setItem('lettersphere:settings', JSON.stringify({ theme: 'midnight', themeShuffle: false }))")
+            await page.reload()
+            await page.wait_for_timeout(1500)
+            await win(page, 1)
+            check('the game sends three digits', counted(address) == {'100': 1}, counted(address))
+            await go(page, 'global', 1500)
+            most = await page.inner_text('.global-row:last-child b')
+            check('and Global Stats names the theme that has them', most.strip() == 'Midnight', most)
+            check('no errors', not page.problems, page.problems)
+            await browser.close()
+        check('and PHP has nothing to complain about', not complaints(), complaints()[:800])
+
+
+PARTS = [requests, devices, moderation, tokens, codes]
 
 
 async def main(which):

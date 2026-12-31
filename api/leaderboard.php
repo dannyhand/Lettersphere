@@ -15,7 +15,7 @@
 // CORS preflight):
 //   { "action": "submit", "id": "1234567890", "name": "Danny", "level": "12",
 //     "stars": 11, "timeMs": 52340, "hints": 1, "bonus": 2, "theme": "10" }
-//   (theme: the player's theme as a two-digit code, kept with the score
+//   (theme: the player's theme as a code of two or three digits, kept with the score
 //   but never sent back; see THEME_CODES in js/themes.js. "shuffle": true when
 //   Theme Shuffle chose it, false when the player did; older apps leave it out.
 //   The game also sends how many seconds ago it was played ("playedAgo"), and the
@@ -1377,7 +1377,8 @@ try {
         if ($total === null || $done === null || $total > 12 * $done) $total = $done = null; // ignored
         $highest = $int('highestLevel', 0, lastLevel());
         if ($highest !== null && $done !== null && $done > $highest) $total = $done = null; // can't add up
-        $theme = is_string($in['theme'] ?? null) && preg_match('/^\d\d$/', $in['theme']) ? $in['theme'] : null;
+        // the theme's code: '01' to '99', then '100' and on (THEME_CODES in js/themes.js)
+        $theme = is_string($in['theme'] ?? null) && preg_match('/^(\d\d|[1-9]\d\d)$/', $in['theme']) ? $in['theme'] : null;
         // Theme Shuffle on (true) or a theme the player picked (false); older apps don't say
         $shuffled = is_bool($in['shuffle'] ?? null) ? (int) $in['shuffle'] : null;
         // When it was played: a score played offline arrives later
