@@ -1309,6 +1309,23 @@ export const THEMES = [
     wheelBg: '#291257',
     scheme: 'dark',
   }),
+  // For St. Patrick's Day: a green coast after a shower, with a rainbow and animals that dance. Clover grows on
+  // the squares, words turn to green, ivory and orange enamel in gold, and a gold braid
+  // goes round the wheel.
+  theme('emerald-jig', 'Emerald Jig', 'special', {
+    premium: true,
+    bg: '#0f3b2a',
+    surface: '#17523a',
+    surface2: '#226b4c',
+    text: '#f7fff2',
+    muted: '#acd6ba',
+    accent: '#ffcf4a',
+    accentText: '#1d3416',
+    accent2: '#ff9d4a',
+    cellEmpty: '#1f6145',
+    wheelBg: '#12452f',
+    scheme: 'dark',
+  }),
   // A country evening: an opossum, a raccoon, a skunk and an armadillo play on an open-air
   // stage. Every word found is a patch of cloth, and the wheel is the head of a banjo.
   theme('bluegrass', 'Bluegrass', 'special', {
@@ -1447,6 +1464,7 @@ const THEME_CODES = {
   'seaside-station': '91',
   'after-the-rain': '92',
   bluegrass: '93',
+  'emerald-jig': '99',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {

@@ -421,6 +421,28 @@ export default {
   'Peacock feather': 'Balahibo ng paboreal',
   Berries: 'Mga berry',
 
+  // emerald-jig
+  'Line dance': 'Sayaw sa hanay',
+  'Fox with a fiddle': 'Soro na may biyolin',
+  Goose: 'Gansa',
+  'Rainbow slide': 'Padulasang bahaghari',
+  'Pot of gold': 'Palayok ng ginto',
+  'Hare with a tin whistle': 'Liyebre na may plawta',
+  'Red setter': 'Red setter',
+  'Green coast': 'Luntiang baybayin',
+  'Hedgehog with a concertina': 'Hedgehog na may concertina',
+  Puffin: 'Puffin',
+  'Badger with a drum': 'Badger na may tambol',
+  Goat: 'Kambing',
+  Gosling: 'Sisiw ng gansa',
+  Lamb: 'Batang tupa',
+  'Fox cub': 'Batang soro',
+  'Standing stone': 'Nakatayong bato',
+  'Round tower': 'Bilog na tore',
+  'Gorse in flower': 'Namumulaklak na gorse',
+  Shamrock: 'Shamrock',
+  'Four-leaf clover': 'Klouber na may apat na dahon',
+
   // fairground
   'Ferris wheel': 'Ferris wheel',
   Carousel: 'Carousel',

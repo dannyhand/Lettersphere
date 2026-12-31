@@ -1358,6 +1358,7 @@ export default {
   'theme.prism': 'Prism',
   'theme.winter-lights': 'Winter Lights',
   'theme.mardi-gras': 'Mardi Gras',
+  'theme.emerald-jig': 'Emerald Jig',
   'theme.bluegrass': 'Bluegrass',
   // ---- Perks ----
   'perk.themeShuffle': 'Theme Shuffle',

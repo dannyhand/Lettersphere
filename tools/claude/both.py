@@ -14,7 +14,8 @@ sw.js, the languages...), and change the same numbers in the docs. It settles th
 
 Anything else stays as it is, with its <<<<<<< marks, for you to put together: it says where. It also
 names the theme codes that are used twice (THEME_CODES in js/themes.js): the theme that isn't on the
-website yet gets a new one. After that: counts.mjs --fix, Prettier, and the checks.
+website yet gets a new one. After that: counts.mjs --fix, Prettier, clashes.py (two themes made at the same time
+may have picked the same letter for their classes, which git merges without a word), and the checks.
 """
 import argparse
 import re

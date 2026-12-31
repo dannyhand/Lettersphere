@@ -29,7 +29,8 @@
 //      TOMB_DESIGNS in js/backgrounds-pharaoh.js, FORT_DESIGNS in
 //      js/backgrounds-fort.js, HAUNTED_DESIGNS in js/backgrounds-haunted.js,
 //      LAVA_DESIGNS in js/backgrounds-lava.js, MARDI_DESIGNS in
-//      js/backgrounds-mardi-gras.js, BLUEGRASS_DESIGNS in
+//      js/backgrounds-mardi-gras.js, JIG_DESIGNS in
+//      js/backgrounds-emerald-jig.js, BLUEGRASS_DESIGNS in
 //      js/backgrounds-bluegrass.js, NIGHT_DESIGNS in
 //      js/backgrounds-night-walk.js, SHIP_DESIGNS in
 //      js/backgrounds-ship.js, KAYAK_DESIGNS in js/backgrounds-kayak.js,
@@ -78,6 +79,7 @@ import { HAUNTED_DESIGNS, HAUNTED_WINS, HAUNTED_SEEDS } from './backgrounds-haun
 import { SHIP_DESIGNS, SHIP_WINS, SHIP_SEEDS } from './backgrounds-ship.js';
 import { LAVA_DESIGNS, LAVA_WINS, LAVA_SEEDS } from './backgrounds-lava.js';
 import { MARDI_DESIGNS, MARDI_WINS, MARDI_SEEDS } from './backgrounds-mardi-gras.js';
+import { JIG_DESIGNS, JIG_WINS, JIG_SEEDS } from './backgrounds-emerald-jig.js';
 import { BLUEGRASS_DESIGNS, BLUEGRASS_WINS, BLUEGRASS_SEEDS } from './backgrounds-bluegrass.js';
 import { KAYAK_DESIGNS, KAYAK_WINS, KAYAK_SEEDS } from './backgrounds-kayak.js';
 import { NIGHT_DESIGNS, NIGHT_WINS } from './backgrounds-night-walk.js';
@@ -113,6 +115,7 @@ const DESIGNS = {
   ...SHIP_DESIGNS,
   ...LAVA_DESIGNS,
   ...MARDI_DESIGNS,
+  ...JIG_DESIGNS,
   ...BLUEGRASS_DESIGNS,
   ...KAYAK_DESIGNS,
   ...NIGHT_DESIGNS,
@@ -142,6 +145,7 @@ const SEEDS = {
   ...SHIP_SEEDS,
   ...LAVA_SEEDS,
   ...MARDI_SEEDS,
+  ...JIG_SEEDS,
   ...BLUEGRASS_SEEDS,
   ...KAYAK_SEEDS,
 };
@@ -194,6 +198,7 @@ const WINS = {
   ...SHIP_WINS,
   ...LAVA_WINS,
   ...MARDI_WINS,
+  ...JIG_WINS,
   ...BLUEGRASS_WINS,
   ...KAYAK_WINS,
   ...NIGHT_WINS,
@@ -411,6 +416,7 @@ const PIXEL_DESIGNS = new Set([
   'haunted',
   'lava-lamp',
   'mardi-gras',
+  'emerald-jig',
   'bluegrass',
   'kayak',
   'night-walk',
