@@ -94,8 +94,8 @@ function drawScene(r, W, H) {
       );
   });
   for (const s of [1, -1]) {
-    // a bird, its wing by itself, and the thread it trails when it flies
-    const [x, y] = [s > 0 ? perch[0] : w - perch[0], perch[1]];
+    // a bird, its feet on the branch, its wing by itself, and the thread it trails when it flies
+    const [x, y] = [s > 0 ? perch[0] : w - perch[0], perch[1] + 6];
     const q = bird * u;
     /** One of its layers: the class it moves by (`cls`), and its drawing. */
     const layer = (cls, art) =>
@@ -135,7 +135,15 @@ function drawScene(r, W, H) {
   }
   moves +=
     flutterer(W * 0.3, H * (wide ? 0.3 : 0.5), u * 0.62, [W * 0.28, -H * 0.05], 17, -3) +
-    flutterer(W * 0.7, H * (wide ? 0.2 : 0.115), u * 0.54, [-W * 0.34, H * 0.045], 21, -11);
+    // (this one below the garland)
+    flutterer(
+      W * 0.7,
+      wide ? H * 0.2 : Math.max(H * 0.115, 86 * u),
+      u * 0.54,
+      [-W * 0.34, H * 0.045],
+      21,
+      -11
+    );
   // the needle, over all of it, in a box whose foot is the cloth: it goes out of sight there
   const { x, y, steps } = work[0];
   const [ax, ay] = steps[0][1];
@@ -1185,7 +1193,8 @@ function clothSide(r, { w, h, wide, perch: [bx, by] }) {
     ['bell', 38, wide ? 0.27 : 0.355, 0.9, -14],
     ['daisy', 20, wide ? 0.47 : 0.45, 0.95, 0],
     ['pinks', 24, wide ? 0.745 : 0.69, 0.84, 0],
-    ...(wide ? [] : [['blue', 22, 0.795, 0.7, 0]]),
+    // (one more where there's room for it above the corner)
+    ...(wide || h < 540 ? [] : [['blue', 22, 0.795, 0.7, 0]]),
   ])
     art += stamp(id, x, h * t, q, a);
   // the corners

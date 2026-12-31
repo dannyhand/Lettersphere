@@ -110,10 +110,24 @@ function drawScene(r, W, H) {
       const what = special.get(`${b},${row}`);
       // (only books on a shelf that has a wall lamp in front of it)
       const lit = row === lampRow && (b === 0 || b === bays - 1);
-      art += shelfRun(r, x0, x0 + bw, base, clear, M, live, what, b === 0 ? 'start' : 'end', lit, [
-        lx - wb * 0.6,
-        lx + wb * 0.6,
-      ]);
+      // (as dark as library-dim, below, is just under this shelf)
+      const down = Math.min(1, (base + clear * 0.2) / H);
+      const dark = Math.max(0, 0.6 * (1 - down / 0.24), 0.66 * ((down - 0.72) / 0.28));
+      const behind = [lx - wb * 0.6, lx + wb * 0.6];
+      art += shelfRun(
+        r,
+        x0,
+        x0 + bw,
+        base,
+        clear,
+        M,
+        live,
+        what,
+        b === 0 ? 'start' : 'end',
+        lit,
+        behind,
+        dark
+      );
       shades += `<rect x="${fx(x0)}" y="${fx(base - clear)}" width="${fx(bw)}" height="${fx(clear * 0.42)}"/>`;
     }
   }
@@ -498,7 +512,7 @@ export function floatingLetters(w, h) {
 }
 
 /** Ivy trailing from its clay pot, `size` px tall, stirring. */
-export const ivy = (size) => ornament('ivy', size, 0.86, 0.37);
+export const ivy = (size) => ornament('ivy', size, 0.78, 0.42);
 
 /** A pile of old books, `size` px across, one of them open on top. */
 export function pileOfBooks(size) {
@@ -669,7 +683,8 @@ const WORLD = LANDS.map((land) => {
 
 // Things kept on the shelves among the books. Each is drawn standing on
 // `base` around `cx`, sized to a shelf `s` high, and takes `w` shelf-heights
-// of room. A moving part is pushed onto `live` (HTML put over the picture).
+// of room. A moving part is pushed onto `live` (HTML put over the picture, and over the wall's
+// shade: `dark` is how dark that is there).
 const ORNAMENTS = {
   // a bracket clock, its pendulum swinging behind a little window
   clock: {
@@ -779,10 +794,12 @@ const ORNAMENTS = {
   // ivy in a clay pot, trailing down over the shelf below
   ivy: {
     w: 0.5,
-    draw(r, cx, base, s, live) {
+    draw(r, cx, base, s, live, dark = 0) {
       // one ivy leaf at (x, y), turned `a` degrees and `k` times its size
       const leaf = (x, y, a, k) =>
         `<path transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(a)}) scale(${fx(k)})" d="M0 0C-5-3-6-9 0-13C6-9 5-3 0 0Z"/>`;
+      /** `colour` as dark as the wall is there, for the part that trails. */
+      const shade = (colour) => mix(colour, '#0e0608', dark * 0.85);
       let vines = '';
       let leaves = '';
       for (let v = 0; v < 4; v++) {
@@ -820,21 +837,25 @@ const ORNAMENTS = {
             '--delay': `${fx(-r() * 6)}s`,
             '--a': '2deg',
           },
-          `<svg viewBox="0 0 60 100" style="overflow:visible"><path d="${vines}" style="fill:none;stroke:#3c6b3a;stroke-width:1.2;stroke-linecap:round"/><g style="fill:#5b9a53">${leaves}</g></svg>`
+          `<svg viewBox="0 0 60 100" style="overflow:visible"><path d="${vines}" style="fill:none;stroke:${shade('#3c6b3a')};stroke-width:1.2;stroke-linecap:round"/><g style="fill:${shade('#5b9a53')}">${leaves}</g></svg>`
         )
       );
-      // the pot, and the leaves standing up out of it
-      let up = '';
+      // the pot, and the leaves standing up out of it: side by side like a fan, taller and darker ones
+      // between them at the back, each with a vein down its middle
+      const [behind, front] = [[], []];
+      /** One that stands `t` of the way from the middle (-0.5: left, 0.5: right), `k` times its size. */
+      const upright = (t, k, colour) =>
+        `<g transform="translate(${fx(cx + t * s * 0.2)} ${fx(base - s * 0.24)}) rotate(${fx(t * 118)}) scale(${fx((k * s) / 100)})">` +
+        `<path d="M0 0C-5-3-6-9 0-13C6-9 5-3 0 0Z" style="fill:${colour}"/>` +
+        `<path d="M0 0V-10" style="stroke:#24482a;stroke-width:.6;stroke-opacity:.6"/></g>`;
       for (let i = 0; i < 7; i++) {
-        up += leaf(
-          cx + between(r, -0.11, 0.11) * s,
-          base - s * 0.25,
-          between(r, -50, 50),
-          (s / 100) * between(r, 0.9, 1.5)
-        );
+        const t = (i + between(r, 0.3, 0.7)) / 7 - 0.5;
+        front.push(upright(t, between(r, 1, 1.4), r() < 0.5 ? '#4a8446' : '#5b9a53'));
+        if (i) behind.push(upright(i / 7 - 0.5, i % 2 ? 1.55 : 1.85, i % 2 ? '#386b39' : '#2f5c31'));
       }
+      const up = behind.join('') + front.join('');
       return (
-        `<g style="fill:#4a8446">${up}</g>` +
+        up +
         `<path d="M${fx(cx - s * 0.14)} ${fx(base - s * 0.24)}H${fx(cx + s * 0.14)}L${fx(cx + s * 0.1)} ${fx(base)}H${fx(cx - s * 0.1)}Z" style="fill:#b5653a"/>` +
         `<rect x="${fx(cx - s * 0.155)}" y="${fx(base - s * 0.27)}" width="${fx(s * 0.31)}" height="${fx(s * 0.05)}" rx="1.5" style="fill:#c9774a"/>` +
         `<path d="M${fx(cx + s * 0.03)} ${fx(base - s * 0.22)}H${fx(cx + s * 0.14)}L${fx(cx + s * 0.1)} ${fx(base)}H${fx(cx + s * 0.05)}Z" style="fill:#000;fill-opacity:.18"/>`
@@ -970,9 +991,9 @@ const SMALL_ORNAMENTS = ['hourglass', 'frame', 'inkwell'];
  * leaning on its neighbours), piles lying flat, small things, gaps.
  * `special` is an ornament that must be there (at the `side` end); `plain`
  * keeps other ornaments off the shelf, and `behind` ([from, to]) out of the
- * way of the ladder, which would hide them.
+ * way of the ladder, which would hide them. `dark`: how dark the wall's shade is there (0-1).
  */
-function shelfRun(r, x0, x1, base, clear, M, live, special, side, plain = false, behind = [0, 0]) {
+function shelfRun(r, x0, x1, base, clear, M, live, special, side, plain = false, behind = [0, 0], dark = 0) {
   let g = '';
   let x = x0 + M * 0.005;
   let end = x1 - M * 0.005;
@@ -980,10 +1001,10 @@ function shelfRun(r, x0, x1, base, clear, M, live, special, side, plain = false,
   if (special) {
     const w = ORNAMENTS[special].w * clear;
     if (side === 'start') {
-      g += ORNAMENTS[special].draw(r, x + w / 2, base, clear, live);
+      g += ORNAMENTS[special].draw(r, x + w / 2, base, clear, live, dark);
       x += w + gap;
     } else {
-      g += ORNAMENTS[special].draw(r, end - w / 2, base, clear, live);
+      g += ORNAMENTS[special].draw(r, end - w / 2, base, clear, live, dark);
       end -= w + gap;
     }
   }
@@ -1132,6 +1153,17 @@ const pick = (r, list) => list[Math.floor(r() * list.length)];
 /** An SVG as big as the scene, drawn in its pixels. */
 const screen = (inner, cls = 'library-full') =>
   `<svg class="${cls}" width="100%" height="100%">${inner}</svg>`;
+/** Two colours ('#rrggbb') mixed: t = 0 is all a, 1 all b. */
+function mix(a, b, t) {
+  const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return `#${A.map((v, i) =>
+    // (red, green or blue: part of the way from a's to b's, as two hex digits)
+    Math.round(v + (B[i] - v) * t)
+      .toString(16)
+      .padStart(2, '0')
+  ).join('')}`;
+}
 /**
  * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
  * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,

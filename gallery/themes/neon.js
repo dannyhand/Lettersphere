@@ -428,13 +428,13 @@ function raceOff(scene) {
 
 /** A palm's frond growing from (0, 0) at angle `a` (0 is up), `L` long, its spine w thick: leaflets along both sides of it. */
 function palmFrond(a, L, w, colour) {
-  // the frond's spine: out along its angle, then bending down under its weight
-  // (one that goes straight up falls over to one side)
+  // the frond's spine: out along its angle, then bending down under its weight. (One that
+  // goes nearly straight up only leans over: bent any further, its leaflets run into each
+  // other on the inside, and look like one black wedge.)
   const [mx, my] = go(0, 0, a, L * 0.55);
   const s = Math.sin((a * Math.PI) / 180);
-  const tx = mx + (s < 0 ? -1 : 1) * L * (0.34 + 0.08 * Math.abs(s));
-  const ty =
-    my + L * (0.16 + Math.abs(Math.sin((a * Math.PI) / 180)) * 0.3) - Math.cos((a * Math.PI) / 180) * L * 0.2;
+  const tx = mx + (s < 0 ? -1 : 1) * L * (0.22 + 0.2 * Math.abs(s));
+  const ty = my + L * (0.02 + 0.44 * Math.abs(s)) - Math.cos((a * Math.PI) / 180) * L * 0.2;
   // points on it, and the leaflets hanging from it on both sides
   let d = '';
   const n = 15;

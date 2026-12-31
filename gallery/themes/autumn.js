@@ -57,12 +57,7 @@ function drawScene(r, W, H) {
     ) + el('autumn-glow', { background: 'linear-gradient(#8a4b28, #7a4026 35%, #5e3122 70%, #45241b)' });
   /** A trunk with the sun on the side of it that faces it. */
   const tree = (t) => trunk(r, { lean: between(r, -t.w, t.w), side: t.x < sun[0] ? 1 : -1, ...t });
-  // trees far back, faint in the haze
-  let far = `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#autumn-low)"/>`;
-  for (let x = between(r, 0, M * 0.08); x < W; x += M * between(r, 0.07, 0.15)) {
-    far += tree({ x, w: M * between(r, 0.012, 0.028), foot: H * 0.86, fill: '#8a5236', lit: '#a8683f' });
-  }
-  // the forest floor, rising a little to each side, and the sun on it
+  // the forest floor rises a little to each side
   const floorY = H * 0.84;
   /** How far down the floor begins at x. */
   const ground = (x) => {
@@ -71,13 +66,32 @@ function drawScene(r, W, H) {
       (1 - t) ** 2 * (floorY - M * 0.04) + 2 * t * (1 - t) * (floorY + M * 0.05) + t * t * (floorY - M * 0.05)
     );
   };
+  // trees far back, faint in the haze, their roots just over the edge of it
+  let far = `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#autumn-low)"/>`;
+  for (let x = between(r, 0, M * 0.08); x < W; x += M * between(r, 0.07, 0.15)) {
+    const w = M * between(r, 0.012, 0.028);
+    far += tree({ x, w, foot: ground(x) - w * 0.1, fill: '#8a5236', lit: '#a8683f' });
+  }
+  // the floor, and the sun on it
   let art =
     `<path d="M0 ${fx(floorY - M * 0.04)}Q${fx(W * 0.5)} ${fx(floorY + M * 0.05)} ${fx(W)} ${fx(floorY - M * 0.05)}V${fx(H)}H0Z" style="fill:url(#autumn-floor)"/>` +
     `<ellipse cx="${fx(sun[0] - M * 0.08)}" cy="${fx(ground(sun[0]) + M * 0.035)}" rx="${fx(M * 0.42)}" ry="${fx(M * 0.05)}" style="fill:url(#autumn-sunpatch)"/>`;
-  // trees in the middle distance, their shadows reaching away from the sun
+  // trees in the middle distance, two to the left and three to the right, far enough apart that they
+  // don't lean into each other; their shadows reach away from the sun
   const middle = [];
   for (let i = 0; i < 5; i++)
     middle.push([W * (i < 2 ? between(r, 0.14, 0.34) : between(r, 0.6, 0.9)), M * between(r, 0.035, 0.055)]);
+  for (const [group, end] of [
+    [middle.slice(0, 2), W * 0.34],
+    [middle.slice(2), W * 0.9],
+  ]) {
+    const [room, last] = [M * 0.12, group.length - 1];
+    group.sort((a, b) => a[0] - b[0]);
+    for (let i = 1; i <= last; i++) group[i][0] = Math.max(group[i][0], group[i - 1][0] + room);
+    const over = Math.max(0, group[last][0] - end); // (pushed too far: back again, all that are in the way)
+    group[last][0] -= over;
+    for (let i = last - 1; i >= 0; i--) group[i][0] = Math.min(group[i][0], group[i + 1][0] - room);
+  }
   for (const [x, w] of middle) {
     const foot = ground(x) + M * 0.03 + w * 0.2;
     const away = (x - sun[0]) / W + (x < sun[0] ? -0.25 : 0.25);

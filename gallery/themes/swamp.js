@@ -54,11 +54,14 @@ function drawScene(r, W, H) {
   // bald cypresses: a misty row far off, then bigger, darker ones nearer
   let trees = '';
   for (let i = 0; i < 7; i++) {
+    const x = ((i + between(r, 0.2, 0.8)) / 7) * W;
+    const s = (M / 520) * between(r, 0.7, 1);
     trees += cypress(
       r,
-      ((i + between(r, 0.2, 0.8)) / 7) * W,
+      x,
       horizon,
-      (M / 520) * between(r, 0.7, 1),
+      // (one right below the moon stays clear of it)
+      Math.abs(x - mx) < M * 0.1 ? Math.min(s, (horizon - my - mr * 1.6) / 158) : s,
       '#38503f',
       'rgba(150,175,140,.3)'
     );
@@ -129,13 +132,21 @@ function drawScene(r, W, H) {
   for (let i = 0; i < 16; i++) {
     const t = (i + r()) / 16;
     const y = horizon + M * 0.04 + Math.pow(t, 1.3) * (H - horizon - M * 0.06);
-    // (somewhere that isn't on top of another pad, if a few tries find it)
+    const w = M * (0.07 + t * 0.2);
+    // (somewhere that isn't on top of another pad: the place that's furthest from the others, of a
+    // few tries. gap: 1 is two pads that just touch)
     let x = 0;
-    for (let k = 0; k < 6; k++) {
-      x = between(r, 0.04, 0.96) * W;
-      if (!pads.some((p) => Math.abs(p.x - x) < M * 0.2 && Math.abs(p.y - y) < M * (0.05 + t * 0.09))) break;
+    let gap = 0;
+    for (let k = 0; k < 24 && gap < 1.15; k++) {
+      const there = between(r, 0.04, 0.96) * W;
+      const room = pads.reduce(
+        (least, p) =>
+          Math.min(least, Math.hypot((p.x - there) / (p.w + w), (p.y - y) / ((p.w + w) * 0.42)) * 2),
+        2
+      );
+      if (room > gap) [x, gap] = [there, room];
     }
-    pads.push({ t, x, y });
+    pads.push({ t, x, y, w });
   }
   // the frog's pad: one near us and near the middle, where no reeds stand in front of it
   const sitting = pads
@@ -143,9 +154,9 @@ function drawScene(r, W, H) {
     .reduce((best, p) => (p[1] < best[1] ? p : best))[0];
   layout.swamp = { pads: [] };
   pads.forEach((p, i) => {
-    const w = M * (0.07 + p.t * 0.2);
+    const { w } = p;
     const flat = 0.3 + p.t * 0.18;
-    const flower = r() < 0.35;
+    const flower = i % 3 === 1 || (i > 11 && r() < 0.4); // (so there are some far off and some near, always)
     if (i !== sitting) layout.swamp.pads.push([fx(p.x), fx(p.y), fx(w)]);
     h += el(
       // (the far pads lie still: they're small, and bobbed by a pixel or two, too little to see)

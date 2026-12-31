@@ -48,8 +48,9 @@ function drawScene(r, W, H) {
   let h = CLAY_PAINT + el('clay-glow', { background: 'linear-gradient(#4b3734, #5f4843 45%, #7a5a50)' });
   // the rainbow, rolled in coils, standing behind the hills, with thumbprints on the wall behind
   const [cx, cy] = wide ? [W * 0.5, H * 1.02] : [W * 0.5, H * 0.79];
-  const w = wide ? H * 0.075 : W * 0.066;
-  const R0 = wide ? H * 0.52 : W * 0.42;
+  // (in a window about as wide as it's tall, it leaves room for the sun)
+  const w = wide ? H * 0.075 : Math.min(W * 0.066, H * 0.052);
+  const R0 = wide ? H * 0.52 : Math.min(W * 0.42, H * 0.36);
   let back = '';
   for (let i = 0; i < 11; i++)
     back += thumb(r() * W, r() * H * 0.5, M * between(r, 0.045, 0.065), between(r, -50, 50));
@@ -104,8 +105,12 @@ function drawScene(r, W, H) {
    */
   const slab = (base, amp, n, ph, c) => claySlab(W, H, base, M * amp, n, ph, c, M * 0.012);
   h += strip(W, H, slab(H * 0.845, 0.055, 4, 0.6, C.teal), H * 0.845 - M * 0.08);
-  // trees, rocking on the spot: [x (of M), y, size, colour]
+  // trees, rocking on the spot, with cactuses between them (below): the same few again and again, side by
+  // side, as often as they fit
   const spots = Math.max(1, Math.round(W / M));
+  const part = W / spots;
+  /** Where the top of that hill is, `x` px from the left. */
+  const hill = (x) => H * 0.845 + M * 0.055 * Math.sin((x / W) * 4 * 1.9 + 0.6);
   // a tree or a flower standing at (x, y), rocking `turn` degrees; box: how
   // far its drawing reaches: [left, up, right, down], in parts of s
   const rock = (x, y, s, box, inner, turn) => {
@@ -127,23 +132,25 @@ function drawScene(r, W, H) {
     );
   };
   for (let k = 0; k < spots; k++) {
-    for (const [x, y, s, c] of [
-      [0.07, 0.83, 0.2, C.coral],
-      [0.92, 0.835, 0.23, C.rose],
-      [0.79, 0.86, 0.14, C.sand],
+    // [where it stands (of its part of the window), size, colour]; the first one further from the edge
+    // when there are others next to it
+    for (const [at, s, c] of [
+      [k ? 0.32 : 0.07, 0.2, C.coral],
+      [0.92, 0.23, C.rose],
+      [0.79, 0.14, C.sand],
     ]) {
       const q = M * s;
-      h += rock((W * k) / spots + M * x, H * y, q, [0.5, 1.2, 0.5, 0.1], clayTree(q, c), 1.6);
+      const x = part * (k + at);
+      h += rock(x, hill(x) + M * 0.006, q, [0.5, 1.2, 0.5, 0.1], clayTree(q, c), 1.6);
     }
   }
   let front = slab(H * 0.915, 0.04, 5, 2.4, C.terra);
-  for (let k = 0; k < spots; k++)
-    front +=
-      cactus((W * k) / spots + M * 0.2, H * 0.925, M * 0.13) +
-      cactus((W * k) / spots + M * 0.66, H * 0.92, M * 0.09);
-  front += slab(H * 0.965, 0.022, 6, 0.9, C.sand);
+  // (fingerprints on that slab, half under the next one)
   for (let i = 0; i < 6; i++)
-    front += thumb(r() * W, H * between(r, 0.86, 0.96), M * 0.055, between(r, -60, 60));
+    front += thumb(r() * W, H * between(r, 0.95, 0.965), M * 0.045, between(r, -60, 60));
+  for (let k = 0; k < spots; k++)
+    front += cactus(part * (k + 0.2), H * 0.925, M * 0.13) + cactus(part * (k + 0.6), H * 0.92, M * 0.09);
+  front += slab(H * 0.965, 0.022, 6, 0.9, C.sand);
   h += strip(W, H, front, H * 0.915 - M * 0.18);
   for (let i = 0; i < Math.round((W / M) * 8); i++) {
     const s = M * between(r, 0.09, 0.13);

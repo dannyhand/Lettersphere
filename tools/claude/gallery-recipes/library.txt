@@ -101,7 +101,7 @@ export function floatingLetters(w, h) {
 }
 
 /** Ivy trailing from its clay pot, `size` px tall, stirring. */
-export const ivy = (size) => ornament('ivy', size, 0.86, 0.37);
+export const ivy = (size) => ornament('ivy', size, 0.78, 0.42);
 
 /** A pile of old books, `size` px across, one of them open on top. */
 export function pileOfBooks(size) {

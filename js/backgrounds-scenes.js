@@ -2516,7 +2516,8 @@ const WORLD = LANDS.map((land) => {
 
 // Things kept on the shelves among the books. Each is drawn standing on
 // `base` around `cx`, sized to a shelf `s` high, and takes `w` shelf-heights
-// of room. A moving part is pushed onto `live` (HTML put over the picture).
+// of room. A moving part is pushed onto `live` (HTML put over the picture, and over the wall's
+// shade: `dark` is how dark that is there).
 const ORNAMENTS = {
   // a bracket clock, its pendulum swinging behind a little window
   clock: {
@@ -2626,15 +2627,11 @@ const ORNAMENTS = {
   // ivy in a clay pot, trailing down over the shelf below
   ivy: {
     w: 0.5,
-    draw(r, cx, base, s, live) {
+    draw(r, cx, base, s, live, dark = 0) {
       // one ivy leaf at (x, y), turned `a` degrees and `k` times its size
       const leaf = (x, y, a, k) =>
         `<path transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(a)}) scale(${fx(k)})" d="M0 0C-5-3-6-9 0-13C6-9 5-3 0 0Z"/>`;
-      // The part that trails is over the wall's shade (bn-dim), so it gets darker by itself at the top
-      // and the foot of the wall: how dark it is there, and a colour in that shade.
-      const down = (base + s * 0.2) / window.innerHeight;
-      const dark = Math.max(0, 0.6 * (1 - down / 0.24), 0.66 * (Math.min(1, down) - 0.72) * 3.57);
-      /** `colour` as dark as the wall is there. */
+      /** `colour` as dark as the wall is there, for the part that trails. */
       const shade = (colour) => mix(colour, '#0e0608', dark * 0.85);
       let vines = '';
       let leaves = '';
@@ -2826,9 +2823,9 @@ const SMALL_ORNAMENTS = ['hourglass', 'frame', 'inkwell'];
  * leaning on its neighbours), piles lying flat, small things, gaps.
  * `special` is an ornament that must be there (at the `side` end); `plain`
  * keeps other ornaments off the shelf, and `behind` ([from, to]) out of the
- * way of the ladder, which would hide them.
+ * way of the ladder, which would hide them. `dark`: how dark the wall's shade is there (0-1).
  */
-function shelfRun(r, x0, x1, base, clear, M, live, special, side, plain = false, behind = [0, 0]) {
+function shelfRun(r, x0, x1, base, clear, M, live, special, side, plain = false, behind = [0, 0], dark = 0) {
   let g = '';
   let x = x0 + M * 0.005;
   let end = x1 - M * 0.005;
@@ -2836,10 +2833,10 @@ function shelfRun(r, x0, x1, base, clear, M, live, special, side, plain = false,
   if (special) {
     const w = ORNAMENTS[special].w * clear;
     if (side === 'start') {
-      g += ORNAMENTS[special].draw(r, x + w / 2, base, clear, live);
+      g += ORNAMENTS[special].draw(r, x + w / 2, base, clear, live, dark);
       x += w + gap;
     } else {
-      g += ORNAMENTS[special].draw(r, end - w / 2, base, clear, live);
+      g += ORNAMENTS[special].draw(r, end - w / 2, base, clear, live, dark);
       end -= w + gap;
     }
   }
@@ -2983,10 +2980,24 @@ function library(r) {
       const what = special.get(`${b},${row}`);
       // (only books on a shelf that has a wall lamp in front of it)
       const lit = row === lampRow && (b === 0 || b === bays - 1);
-      art += shelfRun(r, x0, x0 + bw, base, clear, M, live, what, b === 0 ? 'start' : 'end', lit, [
-        lx - wb * 0.6,
-        lx + wb * 0.6,
-      ]);
+      // (as dark as bn-dim, below, is just under this shelf)
+      const down = Math.min(1, (base + clear * 0.2) / H);
+      const dark = Math.max(0, 0.6 * (1 - down / 0.24), 0.66 * ((down - 0.72) / 0.28));
+      const behind = [lx - wb * 0.6, lx + wb * 0.6];
+      art += shelfRun(
+        r,
+        x0,
+        x0 + bw,
+        base,
+        clear,
+        M,
+        live,
+        what,
+        b === 0 ? 'start' : 'end',
+        lit,
+        behind,
+        dark
+      );
       shades += `<rect x="${fx(x0)}" y="${fx(base - clear)}" width="${fx(bw)}" height="${fx(clear * 0.42)}"/>`;
     }
   }

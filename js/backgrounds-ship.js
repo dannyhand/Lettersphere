@@ -1234,7 +1234,7 @@ function streak(r, x, y, w, dark, lit) {
  * Its bell tower stays below `top`, where the sails are.
  * Returns { art, lights: its windows and lamps as [x, y, size] }, for the lights are drawn over it.
  */
-function town(r, x0, x1, y, M, top) {
+function town(r, x0, x1, y, M, top = 0) {
   const w = x1 - x0;
   /** How high the hill is, `t` of the way along (0 to 1). */
   const rise = (t) => M * (0.012 + 0.125 * Math.sin(Math.min(1, t * 1.08) * Math.PI * 0.5) ** 1.7);
