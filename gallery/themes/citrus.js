@@ -99,7 +99,7 @@ function drawScene(r, W, H) {
     [0.99, wide ? 0.62 : 0.56, 0.44, 'grapefruit'],
     [0.1, 0.93, 0.46, 'blood'],
     [0.82, 0.97, 0.36, 'lemon'],
-    [wide ? 0.5 : 0.58, 0.035, 0.26, 'lemon', 'half'],
+    [wide ? 0.5 : 0.58, wide ? 0.1 : 0.07, 0.26, 'lemon', 'half'],
     [0.46, 0.605, 0.2, 'lime'],
     [0.3, 0.3, 0.17, 'orange', 'half'],
     ...(wide
@@ -201,8 +201,10 @@ function drawScene(r, W, H) {
   // the end of the straw sticks out of it, bright, and a little to the side of the rest: water bends light
   const out = deep * 0.62;
   const [x0, y0, x1, y1, w] = straw;
-  const aside = w * 0.14;
-  h += `<svg style="position:absolute;left:0;top:0;width:100%;height:${fx(out)}px;overflow:hidden" viewBox="0 0 ${fx(W)} ${fx(out)}">${paperStraw(x0 + aside, y0, x1 + aside, y1, w, 1)}</svg>`;
+  const box = [x0 - w * 1.6, 0, w * 3.2, out]; // (no bigger than it has to be: it's a layer of its own)
+  h += sprite('', ...box, box.map(fx).join(' '), paperStraw(x0 + w * 0.14, y0, x1 + w * 0.14, y1, w, 1), {
+    overflow: 'hidden',
+  });
   return h;
 }
 
@@ -722,7 +724,7 @@ const ICE_CUBE =
     .map(([x, y, q]) => oval(x, y, q, q))
     .join('')}" style="fill:#fff;fill-opacity:.75"/></svg>`;
 
-/** A striped paper straw standing in the drink, `w` px thick, from (x0, y0) down to (x1, y1), pale as things are in a drink; solid: how strong its colours are. */
+/** A striped paper straw standing in the drink, `w` px thick, from (x0, y0) down to (x1, y1), pale as things are in a drink; solid: how strong its colours are (1: it's out of it, and has no shadow in it). */
 function paperStraw(x0, y0, x1, y1, w, solid = 0.72) {
   const long = Math.hypot(x1 - x0, y1 - y0);
   const turn = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI;
@@ -730,7 +732,7 @@ function paperStraw(x0, y0, x1, y1, w, solid = 0.72) {
   for (let x = -w; x < long + w; x += w * 1.5)
     stripes += `M${fx(x)} ${fx(-w / 2)}h${fx(w * 0.75)}l${fx(w * 0.8)} ${fx(w)}h${fx(-w * 0.75)}Z`;
   return (
-    `<g transform="translate(${fx(x0)} ${fx(y0)}) rotate(${fx(turn)})" style="opacity:${solid}"><path d="M0 ${fx(-w * 0.42)}H${fx(long)}V${fx(w * 0.7)}H0Z" style="fill:#b47a16;fill-opacity:.14"/>` +
+    `<g transform="translate(${fx(x0)} ${fx(y0)}) rotate(${fx(turn)})" style="opacity:${solid}">${solid < 1 ? `<path d="M0 ${fx(-w * 0.42)}H${fx(long)}V${fx(w * 0.7)}H0Z" style="fill:#b47a16;fill-opacity:.14"/>` : ''}` +
     `<path d="M0 ${fx(-w / 2)}H${fx(long)}V${fx(w / 2)}H0Z" style="fill:#fffaf0"/><path d="${stripes}" style="fill:#ff9f8a"/>` +
     `<path d="M0 ${fx(-w / 2)}H${fx(long)}V${fx(-w * 0.28)}H0Z" style="fill:#b47a16;fill-opacity:.12"/><path d="M0 ${fx(w * 0.02)}H${fx(long)}V${fx(w * 0.2)}H0Z" style="fill:#fff;fill-opacity:.55"/><path d="M0 ${fx(w * 0.36)}H${fx(long)}V${fx(w / 2)}H0Z" style="fill:#b47a16;fill-opacity:.2"/></g>`
   );
