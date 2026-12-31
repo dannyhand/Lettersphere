@@ -1,6 +1,16 @@
 // The names of the things in the Gallery in Filipino, by their English name: an entry
 // for each different one, under the first theme that has it. (See nameOf in gallery.js.)
 export default {
+  // after-the-rain
+  'Fox on a bicycle': 'Soro sa bisikleta',
+  Hydrangeas: 'Mga hydrangea',
+  Puddles: 'Mga sanaw',
+  'Drops on the wires': 'Mga patak sa kawad',
+  'Rice fields': 'Mga palayan',
+  Raindrops: 'Mga patak ng ulan',
+  'Country road': 'Daan sa probinsiya',
+  'Clouds after the rain': 'Mga ulap pagkatapos ng ulan',
+
   // airmail
   'Rocket stamp': 'Selyong rocket',
   'Airmail envelope': 'Sobreng airmail',
@@ -1057,6 +1067,18 @@ export default {
   'Bucket and spade': 'Timba at pala',
   'Rubber ring': 'Salbabida',
   'Flip-flops': 'Tsinelas',
+
+  // seaside-station
+  'Little train': 'Munting tren',
+  'Gulls over the sea': 'Mga tagak-dagat sa ibabaw ng dagat',
+  'Cat on the bench': 'Pusa sa bangko',
+  'Train tunnel': 'Tunel ng tren',
+  'Drinks machine': 'Makina ng inumin',
+  'Station shelter': 'Silungan sa istasyon',
+  'Flower pot': 'Paso ng bulaklak',
+  Sailboat: 'Bangkang may layag',
+  'Summer clouds': 'Mga ulap sa tag-init',
+  'Station sign': 'Karatula ng istasyon',
 
   // shortwave
   'Vacuum tube': 'Vacuum tube',

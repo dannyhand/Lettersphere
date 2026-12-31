@@ -1,0 +1,34 @@
+/*! Seaside Station, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for seaside-station.js, which says how to use them. What moves is drawn on
+   small canvases by the script. */
+
+/* the box the scene, or one thing from it, comes in */
+.seaside-station {
+  position: relative;
+}
+.seaside-station-scene,
+.seaside-station-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.seaside-station-scene {
+  background: #cdeaf5;
+}
+.seaside-station > * {
+  position: absolute;
+}
+/* what shows its pictures: they're small, and shown big, with every dot sharp */
+seaside-station-view {
+  top: 0;
+  opacity: 0; /* (until it's painted) */
+  transition: opacity 0.35s ease;
+}
+seaside-station-view.seaside-station-on {
+  opacity: 1;
+}
+seaside-station-view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}

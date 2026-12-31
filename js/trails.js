@@ -495,6 +495,8 @@ const THEMES = {
   prehistoric: ['leaves', ['#8fb23c', '#cdb62e', '#5b8f2f', '#a9c84e']], // (off its ginkgos)
   sonata: 'notes',
   starboard: ['bubbles', ['#1f9dbd', '#5cc3d4', '#0c7793', '#d98a2b']], // (sea spray, with the sun in it)
+  'seaside-station': ['petals', ['#e0638a', '#f19ab3', '#d2523f']], // (off the hedge, in the train's wind)
+  'after-the-rain': ['ripples', ['#5560c4', '#3b86c8', '#8a5cc0']], // (drops in a puddle)
   // semi-dark
   dusk: 'stars',
   sage: ['petals', ['#b9adff', '#f6c26b', '#8fdcb4']], // (sage flowers and honey)

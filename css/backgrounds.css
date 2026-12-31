@@ -327,7 +327,8 @@
   }
 }
 
-/* ---------- a scene on a small canvas (js/pixel-stage.js: Castle, Treasure, Night Walk) ---------- */
+/* ---------- a scene on a small canvas (js/pixel-stage.js: Castle, Treasure, Night Walk,
+   Seaside Station, After the Rain) ---------- */
 /* it's shown big, with every dot sharp */
 .rt-scene {
   position: absolute;
@@ -343,6 +344,21 @@
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
+}
+
+/* Seaside Station's empty squares are much the colour of its sky, and After the Rain's of
+   its clouds: a thin edge sets them off */
+:root[data-theme='seaside-station'] {
+  --day-edge: rgba(24, 84, 130, 0.34);
+}
+:root[data-theme='after-the-rain'] {
+  --day-edge: rgba(62, 78, 128, 0.32);
+}
+:root:is([data-theme='seaside-station'], [data-theme='after-the-rain'])
+  .cell:not(.void):not(.filled):not(.hinted) {
+  box-shadow:
+    inset 0 0 0 1px var(--day-edge),
+    0 1px 3px rgba(30, 60, 100, 0.16);
 }
 
 /* ---------- keep the background quiet where people read ---------- */

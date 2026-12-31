@@ -923,8 +923,9 @@ python3 tools/claude/busy.py --themes sage --unseen     what glows where nobody 
 Three counts of four seconds each, which don't depend on how fast the computer is:
 
 - **By itself**: the frames that the page makes while nobody plays. Nearly every
-  theme has 0, so the page can sleep. Castle, Treasure and Night Walk have 48, as
-  they're painted 12 times a second. Near 240 it never sleeps, which wears down a battery.
+  theme has 0, so the page can sleep. Castle, Treasure and the three in pixel art have
+  48, as they're painted 12 times a second. Near 240 it never sleeps, which wears down a
+  battery.
 - **In play** and **in its win**: how often the browser works out all of its layers
   again while something else moves, such as the line that follows a finger. In play
   it should be nearly 0. 240 is once in every frame, and makes each swipe more work.
@@ -935,17 +936,24 @@ glow that lies just outside the window, and whether there is one depends on the
 window's size (`--sizes`). `--unseen` looks for those at seven sizes, in about 15
 seconds a theme: run it for a new theme.
 
-### painted.mjs: what Night Walk's scene costs
+### painted.mjs: what the scenes in pixel art cost, and how they look
 
 ```
-node tools/claude/painted.mjs                       how long each part takes, at four sizes of window
-node tools/claude/painted.mjs 412x883 --save /tmp   one size, and the pictures it's made of (.ppm)
+node tools/claude/painted.mjs                                   how long each part takes, at four sizes of window
+node tools/claude/painted.mjs after-the-rain 412x883            one theme, one size
+node tools/claude/painted.mjs night-walk 412x883 --save /tmp    ...and the pictures it's made of (.ppm)
+node tools/claude/painted.mjs seaside-station 412x883 --save /tmp --at 1,20:0.9,20:2.1
+                                                                ...and what players see at these moments:
+                                                                seconds, and after a colon how far into a win
+node tools/claude/painted.mjs --against main                    is every dot the same as it is there?
 ```
 
-Night Walk is painted dot by dot by the game's own code (`js/night-walk.js`,
-`js/backgrounds-night-walk.js`), so its speed is that of the code. This runs it without
-a browser. A phone of 2020 takes about 4 times as long as it says, and has 83 ms for
-each picture, or 42 in a win.
+Night Walk, Seaside Station and After the Rain are painted dot by dot by the game's own
+code (`js/night-walk.js`, `js/station.js`, `js/after-rain.js`, and a `js/backgrounds-*.js`
+each), so their speed is that of the code. This runs it without a browser. A phone of
+2020 takes about 4 times as long as it says, and has 83 ms for each picture, or 42 in a
+win. `--against` takes any branch or commit: use it after tidying that code, or making
+it faster, to be sure that nothing looks different.
 
 ### keyframes.py: animations written in the slow way
 
@@ -1015,8 +1023,8 @@ how, and how fast. It also sees whether anything stays behind afterwards.
 before its pieces are taken away, and what only an animation kept hidden is seen in
 between. It holds the win still before, between and after, says how much is different,
 and puts the three pictures side by side where that's a lot. (Castle and Treasure are
-always on its list: they're painted anew all the time. So is Night Walk, but too little
-of it changes to be listed.)
+always on its list: they're painted anew all the time. So are the three in pixel art:
+what moves in them is all that's different.)
 
 `--start` finds what only a phone shows. The browser paints a scene in layers, and still
 parts next to each other share one. When a win puts its pieces between them, they get new
@@ -1134,9 +1142,9 @@ Things taken out of a scene that are still worth having go in its `@@extras`
 (and `@@extrascss`): they stay on its Gallery page, in a part of their own at the
 end of both files. Seaside's umbrella and sandcastle are there.
 
-Castle's, Treasure's and Night Walk's scenes aren't SVG: a script paints them on small
-canvases. Their recipes have a part `@@painted`, which lists what there is to
-show, and `tools/claude/gallery-painted.js` goes into their files to paint and play
+Castle's, Treasure's and the pixel-art scenes (Night Walk's, Seaside Station's and After
+the Rain's) aren't SVG: a script paints them on small canvases. Their recipes have a part
+`@@painted`, which lists what there is to show, and `tools/claude/gallery-painted.js` goes into their files to paint and play
 it (what's only for 3D scenes is left out of a theme that has none). Change it there.
 
 Afterwards: `gallery-previews.py`, `check-gallery.mjs` and `gallery.py compare`.

@@ -1290,6 +1290,8 @@ export default {
   'theme.haunted': 'Nhà ma',
   'theme.night-walk': 'Dạo đêm',
   'theme.chart-table': 'Bàn hải đồ',
+  'theme.seaside-station': 'Ga bên biển',
+  'theme.after-the-rain': 'Sau cơn mưa',
   'theme.dusk': 'Chạng vạng',
   'theme.sage': 'Xô thơm',
   'theme.clay': 'Đất sét',

@@ -84,34 +84,6 @@ export const firefly = (size) =>
 
 // ---------------- how they're drawn ----------------
 
-/** Up from 0 to 1 between a and b, and down again between c and d (seconds). */
-const swell = (t, a, b, c, d) => clamp(Math.min((t - a) / (b - a), (d - t) / (d - c)));
-
-/**
- * A picture w by h dots: { dots: red, green, blue and 255 for each, w, h }, with
- *   put(i, j, z, colour, a)   a colour on a dot, unless something nearer than z metres is there (map: see
- *                            ; none: nothing is). a: how strong (left out: all of it)
- *   show(ctx)                 onto the canvas
- */
-function picture(w, h, map) {
-  const paper = new ImageData(w, h);
-  const dots = paper.data.fill(255);
-  return {
-    w,
-    h,
-    dots,
-    /** Paint a dot (see above). */
-    put(i, j, z, colour, a = 1) {
-      if (i < 0 || j < 0 || i >= w || j >= h || a <= 0) return;
-      const k = (j * w + i) * 4;
-      if (map?.[k] && unpacked(map[k]) < z) return;
-      for (let n = 0; n < 3; n++) dots[k + n] += (colour[n] - dots[k + n]) * a;
-    },
-    /** Put it on the canvas. */
-    show: (ctx) => ctx.putImageData(paper, 0, 0),
-  };
-}
-
 /**
  * The sky of a view, onto the dots of a picture where the map has nothing: paint(dots, t) paints it if its
  * clouds have moved by a dot since the last time, and says whether it did.
@@ -610,54 +582,6 @@ function nightPlay(w, h, [now, off, inBeam, { dots: map }, near, drift]) {
   };
 }
 
-/** Random numbers from 0 to 1, always the same ones. (It has its own, as the woods were picked with these.) */
-function dice(seed) {
-  let n = seed;
-  /** The next one. */
-  return () => {
-    n = (n * 1664525 + 1013904223) >>> 0;
-    return n / 4294967296;
-  };
-}
-
-/** A number from 0 to 1 that belongs to the place (x, y), in whole numbers. s: another set of them. */
-function chance(x, y, s = 0) {
-  let n = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s + 11, 2146249080);
-  n = Math.imul(n ^ (n >>> 13), 1274126177);
-  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
-}
-
-/** From 0 to 1, but gentle at both ends. */
-const eased = (t) => t * t * (3 - 2 * t);
-
-/** Soft noise from 0 to 1: hills and dips about 1 wide. across: after how many it comes round again. */
-function noise(x, y, s = 0, across = 0) {
-  const X = Math.floor(x);
-  const Y = Math.floor(y);
-  const u = eased(x - X);
-  const v = eased(y - Y);
-  const [a, b] = across ? [X % across, (X + 1) % across] : [X, X + 1];
-  return (
-    (chance(a, Y, s) * (1 - u) + chance(b, Y, s) * u) * (1 - v) +
-    (chance(a, Y + 1, s) * (1 - u) + chance(b, Y + 1, s) * u) * v
-  );
-}
-
-/** The same with finer noise on top of it, for clouds, stains and the like. */
-const cloudy = (x, y, s) =>
-  noise(x, y, s) * 0.55 + noise(x * 2.1, y * 2.1, s + 1) * 0.3 + noise(x * 4.3, y * 4.3, s + 2) * 0.15;
-
-/** A number, kept between two others. */
-const clamp = (v, low = 0, high = 1) => Math.max(low, Math.min(high, v));
-
-/** Colours as [red, green, blue], from "#0a1b2c #..." */
-function colours(list) {
-  return list.split(' ').map((c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)));
-}
-
-/** A colour between two: t of the way from a to b. */
-const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-
 // each from dark to light
 const SKY = colours(
   '#040a1a #071126 #0a1a35 #0d2645 #113556 #164a68 #1e6479 #2a8090 #42a0a6 #74c6c2 #b8ebe4'
@@ -685,22 +609,6 @@ const LIT = colours('#0f566a #1a7583 #3ba3a8 #97e2dc');
 const BEAM = colours('#2a565f #5b9490 #a9d8c6 #f0fff0');
 
 const LAMPLIGHT = [242, 255, 246];
-
-// How much light a dot needs to go up a shade: in a fixed pattern of 4 by 4, so that shades run into
-// each other in dots.
-const PATTERN = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
-
-/** That much, for the dot (i, j): 0 to 1. */
-const grain = (i, j) => PATTERN[(j & 3) * 4 + (i & 3)];
-
-/** One of a list of shades: v from 0 to 1. soft: how far they run into each other. */
-function shade(list, v, i, j, soft = 1) {
-  const last = list.length - 1;
-  return list[clamp(Math.floor(clamp(v) * last + (grain(i, j) - 0.5) * soft * 0.8 + 0.5), 0, last)];
-}
-
-/** How strong something see-through is at a dot (a: 0 to 1): in seven even steps. */
-const steps = (a, i, j) => Math.floor(clamp(a) * 7 + grain(i, j) * 0.8) / 7;
 
 const END = 17;
 
@@ -796,12 +704,6 @@ const TO_RIGHT = 2;
 const TO_LEFT = 3;
 
 const UP = 4;
-
-/** How far off a dot is, as the map has it: 1 to 255, finer nearby. */
-const packed = (z) => clamp(Math.round(Math.sqrt(z / 110) * 255), 1, 255);
-
-/** And back: in metres. */
-const unpacked = (n) => (n / 255) ** 2 * 110;
 
 /**
  * A sheet w by h dots, with four pictures on it (red, green, blue, and whether anything is there):
@@ -954,31 +856,6 @@ function guardRails() {
     block(HALF - 0.18, HALF + 0.52, 1.36, 1.46, END - 0.42, END + 0.42, 'end');
   }
   return boxes;
-}
-
-/** The nearest of some boxes along a line from `o` in direction `d`: [how far, which face (0: x, 1: y, 2: z), the box], or null. */
-function nearest(o, d, boxes) {
-  let best = null;
-  for (const b of boxes) {
-    let into = 1e-3;
-    let out = 1e9;
-    let face = -1;
-    for (let k = 0; k < 3; k++) {
-      if (Math.abs(d[k]) < 1e-9) {
-        if (o[k] < b[k * 2] || o[k] > b[k * 2 + 1]) into = 2e9;
-        continue;
-      }
-      const a = (b[k * 2] - o[k]) / d[k];
-      const c = (b[k * 2 + 1] - o[k]) / d[k];
-      if (Math.min(a, c) > into) {
-        into = Math.min(a, c);
-        face = k;
-      }
-      out = Math.min(out, Math.max(a, c));
-    }
-    if (into <= out && face >= 0 && (!best || into < best[0])) best = [into, face, b];
-  }
-  return best;
 }
 
 const TO_MOON = [-0.62, 0.8, 0.62];
@@ -1368,6 +1245,129 @@ function nightPictures(w, h) {
     bough(near, r, -6, h * 0.02, 1, w * 0.1);
   } else bough(near, r, w + 5, h * 0.012, -1, w * 0.42);
   return [...s.pictures, near.pictures[0], drifting(Math.max(v.line, MISTY))];
+}
+
+/** Random numbers from 0 to 1, always the same ones. */
+function dice(seed) {
+  let n = seed;
+  /** The next one. */
+  return () => {
+    n = (n * 1664525 + 1013904223) >>> 0;
+    return n / 4294967296;
+  };
+}
+
+/** A number from 0 to 1 that belongs to the place (x, y), in whole numbers. s: another set of them. */
+function chance(x, y, s = 0) {
+  let n = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s + 11, 2146249080);
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+
+/** From 0 to 1, but gentle at both ends. */
+const eased = (t) => t * t * (3 - 2 * t);
+
+/** Soft noise from 0 to 1: hills and dips about 1 wide. across: after how many it comes round again. */
+function noise(x, y, s = 0, across = 0) {
+  const X = Math.floor(x);
+  const Y = Math.floor(y);
+  const u = eased(x - X);
+  const v = eased(y - Y);
+  const [a, b] = across ? [X % across, (X + 1) % across] : [X, X + 1];
+  return (
+    (chance(a, Y, s) * (1 - u) + chance(b, Y, s) * u) * (1 - v) +
+    (chance(a, Y + 1, s) * (1 - u) + chance(b, Y + 1, s) * u) * v
+  );
+}
+
+/** The same with finer noise on top of it, for clouds, stains and the like. */
+const cloudy = (x, y, s) =>
+  noise(x, y, s) * 0.55 + noise(x * 2.1, y * 2.1, s + 1) * 0.3 + noise(x * 4.3, y * 4.3, s + 2) * 0.15;
+
+/** A number, kept between two others. */
+const clamp = (v, low = 0, high = 1) => Math.max(low, Math.min(high, v));
+
+/** Up from 0 to 1 between a and b, and down again between c and d. */
+const swell = (t, a, b, c, d) => clamp(Math.min((t - a) / (b - a), (d - t) / (d - c)));
+
+/** Colours as [red, green, blue], from "#0a1b2c #..." */
+function colours(list) {
+  return list.split(' ').map((c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)));
+}
+
+/** A colour between two: t of the way from a to b. */
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+
+// How much light a dot needs to go up a shade: in a fixed pattern of 4 by 4, so that shades run into
+// each other in dots.
+const PATTERN = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
+
+/** That much, for the dot (i, j): 0 to 1. */
+const grain = (i, j) => PATTERN[(j & 3) * 4 + (i & 3)];
+
+/** One of a list of shades: v from 0 to 1. soft: how far they run into each other. */
+function shade(list, v, i, j, soft = 1) {
+  const last = list.length - 1;
+  return list[clamp(Math.floor(clamp(v) * last + (grain(i, j) - 0.5) * soft * 0.8 + 0.5), 0, last)];
+}
+
+/** How strong something see-through is at a dot (a: 0 to 1): in seven even steps. */
+const steps = (a, i, j) => Math.floor(clamp(a) * 7 + grain(i, j) * 0.8) / 7;
+
+/** How far off a dot is, as a map has it: 1 to 255, finer nearby. */
+const packed = (z) => clamp(Math.round(Math.sqrt(z / 110) * 255), 1, 255);
+
+/** And back: in metres. */
+const unpacked = (n) => (n / 255) ** 2 * 110;
+
+/** The nearest of some boxes ([x from, to, y from, to, z from, to, ...]) along a line from `o` in direction `d`: [how far, which face (0: x, 1: y, 2: z), the box], or null. */
+function nearest(o, d, boxes) {
+  let best = null;
+  for (const b of boxes) {
+    let into = 1e-3;
+    let out = 1e9;
+    let face = -1;
+    for (let k = 0; k < 3; k++) {
+      if (Math.abs(d[k]) < 1e-9) {
+        if (o[k] < b[k * 2] || o[k] > b[k * 2 + 1]) into = 2e9;
+        continue;
+      }
+      const a = (b[k * 2] - o[k]) / d[k];
+      const c = (b[k * 2 + 1] - o[k]) / d[k];
+      if (Math.min(a, c) > into) {
+        into = Math.min(a, c);
+        face = k;
+      }
+      out = Math.min(out, Math.max(a, c));
+    }
+    if (into <= out && face >= 0 && (!best || into < best[0])) best = [into, face, b];
+  }
+  return best;
+}
+
+/**
+ * A picture w by h dots: { dots: red, green, blue and 255 for each, w, h }, with
+ *   put(i, j, z, colour, a)   a colour on a dot, unless something nearer than z metres is there (map: see
+ *                             `plate`; none: nothing is). a: how strong (left out: all of it)
+ *   show(ctx)                 onto the canvas
+ */
+function picture(w, h, map) {
+  const paper = new ImageData(w, h);
+  const dots = paper.data.fill(255);
+  return {
+    w,
+    h,
+    dots,
+    /** Paint a dot (see above). */
+    put(i, j, z, colour, a = 1) {
+      if (i < 0 || j < 0 || i >= w || j >= h || a <= 0) return;
+      const k = (j * w + i) * 4;
+      if (map?.[k] && unpacked(map[k]) < z) return;
+      for (let n = 0; n < 3; n++) dots[k + n] += (colour[n] - dots[k + n]) * a;
+    },
+    /** Put it on the canvas. */
+    show: (ctx) => ctx.putImageData(paper, 0, 0),
+  };
 }
 
 const LINES = 280;

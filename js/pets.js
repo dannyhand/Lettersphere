@@ -66,7 +66,7 @@ const DEBUG_ON = 'petDebug'; // is pet debug mode on? (true, or not there)
 /** Each pet and the themes that are its home, in the order the Pets page shows them. */
 export const PETS = {
   // the sea
-  octopus: ['coral', 'deep-sea', 'reef'],
+  octopus: ['coral', 'deep-sea', 'reef', 'seaside-station'],
   // ice and snow
   penguin: ['glacier', 'aurora', 'winter-lights'],
   // the woods
@@ -76,7 +76,7 @@ export const PETS = {
   // ponds
   turtle: ['lagoon', 'swamp', 'prehistoric'],
   // rainy days (and Airmail: snail mail)
-  snail: ['storm', 'rainy-window', 'watercolor', 'airmail'],
+  snail: ['storm', 'rainy-window', 'watercolor', 'airmail', 'after-the-rain'],
   // the desert
   snake: ['clay', 'dunes', 'canyon', 'pharaoh'],
   // fire (a hearth will do), castles and caves of gold

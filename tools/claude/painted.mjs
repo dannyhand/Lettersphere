@@ -1,18 +1,26 @@
 #!/usr/bin/env node
-// What Night Walk's scene costs, and the pictures it's made of. Its scene is painted once, by js/night-walk.js,
-// and then put together dot by dot, 12 times a second (24 in a win), by js/backgrounds-night-walk.js. This runs
-// both without a browser.
+// What the scenes in pixel art cost (Night Walk, Seaside Station, After the Rain), and the pictures they're made
+// of. Such a scene is painted once (js/night-walk.js, js/station.js, js/after-rain.js), and then put together dot
+// by dot, 12 times a second (24 in a win: js/backgrounds-*.js). This runs both without a browser.
 //
 //   node tools/claude/painted.mjs                       how long each part takes, at four sizes of window
-//   node tools/claude/painted.mjs 412x883 1280x800      at these sizes
-//   node tools/claude/painted.mjs 412x883 --save /tmp   and saves what was painted: the scene as it is, with the
-//                                                       lamp off, in headlights, the map of how far off things
-//                                                       are, the near branches, and the clouds and mist (.ppm)
+//   node tools/claude/painted.mjs after-the-rain 412x883 1280x800      one theme (or more), at these sizes
+//   node tools/claude/painted.mjs night-walk 412x883 --save /tmp       and saves what was painted: the scene in its
+//                                                       different lights, the map of how far off things are, and
+//                                                       what drifts (.ppm)
+//   node tools/claude/painted.mjs seaside-station 412x883 --save /tmp --at 1,20:0.9,20:2.1       and what the
+//                                                       player sees at these moments: seconds, and after a colon
+//                                                       how far into its win
+//   node tools/claude/painted.mjs --against HEAD        is every dot of them the same as in that commit (or branch)?
+//                                                       For after tidying their code, or making it faster
 //
 // "painting" is done off the game's own thread, so it only says how long the scene is in coming. "getting ready"
 // holds the game up, once. "calm" and "win" are for one picture: a phone of 2020 takes about 4 times as long, and has
 // 83 ms for each, or 42 in a win. (Castle and Treasure are drawn by the browser: speed.py measures those.)
+import { execFileSync, execSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 // the little of a browser that the game's files ask for as they're loaded
@@ -26,13 +34,28 @@ globalThis.window = { addEventListener() {}, matchMedia: () => ({ matches: false
 globalThis.document = { documentElement: { classList: { toggle() {} } }, addEventListener() {} };
 globalThis.localStorage = { getItem: () => null, setItem() {} };
 
-const { nightPictures } = await import('../../js/night-walk.js');
-const { nightPlay } = await import('../../js/backgrounds-night-walk.js');
-const { LINES } = await import('../../js/pixel-stage.js');
+const JS = new URL('../../js/', import.meta.url).href;
+/** What paints each theme, what plays it, and the names of its pictures: from the game's files in the folder `js` (a URL). A theme that isn't there is left out. */
+async function scenesIn(js) {
+  const scenes = {};
+  for (const [theme, painter, pictures, player, play, names] of [
+    ['night-walk', 'night-walk.js', 'nightPictures', 'backgrounds-night-walk.js', 'nightPlay', ['scene', 'lamp-off', 'headlights', 'map', 'branches', 'drifting']], // prettier-ignore
+    ['seaside-station', 'station.js', 'stationPictures', 'backgrounds-station.js', 'stationPlay', ['scene', 'map', 'far-clouds', 'clouds']], // prettier-ignore
+    ['after-the-rain', 'after-rain.js', 'rainPictures', 'backgrounds-after-rain.js', 'rainPlay', ['scene', 'in-the-sun', 'map', 'mirrored', 'clouds', 'clouds-open']], // prettier-ignore
+  ])
+    if (fs.existsSync(new URL(painter, js)))
+      scenes[theme] = [(await import(js + painter))[pictures], (await import(js + player))[play], names];
+  return scenes;
+}
+const SCENES = await scenesIn(JS);
+const { LINES } = await import(`${JS}pixel-stage.js`);
 
 const args = process.argv.slice(2);
+const against = args.includes('--against') ? args.splice(args.indexOf('--against'), 2)[1] : null;
 const folder = args.includes('--save') ? args.splice(args.indexOf('--save'), 2)[1] : null;
-const NAMES = ['scene', 'lamp-off', 'headlights', 'map', 'branches', 'drifting'];
+const moments = args.includes('--at') ? args.splice(args.indexOf('--at'), 2)[1].split(',') : [];
+const themes = args.filter((a) => SCENES[a]);
+const sizes = args.filter((a) => /^\d+x\d+$/.test(a));
 
 /** How long something takes, in ms, and what it gives. */
 function timed(it) {
@@ -49,13 +72,34 @@ function save({ w, h, dots }, file) {
   fs.writeFileSync(file, Buffer.concat([Buffer.from(`P6 ${w} ${h} 255\n`), colours]));
 }
 
-for (const size of args.length ? args : ['412x883', '1280x800', '1920x1080', '2560x1440']) {
+/** How many dots a picture has in a window of this size, across and down (as in js/pixel-stage.js). */
+function dotsIn(size) {
   const [W, H] = size.split('x').map(Number);
-  const dot = Math.max(2, Math.min(8, Math.round(H / LINES))); // (as in js/pixel-stage.js)
-  const [w, h] = [Math.ceil(W / dot), Math.ceil(H / dot)];
-  const [painting, pics] = timed(() => nightPictures(w, h));
-  if (folder) pics.forEach((pic, n) => save(pic, path.join(folder, `night-walk-${size}-${NAMES[n]}.ppm`)));
-  const [ready, draw] = timed(() => nightPlay(w, h, pics));
+  const dot = Math.max(2, Math.min(8, Math.round(H / LINES)));
+  return [Math.ceil(W / dot), Math.ceil(H / dot)];
+}
+
+/** Paint and play one theme in a window of this size, and say what that costs. */
+function measure(theme, size) {
+  const [pictures, play, names] = SCENES[theme];
+  const [w, h] = dotsIn(size);
+  const [painting, pics] = timed(() => pictures(w, h));
+  if (folder) pics.forEach((pic, n) => save(pic, path.join(folder, `${theme}-${size}-${names[n]}.ppm`)));
+  const [ready, draw] = timed(() => play(w, h, pics));
+  if (folder)
+    for (const moment of moments) {
+      const [t, win] = moment.split(':').map(Number);
+      // (what it draws goes to a file in place of a canvas)
+      const paper = {
+        /** Save it. */
+        putImageData: ({ data }) =>
+          save(
+            { w, h, dots: data },
+            path.join(folder, `${theme}-${size}-at-${moment.replace(':', '-win-')}.ppm`)
+          ),
+      };
+      draw(paper, t, win ?? null);
+    }
   const canvas = { putImageData() {} };
   for (let i = 0; i < 100; i++) draw(canvas, 1 + i / 12, i % 4 ? null : (i / 25) % 4); // (so that it's up to speed)
   /** What one picture costs on average, over n of them: draw it as at time t(i), and that far into a win. */
@@ -66,7 +110,60 @@ for (const size of args.length ? args : ['412x883', '1280x800', '1920x1080', '25
   const calm = each(240, (i) => 20 + i / 12);
   const halves = Array.from({ length: 8 }, (_, s) => each(12, (i) => 50 + i / 24, (i) => s / 2 + i / 24)); // prettier-ignore
   console.log(
-    `${size} (${w} x ${h} dots): painting ${painting.toFixed(0)} ms, getting ready ${ready.toFixed(0)}, ` +
+    `${theme} ${size} (${w} x ${h} dots): painting ${painting.toFixed(0)} ms, getting ready ${ready.toFixed(0)}, ` +
       `calm ${calm.toFixed(2)}, win ${halves.map((ms) => ms.toFixed(1)).join(' ')} (each half second of it)`
   );
 }
+
+/** Everything a theme paints and plays in a window of this size, as a number each: its pictures, then moments of its scene and its win. */
+function prints([pictures, play, names], size) {
+  const [w, h] = dotsIn(size);
+  /** A number that's different for any other dots. */
+  const print = (dots) => crypto.createHash('md5').update(dots).digest('hex');
+  const pics = pictures(w, h);
+  const all = pics.map(({ dots }, n) => [names[n], print(dots)]);
+  const draw = play(w, h, pics);
+  for (const [t, win] of [
+    [1],
+    [7.3],
+    [21.6],
+    ...Array.from({ length: 13 }, (_, n) => [30 + n * 0.3, 0.1 + n * 0.3]),
+  ])
+    // prettier-ignore
+    draw(
+      {
+        // (what it draws is noted, in place of a canvas)
+        putImageData: ({ data }) =>
+          all.push([`${t.toFixed(1)} s${win ? `, ${win.toFixed(1)} s into a win` : ''}`, print(data)]),
+      },
+      t,
+      win ?? null
+    );
+  return all;
+}
+
+const chosen = themes.length ? themes : Object.keys(SCENES);
+if (against) {
+  const old = fs.mkdtempSync(path.join(os.tmpdir(), 'painted-'));
+  const root = path.resolve(new URL('../..', import.meta.url).pathname);
+  fs.writeFileSync(path.join(old, 'js.tar'), execFileSync('git', ['archive', against, 'js'], { cwd: root, maxBuffer: 1e9 })); // prettier-ignore
+  execSync('tar xf js.tar', { cwd: old });
+  fs.writeFileSync(path.join(old, 'package.json'), '{ "type": "module" }');
+  const before = await scenesIn(`file://${old}/js/`);
+  let wrong = 0;
+  for (const theme of chosen) {
+    if (!before[theme]) console.log(`${theme}: isn't in ${against}`);
+    else
+      for (const size of sizes.length ? sizes : ['412x883', '1280x800', '740x360']) {
+        const was = prints(before[theme], size);
+        const other = prints(SCENES[theme], size).filter(([, dots], n) => dots !== was[n][1]);
+        console.log(`${theme} ${size}: ${other.length} of ${was.length} pictures are different${other.length ? `: ${other.map(([name]) => name).join('; ')}` : ''}`); // prettier-ignore
+        wrong += other.length;
+      }
+  }
+  fs.rmSync(old, { recursive: true });
+  process.exitCode = wrong ? 1 : 0;
+} else
+  for (const theme of chosen)
+    for (const size of sizes.length ? sizes : ['412x883', '1280x800', '1920x1080', '2560x1440'])
+      measure(theme, size);

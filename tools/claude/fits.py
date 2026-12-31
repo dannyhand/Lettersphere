@@ -88,7 +88,8 @@ MEASURE = r"""() => {
     }
   }
   // (a longer name than the others would make its row of themes uneven)
-  for (const t of texts) if (t.el.closest('.theme-swatch') && t.lines.length > 1) wrong.push(`${t.words} takes ${t.lines.length} lines on its theme`);
+  const named = texts.filter((t) => t.el.closest('.theme-swatch')).map((t) => ({ t, top: Math.round(t.el.closest('.theme-swatch').getBoundingClientRect().top) }));
+  for (const { t, top } of named) if (named.some((o) => o.top === top && o.t.lines.length < t.lines.length)) wrong.push(`${t.words} takes ${t.lines.length} lines on its theme, and others in its row don't`);
   const lines = texts.flatMap((t) => t.lines.map((r) => ({ t, r })));
   lines.forEach((a, i) => lines.slice(i + 1).forEach((b) => {
     if (a.t === b.t || a.t.el.contains(b.t.el) || b.t.el.contains(a.t.el)) return;
