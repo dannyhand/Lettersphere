@@ -212,7 +212,7 @@ const round = (pts) => {
  * `at(a, b)`: where a place on it is in the picture, a px along its grain and b across it; `spot()`: the middle of a
  * plank somewhere in view, [a, b]; n: how many of each. It's meant to be seen only by someone who looks.
  */
-function wear(r, at, spot, q, { worn = 0, knots = 0, cracks = 0, nicks = 0, scuffs = 0 }, c) {
+export function wear(r, at, spot, q, { worn = 0, knots = 0, cracks = 0, nicks = 0, scuffs = 0 }, c) {
   /** An oval round (a, b), `long` to each side along the grain and `deep` across it, not quite even. */
   const patch = (a, b, long, deep) =>
     round(
@@ -286,7 +286,7 @@ function wear(r, at, spot, q, { worn = 0, knots = 0, cracks = 0, nicks = 0, scuf
 }
 
 /** Chips out of the edge of a rail or a beam: `n` of them between x0 and x1, down from its edge at y. q: how big. */
-function chips(r, x0, x1, y, q, n, c) {
+export function chips(r, x0, x1, y, q, n, c) {
   let [out, raw] = ['', ''];
   for (let i = 0; i < n; i++) {
     const [x, w, d] = [between(r, x0, x1), q * between(r, 0.7, 1.7), q * between(r, 0.28, 0.5)];
@@ -297,7 +297,7 @@ function chips(r, x0, x1, y, q, n, c) {
 }
 
 /** A plank that has been mended: a paler piece let into it from a0 to a1 along the grain and b0 to b1 across it, with a nail in each corner. at: see `wear`; q: how big a nail's head is. */
-function mended(at, [a0, a1], [b0, b1], q, c) {
+export function mended(at, [a0, a1], [b0, b1], q, c) {
   const corners = [[a0, b0], [a1, b0], [a1, b1], [a0, b1]].map(([a, b]) => at(a, b)); // prettier-ignore
   const [ia, ib] = [(a1 - a0) * 0.09, (b1 - b0) * 0.22];
   let nails = '';
@@ -326,7 +326,7 @@ function mended(at, [a0, a1], [b0, b1], q, c) {
  * wide one is, for a deck whose planks run away from us, the middle one straight ahead of cx (left out, they run
  * from side to side). Returns { at, spot: the middle of a plank somewhere in view, plank, deep: how far the deck goes }.
  */
-function deckPlaces(r, { cx, W, y0, y1, hz, n, plank }) {
+export function deckPlaces(r, { cx, W, y0, y1, hz, n, plank }) {
   const [far, near] = [1 / (y0 - hz), 1 / (y1 - hz)];
   const deep = (y1 - y0) * 1.7;
   /** How far below the horizon is what's b px along, towards us. */

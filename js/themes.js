@@ -1309,6 +1309,23 @@ export const THEMES = [
     wheelBg: '#291257',
     scheme: 'dark',
   }),
+  // A country evening: an opossum, a raccoon, a skunk and an armadillo play on an open-air
+  // stage. Every word found is a patch of cloth, and the wheel is the head of a banjo.
+  theme('bluegrass', 'Bluegrass', 'special', {
+    premium: true,
+    bg: '#0f2f39',
+    surface: '#17434d',
+    surface2: '#245c66',
+    text: '#fff7e8',
+    muted: '#aecfc9',
+    accent: '#ffbf4d',
+    accentText: '#2e1b07',
+    accent2: '#ff8463',
+    cellEmpty: '#56351f',
+    wheelBg: '#f7e8c8',
+    wheelLetter: '#40230f',
+    scheme: 'dark',
+  }),
   // A river at sundown on the fourteenth of February: the squares are paper cups that
   // words fill with chocolates, and the wheel lies on a lace doily.
   theme('valentine', "Valentine's Day", 'special', {
@@ -1447,7 +1464,8 @@ const THEME_CODES = {
   kayak: '90',
   'seaside-station': '91',
   'after-the-rain': '92',
-  valentine: '98',
+  bluegrass: '93',
+  valentine: '99',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {

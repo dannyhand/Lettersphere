@@ -145,11 +145,11 @@
   }
 }
 
-.valentine-tail {
+.valentine-catstail {
   will-change: transform;
-  animation: valentine-tail 3.2s ease-in-out infinite alternate;
+  animation: valentine-catstail 3.2s ease-in-out infinite alternate;
 }
-@keyframes valentine-tail {
+@keyframes valentine-catstail {
   to {
     transform: rotate(var(--turn));
   }

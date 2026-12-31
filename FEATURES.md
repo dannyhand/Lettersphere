@@ -94,7 +94,7 @@ goes away.
 
 ## Themes, tokens and perks
 
-- 92 themes: 24 light, 26 semi-dark, 26 dark and 16 special, with their own
+- 93 themes: 24 light, 26 semi-dark, 26 dark and 17 special, with their own
   animated backgrounds and win effects (`js/themes.js`, `js/backgrounds*.js`);
   High contrast, Monochrome and Color-safe have none, to keep the game clear.
   Most are moving scenes (Daylight: a raccoon and a skunk flying kites above the clouds;
@@ -178,7 +178,11 @@ goes away.
   village whose lights come on at a win), Mardi Gras (squares of coloured glass, beads
   round the wheel, and a night parade between wrought-iron balconies: a band of
   animals, and a pelican king on his float; win: he flies up and shakes beads and coins out of his bill, and the
-  band plays: `js/backgrounds-mardi-gras.js`), Valentine's Day (squares are paper cups that each word
+  band plays: `js/backgrounds-mardi-gras.js`), Bluegrass (patches of cloth on wooden boards, the
+  wheel a banjo, and an opossum, a raccoon, a skunk and an armadillo who play on an open-air stage
+  by a country restaurant; win: they play twice as fast, the opossum hanging from the beam by his
+  tail and the armadillo rolling across the stage: `js/backgrounds-bluegrass.js`),
+  Valentine's Day (squares are paper cups that each word
   fills with chocolates, in gold foil for a hint, and the wheel lies on a lace doily; a river at sundown with
   two cats on a bridge, otters, swans and roses; win: a barn owl dressed as Cupid shoots an arrow that draws a
   heart in stars, and lanterns rise off the river: `js/backgrounds-valentine.js`).
@@ -196,7 +200,7 @@ goes away.
   while it plays do nothing) over a grid of everything in it. Each thing opens
   to fill the window, with arrows, swipes
   and arrow keys to the next one. Every theme that has a scene is there: 24 light,
-  26 semi-dark, 26 dark and 13 special (all but High contrast, Monochrome and
+  26 semi-dark, 26 dark and 14 special (all but High contrast, Monochrome and
   Color-safe, whose pages have only their cards). Under Extras, last, are themes that aren't in the game (`EXTRAS` in
   `js/themes.js`): Codebreaker, a cipher machine at work (win: its wheels stop at
   stars and tape flies out). Cosmos and Rainy Window also have their older scene there, as
@@ -231,7 +235,7 @@ goes away.
   GitHub APK keep the links. Not tried in a real store yet.
 - Special tokens: 149 earned at level milestones up to 2000, quickest up to
   level 80 (`TOKEN_LEVELS`).
-  67 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
+  68 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
 - Perks (`PERKS` in `js/unlocks.js`): Theme Shuffle (free, on by default: a new
   token theme every 2 levels and each day, with group filters: Light,
   Semi-dark, Dark, Neon, Special; the free Neon takes its turn in the Neon
@@ -243,7 +247,7 @@ goes away.
   much faster or slower; every fastest run's word times are kept, perk or
   not: `Pace` in `js/progress.js`), Second Pet and Third Pet (1 token each: one
   more pet out at once; Third Pet can't be unlocked before Second Pet), Swipe
-  Trails (a swipe leaves little pieces on the wheel that suit the theme: 33 looks shared by the 92 themes, such as
+  Trails (a swipe leaves little pieces on the wheel that suit the theme: 33 looks shared by the 93 themes, such as
   bubbles on the sea themes, embers on the fire ones, stars on the night
   skies, leaves, petals, snow, confetti, cogs, little envelopes, notes of
   music, stitches that lie along the swipe, beads threaded on it, hearts, hieroglyphs,

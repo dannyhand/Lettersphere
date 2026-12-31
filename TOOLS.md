@@ -671,6 +671,8 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
   (`phones`, `sideways`, `folding`, `tablets`, `square`, `wide`) or `all` (26).
 - They need Playwright, Pillow and numpy (see [Setup](#setup)), and
   `playwright install firefox webkit` to try the other browsers.
+  (If WebKit closes every page right away, as it may in a cloud workspace, start the tool with
+  `GALLIUM_DRIVER=softpipe` in front: its graphics driver asks for more than that processor has.)
 
 **What to run before a pull request**
 
@@ -711,6 +713,7 @@ python3 tools/claude/pictures.py --themes mint --screens won                the 
 python3 tools/claude/pictures.py --themes mint --screens winning            the same, while the win plays behind it
 python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
                                                                             the wheel's line, the finger still on its way
+python3 tools/claude/pictures.py --themes mint --screens midway             a puzzle half done: words found, letters from hints, a word on its way
 python3 tools/claude/pictures.py --themes mint --screens clue               a clue (a tap on an empty square)
 python3 tools/claude/pictures.py --themes mint --screens definition,report,report-clue,feedback     a word's meaning, and the feedback card
 python3 tools/claude/pictures.py --themes neon --screens clue-marked --perks neonEverywhere

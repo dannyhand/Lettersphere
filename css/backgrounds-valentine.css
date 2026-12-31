@@ -4,36 +4,36 @@
 
 /* a piece that turns about a point (its own transform-origin says which), or a
    place, with no size, that several of them turn about together */
-.bi-piece {
+.bp-piece {
   position: absolute;
   transform-origin: 0 0;
 }
-.bi-piece > svg {
+.bp-piece > svg {
   display: block;
 }
 
 /* Where the win puts what isn't on top of everything (js/backgrounds.js, `into`).
    It has no box of its own: one as big as the screen would cost a phone a
    picture that size. */
-.bi-river {
+.bp-river {
   display: contents;
 }
 
 /* ---------- the evening ---------- */
-.bi-cloud {
+.bp-cloud {
   will-change: transform;
-  animation: bi-cloud var(--d) ease-in-out var(--delay) infinite alternate;
+  animation: bp-cloud var(--d) ease-in-out var(--delay) infinite alternate;
 }
-@keyframes bi-cloud {
+@keyframes bp-cloud {
   to {
     transform: translateX(var(--dx));
   }
 }
-.bi-balloon {
+.bp-balloon {
   will-change: transform;
-  animation: bi-balloon 9s ease-in-out infinite alternate;
+  animation: bp-balloon 9s ease-in-out infinite alternate;
 }
-@keyframes bi-balloon {
+@keyframes bp-balloon {
   from {
     transform: translate(calc(var(--u) * -5), calc(var(--u) * 5)) rotate(-1.6deg);
   }
@@ -42,11 +42,11 @@
   }
 }
 /* the sun on the water: two pictures that take turns */
-.bi-glitter {
+.bp-glitter {
   will-change: opacity;
-  animation: bi-glitter 6s ease-in-out var(--delay) infinite;
+  animation: bp-glitter 6s ease-in-out var(--delay) infinite;
 }
-@keyframes bi-glitter {
+@keyframes bp-glitter {
   0%,
   100% {
     opacity: 1;
@@ -56,13 +56,13 @@
   }
 }
 /* paper hearts on a string */
-.bi-swag {
+.bp-swag {
   transform-origin: 50% 0;
   transform: skewX(-2deg);
   will-change: transform;
-  animation: bi-swag 4.4s ease-in-out var(--delay) infinite alternate;
+  animation: bp-swag 4.4s ease-in-out var(--delay) infinite alternate;
 }
-@keyframes bi-swag {
+@keyframes bp-swag {
   from {
     transform: skewX(-2deg);
   }
@@ -70,25 +70,25 @@
     transform: skewX(2deg);
   }
 }
-.bi-light {
+.bp-light {
   will-change: opacity;
-  animation: bi-light 5s ease-in-out var(--delay) infinite alternate;
+  animation: bp-light 5s ease-in-out var(--delay) infinite alternate;
 }
-@keyframes bi-light {
+@keyframes bp-light {
   to {
     opacity: 0.62;
   }
 }
-.bi-petals {
+.bp-petals {
   transform: translate3d(
     calc(var(--drift) * var(--rest)),
     calc(var(--from) + (var(--to) - var(--from)) * var(--rest)),
     0
   );
   will-change: transform;
-  animation: bi-petals var(--d) linear var(--delay) infinite;
+  animation: bp-petals var(--d) linear var(--delay) infinite;
 }
-@keyframes bi-petals {
+@keyframes bp-petals {
   from {
     transform: translate3d(0, var(--from), 0) rotate(0);
   }
@@ -98,21 +98,21 @@
 }
 
 /* ---------- the cats ---------- */
-.bi-tail {
+.bp-catstail {
   will-change: transform;
-  animation: bi-tail 3.2s ease-in-out infinite alternate;
+  animation: bp-catstail 3.2s ease-in-out infinite alternate;
 }
-@keyframes bi-tail {
+@keyframes bp-catstail {
   to {
     transform: rotate(var(--turn));
   }
 }
 /* one lays its head on the other's for a while */
-.bi-nuzzle {
+.bp-nuzzle {
   will-change: transform;
-  animation: bi-nuzzle 11s ease-in-out var(--delay) infinite;
+  animation: bp-nuzzle 11s ease-in-out var(--delay) infinite;
 }
-@keyframes bi-nuzzle {
+@keyframes bp-nuzzle {
   0%,
   44%,
   100% {
@@ -125,12 +125,12 @@
 }
 
 /* ---------- on the water ---------- */
-.bi-drift {
+.bp-drift {
   transform: translateX(var(--rest));
   will-change: transform;
-  animation: bi-drift var(--d) linear var(--delay) infinite;
+  animation: bp-drift var(--d) linear var(--delay) infinite;
 }
-@keyframes bi-drift {
+@keyframes bp-drift {
   from {
     transform: translateX(var(--from));
   }
@@ -138,11 +138,11 @@
     transform: translateX(var(--to));
   }
 }
-.bi-bob {
+.bp-bob {
   will-change: transform;
-  animation: bi-bob 4s ease-in-out infinite alternate;
+  animation: bp-bob 4s ease-in-out infinite alternate;
 }
-@keyframes bi-bob {
+@keyframes bp-bob {
   from {
     transform: translateY(-2%) rotate(-2deg);
   }
@@ -151,11 +151,11 @@
   }
 }
 /* the swans part a little, and meet again */
-.bi-swan {
+.bp-swan {
   will-change: transform;
-  animation: bi-swan 14s ease-in-out infinite;
+  animation: bp-swan 14s ease-in-out infinite;
 }
-@keyframes bi-swan {
+@keyframes bp-swan {
   0%,
   46%,
   100% {
@@ -167,12 +167,12 @@
   }
 }
 /* (and then a heart goes up) */
-.bi-kiss {
+.bp-kiss {
   opacity: 0;
   will-change: transform, opacity;
-  animation: bi-kiss 14s ease-out infinite;
+  animation: bp-kiss 14s ease-out infinite;
 }
-@keyframes bi-kiss {
+@keyframes bp-kiss {
   0% {
     opacity: 0;
     transform: translateY(0) scale(0.3);
@@ -193,12 +193,12 @@
 
 /* ---------- the win ---------- */
 /* the owl: he flies in, takes aim, lets go, is glad, and flies off */
-.bi-cupid {
+.bp-cupid {
   opacity: 0;
   will-change: transform, opacity;
-  animation: bi-cupid 4s both;
+  animation: bp-cupid 4s both;
 }
-@keyframes bi-cupid {
+@keyframes bp-cupid {
   0% {
     opacity: 1;
     transform: translate(var(--in-x), var(--in-y)) rotate(16deg);
@@ -239,11 +239,11 @@
     transform: translate(var(--out-x), var(--out-y)) rotate(10deg);
   }
 }
-.bi-hover {
+.bp-hover {
   will-change: transform;
-  animation: bi-hover 0.25s ease-in-out 16 alternate;
+  animation: bp-hover 0.25s ease-in-out 16 alternate;
 }
-@keyframes bi-hover {
+@keyframes bp-hover {
   from {
     transform: translateY(-2px);
   }
@@ -251,11 +251,11 @@
     transform: translateY(3px);
   }
 }
-.bi-wing {
+.bp-wing {
   will-change: transform;
-  animation: bi-wing 0.25s ease-in-out 16 alternate;
+  animation: bp-wing 0.25s ease-in-out 16 alternate;
 }
-@keyframes bi-wing {
+@keyframes bp-wing {
   from {
     transform: rotate(calc(var(--turn) * -0.7));
   }
@@ -264,28 +264,28 @@
   }
 }
 /* his bow drawn, then let go; and his eyes, shut with joy when the heart is there */
-.bi-aim,
-.bi-eyes {
+.bp-aim,
+.bp-eyes {
   will-change: opacity;
 }
-.bi-loose,
-.bi-glad {
+.bp-loose,
+.bp-glad {
   opacity: 0;
   will-change: opacity;
 }
-.bi-aim {
-  animation: bi-until 1s steps(1) both;
+.bp-aim {
+  animation: bp-until 1s steps(1) both;
 }
-.bi-loose {
-  animation: bi-from 1s steps(1) both;
+.bp-loose {
+  animation: bp-from 1s steps(1) both;
 }
-.bi-eyes {
-  animation: bi-until 2.25s steps(1) both;
+.bp-eyes {
+  animation: bp-until 2.25s steps(1) both;
 }
-.bi-glad {
-  animation: bi-from 2.25s steps(1) both;
+.bp-glad {
+  animation: bp-from 2.25s steps(1) both;
 }
-@keyframes bi-until {
+@keyframes bp-until {
   from {
     opacity: 1;
   }
@@ -293,7 +293,7 @@
     opacity: 0;
   }
 }
-@keyframes bi-from {
+@keyframes bp-from {
   from {
     opacity: 0;
   }
@@ -304,12 +304,12 @@
 
 /* The arrow: from the bow to the heart's dip, round the heart (its outline in twenty steps: `outline` in the
    js), and into its middle. --u: half the heart's width. */
-.bi-arrow {
+.bp-arrow {
   opacity: 0;
   will-change: transform, opacity;
-  animation: bi-arrow 4s linear both;
+  animation: bp-arrow 4s linear both;
 }
-@keyframes bi-arrow {
+@keyframes bp-arrow {
   0%,
   24.9% {
     opacity: 0;
@@ -394,12 +394,12 @@
 }
 
 /* the heart in the sky: it beats twice when the arrow has hit it, and fades away */
-.bi-sky-heart {
+.bp-sky-heart {
   opacity: 0;
   will-change: transform, opacity;
-  animation: bi-sky-heart 4s ease-in-out both;
+  animation: bp-sky-heart 4s ease-in-out both;
 }
-@keyframes bi-sky-heart {
+@keyframes bp-sky-heart {
   0%,
   61% {
     opacity: 1;
@@ -424,12 +424,12 @@
     transform: scale(1.12);
   }
 }
-.bi-star {
+.bp-star {
   opacity: 0;
   will-change: transform, opacity;
-  animation: bi-star 0.75s ease-out var(--t) both;
+  animation: bp-star 0.75s ease-out var(--t) both;
 }
-@keyframes bi-star {
+@keyframes bp-star {
   from {
     opacity: 0;
     transform: scale(0) rotate(-40deg);
@@ -444,17 +444,17 @@
   }
 }
 /* (the little ones between them) */
-.bi-dust {
+.bp-dust {
   opacity: 0;
   will-change: opacity;
-  animation: bi-from 0.5s ease-out var(--t) both;
+  animation: bp-from 0.5s ease-out var(--t) both;
 }
-.bi-blush {
+.bp-blush {
   opacity: 0;
   will-change: opacity;
-  animation: bi-blush 1.5s ease-out 2.375s both;
+  animation: bp-blush 1.5s ease-out 2.375s both;
 }
-@keyframes bi-blush {
+@keyframes bp-blush {
   from {
     opacity: 0;
   }
@@ -465,12 +465,12 @@
     opacity: 0.45;
   }
 }
-.bi-burst {
+.bp-burst {
   opacity: 0;
   will-change: transform, opacity;
-  animation: bi-burst 1.25s cubic-bezier(0.1, 0.7, 0.4, 1) 2.375s both;
+  animation: bp-burst 1.25s cubic-bezier(0.1, 0.7, 0.4, 1) 2.375s both;
 }
-@keyframes bi-burst {
+@keyframes bp-burst {
   from {
     opacity: 1;
     transform: scale(0.08) rotate(-30deg);
@@ -484,12 +484,12 @@
   }
 }
 /* lanterns off the river, and little hearts from the cats and the swans */
-.bi-lantern {
+.bp-lantern {
   opacity: 0;
   will-change: transform, opacity;
-  animation: bi-lantern var(--d) ease-in-out var(--t) both;
+  animation: bp-lantern var(--d) ease-in-out var(--t) both;
 }
-@keyframes bi-lantern {
+@keyframes bp-lantern {
   from {
     opacity: 0;
     transform: translate(0, 0) rotate(0) scale(0.4);
@@ -508,12 +508,12 @@
     transform: translate(var(--dx), var(--up)) rotate(calc(var(--turn) * -1)) scale(0.86);
   }
 }
-.bi-rise {
+.bp-rise {
   opacity: 0;
   will-change: transform, opacity;
-  animation: bi-rise 1.25s ease-out var(--t) both;
+  animation: bp-rise 1.25s ease-out var(--t) both;
 }
-@keyframes bi-rise {
+@keyframes bp-rise {
   from {
     opacity: 0;
     transform: translate(0, 0) rotate(0) scale(0.2);

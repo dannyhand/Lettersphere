@@ -595,7 +595,7 @@ function theCats(x, y, q) {
     const box = ([o, u, i, d]) => (k ? [i, u, o, d] : [o, u, i, d]);
     const at = x + side * 21 * q;
     h += piece(
-      'valentine-tail',
+      'valentine-catstail',
       at + side * 11 * q,
       y - 6 * q,
       q,
@@ -761,7 +761,7 @@ const lampLight = (x, y, h, delay) =>
     y - (88 * h) / 104,
     h / 104,
     [42, 42, 42, 42],
-    '<circle r="42" style="fill:url(#valentine-lamp)"/>',
+    '<circle r="42" style="fill:url(#valentine-warmth)"/>',
     { '--delay': `${delay}s` }
   );
 
@@ -814,7 +814,7 @@ const PAINT = () =>
     [0.55, '#ffb27c', 0.28],
     [1, '#ff9a78', 0],
   ]) +
-  rad('valentine-lamp', [
+  rad('valentine-warmth', [
     [0, '#ffe9b0', 0.85],
     [0.4, '#ffc27a', 0.35],
     [1, '#ff9a78', 0],
@@ -1037,7 +1037,7 @@ function flyingOwl(q) {
 }
 
 /** A paper lantern in the shape of a heart, lit from inside, some 40 across, about (0, 0). */
-const LANTERN = `<circle r="44" style="fill:url(#valentine-lamp);fill-opacity:.8"/><path d="${heart(0, 0, 20)}" style="fill:url(#valentine-paper)"/><path d="${heart(0, 3, 11)}" ${ink('#fff3c4', 0.75)}/><path d="M0-10.800Q-9-2 0 18.400Q9-2 0-10.800" ${pen('#d94a6a', 1.1, 0.6)}/><path d="${heart(0, 0, 20)}" ${pen('#ffd9a0', 1.4)}/><path d="M0 18.400v5M-3 23.400h6" ${pen('#8a3a4a', 1.6)}/>`;
+const LANTERN = `<circle r="44" style="fill:url(#valentine-warmth);fill-opacity:.8"/><path d="${heart(0, 0, 20)}" style="fill:url(#valentine-paper)"/><path d="${heart(0, 3, 11)}" ${ink('#fff3c4', 0.75)}/><path d="M0-10.800Q-9-2 0 18.400Q9-2 0-10.800" ${pen('#d94a6a', 1.1, 0.6)}/><path d="${heart(0, 0, 20)}" ${pen('#ffd9a0', 1.4)}/><path d="M0 18.400v5M-3 23.400h6" ${pen('#8a3a4a', 1.6)}/>`;
 
 /** The outline of the sky's heart as places, evenly from its dip round to the right: n of them, in parts of its half width. */
 function outline(n) {

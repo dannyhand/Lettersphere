@@ -357,6 +357,108 @@
   }
 }
 
+/* ---------- Bluegrass: words sewn from cloth, on boards, and the wheel is a banjo ---------- */
+/* Each word found is a patch of cloth of its own (data-w: which word found the square first,
+   js/board.js), with a seam round it: red checks, blue denim, green checks and yellow calico.
+   --c: the cloth, --p: what's woven or printed on it, --s: the thread. */
+:root[data-theme='bluegrass'] .cell.filled {
+  --c: #b92f24;
+  --p:
+    linear-gradient(90deg, rgb(255 236 220 / 0.24) 50%, transparent 50%) 0 0 / 25% 100%,
+    linear-gradient(rgb(255 236 220 / 0.24) 50%, transparent 50%) 0 0 / 100% 25%;
+  --s: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3.4' y='3.4' width='33.2' height='33.2' rx='5.4' fill='none' stroke='%23fff3e2' stroke-opacity='.95' stroke-width='1.5' stroke-dasharray='3.6 2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background:
+    var(--s) 0 0 / 100% 100%,
+    radial-gradient(closest-side, color-mix(in srgb, var(--c) 78%, transparent) 40%, transparent),
+    linear-gradient(160deg, rgb(255 255 255 / 0.16), transparent 45%, rgb(0 0 0 / 0.16)),
+    var(--p),
+    var(--c);
+  box-shadow:
+    0 0.1em 0.22em rgb(0 0 0 / 0.5),
+    inset 0 0 0 0.03em rgb(0 0 0 / 0.25);
+  color: #fffaf0;
+  text-shadow:
+    0 0 0.1em rgb(60 10 6 / 0.95),
+    0 0.05em 0.09em rgb(60 10 6 / 0.9);
+}
+:root[data-theme='bluegrass'] .cell.filled:is([data-w='1'], [data-w='5']) {
+  --c: #2b5486;
+  --p: repeating-linear-gradient(115deg, rgb(190 215 245 / 0.2) 0 0.035em, transparent 0.035em 0.1em);
+  --s: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3.4' y='3.4' width='33.2' height='33.2' rx='5.4' fill='none' stroke='%23ffb347' stroke-opacity='1' stroke-width='1.5' stroke-dasharray='3.6 2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  text-shadow:
+    0 0 0.1em rgb(8 20 44 / 0.95),
+    0 0.05em 0.09em rgb(8 20 44 / 0.9);
+}
+:root[data-theme='bluegrass'] .cell.filled:is([data-w='2'], [data-w='6']) {
+  --c: #2f7145;
+  text-shadow:
+    0 0 0.1em rgb(6 32 18 / 0.95),
+    0 0.05em 0.09em rgb(6 32 18 / 0.9);
+}
+:root[data-theme='bluegrass'] .cell.filled:is([data-w='3'], [data-w='7']) {
+  --c: #f3bb45;
+  --p:
+    radial-gradient(circle, #fffbe9 0 28%, transparent 32%) 0 0 / 33.3% 33.3%,
+    radial-gradient(circle, rgb(196 74 40 / 0.55) 0 16%, transparent 20%) 0.09em 0.09em / 33.3% 33.3%;
+  --s: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3.4' y='3.4' width='33.2' height='33.2' rx='5.4' fill='none' stroke='%23a8431f' stroke-opacity='.95' stroke-width='1.5' stroke-dasharray='3.6 2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  color: #45210c;
+  text-shadow:
+    0 0 0.09em rgb(255 236 180 / 1),
+    0 0 0.16em rgb(255 236 180 / 0.95);
+}
+/* the ones still empty: little boards, a nail in each corner */
+:root[data-theme='bluegrass'] .cell:not(.void):not(.filled):not(.hinted) {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke-linecap='round'%3E%3Cg stroke='%232a170b' stroke-opacity='.55' stroke-width='1.1'%3E%3Cpath d='M0 9Q13 6.5 22 9T40 8M0 17Q10 19 19 16.5T40 18M0 26Q9 23.500 16 25.500T40 25M0 33.500Q14 36 25 33.500T40 34'/%3E%3Cpath d='M26 20.500q4-2.200 7 .2q-3.500 2.400-7-.2'/%3E%3C/g%3E%3Cpath d='M0 10.300Q13 7.800 22 10.300T40 9.300M0 27.200Q9 24.800 16 26.700T40 26.300' stroke='%23ffd9a3' stroke-opacity='.18' stroke-width='.9'/%3E%3Cg fill='%231c0e06' fill-opacity='.8'%3E%3Ccircle cx='5' cy='5' r='1.300'/%3E%3Ccircle cx='35' cy='5' r='1.300'/%3E%3Ccircle cx='5' cy='35' r='1.300'/%3E%3Ccircle cx='35' cy='35' r='1.300'/%3E%3C/g%3E%3C/svg%3E")
+      0 0 / 100% 100%,
+    linear-gradient(170deg, #8f5c36, #6b4126);
+  box-shadow:
+    0 0.08em 0.18em rgb(0 0 0 / 0.5),
+    inset 0 0.04em 0 rgb(255 219 170 / 0.4),
+    inset 0 -0.05em 0 rgb(0 0 0 / 0.3);
+}
+/* a letter from a hint or a rocket: written on sackcloth */
+:root[data-theme='bluegrass'] .cell.hinted {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3.4' y='3.4' width='33.2' height='33.2' rx='5.4' fill='none' stroke='%237a4a20' stroke-opacity='.9' stroke-width='1.5' stroke-dasharray='3.6 2.5' stroke-linecap='round'/%3E%3C/svg%3E")
+      0 0 / 100% 100%,
+    repeating-linear-gradient(90deg, rgb(110 72 30 / 0.16) 0 0.05em, transparent 0.05em 0.12em),
+    repeating-linear-gradient(rgb(110 72 30 / 0.16) 0 0.05em, transparent 0.05em 0.12em),
+    #e3c48f;
+  box-shadow: 0 0.1em 0.22em rgb(0 0 0 / 0.5);
+  color: #86170f;
+}
+/* The wheel: the skin of a banjo with its bridge and strings, and round it (::before) the brass hoop, its hooks
+   and the wood. */
+[data-theme='bluegrass'] .wheel,
+[data-theme='bluegrass'] body.bg-on .wheel {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-100 -100 200 200' fill='none'%3E%3Cg stroke='%238a6a3a' stroke-opacity='.5' stroke-width='.8'%3E%3Cpath d='M-12-92L-9 46M-6-92L-4.500 46M0-92V46M6-92L4.500 46M12-92L9 46'/%3E%3Cpath d='M-9 46L-5 82M-4.500 46L-2.500 82M0 46V82M4.500 46L2.500 82M9 46L5 82'/%3E%3C/g%3E%3Cpath d='M-17 43H17L14 50H10V47H5V50H-5V47H-10V50H-14Z' fill='%237a4a26' fill-opacity='.75'/%3E%3Cpath d='M-8 80H8L10 91H-10Z' fill='%23c9952f' fill-opacity='.9'/%3E%3C/svg%3E")
+      center / 100% 100%,
+    radial-gradient(closest-side, #fffaf0, #fbeed2 62%, #ecd3a2 92%, #cfae74);
+}
+[data-theme='bluegrass'] .wheel::before {
+  content: '';
+  position: absolute;
+  inset: -6.5%;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-110 -110 220 220' fill='none' stroke-linecap='round'%3E%3Ccircle r='103' stroke='%233b1f10' stroke-width='13'/%3E%3Ccircle r='103' stroke='%238a4c22' stroke-width='10.500'/%3E%3Ccircle r='106.500' stroke='%23c07a3e' stroke-width='2'/%3E%3Cpath d='M92.5 0.0L103.0 0.0M89.3 23.9L99.5 26.7M80.1 46.2L89.2 51.5M65.4 65.4L72.8 72.8M46.3 80.1L51.5 89.2M23.9 89.3L26.7 99.5M0.0 92.5L0.0 103.0M-23.9 89.3L-26.7 99.5M-46.2 80.1L-51.5 89.2M-65.4 65.4L-72.8 72.8M-80.1 46.2L-89.2 51.5M-89.3 23.9L-99.5 26.7M-92.5 0.0L-103.0 0.0M-89.3 -23.9L-99.5 -26.7M-80.1 -46.3L-89.2 -51.5M-65.4 -65.4L-72.8 -72.8M-46.3 -80.1L-51.5 -89.2M-23.9 -89.3L-26.7 -99.5M-0.0 -92.5L-0.0 -103.0M23.9 -89.3L26.7 -99.5M46.3 -80.1L51.5 -89.2M65.4 -65.4L72.8 -72.8M80.1 -46.3L89.2 -51.5M89.3 -23.9L99.5 -26.7' stroke='%236a4a12' stroke-width='4.600'/%3E%3Cpath d='M92.5 0.0L103.0 0.0M89.3 23.9L99.5 26.7M80.1 46.2L89.2 51.5M65.4 65.4L72.8 72.8M46.3 80.1L51.5 89.2M23.9 89.3L26.7 99.5M0.0 92.5L0.0 103.0M-23.9 89.3L-26.7 99.5M-46.2 80.1L-51.5 89.2M-65.4 65.4L-72.8 72.8M-80.1 46.2L-89.2 51.5M-89.3 23.9L-99.5 26.7M-92.5 0.0L-103.0 0.0M-89.3 -23.9L-99.5 -26.7M-80.1 -46.3L-89.2 -51.5M-65.4 -65.4L-72.8 -72.8M-46.3 -80.1L-51.5 -89.2M-23.9 -89.3L-26.7 -99.5M-0.0 -92.5L-0.0 -103.0M23.9 -89.3L26.7 -99.5M46.3 -80.1L51.5 -89.2M65.4 -65.4L72.8 -72.8M80.1 -46.3L89.2 -51.5M89.3 -23.9L99.5 -26.7' stroke='%23ffe49a' stroke-width='2.800'/%3E%3Ccircle r='93.500' stroke='%236a4a12' stroke-width='6.600'/%3E%3Ccircle r='93.800' stroke='%23e2ae3f' stroke-width='4.800'/%3E%3Ccircle r='95' stroke='%23fff0ba' stroke-width='1.200'/%3E%3Cpath d='M92.5 0.0v.01M89.3 23.9v.01M80.1 46.2v.01M65.4 65.4v.01M46.3 80.1v.01M23.9 89.3v.01M0.0 92.5v.01M-23.9 89.3v.01M-46.2 80.1v.01M-65.4 65.4v.01M-80.1 46.2v.01M-89.3 23.9v.01M-92.5 0.0v.01M-89.3 -23.9v.01M-80.1 -46.3v.01M-65.4 -65.4v.01M-46.3 -80.1v.01M-23.9 -89.3v.01M-0.0 -92.5v.01M23.9 -89.3v.01M46.3 -80.1v.01M65.4 -65.4v.01M80.1 -46.3v.01M89.3 -23.9v.01' stroke='%23fff6d6' stroke-width='4.400'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+/* (the word being spelled goes over the hoop) */
+[data-theme='bluegrass'] .preview {
+  position: relative;
+  z-index: 1;
+}
+[data-theme='bluegrass'] .wheel svg.lines polyline {
+  stroke: #c8352b;
+  opacity: 0.75;
+}
+[data-theme='bluegrass'] .letter.sel {
+  background: #c8352b;
+  color: #fff8ec;
+}
+
 /* ---------- Valentine's Day: a box of chocolates, and a paper doily round the wheel ---------- */
 /* Every square is a pleated paper cup (--cup), and each word found puts chocolates in its own
    (--choc): one of four kinds, by turns (data-w: which word found the square first, js/board.js). */

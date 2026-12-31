@@ -5,7 +5,7 @@
 // fly an arrow that draws a heart in the sky. Same rules as the other background
 // files: only transform and opacity animate, the layout comes from a seeded random
 // generator so it always looks the same, and what moves is kept small.
-// Styles: css/backgrounds-valentine.css (classes start with bi-). How the theme draws
+// Styles: css/backgrounds-valentine.css (classes start with bp-). How the theme draws
 // the squares (chocolates) and the wheel (lace): css/themes-special.css.
 
 import {
@@ -57,14 +57,14 @@ const turned = (inner) => `<g transform="scale(-1 1)">${inner}</g>`;
 
 /** A place that things turn about, (x, y) px from the corner of what it's in: an element with no size, and `inside` in it. */
 const joint = (cls, x, y, inside, vars = {}) =>
-  el(`bi-piece${cls && ` ${cls}`}`, { left: `${fx(x)}px`, top: `${fx(y)}px`, ...vars }, inside);
+  el(`bp-piece${cls && ` ${cls}`}`, { left: `${fx(x)}px`, top: `${fx(y)}px`, ...vars }, inside);
 /**
  * A picture that turns about a point: `inner` is drawn about (0, 0), which goes at (x, y) in px, at q px
  * to each of its units; [l, u, r, d]: how far it reaches from there (left, up, right, down, in its
  * units).
  */
 const piece = (cls, x, y, q, [l, u, r, d], inner, vars = {}) =>
-  sprite(`bi-piece${cls && ` ${cls}`}`, x - l * q, y - u * q, (l + r) * q, (u + d) * q, `${-l} ${-u} ${l + r} ${u + d}`, inner, { 'transform-origin': `${fx(l * q)}px ${fx(u * q)}px`, ...vars }); // prettier-ignore
+  sprite(`bp-piece${cls && ` ${cls}`}`, x - l * q, y - u * q, (l + r) * q, (u + d) * q, `${-l} ${-u} ${l + r} ${u + d}`, inner, { 'transform-origin': `${fx(l * q)}px ${fx(u * q)}px`, ...vars }); // prettier-ignore
 
 // ---------- who's there ----------
 
@@ -96,11 +96,19 @@ function theCats(x, y, q) {
     /** A box that reaches [out, up, in, down] from a point, for this side. */
     const box = ([o, u, i, d]) => (k ? [i, u, o, d] : [o, u, i, d]);
     const at = x + side * 21 * q;
-    h += piece('bi-tail', at + side * 11 * q, y - 6 * q, q, box([36, 6, 36, 80]), way(catTail(COATS[k])), {
-      '--turn': deg(side * -3),
-    });
+    h += piece(
+      'bp-catstail',
+      at + side * 11 * q,
+      y - 6 * q,
+      q,
+      box([36, 6, 36, 80]),
+      way(catTail(COATS[k])),
+      {
+        '--turn': deg(side * -3),
+      }
+    );
     h += piece('', at, y, q, box([38, 50, 18, 4]), way(catBody(COATS[k])));
-    h += piece('bi-nuzzle', at + side * 1 * q, y - 46 * q, q, box([22, 40, 25, 5]), way(catHead(COATS[k])), {
+    h += piece('bp-nuzzle', at + side * 1 * q, y - 46 * q, q, box([22, 40, 25, 5]), way(catHead(COATS[k])), {
       '--turn': deg(side * -7),
       '--delay': `${-k * 5.5}s`,
     });
@@ -128,16 +136,16 @@ function theSwans(x, y, q) {
   const rings = `<path d="M-190 2h70M-60 9h120M120 3h76M-150 16h60M96 18h54M-34 24h66" ${pen('#ffe3e0', 2.6, 0.55)}/>`;
   return (
     piece('', x, y, q, [194, 4, 200, 30], rings) +
-    piece('bi-swan', x - 9 * q, y, q, SWAN, mirrored(), {
+    piece('bp-swan', x - 9 * q, y, q, SWAN, mirrored(), {
       '--part': `${fx(-16 * q)}px`,
       '--turn': '-1.5deg',
     }) +
-    piece('bi-swan', x + 9 * q, y, q, [SWAN[2], SWAN[1], SWAN[0], SWAN[3]], turned(mirrored()), {
+    piece('bp-swan', x + 9 * q, y, q, [SWAN[2], SWAN[1], SWAN[0], SWAN[3]], turned(mirrored()), {
       '--part': `${fx(16 * q)}px`,
       '--turn': '1.5deg',
     }) +
     piece(
-      'bi-kiss',
+      'bp-kiss',
       x,
       y - 150 * q,
       q,
@@ -173,9 +181,9 @@ const mouse = (c, s) =>
 /** A hot air balloon in the shape of a heart, with two mice in its basket; its foot is (0, 0) and it's some 214 high. */
 const balloon = () => {
   const [x, y, q] = [0, -132, 84];
-  return `<clipPath id="bi-balloon"><path d="${heart(x, y, q)}"/></clipPath>
+  return `<clipPath id="bp-balloon"><path d="${heart(x, y, q)}"/></clipPath>
   <path d="M-17-22L-40-90M17-22L40-90M-9-22L-14-64M9-22L14-64" ${pen('#6b3044', 1.8)}/>
-  <g clip-path="url(#bi-balloon)"><path d="M-90-230H90V-40H-90Z" ${ink('#ef4468')}/>
+  <g clip-path="url(#bp-balloon)"><path d="M-90-230H90V-40H-90Z" ${ink('#ef4468')}/>
   <path d="M0-180C-34-226-60-214-62-180C-62-130-26-92-3-54H3C26-92 62-130 62-180C60-214 34-226 0-180Z" ${ink('#ffd9d9')}/>
   <path d="M0-180C-16-216-30-208-30-178C-28-130-12-92-2-54H2C12-92 28-130 30-178C30-208 16-216 0-180Z" ${ink('#ef4468')}/>
   <path d="M34-230H96V-40H-6C40-88 74-140 34-230Z" ${ink('#7a1240', 0.24)}/><path d="${oval(-52, -174, 13, 24, 28)}" ${ink('#ffffff', 0.34)}/></g>
@@ -242,7 +250,7 @@ const lamp = (x, y, h) =>
 
 /** The light round a lamp's heart, which grows and fades a little: the lamp's foot is at (x, y), and it's `h` high. */
 const lampLight = (x, y, h, delay) =>
-  piece('bi-light', x, y - (88 * h) / 104, h / 104, [42, 42, 42, 42], '<circle r="42" style="fill:url(#bi-lamp)"/>', { '--delay': `${delay}s` }); // prettier-ignore
+  piece('bp-light', x, y - (88 * h) / 104, h / 104, [42, 42, 42, 42], '<circle r="42" style="fill:url(#bp-warmth)"/>', { '--delay': `${delay}s` }); // prettier-ignore
 
 /**
  * Hearts on a string, as a picture that sways: from (x0, y0) to (x1, y1), hanging down `sag` px in the
@@ -263,12 +271,12 @@ function garland([x0, y0], [x1, y1], sag, n, q, colours, delay) {
   );
   const top = Math.min(y0, y1) - q * 0.2;
   const box = [x0 - q, top, x1 - x0 + q * 2, Math.max(y0, y1) + sag + q * 1.8 - top];
-  return sprite('bi-swag', ...box, box.map(fx).join(' '), h, { '--delay': `${fx(delay)}s` });
+  return sprite('bp-swag', ...box, box.map(fx).join(' '), h, { '--delay': `${fx(delay)}s` });
 }
 
 /** The colours and lights that the pictures share. */
 const PAINT = () =>
-  lin('bi-sky', [
+  lin('bp-sky', [
     [0, '#2f1249'],
     [0.2, '#5d1d61'],
     [0.42, '#a83068'],
@@ -276,29 +284,29 @@ const PAINT = () =>
     [0.86, '#ff9f86'],
     [1, '#ffcf9a'],
   ]) +
-  lin('bi-river', [
+  lin('bp-river', [
     [0, '#ffc398'],
     [0.1, '#f98d86'],
     [0.34, '#c44a75'],
     [0.7, '#6d2465'],
     [1, '#3c1549'],
   ]) +
-  lin('bi-stone', [
+  lin('bp-stone', [
     [0, '#9a5d78'],
     [1, '#5a2c58'],
   ]) +
-  rad('bi-sun', [
+  rad('bp-sun', [
     [0, '#fff2cf', 1],
     [0.2, '#ffe0a0', 0.75],
     [0.55, '#ffb27c', 0.28],
     [1, '#ff9a78', 0],
   ]) +
-  rad('bi-lamp', [
+  rad('bp-warmth', [
     [0, '#ffe9b0', 0.85],
     [0.4, '#ffc27a', 0.35],
     [1, '#ff9a78', 0],
   ]) +
-  lin('bi-paper', [
+  lin('bp-paper', [
     [0, '#ff6f8b'],
     [0.6, '#ff9a86'],
     [1, '#ffe08a'],
@@ -325,7 +333,7 @@ function cloud(r, x, y, q, shape, c, light) {
   }
   const fill = shape === 'heart' ? heart(0, -2, 98) : '';
   const box = shape === 'heart' ? [128, 112, 128, 128] : [132, 66, 132, 46];
-  return piece('bi-cloud', x, y, q / 100, box, `<path d="${low}${fill}" ${ink(light)}/><path d="${top}${fill}" ${ink(c)}/>`, { '--dx': `${fx(q * between(r, 0.12, 0.2) * (r() < 0.5 ? -1 : 1))}px`, '--d': `${fx(between(r, 26, 40))}s`, '--delay': `${fx(-r() * 40)}s` }); // prettier-ignore
+  return piece('bp-cloud', x, y, q / 100, box, `<path d="${low}${fill}" ${ink(light)}/><path d="${top}${fill}" ${ink(c)}/>`, { '--dx': `${fx(q * between(r, 0.12, 0.2) * (r() < 0.5 ? -1 : 1))}px`, '--d': `${fx(between(r, 26, 40))}s`, '--delay': `${fx(-r() * 40)}s` }); // prettier-ignore
 }
 
 /** The town on the far bank: little houses with lights on, about the line y. s: how wide a house is. */
@@ -372,7 +380,7 @@ function bridge(r, W, y, t, water, cx, aw) {
   const spring = water + 2;
   const high = spring - (y + t * 1.12);
   const arch = `M${fx(cx - aw)} ${fx(spring)}A${fx(aw)} ${fx(high)} 0 0 1 ${fx(cx + aw)} ${fx(spring)}`;
-  let art = `<path d="${line}V${fx(spring)}H${fx(cx + aw)}A${fx(aw)} ${fx(high)} 0 0 0 ${fx(cx - aw)} ${fx(spring)}H0Z" style="fill:url(#bi-stone)"/>`;
+  let art = `<path d="${line}V${fx(spring)}H${fx(cx + aw)}A${fx(aw)} ${fx(high)} 0 0 0 ${fx(cx - aw)} ${fx(spring)}H0Z" style="fill:url(#bp-stone)"/>`;
   let [dark, lit] = ['', ''];
   for (let i = 0; i < 70; i++) {
     const [x, v] = [r() * W, r()];
@@ -402,7 +410,7 @@ function glitter(r, cx, line, H, M) {
       d += `M${fx(cx + (r() - 0.5) * M * (0.16 + v * 0.42) - w)} ${fx(line + 3 + v * (H - line) * 0.9)}h${fx(w * 2)}`;
     }
     const box = [cx - far, line, far * 2, H - line];
-    h += sprite('bi-glitter', ...box, box.map(fx).join(' '), `<path d="${d}" ${pen('#ffe6b8', M * 0.006, 0.7)}/>`, { '--delay': `${-k * 3}s` }); // prettier-ignore
+    h += sprite('bp-glitter', ...box, box.map(fx).join(' '), `<path d="${d}" ${pen('#ffe6b8', M * 0.006, 0.7)}/>`, { '--delay': `${-k * 3}s` }); // prettier-ignore
   }
   return h;
 }
@@ -418,7 +426,7 @@ function petalFall(r, W, H, M) {
       const [x, y, q] = [between(r, 14, 86), between(r, 14, 86), between(r, 0.8, 1.25)];
       inner += `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(r() * 360)}) scale(${fx(q)})"><path d="M0 6.500C-6.500 3-7-5.500-2-6.800Q0-5.400 2-6.800C7-5.500 6.500 3 0 6.500Z" ${ink([RED, '#ff8fa9', ROSE, BLUSH][(i + k) % 4])}/><path d="M0 5Q-2.500 0-1-5" ${pen('#ffffff', 0.9, 0.4)}/></g>`;
     }
-    h += sprite('bi-petals', ((i + between(r, 0.1, 0.9)) / lots) * W - s / 2, 0, s, s, '0 0 100 100', inner, {
+    h += sprite('bp-petals', ((i + between(r, 0.1, 0.9)) / lots) * W - s / 2, 0, s, s, '0 0 100 100', inner, {
       '--from': `${fx(-s)}px`,
       '--to': `${fx(H)}px`,
       '--drift': `${fx(between(r, -90, 40))}px`,
@@ -444,7 +452,7 @@ function theOtters(W, y, q, rest) {
     '--d': `${fx((W + (l + w) * q) / (FLOW * q))}s`,
     '--delay': `${fx(-(W * (1 - rest) + l * q) / (FLOW * q))}s`,
   };
-  return joint('bi-drift', 0, y, piece('bi-bob', 0, 0, q, [l, u, w, d], otters()), vars);
+  return joint('bp-drift', 0, y, piece('bp-bob', 0, 0, q, [l, u, w, d], otters()), vars);
 }
 /**
  * Valentine's Day: a river on the evening of the fourteenth. Cats on the bridge, otters and
@@ -457,12 +465,12 @@ function valentine(r) {
   let h = defs(PAINT());
 
   // ---- what keeps still: the sky, the hills with a town, and the river
-  let far = `<path d="M0 0H${fx(W)}V${fx(line + 2)}H0Z" style="fill:url(#bi-sky)"/>`;
+  let far = `<path d="M0 0H${fx(W)}V${fx(line + 2)}H0Z" style="fill:url(#bp-sky)"/>`;
   let stars = '';
   for (let i = 0; i < 46; i++) stars += ring(r() * W, H * 0.3 * r() ** 1.3, between(r, 0.5, 1.4));
   far += `<path d="${stars}" ${ink('#ffe9dc', 0.7)}/>`;
   const sun = [cx, line - H * (wide ? 0.05 : 0.035), M * (wide ? 0.085 : 0.12)];
-  far += `<circle cx="${fx(sun[0])}" cy="${fx(sun[1])}" r="${fx(sun[2] * 5)}" style="fill:url(#bi-sun)"/><path d="${ring(...sun)}" ${ink('#fff0c6')}/>`;
+  far += `<circle cx="${fx(sun[0])}" cy="${fx(sun[1])}" r="${fx(sun[2] * 5)}" style="fill:url(#bp-sun)"/><path d="${ring(...sun)}" ${ink('#fff0c6')}/>`;
   /** A line of hills, `up` px above the river's end. */
   const hills = (up, bumps) =>
     Array.from({ length: 9 }, (_, i) => [(W * i) / 8, line - up * (0.62 + 0.38 * Math.sin(i * bumps + 1))]);
@@ -473,7 +481,7 @@ function valentine(r) {
   far += town(r, W * (wide ? 0.7 : 0.66), W * 1.02, foot, s);
   far += trees(r, 0, W * 0.4, line, s * 1.05, wide ? 9 : 5);
   far += trees(r, W * 0.64, W, line, s * 1.05, wide ? 7 : 5);
-  far += `<path d="M0 ${fx(line)}H${fx(W)}V${fx(H + 4)}H0Z" style="fill:url(#bi-river)"/>`;
+  far += `<path d="M0 ${fx(line)}H${fx(W)}V${fx(H + 4)}H0Z" style="fill:url(#bp-river)"/>`;
   let waves = '';
   for (let i = 0; i < 60; i++) {
     const v = r() ** 1.2;
@@ -498,7 +506,7 @@ function valentine(r) {
 
   // ---- the balloon, and the light on the water
   const [bx, by, bq] = wide ? [W * 0.6, H * 0.36, M * 0.00125] : [W * 0.83, H * 0.225, M * 0.00098];
-  h += piece('bi-balloon', bx, by, bq, [90, 218, 90, 4], balloon(), { '--u': `${fx(bq)}px` });
+  h += piece('bp-balloon', bx, by, bq, [90, 218, 90, 4], balloon(), { '--u': `${fx(bq)}px` });
   h += glitter(r, cx, line, H, M);
 
   // ---- the bridge, with paper hearts along its wall, and the cats on it
@@ -521,7 +529,7 @@ function valentine(r) {
     : [W * 0.5, H * 0.87, Math.min(M * 0.00205, H * 0.00138)];
   h += theSwans(sx, sy, sq);
   h += theOtters(W, H * (wide ? 0.865 : 0.935), M * (wide ? 0.00108 : 0.0009), wide ? 0.3 : 0.36);
-  h += '<div class="bi-river"></div>'; // (the win's heart of stars, and its lanterns)
+  h += '<div class="bp-river"></div>'; // (the win's heart of stars, and its lanterns)
 
   // ---- the banks: lamps, and roses
   const lh = M * (wide ? 0.42 : 0.44);
@@ -599,18 +607,18 @@ function flyingOwl(q) {
   const all = [44, 74, 72, 50];
   const wing = [6, 42, 70, 18];
   const parts =
-    piece('bi-wing', 17 * q, -16 * q, q, wing, owlWing(), { '--turn': '34deg' }) +
-    piece('bi-wing', -17 * q, -16 * q, q, [wing[2], wing[1], wing[0], wing[3]], turned(owlWing()), { '--turn': '-34deg' }) +
+    piece('bp-wing', 17 * q, -16 * q, q, wing, owlWing(), { '--turn': '34deg' }) +
+    piece('bp-wing', -17 * q, -16 * q, q, [wing[2], wing[1], wing[0], wing[3]], turned(owlWing()), { '--turn': '-34deg' }) +
     piece('', 0, 0, q, all, owl()) +
-    piece('bi-eyes', 0, 0, q, all, owlEyes('open')) +
-    piece('bi-glad', 0, 0, q, all, owlEyes('shut')) +
-    piece('bi-aim', 0, 0, q, all, heldBow(true)) +
-    piece('bi-loose', 0, 0, q, all, heldBow(false)); // prettier-ignore
-  return joint('bi-hover', 0, 0, parts);
+    piece('bp-eyes', 0, 0, q, all, owlEyes('open')) +
+    piece('bp-glad', 0, 0, q, all, owlEyes('shut')) +
+    piece('bp-aim', 0, 0, q, all, heldBow(true)) +
+    piece('bp-loose', 0, 0, q, all, heldBow(false)); // prettier-ignore
+  return joint('bp-hover', 0, 0, parts);
 }
 
 /** A paper lantern in the shape of a heart, lit from inside, some 40 across, about (0, 0). */
-const LANTERN = `<circle r="44" style="fill:url(#bi-lamp);fill-opacity:.8"/><path d="${heart(0, 0, 20)}" style="fill:url(#bi-paper)"/><path d="${heart(0, 3, 11)}" ${ink('#fff3c4', 0.75)}/><path d="M0-10.800Q-9-2 0 18.400Q9-2 0-10.800" ${pen('#d94a6a', 1.1, 0.6)}/><path d="${heart(0, 0, 20)}" ${pen('#ffd9a0', 1.4)}/><path d="M0 18.400v5M-3 23.400h6" ${pen('#8a3a4a', 1.6)}/>`;
+const LANTERN = `<circle r="44" style="fill:url(#bp-warmth);fill-opacity:.8"/><path d="${heart(0, 0, 20)}" style="fill:url(#bp-paper)"/><path d="${heart(0, 3, 11)}" ${ink('#fff3c4', 0.75)}/><path d="M0-10.800Q-9-2 0 18.400Q9-2 0-10.800" ${pen('#d94a6a', 1.1, 0.6)}/><path d="${heart(0, 0, 20)}" ${pen('#ffd9a0', 1.4)}/><path d="M0 18.400v5M-3 23.400h6" ${pen('#8a3a4a', 1.6)}/>`;
 
 /** The outline of the sky's heart as places, evenly from its dip round to the right: n of them, in parts of its half width. */
 function outline(n) {
@@ -637,27 +645,27 @@ function outline(n) {
 /** A star that shines: four thin rays, in a 40 x 40 box about (0, 0). */
 const STAR = `<circle r="9" ${ink('#ffb3c4', 0.5)}/><path d="M0-20C1.200-4.500 4.500-1.200 20 0C4.500 1.200 1.200 4.500 0 20C-1.200 4.500-4.500 1.200-20 0C-4.500-1.200-1.200-4.500 0-20Z" ${ink('#fffbea')}/>`;
 
-// When the arrow is at the heart's dip, and when it has been all the way round (seconds into the win: the keyframes of bi-arrow go by these too).
+// When the arrow is at the heart's dip, and when it has been all the way round (seconds into the win: the keyframes of bp-arrow go by these too).
 const ROUND = [1.2, 2.3];
 
 /** The heart in the sky, about (x, y), `q` px from there to its sides: stars that come out where the arrow (`from`: the bow, seen from the heart's middle, and s its size) goes by, and then it beats, twice. */
 function skyHeart(r, x, y, q, from, s) {
   const spots = outline(32);
   const big = Math.min(q, 260);
-  let inner = piece('bi-blush', 0, 0, q / 100, [104, 94, 104, 96], `<path d="${heart(0, 0, 100)}" ${ink('#ff7f9c', 0.34)}/><path d="${heart(0, 0, 100)}" ${pen('#ffd9e0', 1.6, 0.8)}/>`); // prettier-ignore
+  let inner = piece('bp-blush', 0, 0, q / 100, [104, 94, 104, 96], `<path d="${heart(0, 0, 100)}" ${ink('#ff7f9c', 0.34)}/><path d="${heart(0, 0, 100)}" ${pen('#ffd9e0', 1.6, 0.8)}/>`); // prettier-ignore
   /** When the arrow goes by the star i. */
   const when = (i) => ({ '--t': `${fx(ROUND[0] + ((ROUND[1] - ROUND[0]) * i) / spots.length)}s` });
   // every other star is a big one, that comes out by itself; the little ones between come two at a time, as one picture
   for (let i = 0; i < spots.length; i += 2)
-    inner += piece('bi-star', spots[i][0] * q, spots[i][1] * q, big * between(r, 0.0054, 0.007), [20, 20, 20, 20], STAR, when(i)); // prettier-ignore
+    inner += piece('bp-star', spots[i][0] * q, spots[i][1] * q, big * between(r, 0.0054, 0.007), [20, 20, 20, 20], STAR, when(i)); // prettier-ignore
   for (let i = 1; i < spots.length; i += 4) {
     const two = [spots[i], spots[i + 2]].map(([u, v]) => [u * q, v * q, big * between(r, 0.0032, 0.0042)]);
     const [xs, ys] = [0, 1].map((k) => two.map((star) => star[k]));
     const [x0, y0] = [Math.min(...xs) - 20, Math.min(...ys) - 20];
     const [w, h] = [Math.max(...xs) + 20 - x0, Math.max(...ys) + 20 - y0];
-    inner += sprite('bi-piece bi-dust', x0, y0, w, h, `${fx(x0)} ${fx(y0)} ${fx(w)} ${fx(h)}`, two.map(([x1, y1, k]) => put(STAR, x1, y1, k)).join(''), when(i + 1)); // prettier-ignore
+    inner += sprite('bp-piece bp-dust', x0, y0, w, h, `${fx(x0)} ${fx(y0)} ${fx(w)} ${fx(h)}`, two.map(([x1, y1, k]) => put(STAR, x1, y1, k)).join(''), when(i + 1)); // prettier-ignore
   }
-  const arrow = piece('bi-arrow', 0, 0, s, [64, 12, 6, 12], ARROW, {
+  const arrow = piece('bp-arrow', 0, 0, s, [64, 12, 6, 12], ARROW, {
     '--u': `${fx(q)}px`,
     '--from-x': `${fx(from[0])}px`,
     '--from-y': `${fx(from[1])}px`,
@@ -668,13 +676,13 @@ function skyHeart(r, x, y, q, from, s) {
     const [a, d] = [(i / 12) * Math.PI * 2 + r(), between(r, 26, 46)];
     burst += `<path d="${heart(Math.cos(a) * d, Math.sin(a) * d, between(r, 2.4, 4.6))}" ${ink([RED, '#ff8fa9', CREAM, GOLD][i % 4])}/>`;
   }
-  inner += piece('bi-burst', 0, 0, q / 80, [52, 52, 52, 52], burst);
-  return joint('bi-sky-heart', x, y, inner) + joint('', x, y, arrow);
+  inner += piece('bp-burst', 0, 0, q / 80, [52, 52, 52, 52], burst);
+  return joint('bp-sky-heart', x, y, inner) + joint('', x, y, arrow);
 }
 
 /** A little heart that goes up from (x, y), `size` px across, at `t` seconds. up: how far. */
 const rising = (r, x, y, size, t, up) =>
-  piece('bi-rise', x, y, size / 28, [15, 15, 15, 15], `<path d="${heart(0, 0, 14)}" ${ink([RED, '#ff8fa9', BLUSH, '#ff5c80'][Math.floor(r() * 4)])}/>`, { '--t': `${fx(t)}s`, '--up': `${fx(-up)}px`, '--dx': `${fx(up * between(r, -0.3, 0.3))}px`, '--turn': deg(between(r, -30, 30)) }); // prettier-ignore
+  piece('bp-rise', x, y, size / 28, [15, 15, 15, 15], `<path d="${heart(0, 0, 14)}" ${ink([RED, '#ff8fa9', BLUSH, '#ff5c80'][Math.floor(r() * 4)])}/>`, { '--t': `${fx(t)}s`, '--up': `${fx(-up)}px`, '--dx': `${fx(up * between(r, -0.3, 0.3))}px`, '--turn': deg(between(r, -30, 30)) }); // prettier-ignore
 
 /**
  * Valentine's Day's win: a barn owl dressed as Cupid flies in and lets go an arrow. It flies all the way
@@ -701,7 +709,7 @@ function valentineWin(r, W, H) {
     const q = M * (0.0009 + near * 0.0012) * between(r, 0.9, 1.15);
     const x = W * (((i * 0.618 + 0.13) % 1) * 0.96 + 0.02);
     const y = water + (H - water) * near * 0.86;
-    lanterns += piece('bi-lantern', x, y, q, [44, 44, 44, 44], LANTERN, {
+    lanterns += piece('bp-lantern', x, y, q, [44, 44, 44, 44], LANTERN, {
       '--up': `${fx(-(y + 50 * q) * between(r, 0.86, 1))}px`,
       '--dx': `${fx(W * between(r, -0.07, 0.07))}px`,
       '--t': `${fx(0.25 + ((i * 0.382) % 1) * 0.9)}s`,
@@ -717,7 +725,7 @@ function valentineWin(r, W, H) {
   for (let i = 0; i < 5; i++)
     top += rising(r, swans[0] + swans[2] * between(r, -34, 34), swans[1] - swans[2] * 120, swans[2] * between(r, 22, 36), 1.75 + i * 0.25, M * between(r, 0.16, 0.26)); // prettier-ignore
   // the owl: he comes in from `--in` px away, draws his bow, lets go, and flies off again `--out` px up
-  top += joint('bi-cupid', ox, oy, flyingOwl(oq), {
+  top += joint('bp-cupid', ox, oy, flyingOwl(oq), {
     '--in-x': `${fx(-(ox + 90 * oq))}px`,
     '--in-y': `${fx(H * 0.1)}px`,
     '--out-x': `${fx(W * 0.12)}px`,
@@ -732,5 +740,5 @@ export const VALENTINE_DESIGNS = { valentine };
 export const VALENTINE_SEEDS = { valentine: 214 };
 export const VALENTINE_WINS = {
   // Cupid, a barn owl, shoots an arrow that draws a heart in stars, and lanterns rise off the river
-  valentine: { speed: 2, draw: valentineWin, into: ['.bi-river', '.bi-river', null] },
+  valentine: { speed: 2, draw: valentineWin, into: ['.bp-river', '.bp-river', null] },
 };

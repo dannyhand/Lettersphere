@@ -1,0 +1,223 @@
+@@about
+A country evening: an opossum, a raccoon, a skunk and an armadillo play bluegrass round one microphone, on an open-air stage of worn planks behind a restaurant, with the Blue Ridge behind them. It's all SVG, moved by CSS.
+@@one musician
+@@call musician(260, 'raccoon')
+@@win The breakdown: the band plays twice as fast. The opossum picks his banjo hanging from the beam by his tail, the raccoon's bow smokes, the skunk flicks daisies out of her tail, and the armadillo rolls across the stage while his bass spins.
+@@things
+/** One of the band, `size` px tall, playing: 'possum', 'raccoon', 'skunk' or 'armadillo'. (`breakDown` gives them their turn.) */
+export function musician(size, who = 'raccoon') {
+  const s = size / (who === 'armadillo' ? 440 : 410);
+  // (where the feet are: each is in the middle, whatever they hold)
+  const x = size / 2 + { possum: -14, raccoon: -8, skunk: -14, armadillo: -8 }[who] * s;
+  const y = size - 14 * s;
+  // (the opossum has a beam to hang from)
+  const beam = who === 'possum' ? `<path d="M0 0H${fx(size)}V${fx(13 * s)}H0Z" style="fill:url(#bi-beam)"/>` : '';
+  const up = [size / 2 - 6 * s, (13 + HANG) * s];
+  const ground = screen(`<path d="${oval(x + (who === 'armadillo' ? 10 * s : 0), y, 84 * s, 11 * s)}" ${ink('#2c160c', 0.42)}/>`);
+  return lit(size, size, playing({ [who]: [x, y] }, s, 1, up, 96 * s, 40 * s, who === 'possum' ? screen(beam) + `<div class="bi-front"></div>` : '<div class="bi-front"></div>', ground), '', { '--who': who, '--s': `${fx(s)}px` });
+}
+/** The whole band on its stage, over a box of `w` x `h` px. (`breakDown` gives them their turns.) */
+export function wholeBand(w, h) {
+  const s = Math.min(h / 470, w / 640);
+  const [back, front] = [h * 0.7, h * 1.02];
+  const y = h * 0.93;
+  // (further apart where there's room)
+  const apart = Math.min(1.5, Math.max(1, w / s / 660));
+  /** The place u units to the right of the middle. */
+  const at = (u) => w / 2 + u * apart * s;
+  const feet = { possum: [at(-232), y], raccoon: [at(-98), y - 26 * s], skunk: [at(116), y - 26 * s], armadillo: [at(226), y] };
+  const mic = [at(6), y - 14 * s];
+  let shadows = '';
+  for (const [x, foot] of Object.values(feet)) shadows += oval(x, foot, 84 * s, 11 * s);
+  const ground = screen(dusk(w, h, back) + planks(seeded(5), seeded(17), w, back, front, 42 * s, 1.5) + railing(w, back, 54 * s, 9 * s, Math.max(2, Math.round(w / (170 * s)))) + `<path d="${shadows}" ${ink('#2c160c', 0.42)}/>` + put(microphone(), ...mic, s));
+  const beam = `<path d="M0 0H${fx(w)}V${fx(13 * s)}H0Z" style="fill:url(#bi-beam)"/>`;
+  return lit(w, h, playing(feet, s, 0.95, [at(18), (13 + HANG) * s], 400 * apart * s, 30 * s, screen(beam) + '<div class="bi-front"></div>', ground), 'bluegrass-cut', { '--who': 'all', '--s': `${fx(s)}px` });
+}
+/** Their turn in the win, for four seconds: place is the element that a musician, or the band, was put in. */
+export function breakDown(place) {
+  const [show, front] = ['.bi-show', '.bi-front'].map((name) => place.querySelector(name));
+  if (!show || show.firstChild || still()) return;
+  const all = show.parentElement;
+  const [who, s] = [all.style.getPropertyValue('--who'), parseFloat(all.style.getPropertyValue('--s'))];
+  const [W, H] = [all.clientWidth, all.clientHeight];
+  const r = seeded(Math.random() * 1e9);
+  /** Is this one here, and where are the feet? */
+  const feet = (n) => {
+    const them = place.querySelector(`.${WHO[n]} > .bi-in`);
+    return them && them.style.transformOrigin.split(' ').map(parseFloat);
+  };
+  let h = '';
+  for (const [i, n] of ['possum', 'raccoon', 'skunk', 'armadillo'].entries()) {
+    const at = feet(n);
+    if (!at) continue;
+    for (let k = 0; k < 4; k++) h += note(r, at[0] + 50 * s, at[1] - (n === 'possum' ? 300 : 190) * s, s, i + k, 0.5 + k * 0.625 + i * 0.125, [-60, 80]);
+    if (n === 'raccoon') h += smoke(r, ...at, s);
+    if (n === 'skunk') h += flicked(r, ...at, s, W, H);
+  }
+  front.innerHTML = `<div class="bg-win">${h}</div>`;
+  show.innerHTML = '<i></i>'; // (they're at it while there's anything in it)
+  setTimeout(() => {
+    // (over: they play on as before)
+    show.innerHTML = '';
+    front.innerHTML = '';
+  }, WIN_MS + 100);
+}
+
+/** The armadillo as a ball, `size` px across, rolling to and fro. */
+export const rolledUp = (size) =>
+  box(size, size, `<div class="bluegrass-rolls">${sprite('bluegrass-turns', size * 0.2, size * 0.2, size * 0.6, size * 0.6, '-72 -72 144 144', BALL)}</div>`);
+
+/** What they play, `size` px across: 'banjo', 'fiddle', 'guitar' or 'bass'. */
+export function instrument(size, which = 'banjo') {
+  // (each as it lies in its player's hands: where its middle is there, how big it is and how it's turned)
+  const [drawing, [x, y], high, turn] = {
+    banjo: [possum.banjo, [36, -155], 250, -20],
+    fiddle: [raccoon.fiddle + raccoon.bow, [44, -174], 200, 0],
+    guitar: [skunk.guitar, [27, -153], 262, 0],
+    bass: [armadillo.bass, [44, -222], 372, 0],
+  }[which];
+  const q = (size * 0.96) / high;
+  return lit(size, size, screen(`<g transform="translate(${fx(size / 2)} ${fx(size / 2)}) rotate(${turn}) scale(${fx(q)}) translate(${-x} ${-y})">${drawing}</g>`));
+}
+
+/** The microphone that they all play into, `size` px tall. */
+export const oneMic = (size) => box(size, size, screen(put(microphone(), size / 2, size * 0.98, size / 248)));
+
+/** The restaurant behind the stage, over a box of `w` x `h` px, its lamps lit. */
+export function restaurant(w, h) {
+  const q = Math.min(w / 300, h / 178);
+  const foot = h * 0.9;
+  return lit(w, h, screen(dusk(w, h, foot) + `<path d="M0 ${fx(foot - 3 * q)}H${fx(w)}V${fx(h)}H0Z" ${ink('#12393d')}/><path d="${oval(w / 2, foot, 190 * q, 50 * q)}" style="fill:url(#bi-warm)"/>` + put(kitchen(), w / 2, foot, q)) + [1, 2, 3, 4, 5].map((i) => fly(w * ((i * 0.618) % 1), h * (0.62 + 0.06 * i), h * 0.05, i)).join(''), 'bluegrass-cut');
+}
+
+/** Strings of bulbs, across a box of `w` x `h` px: they take turns to be the brighter ones. */
+export function lightsUp(w, h) {
+  const rows = Math.max(1, Math.round(h / (w * 0.42)));
+  const sag = h / rows;
+  const strings = [];
+  for (let i = 0; i < rows; i++) strings.push([-w * 0.02, sag * i + sag * 0.12, w * 1.02, sag * i + sag * (i % 2 ? 0.3 : 0.12), sag * 0.42]);
+  const [wire, one, two] = bulbs(strings, Math.min(w, h) * 0.034, w / 9);
+  /** One half of the bulbs, that glow together. */
+  const lot = (inner, i) => sprite('bi-bulbs', 0, 0, w, h, `0 0 ${fx(w)} ${fx(h)}`, inner, { '--at': i });
+  return lit(w, h, '<div class="bluegrass-night"></div>' + screen(wire) + lot(one, 0) + lot(two, 1), 'bluegrass-cut');
+}
+
+/** A bale of hay with a lantern on it, `size` px across. */
+export const hay = (size) => lit(size, size, screen(`<path d="${oval(size / 2, size * 0.9, size * 0.47, size * 0.04)}" ${ink('#2c160c', 0.35)}/>` + put(bale(seeded(3)), size * 0.49, size * 0.9, size * 0.0074) + put(lantern(), size * 0.46, size * 0.52, size * 0.0084)));
+
+/** A wagon wheel, `size` px across. */
+export const cartWheel = (size) => box(size, size, screen(put(wagonWheel(), size / 2, size / 2, size * 0.0094)));
+
+/** A milk can full of sunflowers, `size` px tall. */
+export const sunflowers = (size) => box(size, size, screen(put(milkCan(), size * 0.48, size * 0.97, size * 0.0054)));
+
+/** One of their hats, `size` px across: 'straw', 'cowboy', 'fedora' or 'derby'. */
+export function hat(size, kind = 'straw') {
+  const [drawing, [x, y], wide] = { straw: [possum.hat, [-2, -306], 160], cowboy: [skunk.hat, [0, -304], 178], fedora: [raccoon.hat, [2, -308], 138], derby: [armadillo.hat, [-2, -293], 104] }[kind];
+  const q = (size * 0.94) / wide;
+  return lit(size, size, screen(`<g transform="translate(${fx(size / 2)} ${fx(size / 2)}) scale(${fx(q)}) translate(${-x} ${-y})">${drawing}</g>`));
+}
+
+/** Little flags of checked cloth on lines across a box of `w` x `h` px. */
+export function bunting(w, h) {
+  const rows = Math.max(1, Math.round(h / (w * 0.36)));
+  const each = h / rows;
+  let all = '';
+  for (let i = 0; i < rows; i++) all += flags(-w * 0.03, w * 1.03, each * (i + 0.12), each * 0.24, each * 0.42);
+  return lit(w, h, screen(all), 'bluegrass-cut');
+}
+
+/** A table by the stage, under its checked cloth, over a box of `w` x `h` px, with daisies and iced tea on it (or, given 'cornbread', a skillet of that and a lamp). */
+export function tableFor(w, h, dish = 'daisies') {
+  const wide = Math.min(w * 1.05, h * 1.24);
+  return lit(w, h, screen(dusk(w, h, h * 0.8) + table(w / 2, h * 0.52, wide, dish === 'cornbread' ? CORNBREAD : DAISIES)), 'bluegrass-cut');
+}
+
+/** The stage's worn planks, over a box of `w` x `h` px. */
+export const stageFloor = (w, h) => lit(w, h, screen(planks(seeded(5), seeded(17), w, 0, h, Math.max(w, h) * 0.13, 1.5)), 'bluegrass-cut');
+
+/** The Blue Ridge as the sun goes down, over a box of `w` x `h` px, with fireflies. */
+export const blueRidge = (w, h) => lit(w, h, screen(dusk(w, h, h * 1.02)) + [1, 2, 3, 4, 5, 6].map((i) => fly(w * ((i * 0.618) % 1), h * (0.7 + 0.04 * i), h * 0.045, i)).join(''), 'bluegrass-cut');
+@@helpers
+/** A box with what its drawing is painted with: the cloth, the wood, the light. vars: what else is known about it (for `breakDown`). */
+const lit = (w, h, inside, cls = '', vars = {}) => {
+  const html = box(w, h, defs(PAINT(Math.min(w, h) / 240) + lin('bluegrass-dusk', [[0, '#17505e'], [0.4, '#3f8584'], [0.62, '#a9b985'], [0.8, '#f6c873']])) + inside, cls);
+  const more = Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(';');
+  return more ? html.replace('style="', `style="${more};`) : html;
+};
+/** Some of the band with what's behind and before them, and an empty place for what the win puts there. (See `theBand`.) */
+const playing = (feet, s, behind, up, far, top, before, ground) =>
+  ground + '<div class="bi-show"></div>' + theBand(feet, s, behind, up, far, top) + before;
+/** The sky after sunset and the hills under it, in a box of `w` x `h` px, whose foot is at y. */
+const dusk = (w, h, y) =>
+  `<path d="M0 0H${fx(w)}V${fx(h)}H0Z" style="fill:url(#bluegrass-dusk)"/><path d="${oval(w * 0.6, y * 0.72, w * 0.5, y * 0.4)}" style="fill:url(#bi-sun)"/>` +
+  hills(seeded(4), w, h, y * 0.76, y * 0.26, 2, 'far') + hills(seeded(8), w, h, y * 0.84, y * 0.2, 3, 'mid') + hills(seeded(12), w, h, y * 0.94, y * 0.17, 2, 'near') + hills(seeded(2), w, h, y * 1.02, y * 0.1, 3, 'hill');
+/** A firefly at (x, y), q px across. */
+const fly = (x, y, q, i) => el('bi-fly', { left: `${fx(x)}px`, top: `${fx(y)}px`, '--q': `${fx(q)}px`, '--dx': `${fx((i % 2 ? 1 : -1) * q * 4)}px`, '--dy': `${fx(-q * 3)}px`, '--d': `${4 + i}s`, '--delay': `${-i * 1.7}s` });
+@@css
+.bluegrass-cut {
+  overflow: hidden;
+}
+.bluegrass-night {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0c2a3c, #17505e);
+}
+/* the armadillo as a ball: he rolls to one side and the other */
+.bluegrass-rolls {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  animation: bluegrass-rolls 5s ease-in-out infinite alternate;
+}
+.bluegrass-turns {
+  position: absolute;
+  will-change: transform;
+  animation: bluegrass-turns 5s ease-in-out infinite alternate;
+}
+.bluegrass-turns > svg {
+  display: block;
+}
+@keyframes bluegrass-rolls {
+  from {
+    transform: translateX(-20%);
+  }
+  to {
+    transform: translateX(20%);
+  }
+}
+@keyframes bluegrass-turns {
+  from {
+    transform: rotate(-51deg);
+  }
+  to {
+    transform: rotate(51deg);
+  }
+}
+@@paper linear-gradient(#2f6a74, #1c4a56)
+@@items
+{ id: 'band', name: { en: 'The band', es: 'La banda' }, fills: true, wide: true, draw: (w, h) => wholeBand(w, h), win: breakDown },
+{ id: 'raccoon', name: { en: 'Raccoon with a fiddle', es: 'Mapache con violín' }, draw: (s) => musician(s, 'raccoon'), win: breakDown },
+{ id: 'opossum', name: { en: 'Opossum with a banjo', es: 'Zarigüeya con banjo' }, draw: (s) => musician(s, 'possum'), win: breakDown },
+{ id: 'restaurant', name: { en: 'Country restaurant', es: 'Restaurante de campo' }, fills: true, wide: true, draw: (w, h) => restaurant(w, h) },
+{ id: 'skunk', name: { en: 'Skunk with a guitar', es: 'Zorrillo con guitarra' }, draw: (s) => musician(s, 'skunk'), win: breakDown },
+{ id: 'armadillo', name: { en: 'Armadillo with a bass', es: 'Armadillo con contrabajo' }, draw: (s) => musician(s, 'armadillo'), win: breakDown },
+{ id: 'ball', name: { en: 'Rolled-up armadillo', es: 'Armadillo hecho bola' }, draw: (s) => rolledUp(s) },
+{ id: 'microphone', name: { en: 'Old microphone', es: 'Micrófono antiguo' }, draw: (s) => oneMic(s) },
+{ id: 'lights', name: { en: 'String lights', es: 'Guirnalda de luces' }, fills: true, wide: true, draw: (w, h) => lightsUp(w, h) },
+{ id: 'banjo', name: { en: 'Banjo', es: 'Banjo' }, draw: (s) => instrument(s, 'banjo') },
+{ id: 'fiddle', name: { en: 'Fiddle', es: 'Violín' }, draw: (s) => instrument(s, 'fiddle') },
+{ id: 'guitar', name: { en: 'Guitar', es: 'Guitarra' }, draw: (s) => instrument(s, 'guitar') },
+{ id: 'bass', name: { en: 'Upright bass', es: 'Contrabajo' }, draw: (s) => instrument(s, 'bass') },
+{ id: 'ridge', name: { en: 'Blue Ridge at dusk', es: 'Montañas al anochecer' }, fills: true, wide: true, draw: (w, h) => blueRidge(w, h) },
+{ id: 'hay', name: { en: 'Hay bale and lantern', es: 'Paca de heno y farol' }, draw: (s) => hay(s) },
+{ id: 'wheel', name: { en: 'Wagon wheel', es: 'Rueda de carreta' }, draw: (s) => cartWheel(s) },
+{ id: 'sunflowers', name: { en: 'Milk can of sunflowers', es: 'Lechera con girasoles' }, draw: (s) => sunflowers(s) },
+{ id: 'daisies', name: { en: 'Daisies and iced tea', es: 'Margaritas y té helado' }, fills: true, draw: (w, h) => tableFor(w, h) },
+{ id: 'cornbread', name: { en: 'Cornbread', es: 'Pan de maíz' }, fills: true, draw: (w, h) => tableFor(w, h, 'cornbread') },
+{ id: 'straw-hat', name: { en: 'Straw hat', es: 'Sombrero de paja' }, draw: (s) => hat(s, 'straw') },
+{ id: 'cowboy-hat', name: { en: 'Cowboy hat', es: 'Sombrero vaquero' }, draw: (s) => hat(s, 'cowboy') },
+{ id: 'fedora', name: { en: 'Fedora with a feather', es: 'Fedora con pluma' }, draw: (s) => hat(s, 'fedora') },
+{ id: 'derby', name: { en: 'Derby hat', es: 'Bombín' }, draw: (s) => hat(s, 'derby') },
+{ id: 'flags', name: { en: 'Checked flags', es: 'Banderines a cuadros' }, fills: true, wide: true, draw: (w, h) => bunting(w, h) },
+{ id: 'planks', name: { en: 'Worn planks', es: 'Tablas gastadas' }, fills: true, draw: (w, h) => stageFloor(w, h) },
