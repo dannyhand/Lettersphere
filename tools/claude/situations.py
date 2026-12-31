@@ -1386,7 +1386,7 @@ async def android(o, check):
             if screen == 'play':
                 await page.evaluate("document.getElementById('btn-help-play').click()")
                 await page.wait_for_timeout(400)
-                check('Help says who made it too', 'Danny Hand' in await page.evaluate("document.querySelector('.help-footer').textContent"))
+                check('Help says who made it too', 'Danny Hand' in (await page.evaluate("document.querySelector('.help-footer').textContent")).replace('\u00a0', ' '))
             ways.update(await page.evaluate("[...document.querySelectorAll('a[href^=http]')].filter((a) => !a.closest('[hidden]') || a.closest('.overlay')).map((a) => new URL(a.href).host + new URL(a.href).pathname)"))
         allowed = ('lettersphere.net/', 'en.wiktionary.org/', 'play.google.com/')
         check('no page links to one with donation links', not (seen := [way for way in ways if not way.startswith(allowed)]) and 'lettersphere.net/privacy/' in ways, seen or ways)

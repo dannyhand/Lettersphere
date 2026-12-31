@@ -253,7 +253,7 @@ export function helpHtml({ mega = false, lefty = false, offlineDict = false } = 
     '<p class="help-footer">' +
     tr('help.footer', {
       site: Purchases.sells
-        ? 'Danny Hand'
+        ? 'Danny\u00a0Hand' // (on one line)
         : '<a href="https://dannyhand.us" target="_blank" rel="noopener">dannyhand.us</a>',
     }) +
     '</p>';
