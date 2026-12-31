@@ -182,3 +182,18 @@ export const Native = {
     if (pattern && navigator.vibrate) navigator.vibrate(pattern);
   },
 };
+
+/** What the apps are called where it says which one was used, by Native.platform. In English: they're kept on the server. */
+export const APP_NAMES = {
+  android: 'Android app',
+  ios: 'iOS app',
+  windows: 'Windows app',
+  macos: 'macOS app',
+  linux: 'Linux app',
+};
+
+/**
+ * Where the game is being played: the app's name, or the website's address. It goes with a cloud save, which
+ * shows it in the player's language (js/app.js describeSave), and with a score, for the moderation page.
+ */
+export const placeName = () => (Native.isApp ? APP_NAMES[Native.platform] || 'Android app' : location.host);
