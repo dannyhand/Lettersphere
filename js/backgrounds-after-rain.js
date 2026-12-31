@@ -52,6 +52,7 @@ function waterIn(v, map, mirror) {
     strong: new Float32Array(n),
     at: new Int32Array(map.length / 4).fill(-1), // the number that a dot of the picture has here
   };
+  // what's known of each dot
   places.forEach((k, m) => {
     water.from[m] = (mirror[k] + mirror[k + 1] * 256 + mirror[k + 2] * 65536 - 1) * 4;
     water.what[m] = map[k + 1];
@@ -120,7 +121,8 @@ function dropsIn(v) {
   return drops;
 }
 const DROP = [250, 253, 255];
-const FALLS = (y) => Math.sqrt(y / 4.9); // seconds to fall y metres
+/** How many seconds it takes to fall y metres. */
+const FALLS = (y) => Math.sqrt(y / 4.9);
 /** The drops on a picture; gives those that have just fallen in: { x, z, age, level } each. */
 function drawDrops(pic, v, drops, t, shake) {
   const fell = [];
@@ -244,6 +246,7 @@ function drawHeron(pic, v, t, win) {
   const rows = HERON[win != null ? 0 : s < 8 ? 0 : s < 11.5 ? 1 : s < 12.6 ? 2 : 0];
   const [left, foot] = [Math.round(v.sx(x, z)) - 5, Math.round(v.sy(FIELDS, z)) + 1];
   const flip = s > 4 && s < 8 && win == null;
+  // each dot of it, and the one that's mirrored
   rows.forEach((row, y) => {
     for (let n = 0; n < row.length; n++) {
       const what = row[flip ? row.length - 1 - n : n];
@@ -411,6 +414,7 @@ function drawSwallows(pic, v, t) {
     const i = ((((t * speed + n * 170) % across) + across) % across) - 30;
     const j = v.line * (up + 0.16 * Math.sin(t * 0.7 + n * 2));
     const rows = SWALLOW[Math.floor(t * 8 + n) % 5 < 2 ? 0 : 1];
+    // its dots
     rows.forEach((row, y) =>
       [...row].forEach(
         (c, x) => c === 'x' && pic.put(Math.round(i) + x, Math.round(j) + y, 130, [66, 78, 112])

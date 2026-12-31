@@ -155,6 +155,7 @@ const GULLS = {
 export function drawGull(pic, rows, i, j, z, flip = false) {
   const wide = rows[0].length;
   const [left, top] = [Math.round(i - wide / 2), Math.round(j - rows.length / 2)];
+  // its dots, row by row
   rows.forEach((row, y) => {
     for (let x = 0; x < wide; x++) {
       const what = row[flip ? wide - 1 - x : x];
@@ -180,6 +181,7 @@ export function gullsIn(v) {
       far: 0.5 + r() * 0.6,
       n,
     });
+  // (up: how high above the horizon; from and when: so that no two do the same)
   const gliding = Array.from({ length: v.wide ? 4 : 3 }, (_, n) => ({
     up: 0.3 + r() * 0.45,
     speed: (n % 2 ? -1 : 1) * (5 + r() * 4),
@@ -187,6 +189,7 @@ export function gullsIn(v) {
     when: r() * 20,
     big: n === 0,
   }));
+  // (from: where along the shore; way: to the left or the right; fast: how fast; beat: when its wings do)
   const many = Array.from({ length: Math.round(16 + v.w / 14) }, () => ({
     from: r(),
     when: 0.3 + r() * 1.1,

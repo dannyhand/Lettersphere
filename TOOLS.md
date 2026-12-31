@@ -24,36 +24,36 @@ measure it and check its own work: see [Tools for Claude](#tools-for-claude).
 
 ## Common jobs
 
-| I want to… | Run |
-|---|---|
-| See which answers are used most | `node tools/answer-words.mjs` |
-| Find levels that look alike | `node tools/similar-levels.mjs` |
-| Stop any answer being in more than 30 levels | `node tools/generate-levels.mjs --reroll --max-uses 30` |
-| Rebuild particular levels | `node tools/generate-levels.mjs --reroll --levels 22,33` |
-| Add levels | `node tools/generate-levels.mjs --from 2001 --to 2050 --pack pack-041.json` |
-| Keep a word out of every crossword | add it to `tools/answer-blocklist.txt`, then `--remix` and `--daily-fix` |
-| Put a word in the game, with its meaning | see [Putting words in](#putting-words-in) |
-| Take a word out of the game | see [Taking a word out of the game](#taking-a-word-out-of-the-game) |
-| Block a word in player names | add it to `tools/name-blocklist-extra.txt`, then `node tools/build-name-filter.mjs` |
-| Check the levels | `node tools/check-levels.mjs` |
-| Check the game's text and translations | `node tools/check-translations.mjs` |
-| Format the code | see [Formatting](#formatting) |
-| Change the app's icon | `python3 tools/make-images.py icons` (see [Images](#images)) |
-| Make the website's pictures of the game again (link preview, install window) | `python3 tools/make-images.py website` (see [Images](#images)) |
-| Make the pictures for the game's page on Google Play | `python3 tools/claude/store.py` (see [Tools for Claude](#tools-for-claude)) |
-| Change a Star Rank's badge or constellation | `python3 tools/rank-art.py` (see [Images](#images)) |
-| Change how a pet is drawn | `node tools/pet-art.mjs` (see [Images](#images)) |
-| Add a pet | see [Adding a pet](#adding-a-pet) |
-| Check that every pet is complete | `node tools/check-pets.mjs` |
-| Change the stone of Castle's and Treasure's wheel and buttons | `node tools/retro-art.mjs` (see [Images](#images)) |
-| Add a theme to the Gallery, or change one there | see [The Gallery](#the-gallery) |
-| Take a theme out of the game, but keep it in the Gallery | see [Extras](#taking-a-theme-out-of-the-game-but-not-out-of-the-gallery) |
-| See the game in any theme, size, screen or language | `python3 tools/claude/pictures.py` (see [Tools for Claude](#tools-for-claude)) |
-| Find text that's hard to read, in any theme | `python3 tools/claude/readable.py` (see [Tools for Claude](#tools-for-claude)) |
-| Correct the numbers of themes, tokens and pets in the docs | `node tools/claude/counts.mjs --fix` (see [Tools for Claude](#tools-for-claude)) |
-| Measure how smoothly it runs on a slow phone | `python3 tools/claude/speed.py` (see [Tools for Claude](#tools-for-claude)) |
-| Make pictures and a video of a theme or a pet, to show someone | `python3 tools/claude/present.py` (see [Tools for Claude](#tools-for-claude)) |
-| Look for bugs in the whole game | see [Tools for Claude](#tools-for-claude): `situations.py`, `monkey.py`, `fits.py` and `server.py` |
+| I want to…                                                                   | Run                                                                                                |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| See which answers are used most                                              | `node tools/answer-words.mjs`                                                                      |
+| Find levels that look alike                                                  | `node tools/similar-levels.mjs`                                                                    |
+| Stop any answer being in more than 30 levels                                 | `node tools/generate-levels.mjs --reroll --max-uses 30`                                            |
+| Rebuild particular levels                                                    | `node tools/generate-levels.mjs --reroll --levels 22,33`                                           |
+| Add levels                                                                   | `node tools/generate-levels.mjs --from 2001 --to 2050 --pack pack-041.json`                        |
+| Keep a word out of every crossword                                           | add it to `tools/answer-blocklist.txt`, then `--remix` and `--daily-fix`                           |
+| Put a word in the game, with its meaning                                     | see [Putting words in](#putting-words-in)                                                          |
+| Take a word out of the game                                                  | see [Taking a word out of the game](#taking-a-word-out-of-the-game)                                |
+| Block a word in player names                                                 | add it to `tools/name-blocklist-extra.txt`, then `node tools/build-name-filter.mjs`                |
+| Check the levels                                                             | `node tools/check-levels.mjs`                                                                      |
+| Check the game's text and translations                                       | `node tools/check-translations.mjs`                                                                |
+| Format the code                                                              | see [Formatting](#formatting)                                                                      |
+| Change the app's icon                                                        | `python3 tools/make-images.py icons` (see [Images](#images))                                       |
+| Make the website's pictures of the game again (link preview, install window) | `python3 tools/make-images.py website` (see [Images](#images))                                     |
+| Make the pictures for the game's page on Google Play                         | `python3 tools/claude/store.py` (see [Tools for Claude](#tools-for-claude))                        |
+| Change a Star Rank's badge or constellation                                  | `python3 tools/rank-art.py` (see [Images](#images))                                                |
+| Change how a pet is drawn                                                    | `node tools/pet-art.mjs` (see [Images](#images))                                                   |
+| Add a pet                                                                    | see [Adding a pet](#adding-a-pet)                                                                  |
+| Check that every pet is complete                                             | `node tools/check-pets.mjs`                                                                        |
+| Change the stone of Castle's and Treasure's wheel and buttons                | `node tools/retro-art.mjs` (see [Images](#images))                                                 |
+| Add a theme to the Gallery, or change one there                              | see [The Gallery](#the-gallery)                                                                    |
+| Take a theme out of the game, but keep it in the Gallery                     | see [Extras](#taking-a-theme-out-of-the-game-but-not-out-of-the-gallery)                           |
+| See the game in any theme, size, screen or language                          | `python3 tools/claude/pictures.py` (see [Tools for Claude](#tools-for-claude))                     |
+| Find text that's hard to read, in any theme                                  | `python3 tools/claude/readable.py` (see [Tools for Claude](#tools-for-claude))                     |
+| Correct the numbers of themes, tokens and pets in the docs                   | `node tools/claude/counts.mjs --fix` (see [Tools for Claude](#tools-for-claude))                   |
+| Measure how smoothly it runs on a slow phone                                 | `python3 tools/claude/speed.py` (see [Tools for Claude](#tools-for-claude))                        |
+| Make pictures and a video of a theme or a pet, to show someone               | `python3 tools/claude/present.py` (see [Tools for Claude](#tools-for-claude))                      |
+| Look for bugs in the whole game                                              | see [Tools for Claude](#tools-for-claude): `situations.py`, `monkey.py`, `fits.py` and `server.py` |
 
 After changing levels, always run `node tools/check-levels.mjs`. The release
 runs it too and stops if it finds a problem.
@@ -101,14 +101,14 @@ node tools/generate-levels.mjs --reroll --max-uses 20 --word gin,into
 node tools/generate-levels.mjs --reroll --levels 22,33 --word gin
 ```
 
-| Option | What it does |
-|---|---|
-| `--max-uses N` | Rebuild just enough levels that no answer is in more than N levels. It starts with the most-used word and rebuilds the level where that word comes closest to another level with it (the later level on a tie, since fewer players have reached it). Rebuilt boards never use a word that's already at the limit. |
-| `--levels 22,33` | Rebuild exactly these levels. |
-| `--word gin,into` | With `--max-uses`: only bring these words down. With `--levels`: words the rebuilt levels must leave out. |
-| `--from 15 --to 400` | Only rebuild levels in this range. The counts still cover every level. |
-| `--keep-letters` | Try each level's own letters first, so it keeps the same wheel with different answers. |
-| `--dry-run` | Print what would change and write nothing. |
+| Option               | What it does                                                                                                                                                                                                                                                                                                      |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--max-uses N`       | Rebuild just enough levels that no answer is in more than N levels. It starts with the most-used word and rebuilds the level where that word comes closest to another level with it (the later level on a tie, since fewer players have reached it). Rebuilt boards never use a word that's already at the limit. |
+| `--levels 22,33`     | Rebuild exactly these levels.                                                                                                                                                                                                                                                                                     |
+| `--word gin,into`    | With `--max-uses`: only bring these words down. With `--levels`: words the rebuilt levels must leave out.                                                                                                                                                                                                         |
+| `--from 15 --to 400` | Only rebuild levels in this range. The counts still cover every level.                                                                                                                                                                                                                                            |
+| `--keep-letters`     | Try each level's own letters first, so it keeps the same wheel with different answers.                                                                                                                                                                                                                            |
+| `--dry-run`          | Print what would change and write nothing.                                                                                                                                                                                                                                                                        |
 
 A rebuilt level keeps its number, letter count and challenge diamond, and
 players keep the scores and stars they earned on it. Its letters always change
@@ -134,6 +134,7 @@ node tools/check-levels.mjs
 ```
 
 Fails if it finds:
+
 - repeated letter sets or word lists, including a level and a Daily Puzzle
   with the same letters;
 - an answer that can't be made from the letters, isn't in the dictionary, has no
@@ -183,16 +184,17 @@ To fix a pair, rebuild the later level:
 
 ### Lists the level generator reads
 
-| File | What it's for |
-|---|---|
-| `answer-blocklist.txt` | Never a crossword answer (still a bonus word if it's in the dictionary). Then run `--remix` and `--daily-fix`. |
-| `bonus-only.txt` | Slang and trade jargon: bonus words, never answers. Made by `build-definitions.py`; don't edit by hand. |
-| `proper-words.txt` | Countries, their adjectives and peoples: bonus words, never answers. Edit by hand. |
-| `dictionary-add.txt` | Words added by hand, like fantasy and sci-fi names, and any that should have only our own meaning, with no link to Wiktionary: bonus words, never answers. |
+| File                   | What it's for                                                                                                                                              |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `answer-blocklist.txt` | Never a crossword answer (still a bonus word if it's in the dictionary). Then run `--remix` and `--daily-fix`.                                             |
+| `bonus-only.txt`       | Slang and trade jargon: bonus words, never answers. Made by `build-definitions.py`; don't edit by hand.                                                    |
+| `proper-words.txt`     | Countries, their adjectives and peoples: bonus words, never answers. Edit by hand.                                                                         |
+| `dictionary-add.txt`   | Words added by hand, like fantasy and sci-fi names, and any that should have only our own meaning, with no link to Wiktionary: bonus words, never answers. |
 
 ### Pages on the website
 
 These aren't in `tools/`, but they belong with the tools:
+
 - `/solutions/` shows every level solved. It isn't linked from the game.
 - `/solutions/words.html` is the Answer words page, with filters for level
   ranges, length and Daily Puzzles.
@@ -212,6 +214,7 @@ bash tools/build-wordlist.sh
 
 Downloads the English Wiktionary extract from kaikki.org (about 2.5 GB,
 streamed) and rebuilds:
+
 - `data/words/`, the dictionary;
 - `data/definitions/`, the meanings shown when a word is tapped;
 - the generated lists `bonus-only.txt`, `sexual-words.txt`,
@@ -241,16 +244,16 @@ dictionary needs `--remix` (or `--daily-fix`). And look through what
 
 ### Lists that decide the dictionary
 
-| File | Edit by hand? | What it's for |
-|---|---|---|
-| `dictionary-remove.txt` | yes | Words kept out of the game for good. Then run `update-dictionary.py`. |
-| `dictionary-add.txt` | yes | Words put in the game, with our own meanings. Then run `update-dictionary.py`. |
-| `plain-meanings.txt` | yes | Better meanings for words that are in the game already: see [Changing a definition by hand](#changing-a-definition-by-hand). Then run `update-dictionary.py`. |
-| `sexual-keep.txt` | yes | Words the sexual-content filter must not remove. Their sexual meanings are still left out of the definitions. |
-| `sexual-words.txt` | no (generated) | Words removed for sexual content. |
-| `technical-words.txt` | no (generated) | Research-paper and obscure regional words removed. |
-| `usage-words.txt` | no (generated) | Rare, dialect and nonstandard words and archaic verb forms removed. |
-| `bonus-only.txt` | no (generated) | Slang and jargon: bonus words only. |
+| File                    | Edit by hand?  | What it's for                                                                                                                                                 |
+| ----------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dictionary-remove.txt` | yes            | Words kept out of the game for good. Then run `update-dictionary.py`.                                                                                         |
+| `dictionary-add.txt`    | yes            | Words put in the game, with our own meanings. Then run `update-dictionary.py`.                                                                                |
+| `plain-meanings.txt`    | yes            | Better meanings for words that are in the game already: see [Changing a definition by hand](#changing-a-definition-by-hand). Then run `update-dictionary.py`. |
+| `sexual-keep.txt`       | yes            | Words the sexual-content filter must not remove. Their sexual meanings are still left out of the definitions.                                                 |
+| `sexual-words.txt`      | no (generated) | Words removed for sexual content.                                                                                                                             |
+| `technical-words.txt`   | no (generated) | Research-paper and obscure regional words removed.                                                                                                            |
+| `usage-words.txt`       | no (generated) | Rare, dialect and nonstandard words and archaic verb forms removed.                                                                                           |
+| `bonus-only.txt`        | no (generated) | Slang and jargon: bonus words only.                                                                                                                           |
 
 The rules behind the generated lists are in `definition_rules.py`,
 `sexual_filter.py`, `technical_filter.py` and `usage_filter.py`, which
@@ -278,6 +281,7 @@ need for the big rebuild (which follows these lists too).
    The first word gets the meaning; any others on the line are its plurals. A
    word on a line of its own, with no meaning, gets Wiktionary's at the next
    full rebuild.
+
 2. Run `python3 tools/update-dictionary.py`.
 
 Our meaning is used even if Wiktionary has one, and the game shows no
@@ -287,7 +291,7 @@ script again.
 ### Taking a word out of the game
 
 1. If the word is an answer anywhere (`node tools/answer-words.mjs --where WORD
-   --scope all`), add it to `answer-blocklist.txt`, then run `--remix` and
+--scope all`), add it to `answer-blocklist.txt`, then run `--remix` and
    `--daily-fix`. An answer can't be removed from the dictionary.
 2. Add it, its plural and its other forms to `dictionary-remove.txt` and run
    `python3 tools/update-dictionary.py`.
@@ -355,11 +359,11 @@ this isn't meant to keep them secret.
 The blocked words come from the naughty-words lists (English and Spanish,
 CC BY 4.0), plus `name-blocklist-extra.txt`, minus `name-allowlist.txt`.
 
-| File | What it's for |
-|---|---|
-| `name-blocklist-extra.txt` | Extra words to block. `=word` blocks it only as a whole word, for words hidden inside real names or ordinary words. |
-| `name-allowlist.txt` | Words from the lists that shouldn't be blocked. |
-| `name-allowed-names.txt` | Real names allowed exactly as written. They'd otherwise be refused, either because a blocked word hides inside them or because squeezing doubled letters makes them match one. |
+| File                       | What it's for                                                                                                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `name-blocklist-extra.txt` | Extra words to block. `=word` blocks it only as a whole word, for words hidden inside real names or ordinary words.                                                            |
+| `name-allowlist.txt`       | Words from the lists that shouldn't be blocked.                                                                                                                                |
+| `name-allowed-names.txt`   | Real names allowed exactly as written. They'd otherwise be refused, either because a blocked word hides inside them or because squeezing doubled letters makes them match one. |
 
 How names are matched: accents are dropped and doubled letters squeezed, so
 variants still match. Blocked words of 5 or more letters are also found inside
@@ -378,6 +382,7 @@ node tools/check-translations.mjs js/i18n/es.js just one translation
 ```
 
 It checks that:
+
 - every key the code asks for is in `js/i18n/en-US.js` (keys nothing uses are
   listed as a warning);
 - each translation has every English key, with no extra or misspelled ones;
@@ -406,10 +411,10 @@ Don't run it on `README.md`: it's edited by hand. (`.prettierignore` leaves out
 
 ## Images
 
-| Script | What it makes |
-|---|---|
-| `make-images.py` | Every size of the app's icon, for the website, phones and the desktop apps, from `icon.svg` and `favicon.svg`; and the website's pictures of the game, in `img/website/`: the one shown with a link to it, and the screenshots in the window that offers to install it. No web server needed. |
-| `make-screenshots.py` | The README screenshots, in `docs/screenshots/`. |
+| Script                | What it makes                                                                                                                                                                                                                                                                                 |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `make-images.py`      | Every size of the app's icon, for the website, phones and the desktop apps, from `icon.svg` and `favicon.svg`; and the website's pictures of the game, in `img/website/`: the one shown with a link to it, and the screenshots in the window that offers to install it. No web server needed. |
+| `make-screenshots.py` | The README screenshots, in `docs/screenshots/`.                                                                                                                                                                                                                                               |
 
 Both need Playwright and Chromium (see [Setup](#setup)):
 
@@ -548,6 +553,7 @@ run it again after changing the game's, and change the recipe, not the two
 files, which it writes over.
 
 To add a theme:
+
 1. Write its recipe and run `make-gallery-theme.mjs`
    (`gallery-recipes/mint.txt` is a good one to start from). Its `.js` gets the
    whole background, its win, a function for each thing in it, and `items`, the
@@ -566,6 +572,7 @@ node tools/check-gallery.mjs coral          the check (all of them with no name)
 [Setup](#setup)). Run it again after changing how a background looks.
 
 `check-gallery.mjs` checks that:
+
 - the three files are there, and the theme is in `READY`;
 - the `.js` imports nothing and the `.css` loads nothing, so the two work in
   anyone's project;
@@ -644,6 +651,7 @@ These back up the leaderboard and cloud-save databases and the secret key their
 player IDs are hashed with. Without the key, a restored database matches no
 one. (The switched-off cloud saves kept for 30 days in `removed-saves/` aren't
 backed up.)
+
 - Each run writes `/var/backups/lettersphere/lettersphere-YYYY-MM-DD.tar.gz`.
 - It keeps every day for 14 days, then Sundays for 12 weeks.
 - The cron file runs it at 09:00 UTC.
@@ -674,31 +682,31 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 
 **What to run before a pull request**
 
-| After changing | Run |
-|---|---|
-| Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in each language (`--lang es`, `fil`, `vi`), and look at the pictures; and `fits.py` |
-| Text that's new or in another place, or a colour that text is in | `readable.py --themes all --only` that page (all the pages take two hours) |
-| A new theme, or its colours | `readable.py` for it, `busy.py --unseen`, and `counts.mjs --fix` |
-| How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
-| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `wins.py --end`, `wins.py --start`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
-| The code that all the wins share (`js/backgrounds.js`) | `wins.py`: every theme's win should be the same as on main |
-| The swipe's line, trails or light (`js/trails.js`, Neon Everywhere), or a new theme's | `swipes.py` |
-| A pet: its drawing, moves, clothes or tricks | `check-pets.mjs`, `pets.py` (and look at the pictures), `fits.py --only pet`, `situations.py pets`; `counts.mjs --fix` for a new one |
-| The Gallery page itself | `gallery.py behaves`, `gallery.py pages`, `apps.py` |
-| How the game works: levels, saving, pop-ups, the pages around them | `situations.py`, in all three browsers, and `monkey.py` |
-| What a new player is shown on Level 1 (`js/first-steps.js`), the row between the crossword and the wheel, or Level 1 itself | `first_steps.py`, in all three browsers, and with `--pictures --sizes all`, in each language |
-| Something new to tap, or a page or pop-up laid out in another way | `reach.py`, so that a controller gets to all of it |
-| `js/controller.js` | `situations.py controller`, in all three browsers, `reach.py`, and `monkey.py --controller` |
-| The server (`api/`) or the moderation page | `server.py` |
-| The feedback card (`js/feedback.js`) | `situations.py feedback`, `pictures.py --screens feedback,report,report-clue`, and `server.py moderation` for its tab |
-| What the apps do differently, or which files they get | `apps.py`, and `situations.py android` for reminders, the Shop and Play Games |
-| The release's steps for the Android app | `android.py --against main` |
-| Anything that animates, or runs often | `speed.py`, with `--against main` |
-| Anything that adds elements, timers or listeners | `leaks.py` |
-| The dictionary | `dictionary-changes.py`, `crude-words.py` and `missing-words.py` after a rebuild, and `clues.mjs` for the meanings of answers |
-| The icon, or the release's step for the Android one | `make-images.py icons`, then `icon.py` |
-| Any code | `uncommented.py` and `comments.mjs missing`, `comments.mjs names` when functions were changed, and `unused.py` when something was taken out or drawn again |
-| Only comments | `comments.mjs only` |
+| After changing                                                                                                              | Run                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Anything players see                                                                                                        | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in each language (`--lang es`, `fil`, `vi`), and look at the pictures; and `fits.py`                                                                                                                                                                                                                                                                                                            |
+| Text that's new or in another place, or a colour that text is in                                                            | `readable.py --themes all --only` that page (all the pages take two hours)                                                                                                                                                                                                                                                                                                                                                                                |
+| A new theme, or its colours                                                                                                 | `readable.py` for it, `busy.py --unseen`, and `counts.mjs --fix`                                                                                                                                                                                                                                                                                                                                                                                          |
+| How the page is built (`index.html`, `css/style.css`, a new screen)                                                         | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0%                                                                                                                                                                                                                                                                                                                                                |
+| A theme's background or win                                                                                                 | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `wins.py --end`, `wins.py --start`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
+| The code that all the wins share (`js/backgrounds.js`)                                                                      | `wins.py`: every theme's win should be the same as on main                                                                                                                                                                                                                                                                                                                                                                                                |
+| The swipe's line, trails or light (`js/trails.js`, Neon Everywhere), or a new theme's                                       | `swipes.py`                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| A pet: its drawing, moves, clothes or tricks                                                                                | `check-pets.mjs`, `pets.py` (and look at the pictures), `fits.py --only pet`, `situations.py pets`; `counts.mjs --fix` for a new one                                                                                                                                                                                                                                                                                                                      |
+| The Gallery page itself                                                                                                     | `gallery.py behaves`, `gallery.py pages`, `apps.py`                                                                                                                                                                                                                                                                                                                                                                                                       |
+| How the game works: levels, saving, pop-ups, the pages around them                                                          | `situations.py`, in all three browsers, and `monkey.py`                                                                                                                                                                                                                                                                                                                                                                                                   |
+| What a new player is shown on Level 1 (`js/first-steps.js`), the row between the crossword and the wheel, or Level 1 itself | `first_steps.py`, in all three browsers, and with `--pictures --sizes all`, in each language                                                                                                                                                                                                                                                                                                                                                              |
+| Something new to tap, or a page or pop-up laid out in another way                                                           | `reach.py`, so that a controller gets to all of it                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `js/controller.js`                                                                                                          | `situations.py controller`, in all three browsers, `reach.py`, and `monkey.py --controller`                                                                                                                                                                                                                                                                                                                                                               |
+| The server (`api/`) or the moderation page                                                                                  | `server.py`                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| The feedback card (`js/feedback.js`)                                                                                        | `situations.py feedback`, `pictures.py --screens feedback,report,report-clue`, and `server.py moderation` for its tab                                                                                                                                                                                                                                                                                                                                     |
+| What the apps do differently, or which files they get                                                                       | `apps.py`, and `situations.py android` for reminders, the Shop and Play Games                                                                                                                                                                                                                                                                                                                                                                             |
+| The release's steps for the Android app                                                                                     | `android.py --against main`                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Anything that animates, or runs often                                                                                       | `speed.py`, with `--against main`                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Anything that adds elements, timers or listeners                                                                            | `leaks.py`                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| The dictionary                                                                                                              | `dictionary-changes.py`, `crude-words.py` and `missing-words.py` after a rebuild, and `clues.mjs` for the meanings of answers                                                                                                                                                                                                                                                                                                                             |
+| The icon, or the release's step for the Android one                                                                         | `make-images.py icons`, then `icon.py`                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Any code                                                                                                                    | `uncommented.py` and `comments.mjs missing`, `comments.mjs names` when functions were changed, and `unused.py` when something was taken out or drawn again                                                                                                                                                                                                                                                                                                |
+| Only comments                                                                                                               | `comments.mjs only`                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 ### pictures.py: the game, in any theme, size, screen and language
 
@@ -885,8 +893,7 @@ python3 tools/claude/speed.py showing --themes lilac --against main     and all 
 python3 tools/claude/speed.py opening --themes lilac         how soon a level can be played, and the longest pause
 ```
 
-Slows the browser's processor down 4 times, about a mid-range Android phone of
-2020. Swiping should stay near 60 frames per second, and a win over 55. Two runs
+Slows the browser's processor down 4 times, about a mid-range Android phone of 2020. Swiping should stay near 60 frames per second, and a win over 55. Two runs
 can differ by several, so compare versions with `--against`, which takes turns
 between them, and run nothing else at the time. `game` ends with the averages:
 with `--times 8` they say much more than with 2. (Three hiccups in a row have
@@ -922,8 +929,8 @@ python3 tools/claude/busy.py --themes sage --unseen     what glows where nobody 
 Three counts of four seconds each, which don't depend on how fast the computer is:
 
 - **By itself**: the frames that the page makes while nobody plays. Nearly every
-  theme has 0, so the page can sleep. Castle, Treasure and Night Walk have 48, as
-  they're painted 12 times a second. Near 240 it never sleeps, which wears down a battery.
+  theme has 0, so the page can sleep. Castle, Treasure and the three in pixel art have
+  48, as they're painted 12 times a second. Near 240 it never sleeps, which wears down a battery.
 - **In play** and **in its win**: how often the browser works out all of its layers
   again while something else moves, such as the line that follows a finger. In play
   it should be nearly 0. 240 is once in every frame, and makes each swipe more work.
@@ -934,17 +941,24 @@ glow that lies just outside the window, and whether there is one depends on the
 window's size (`--sizes`). `--unseen` looks for those at seven sizes, in about 15
 seconds a theme: run it for a new theme.
 
-### painted.mjs: what Night Walk's scene costs
+### painted.mjs: what the scenes in pixel art cost, and how they look
 
 ```
-node tools/claude/painted.mjs                       how long each part takes, at four sizes of window
-node tools/claude/painted.mjs 412x883 --save /tmp   one size, and the pictures it's made of (.ppm)
+node tools/claude/painted.mjs                                   how long each part takes, at four sizes of window
+node tools/claude/painted.mjs after-the-rain 412x883            one theme, one size
+node tools/claude/painted.mjs night-walk 412x883 --save /tmp    ...and the pictures it's made of (.ppm)
+node tools/claude/painted.mjs seaside-station 412x883 --save /tmp --at 1,20:0.9,20:2.1
+                                                                ...and what players see at these moments:
+                                                                seconds, and after a colon how far into a win
+node tools/claude/painted.mjs --against main                    is every dot the same as it is there?
 ```
 
-Night Walk is painted dot by dot by the game's own code (`js/night-walk.js`,
-`js/backgrounds-night-walk.js`), so its speed is that of the code. This runs it without
-a browser. A phone of 2020 takes about 4 times as long as it says, and has 83 ms for
-each picture, or 42 in a win.
+Night Walk, Seaside Station and After the Rain are painted dot by dot by the game's own
+code (`js/night-walk.js`, `js/station.js`, `js/after-rain.js`, and a `js/backgrounds-*.js`
+each), so their speed is that of the code. This runs it without a browser. A phone of
+2020 takes about 4 times as long as it says, and has 83 ms for each picture, or 42 in a
+win. `--against` takes any branch or commit: use it after tidying that code, or making
+it faster, to be sure that nothing looks different.
 
 ### keyframes.py: animations written in the slow way
 
@@ -1014,8 +1028,8 @@ how, and how fast. It also sees whether anything stays behind afterwards.
 before its pieces are taken away, and what only an animation kept hidden is seen in
 between. It holds the win still before, between and after, says how much is different,
 and puts the three pictures side by side where that's a lot. (Castle and Treasure are
-always on its list: they're painted anew all the time. So is Night Walk, but too little
-of it changes to be listed.)
+always on its list: they're painted anew all the time. So are the three in pixel art:
+what moves in them is all that's different.)
 
 `--start` finds what only a phone shows. The browser paints a scene in layers, and still
 parts next to each other share one. When a win puts its pieces between them, they get new
@@ -1133,8 +1147,8 @@ Things taken out of a scene that are still worth having go in its `@@extras`
 (and `@@extrascss`): they stay on its Gallery page, in a part of their own at the
 end of both files. Seaside's umbrella and sandcastle are there.
 
-Castle's, Treasure's and Night Walk's scenes aren't SVG: a script paints them on small
-canvases. Their recipes have a part `@@painted`, which lists what there is to
+Castle's, Treasure's and the pixel-art scenes (Night Walk's, Seaside Station's and After the
+Rain's) aren't SVG: a script paints them on small canvases. Their recipes have a part `@@painted`, which lists what there is to
 show, and `tools/claude/gallery-painted.js` goes into their files to paint and play
 it (what's only for 3D scenes is left out of a theme that has none). Change it there.
 

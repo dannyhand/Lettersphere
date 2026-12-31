@@ -80,7 +80,9 @@ const byItself = (draw, over) => ({
 });
 /** For SHOWS: the scene, looked at from another spot. look(w, h): what's different then (see stationView). */
 const from = (look) => ({
+  /** Its pictures. */
   paint: (w, h) => stationPictures(w, h, look(w, h)),
+  /** Plays it. */
   play: (w, h, pics) => stationPlay(w, h, pics, look(w, h)),
 });
 /** How something x metres to the right and z on is seen when it's the only thing in the picture: `one` dots to a metre, its foot on row `foot`; from: how far to its left we stand. */
@@ -149,10 +151,13 @@ const SHOWS = {
       };
     },
   },
+  // out over the wall, along the shore
   gulls: from((w, h) => ({ far: h * 1.15, line: Math.round(h * 0.52), mid: w * 0.93, eye: { x: -4.9, y: 2.4 } })),
+  // the right of the platform
   shelter: from((w, h) => ({ far: h * 2.1, line: Math.round(h * 0.6), mid: w * 0.5 - h * 0.6, eye: { x: 0.2, y: 1.6 } })),
   lighthouse: byItself(
     (s, w, h) => {
+      // on rocks
       const foot = Math.round(h * 0.86);
       const r = seeded(5);
       for (let n = 0; n < 9; n++) {
@@ -167,6 +172,7 @@ const SHOWS = {
       lighthouse(s, Math.round(w / 2), Math.round(h * 0.05), foot, h / 13);
     },
     (pic, t, win, w, h) => {
+      // its light, which glows and fades
       const j0 = Math.round(h * 0.18);
       const turn = win == null ? Math.sin(t * 1.4) * 0.5 + 0.5 : 1;
       for (let j = 0; j < h; j++)
@@ -198,6 +204,7 @@ const SHOWS = {
       if (win != null ? Math.floor(win * 6) % 2 : Math.floor(t) % 2) pic.put(Math.round(w / 2 + 0.24 * one), Math.round(h * 0.95 - 0.78 * one), 0, LIGHT);
     }
   ),
+  // along the track
   tunnel: from((w, h) => ({ far: h * 2.5, line: Math.round(h * 0.68), mid: w * 0.6, eye: { x: -0.6, y: 1.6 } })),
   gull: {
     /** It sits on its post; for its win it flies up, round and back. */
@@ -222,6 +229,7 @@ const SHOWS = {
   yellow: byItself((s, w, h) => flowerPot(s, closeUp(w, h, 0, 5, h / 1.25, h * 0.94, 0.5), 0, 5, 0)),
   blue: byItself((s, w, h) => flowerPot(s, closeUp(w, h, 0, 5, h / 1.25, h * 0.94, 0.5), 0, 5, 1)),
   clouds: {
+    /** Far ones and near ones. */
     paint: (w, h) => skies(stationView(w, h, { line: h })),
     /** They drift over the sky. */
     play(w, h, [far, near]) {

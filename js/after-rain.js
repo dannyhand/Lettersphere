@@ -211,6 +211,7 @@ export function hills(s, v, r) {
   const tops = {
     // (the valley is open on the left, so that the fields there mirror the sky)
     150: (x) => 7 + 16 * clamp((x + 30) / 50) * clamp((95 - x) / 90) + noise(x / 15, 1, 43) * 5,
+    // (the near one)
     106: (x) => 5.8 + 18 * clamp((x - 2) / 40) + noise(x / 9, 2, 44) * (x < -6 ? 2.6 : 6),
   };
   for (const [z, list, size] of [
@@ -246,6 +247,7 @@ const trees = (s, x, y, rx, ry, z, list, own, { flowers = null, dim = 0 } = {}) 
 export function farm(s, v, r) {
   const [x0, x1, z] = [-17.5, -11.5, 47];
   const y0 = rise(z) - 0.4;
+  // its walls, with windows on our side
   block(s, v, [x0, x1, y0, y0 + 2.7, z, z + 6], LAND, (face, x, y, z2, i, j) => {
     const [f, g] = [(x - x0) / (x1 - x0), (y - y0) / 2.7];
     if (face === 'front' && g > 0.35 && g < 0.75 && (f * 4) % 1 > 0.3 && (f * 4) % 1 < 0.7)
@@ -295,6 +297,7 @@ export const SPANS = [[FIRST, POLES[0]], ...POLES.slice(1).map((p, n) => [POLES[
 /** Paint the poles, and the wires on them. */
 function poles(s, v) {
   for (const { x, z, y, top } of POLES) {
+    // the pole itself, then its arms
     block(s, v, [x - 0.12, x + 0.12, y - 0.3, top, z, z + 0.2], LAND, (face, x1, y1, z1, i, j) => {
       const up = y1 - y;
       if (z < 25 && up > 1.5 && up < 1.72) return both(LINE, face === 'front' ? 0.4 : 0.8, i, j, 0.4); // a band with its number

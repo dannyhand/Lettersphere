@@ -203,6 +203,7 @@ const GULLS = {
 function drawGull(pic, rows, i, j, z, flip = false) {
   const wide = rows[0].length;
   const [left, top] = [Math.round(i - wide / 2), Math.round(j - rows.length / 2)];
+  // its dots, row by row
   rows.forEach((row, y) => {
     for (let x = 0; x < wide; x++) {
       const what = row[flip ? wide - 1 - x : x];
@@ -229,6 +230,7 @@ function gullsIn(v) {
       far: 0.5 + r() * 0.6,
       n,
     });
+  // (up: how high above the horizon; from and when: so that no two do the same)
   const gliding = Array.from({ length: v.wide ? 4 : 3 }, (_, n) => ({
     up: 0.3 + r() * 0.45,
     speed: (n % 2 ? -1 : 1) * (5 + r() * 4),
@@ -236,6 +238,7 @@ function gullsIn(v) {
     when: r() * 20,
     big: n === 0,
   }));
+  // (from: where along the shore; way: to the left or the right; fast: how fast; beat: when its wings do)
   const many = Array.from({ length: Math.round(16 + v.w / 14) }, () => ({
     from: r(),
     when: 0.3 + r() * 1.1,
@@ -1239,6 +1242,7 @@ function lighthouse(s, i0, j0, j1, one) {
 /** Paint the tunnel's mouth: a wall of cut stone with an arch in it. */
 function tunnel(s, v) {
   const [half, high] = [4.1, 6.4];
+  // (x and y: from the middle of its foot, in metres)
   panel(s, v, [TRACK - half, BED - 0.1, MOUTH], [half * 2, 0, 0], [0, high, 0], LAND, (f, g, i, j) => {
     const [x, y] = [(f - 0.5) * half * 2, g * high];
     const arch = y < 3 ? Math.abs(x) / 1.9 : Math.hypot(x, y - 3) / 1.9;
@@ -1295,6 +1299,7 @@ function paintShelter(s, v) {
   const [r0, r1] = [z0 - 0.6, z1 + 0.6];
   const [e0, e1, top] = [x0 - 0.5, x1 + 0.5, high + 1.15];
   const ridgeX = (e0 + e1) / 2;
+  // the slope on the track's side, row by row of tiles
   panel(s, v, [e0, high, r0], [0, 0, r1 - r0], [ridgeX - e0, top - high, 0], LAND, (f, g, i, j) => {
     const row = (g * 7) % 1;
     return shade(
@@ -1307,6 +1312,7 @@ function paintShelter(s, v) {
       0.6
     );
   });
+  // the gable, with the roof's edge along it
   panel(s, v, [e0, high - 0.12, r0 + 0.1], [e1 - e0, 0, 0], [0, top - high + 0.12, 0], LAND, (f, g, i, j) => {
     const slope = 1.09 - Math.abs(f - 0.5) * 2;
     if (g > slope) return null;
@@ -1347,6 +1353,7 @@ function sign(s, v) {
 /** Paint a drinks machine, its left side at x0, z metres on. */
 function drinksMachine(s, v, x0, z) {
   const [x1, y1] = [x0 + 0.95, 1.85];
+  // (f and g: from 0 to 1 across its front, and up)
   block(s, v, [x0, x1, 0.05, y1, z, z + 0.7], LAND, (face, x, y, z1, i, j) => {
     if (face !== 'front') return shade(RED, face === 'left' ? 0.5 : 0.9, i, j, 0.5);
     const [f, g] = [(x - x0) / (x1 - x0), y / y1];
@@ -1555,7 +1562,9 @@ const byItself = (draw, over) => ({
 });
 /** For SHOWS: the scene, looked at from another spot. look(w, h): what's different then (see stationView). */
 const from = (look) => ({
+  /** Its pictures. */
   paint: (w, h) => stationPictures(w, h, look(w, h)),
+  /** Plays it. */
   play: (w, h, pics) => stationPlay(w, h, pics, look(w, h)),
 });
 /** How something x metres to the right and z on is seen when it's the only thing in the picture: `one` dots to a metre, its foot on row `foot`; from: how far to its left we stand. */
@@ -1654,12 +1663,14 @@ const SHOWS = {
       };
     },
   },
+  // out over the wall, along the shore
   gulls: from((w, h) => ({
     far: h * 1.15,
     line: Math.round(h * 0.52),
     mid: w * 0.93,
     eye: { x: -4.9, y: 2.4 },
   })),
+  // the right of the platform
   shelter: from((w, h) => ({
     far: h * 2.1,
     line: Math.round(h * 0.6),
@@ -1668,6 +1679,7 @@ const SHOWS = {
   })),
   lighthouse: byItself(
     (s, w, h) => {
+      // on rocks
       const foot = Math.round(h * 0.86);
       const r = seeded(5);
       for (let n = 0; n < 9; n++) {
@@ -1692,6 +1704,7 @@ const SHOWS = {
       lighthouse(s, Math.round(w / 2), Math.round(h * 0.05), foot, h / 13);
     },
     (pic, t, win, w, h) => {
+      // its light, which glows and fades
       const j0 = Math.round(h * 0.18);
       const turn = win == null ? Math.sin(t * 1.4) * 0.5 + 0.5 : 1;
       for (let j = 0; j < h; j++)
@@ -1725,6 +1738,7 @@ const SHOWS = {
         pic.put(Math.round(w / 2 + 0.24 * one), Math.round(h * 0.95 - 0.78 * one), 0, LIGHT);
     }
   ),
+  // along the track
   tunnel: from((w, h) => ({
     far: h * 2.5,
     line: Math.round(h * 0.68),
@@ -1764,6 +1778,7 @@ const SHOWS = {
   yellow: byItself((s, w, h) => flowerPot(s, closeUp(w, h, 0, 5, h / 1.25, h * 0.94, 0.5), 0, 5, 0)),
   blue: byItself((s, w, h) => flowerPot(s, closeUp(w, h, 0, 5, h / 1.25, h * 0.94, 0.5), 0, 5, 1)),
   clouds: {
+    /** Far ones and near ones. */
     paint: (w, h) => skies(stationView(w, h, { line: h })),
     /** They drift over the sky. */
     play(w, h, [far, near]) {

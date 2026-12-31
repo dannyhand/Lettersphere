@@ -91,6 +91,7 @@ function measure(theme, size) {
       const [t, win] = moment.split(':').map(Number);
       // (what it draws goes to a file in place of a canvas)
       const paper = {
+        /** Save it. */
         putImageData: ({ data }) =>
           save(
             { w, h, dots: data },
@@ -131,6 +132,7 @@ function prints([pictures, play, names], size) {
     // prettier-ignore
     draw(
       {
+        // (what it draws is noted, in place of a canvas)
         putImageData: ({ data }) =>
           all.push([`${t.toFixed(1)} s${win ? `, ${win.toFixed(1)} s into a win` : ''}`, print(data)]),
       },

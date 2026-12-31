@@ -1,8 +1,9 @@
 // The painting of Plumage's feathers and bird (on canvases), of Castle's and
-// Treasure's little 3D scenes, and of Night Walk's road: too much of it for a browser to do between two
-// frames. js/painter.js has it done
-// in a worker (js/paint-worker.js), off the game's own thread; where a browser
-// can't, on the page.
+// Treasure's little 3D scenes, and of the scenes in pixel art (Night Walk's,
+// Seaside Station's and After the Rain's): too much of it for a browser to do
+// between two frames. js/painter.js has it done in a worker
+// (js/paint-worker.js), off the game's own thread; where a browser can't, on
+// the page.
 //
 // So nothing in this file may use the page (document, window, CSS variables):
 // whatever a painting needs to know comes in its `job`.
@@ -562,6 +563,6 @@ export const PICTURES = {
   retro: retroPictures,
   // (plain dots: see js/pixel-paint.js)
   nightWalk: ({ w, h }) => nightPictures(w, h)[Symbol.iterator](),
-  station: ({ w, h }) => stationPictures(w, h)[Symbol.iterator](),
-  afterRain: ({ w, h }) => rainPictures(w, h)[Symbol.iterator](),
+  station: ({ w, h }) => stationPictures(w, h)[Symbol.iterator](), // (Seaside Station)
+  afterRain: ({ w, h }) => rainPictures(w, h)[Symbol.iterator](), // (After the Rain)
 };

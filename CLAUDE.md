@@ -148,11 +148,15 @@ change, or a new one is added.
   A new kind of card or button needs a look there too. In the Gallery, their
   scenes and 3D models are played by `tools/claude/gallery-painted.js`, which
   goes into both of their files.
-- **Night Walk** is played on such a canvas too (`js/backgrounds-night-walk.js`), but it's
-  painted dot by dot (`js/night-walk.js`), with a map of how far off each dot is. What moves
-  is put on with its distance, so it goes behind the trees and rails by itself. Its code runs
-  12 times a second (24 in a win): `node tools/claude/painted.mjs` says what that costs.
-  Its files have no `const [A, B] =` at the top level, as the Gallery's maker can't read those.
+- **Night Walk, Seaside Station and After the Rain** are played on such a canvas too
+  (`js/backgrounds-night-walk.js`, `-station.js`, `-after-rain.js`), but they're painted dot
+  by dot (`js/night-walk.js`, `js/station.js`, `js/after-rain.js`, with what they share in
+  `js/pixel-paint.js`), with a map of how far off each dot is. What moves is put on with its
+  distance, so it goes behind the trees and poles by itself. Their code runs 12 times a
+  second (24 in a win): `node tools/claude/painted.mjs` says what that costs, and with
+  `--against main` whether a scene still looks the same, dot for dot. In After the Rain,
+  water takes its colours from the picture above it: draw what's in the sky before that.
+  Their files have no `const [A, B] =` at the top level, as the Gallery's maker can't read those.
 - **A new theme with only a few colours** (like High contrast or Night Red)
   needs its own line in `js/pet-colours.js`, so the pets keep to them.
 - **Words in a theme's colours**: write a word in the accent with `--accent-ink`, one

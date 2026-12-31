@@ -260,6 +260,7 @@ export function lighthouse(s, i0, j0, j1, one) {
 /** Paint the tunnel's mouth: a wall of cut stone with an arch in it. */
 function tunnel(s, v) {
   const [half, high] = [4.1, 6.4];
+  // (x and y: from the middle of its foot, in metres)
   panel(s, v, [TRACK - half, BED - 0.1, MOUTH], [half * 2, 0, 0], [0, high, 0], LAND, (f, g, i, j) => {
     const [x, y] = [(f - 0.5) * half * 2, g * high];
     const arch = y < 3 ? Math.abs(x) / 1.9 : Math.hypot(x, y - 3) / 1.9;
@@ -318,6 +319,7 @@ function shelter(s, v) {
   const [r0, r1] = [z0 - 0.6, z1 + 0.6];
   const [e0, e1, top] = [x0 - 0.5, x1 + 0.5, high + 1.15];
   const ridgeX = (e0 + e1) / 2;
+  // the slope on the track's side, row by row of tiles
   panel(s, v, [e0, high, r0], [0, 0, r1 - r0], [ridgeX - e0, top - high, 0], LAND, (f, g, i, j) => {
     const row = (g * 7) % 1;
     return shade(
@@ -330,6 +332,7 @@ function shelter(s, v) {
       0.6
     );
   });
+  // the gable, with the roof's edge along it
   panel(s, v, [e0, high - 0.12, r0 + 0.1], [e1 - e0, 0, 0], [0, top - high + 0.12, 0], LAND, (f, g, i, j) => {
     const slope = 1.09 - Math.abs(f - 0.5) * 2;
     if (g > slope) return null;
@@ -369,6 +372,7 @@ export function sign(s, v) {
 /** Paint a drinks machine, its left side at x0, z metres on. */
 export function drinksMachine(s, v, x0, z) {
   const [x1, y1] = [x0 + 0.95, 1.85];
+  // (f and g: from 0 to 1 across its front, and up)
   block(s, v, [x0, x1, 0.05, y1, z, z + 0.7], LAND, (face, x, y, z1, i, j) => {
     if (face !== 'front') return shade(RED, face === 'left' ? 0.5 : 0.9, i, j, 0.5);
     const [f, g] = [(x - x0) / (x1 - x0), y / y1];

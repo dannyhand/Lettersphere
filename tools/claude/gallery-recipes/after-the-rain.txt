@@ -80,16 +80,19 @@ const inTheSun = (draw) => ({
  * of the sky is painted than there's room for, in heights: it's not seen itself, only in the water.
  */
 const from = (look, above = 0) => ({
+  /** Its pictures, with what's above. */
   paint: (w, h) => rainPictures(w, h + Math.round(h * above), look(w, h)),
   /** Plays it, moved up by what isn't seen. */
   play(w, h, pics) {
     const more = Math.round(h * above);
     const draw = rainPlay(w, h + more, pics, look(w, h));
+    /** Draw it for a moment. */
     return (ctx, t, win) => draw({ putImageData: (paper) => ctx.putImageData(paper, 0, -more) }, t, win);
   },
 });
 /** A bush of hydrangeas by itself, with flowers of a colour. */
 const bush = (n) => inTheSun((s, r, w, h) => {
+  // (a heap of four)
   for (const [x, y, q] of [[0.5, 0.42, 0.33], [0.3, 0.6, 0.27], [0.7, 0.6, 0.27], [0.5, 0.7, 0.28]])
     hydrangeas(s, r, w * x, h * y, w * q, h * q * 0.86, 10 - y, w * 0.72, PETALS[n]);
 });
@@ -173,8 +176,10 @@ const SHOWS = {
         }
         const s = t % 9;
         const pose = win == null ? (s < 5 ? 0 : s < 8 ? 1 : 2) : win < 0.4 ? 1 : win < 0.9 ? 2 : win < 3.4 ? 0 : 1;
+        // each dot of it, and the one that's mirrored
         HERON[pose].forEach((row, y) =>
           [...row].forEach((what, x) => {
+            // (nothing's there)
             if (what === '.') return;
             pic.put(left + x, foot - 14 + y, 0, FEATHERS[what]);
             pic.put(left + x, foot + 13 - y, 0, FEATHERS[what], 0.45);
@@ -198,6 +203,7 @@ const SHOWS = {
       const top = Math.round(h * 0.62);
       /** Rows of dots on the picture, the first one's left end at (i, j); flip: it looks right. */
       const draw = (rows, i, j, flip) =>
+        // (each of its dots)
         rows.forEach((row, y) => [...(flip ? [...row].reverse() : row)].forEach((what, x) => what !== '.' && pic.put(Math.round(i) + x, Math.round(j) + y, 0, PLUMES[what])));
       /** Draw it for a moment. */
       return (ctx, t, win) => {
@@ -228,6 +234,7 @@ const SHOWS = {
           if (a * a + b * b < 1) water.push([i, j, 0.08 + (b + 1) * 0.17 + (noise(i / 11, j / 4, 7) > 0.62 ? 0.1 : 0)]);
         }
       const r = seeded(8);
+      // where each drop falls, and when in a shower (the first one: in the middle)
       const many = Array.from({ length: 16 }, (_, n) => {
         const [a, out] = [r() * 6.3, Math.sqrt(r()) * 0.72];
         return n ? { x: cx + Math.cos(a) * out * rx, y: cy + Math.sin(a) * out * ry, when: 0.2 + r() * 2.2 } : { x: cx, y: cy };
@@ -255,18 +262,24 @@ const SHOWS = {
       };
     },
   },
+  // the road close by
   puddle: from((w, h) => ({ far: h * 1.7, line: Math.round(h * 0.82), mid: w * 0.44, eye: { x: 0.5, y: 1.5 } }), 0.75),
   blue: bush(0),
   purple: bush(1),
   pink: bush(2),
+  // to the left of the road, with the heron
   fields: from((w, h) => ({ far: h * 1.75, line: Math.round(h * 0.7), mid: w * 0.5 + h * 1.35, eye: { x: 0.35, y: 1.9 } }), 0.4),
+  // seen from in front of it, a little above
   farmhouse: inTheSun((s, r, w, h) => {
     const one = w / 13;
     farm(s, rainView(w, h, { far: one * 47, line: Math.round(h * 0.6), mid: w * 0.47, eye: { x: -14.8, y: 2.6 } }), r);
   }),
+  // looking up at the first pole
   wires: from((w, h) => ({ far: h * 0.95, line: Math.round(h * 0.93), mid: w * 0.5 + h * 0.2 })),
+  // straight ahead
   road: from((w, h) => ({ far: h * 1.5, line: Math.round(h * 0.44), mid: w * 0.52 })),
   clouds: {
+    /** The many ones. */
     paint: (w, h) => [skies(rainView(w, h, { line: h }))[0]],
     /** They drift over the sky. */
     play(w, h, [full]) {
