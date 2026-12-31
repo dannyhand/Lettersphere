@@ -1,0 +1,191 @@
+@@about
+A night at a drive-in cinema, seen from behind the wheel. A silent cartoon about a mouse in a rocket plays on the big screen, old cars full of animals are parked in front of it, the Milky Way and fireflies glow, and in our own car there are furry dice, a radio that finds its station, popcorn, and two raccoons in the back seat.
+@@one carInFront
+@@call carInFront(320, 'open', ['fox', 'raccoon'])
+@@win The cartoon's rocket flies out of the screen, turns to color and loops over the cars with a trail of stars. Everybody jumps for joy, the cars flash their lights, and the popcorn goes everywhere.
+@@rename
+box block
+oval ring bg-kit.js
+CREAM MILK backgrounds-fair.js
+@@things
+/** The big screen with its silent cartoon, in a box of `w` x `h` px: a rocket and a moon, a mouse that hops there, and the title. */
+export function cartoon(w, h) {
+  const wide = Math.min(w * 0.94, (h * 0.92) / 0.5625);
+  const tall = wide * 0.5625;
+  const [x, y, t] = [(w - wide) / 2, (h - tall) / 2, wide * 0.018];
+  return painted(w, h, screen(block(x - t, y - t, wide + t * 2, tall + t * 2, '#dfe7fb', 3)) + film(seeded(4), [x, y, wide, tall]));
+}
+
+/** An old car from behind, `size` px across. kind: 'car', 'open' (its roof is down) or 'truck'; who: one or two of 'fox', 'rabbit', 'mouse', 'cat' and 'raccoon'. (`cheer` has them jump for joy.) */
+export function carInFront(size, kind = 'open', who = ['fox', 'raccoon'], colours = CAR_COLORS.red) {
+  const k = (size * 0.96) / 140;
+  return painted(size, size, `<div class="bi-lot bg-full">${carRow([[kind, 0.5, who, colours]], size, size * 0.86, k, 0, [])}</div>`);
+}
+
+/** Whoever is in the car jumps up and down, and its red lights flash: place is the element it was put in. */
+export function cheer(place) {
+  const size = place.querySelector('.drive-in')?.clientWidth;
+  if (!size) return;
+  const k = (size * 0.96) / 140;
+  const lights = both(oval(-55, 0, 17, 'url(#bi-redlight)', 18));
+  party(place, sprite('bi-flash', size / 2 - 74 * k, size * 0.86 - 59 * k, 148 * k, 38 * k, '-74 -19 148 38', lights, { '--t': '0.1s' }), 'bi-over');
+}
+
+/** The rocket, `size` px tall, waiting to go. (`blastOff` sends it off.) */
+export const rocketShip = (size) =>
+  painted(size, size, sprite('drive-in-hovers', 0, 0, size, size, '-52 -46 104 104', put(FLAME_OUT, 0, 30, 1.2) + rocket(...ROCKET_COLORS)), 'drive-in-cut');
+
+/** The rocket flies off, and comes back from below: place is the element it was put in. */
+export const blastOff = (place) => play(place, 'drive-in-hovers', 2600);
+
+/** A box of popcorn, `size` px tall; now and then one pops. (`popAll` has it all go up.) */
+export const popcornBox = (size) => painted(size, size, popcornPops(size / 2, size * 0.96, size / 96), 'drive-in-cut');
+
+/** The popcorn goes everywhere: place is the element it was put in. */
+export function popAll(place) {
+  const size = place.querySelector('.drive-in')?.clientWidth;
+  if (size) party(place, popcornFlies(seeded(Math.floor(Math.random() * 1e9)), [size / 2, size * 0.36, size / 96], size, size));
+}
+
+/** The mirror with two raccoons in the back seat, and furry dice swinging from it, in a box of `w` x `h` px. */
+export function backSeat(w, h) {
+  const k = Math.min(w / 146, h / 148);
+  return painted(w, h, mirrorSwings(w / 2, h / 2 - 24 * k, k));
+}
+
+/** The moon from the cartoon, `size` px across, winking. */
+export const filmMoon = (size) =>
+  painted(
+    size,
+    size,
+    sprite('bi-turnsup', 0, 0, size, size, '-36 -36 72 72', FILM_MOON) + sprite('bi-wink', 0, 0, size, size, '-36 -36 72 72', FILM_EYES)
+  );
+
+/** The steering wheel, `size` px across. */
+export const steeringWheel = (size) => painted(size, size, sprite('', 0, 0, size, size, '-108 -108 216 216', STEERING));
+
+/** The radio, in a box of `w` x `h` px, looking for a station. */
+export function carRadio(w, h) {
+  const k = Math.min(w / 136, h / 62);
+  const [x, y] = [w / 2, h / 2 - k];
+  return painted(
+    w,
+    h,
+    screen(put(RADIO, x, y, k)) + sprite('bi-tunes', x - 54 * k, y - 18 * k, 108 * k, 21 * k, '-54 -18 108 21', line('M-40-15V1', '#ff6a5a', 1.8), { '--x': `${fx(80 * k)}px` })
+  );
+}
+
+/** The speaker that hangs in the window, `size` px tall, playing. */
+export const windowSpeaker = (size) => painted(size, size, speakerPlays(size / 2, size * 0.1, size / 92, 1), 'drive-in-cut');
+
+/** A soda with a straw, `size` px tall. */
+export const soda = (size) => painted(size, size, screen(put(SODA, size * 0.48, size * 0.95, (size * 0.9) / 73)));
+
+/** The diner across the road, in a box of `w` x `h` px, its neon humming, under the stars. */
+export function dinerAtNight(w, h) {
+  const k = Math.min(w / 150, h / 90);
+  const [x, y] = [w / 2, h * 0.84];
+  const r = seeded(7);
+  return painted(
+    w,
+    h,
+    screen(
+      block(0, 0, w, h, 'url(#bi-night)') +
+        starDust(r, 60, () => [r() * w, r() * h * 0.7], [0.7, 2], [0.3, 0.95]) +
+        block(0, y, w, h, 'url(#bi-ground)') +
+        oval(x, y - 14 * k, 100 * k, 'url(#bi-cafelight)', 50 * k) +
+        put(CAFE, x, y, k)
+    ) +
+      sprite('bi-neon', x - 50 * k, y - 62 * k, 100 * k, 30 * k, '-50 -62 100 30', CAFE_NEON, { '--d': '9s', '--delay': '-3s' }),
+    'drive-in-cut'
+  );
+}
+@@drawn
+/** Some colors for the cars: [body, darker, paler]. */
+export const CAR_COLORS = {
+  red: ['#a8323f', '#641b2a', '#e58a8f'],
+  teal: ['#2f8f8c', '#175058', '#9ae0d4'],
+  cream: ['#d9c7a0', '#8f7d5e', '#fff3d6'],
+  plum: ['#6a4a8f', '#3a2858', '#b79ae0'],
+  gold: ['#d99a3a', '#8a5a1e', '#ffd98f'],
+};
+@@helpers
+/** A box with the colours that shade the drawings in it. */
+const painted = (w, h, inside, cls) => box(w, h, defs(DRIVE_PAINT) + inside, cls);
+/**
+ * For four seconds, put `html` in a layer over a thing. Those in a car jump up and down by themselves
+ * while there's such a layer after them, in a box called `within`.
+ */
+function party(place, html, within = 'bi-over') {
+  const spot = place.querySelector('.drive-in');
+  if (!spot || spot.querySelector('.bg-win') || still()) return;
+  spot.insertAdjacentHTML('beforeend', `<div class="${within} bg-full"><div class="bg-win drive-in-party">${html}</div></div>`);
+  setTimeout(() => spot.querySelector(`.${within}`)?.remove(), WIN_MS + 100);
+}
+/** Have the stylesheet play something: mark the first `cls` in `place` for `ms`. */
+function play(place, cls, ms) {
+  const it = place.querySelector(`.${cls}`);
+  if (!it || 'playing' in it.dataset || still()) return;
+  it.dataset.playing = '';
+  setTimeout(() => delete it.dataset.playing, ms);
+}
+@@css
+.drive-in-cut {
+  overflow: hidden;
+}
+/* (what a tap starts doesn't fade in and out as a whole) */
+.bg-win.drive-in-party {
+  animation: none;
+}
+/* the rocket by itself: it hangs in the air, trembling a little, and flies off when it's tapped */
+.drive-in-hovers {
+  will-change: transform;
+  animation: drive-in-hovers 2.4s ease-in-out infinite alternate;
+}
+@keyframes drive-in-hovers {
+  from {
+    transform: translate(-1.5%, 2%) rotate(9deg);
+  }
+  to {
+    transform: translate(1.5%, -3%) rotate(15deg);
+  }
+}
+.drive-in-hovers[data-playing] {
+  animation: drive-in-goes 2.6s both;
+}
+@keyframes drive-in-goes {
+  0% {
+    transform: translate(0, 0) rotate(12deg);
+    animation-timing-function: ease-in-out;
+  }
+  14% {
+    transform: translate(-3%, 8%) rotate(20deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  48% {
+    transform: translate(40%, -130%) rotate(20deg);
+    animation-timing-function: step-end;
+  }
+  50% {
+    transform: translate(-40%, 130%) rotate(20deg);
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.3, 1);
+  }
+  100% {
+    transform: translate(0, 0) rotate(12deg);
+  }
+}
+@@paper linear-gradient(#232c63, #10142f)
+@@items
+{ id: 'cartoon', name: { en: 'The cartoon', es: 'La caricatura' }, fills: true, wide: true, draw: (w, h) => cartoon(w, h) },
+{ id: 'open', name: { en: 'Open car', es: 'Descapotable' }, draw: (s) => carInFront(s), win: cheer },
+{ id: 'rocket', name: { en: 'Rocket', es: 'Cohete' }, draw: (s) => rocketShip(s), win: blastOff },
+{ id: 'popcorn', name: { en: 'Popcorn', es: 'Palomitas' }, draw: (s) => popcornBox(s), win: popAll },
+{ id: 'mirror', name: { en: 'Back seat', es: 'Asiento trasero' }, draw: (s) => backSeat(s, s) },
+{ id: 'truck', name: { en: 'Pickup', es: 'Camioneta' }, draw: (s) => carInFront(s, 'truck', ['cat', 'rabbit'], CAR_COLORS.teal), win: cheer },
+{ id: 'moon', name: { en: 'Winking moon', es: 'Luna que guiña' }, draw: (s) => filmMoon(s) },
+{ id: 'diner', name: { en: 'The diner at night', es: 'La cafetería de noche' }, fills: true, wide: true, draw: (w, h) => dinerAtNight(w, h) },
+{ id: 'car', name: { en: 'Old car', es: 'Coche antiguo' }, draw: (s) => carInFront(s, 'car', ['mouse', 'fox'], CAR_COLORS.plum), win: cheer },
+{ id: 'speaker', name: { en: 'Speaker', es: 'Altavoz' }, draw: (s) => windowSpeaker(s) },
+{ id: 'wheel', name: { en: 'Steering wheel', es: 'Volante' }, draw: (s) => steeringWheel(s) },
+{ id: 'soda', name: { en: 'Soda', es: 'Refresco' }, draw: (s) => soda(s) },
+{ id: 'radio', name: { en: 'Car radio', es: 'Radio del coche' }, fills: true, wide: true, draw: (w, h) => carRadio(w, h) },

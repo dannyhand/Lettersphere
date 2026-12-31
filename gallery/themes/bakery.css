@@ -1,0 +1,369 @@
+/*! Bakery, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for bakery.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.bakery {
+  position: relative;
+}
+.bakery-scene,
+.bakery-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.bakery-scene {
+  background: #f3f7e4;
+}
+.bakery > * {
+  position: absolute;
+}
+.bakery svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* a still part that's in a layer of its own: `stays` in bakery.js */
+.bakery-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.bakery svg.bakery-stays {
+  overflow: clip visible;
+}
+
+.bakery-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bakery-steam {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: bakery-steam 4.8s ease-out var(--delay) infinite;
+}
+@keyframes bakery-steam {
+  0% {
+    transform: translateY(20%) scale(0.7, 0.4);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(-30%) scale(1.25, 1.15);
+    opacity: 0;
+  }
+}
+
+.bakery-kside,
+.bakery-kround,
+.bakery-kround > *,
+.bakery-kupright > *,
+.bakery-kfaces > *,
+.bakery-ksways > * {
+  position: absolute;
+}
+
+/* the side of a cake that turns: a strip slides past behind its shape */
+.bakery-kside {
+  overflow: hidden;
+  border-radius: 0 0 4px 4px;
+}
+
+.bakery-kside > * {
+  position: absolute;
+}
+
+.bakery-kturns {
+  will-change: transform;
+  animation: bakery-kturns var(--d) linear infinite;
+}
+@keyframes bakery-kturns {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+/* the mouse goes round it, and stays upright */
+.bakery-kround {
+  width: 0;
+  height: 0;
+  transform: rotate(var(--rest));
+  animation: bakery-kround var(--d) linear var(--delay) infinite;
+}
+@keyframes bakery-kround {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bakery-kupright {
+  width: 0;
+  height: 0;
+  transform: rotate(var(--rest));
+  animation: bakery-kupright var(--d) linear var(--delay) infinite;
+}
+@keyframes bakery-kupright {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* (it looks the way it's going: to the right along the top, to the left along the bottom) */
+.bakery-kfaces {
+  width: 0;
+  height: 0;
+  animation: bakery-kfaces var(--d) step-end var(--delay) infinite;
+}
+@keyframes bakery-kfaces {
+  0%,
+  75% {
+    transform: scaleX(1);
+  }
+  25% {
+    transform: scaleX(-1);
+  }
+}
+
+.bakery-kpipes {
+  transform-origin: 50% 92%;
+  animation: bakery-kpipes 0.92s ease-in-out infinite alternate;
+}
+@keyframes bakery-kpipes {
+  from {
+    transform: translateY(0) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-3%) rotate(5deg);
+  }
+}
+
+/* a white rosette comes as the mouse goes by, and is gone again when it comes back with pink */
+.bakery-kpiped {
+  opacity: 0;
+  animation: bakery-kpiped var(--d) linear var(--delay) infinite;
+}
+@keyframes bakery-kpiped {
+  0% {
+    transform: scale(0) rotate(-120deg);
+    opacity: 1;
+  }
+  0.8% {
+    transform: scale(1.12) rotate(6deg);
+    opacity: 1;
+  }
+  1.2% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  51%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0;
+  }
+}
+
+.bakery-kmade {
+  opacity: 1;
+}
+
+/* a layer drops, squashes as it lands, and springs back */
+.bakery-kdrops {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: bakery-kdrops 0.75s linear var(--t) both;
+}
+@keyframes bakery-kdrops {
+  0% {
+    transform: translateY(var(--from)) scale(0.96, 1.06);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  48% {
+    transform: translateY(0) scale(0.98, 1.04);
+    animation-timing-function: ease-out;
+  }
+  60% {
+    transform: translateY(0) scale(1.09, 0.8);
+    animation-timing-function: ease-in-out;
+  }
+  78% {
+    transform: translateY(0) scale(0.97, 1.06);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+    opacity: 1;
+  }
+}
+
+/* the tower sways, its top the most */
+.bakery-ksways {
+  animation: bakery-ksways 4s linear both;
+}
+@keyframes bakery-ksways {
+  0% {
+    transform: translateX(0) rotate(0deg);
+    animation-timing-function: ease-in-out;
+  }
+  22% {
+    transform: translateX(calc(var(--sway) * -0.5)) rotate(calc(var(--tilt) * -0.5));
+    animation-timing-function: ease-in-out;
+  }
+  38% {
+    transform: translateX(calc(var(--sway) * 0.8)) rotate(calc(var(--tilt) * 0.8));
+    animation-timing-function: ease-in-out;
+  }
+  54% {
+    transform: translateX(calc(var(--sway) * -1.1)) rotate(calc(var(--tilt) * -1.1));
+    animation-timing-function: ease-in-out;
+  }
+  70% {
+    transform: translateX(calc(var(--sway) * 1.25)) rotate(calc(var(--tilt) * 1.25));
+    animation-timing-function: ease-in-out;
+  }
+  86% {
+    transform: translateX(calc(var(--sway) * -0.8)) rotate(calc(var(--tilt) * -0.8));
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: translateX(calc(var(--sway) * 0.4)) rotate(calc(var(--tilt) * 0.4));
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.bakery-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: bakery-win 4s ease-in-out both;
+}
+@keyframes bakery-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.bakery-win > * {
+  position: absolute;
+}
+
+.bakery-kshade {
+  opacity: 0;
+  animation: bakery-kshade 0.4s linear 0.35s both;
+}
+@keyframes bakery-kshade {
+  to {
+    opacity: 1;
+  }
+}
+
+.bakery-ksprinkle {
+  border-radius: 99px;
+  opacity: 0;
+  animation: bakery-ksprinkle var(--d) linear var(--t) both;
+}
+@keyframes bakery-ksprinkle {
+  0% {
+    transform: translate(0, 0) rotate(var(--a));
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  96% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--a) + var(--spin)));
+    opacity: 0;
+  }
+}
+
+.bakery-kpops {
+  opacity: 0;
+  animation: bakery-kpops 1.4s linear var(--t) both;
+}
+@keyframes bakery-kpops {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  6% {
+    opacity: 1;
+  }
+  42% {
+    transform: translate(calc(var(--dx) * 0.45), var(--up)) rotate(calc(var(--turn) * 0.45));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--down)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+.bakery-cut {
+  overflow: hidden;
+}
+.bakery-tower {
+  position: absolute;
+  inset: 0;
+}
+.bakery-tower > * {
+  position: absolute;
+}
+/* (what a tap starts doesn't fade in and out as a whole) */
+.bakery-win.bakery-party {
+  animation: none;
+}
+/* here the tower goes on swaying */
+.bakery-tower .bakery-ksways {
+  animation: bakery-leans 3.4s ease-in-out infinite alternate;
+}
+@keyframes bakery-leans {
+  from {
+    transform: translateX(calc(var(--sway) * -0.8)) rotate(calc(var(--tilt) * -0.8));
+  }
+  to {
+    transform: translateX(calc(var(--sway) * 0.8)) rotate(calc(var(--tilt) * 0.8));
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .bakery * {
+    animation: none !important;
+  }
+}
+.reduce-motion .bakery * {
+  animation: none !important;
+}

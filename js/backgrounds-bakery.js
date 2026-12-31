@@ -80,7 +80,7 @@ const ROSETTE = (pale, mid, dark) => {
 };
 /** A macaron from the side, 26 wide and 15 tall on (0, 0). */
 const macaron = (c, x = 0, y = 0, a = 0) =>
-  `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${a})">${area('M-13-9Q-13-15-4-15H4Q13-15 13-9Z', c)}${area('M4-15Q13-15 13-9H7Q8-13 4-15Z', mix(c, '#6a2f3f', 0.35), 0.5)}${line('M-12.500-8.600h.01M-9.500-8.300h.01M-6.500-8.600h.01M-3.500-8.300h.01M-.5-8.600h.01M2.500-8.300h.01M5.500-8.600h.01M8.500-8.300h.01M11.500-8.600h.01', mix(c, '#fff', 0.3), 2.2)}${box(-11.5, -8, 23, 3, CREAM, 1.5)}${line('M-12.500-4.700h.01M-9.500-4.400h.01M-6.500-4.700h.01M-3.500-4.400h.01M-.5-4.700h.01M2.500-4.400h.01M5.500-4.700h.01M8.500-4.400h.01M11.500-4.700h.01', mix(c, '#fff', 0.3), 2.2)}${area('M-13-4.500H13Q13 0 6 0H-6Q-13 0-13-4.500Z', mix(c, '#6a2f3f', 0.12))}${line('M-8-12.600Q-4-13.600 1-13.400', '#fff', 1.3, 0.65)}</g>`;
+  `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${a})">${area('M-13-9Q-13-15-4-15H4Q13-15 13-9Z', c)}${area('M4-15Q13-15 13-9H7Q8-13 4-15Z', mix(c, '#6a2f3f', 0.35), 0.5)}${line('M-12.500-8.600h.01M-9.500-8.300h.01M-6.500-8.600h.01M-3.500-8.300h.01M-.5-8.600h.01M2.500-8.300h.01M5.500-8.600h.01M8.500-8.300h.01M11.500-8.600h.01', mix(c, '#ffffff', 0.3), 2.2)}${box(-11.5, -8, 23, 3, CREAM, 1.5)}${line('M-12.500-4.700h.01M-9.500-4.400h.01M-6.500-4.700h.01M-3.500-4.400h.01M-.5-4.700h.01M2.500-4.400h.01M5.500-4.700h.01M8.500-4.400h.01M11.500-4.700h.01', mix(c, '#ffffff', 0.3), 2.2)}${area('M-13-4.500H13Q13 0 6 0H-6Q-13 0-13-4.500Z', mix(c, '#6a2f3f', 0.12))}${line('M-8-12.600Q-4-13.600 1-13.400', '#fff', 1.3, 0.65)}</g>`;
 /** A cupcake, 34 wide and 44 tall on (0, 0). */
 const cupcake = (frost, cup, top = CHERRY) =>
   area('M-13-18H13L9 0H-9Z', cup) +
@@ -568,6 +568,71 @@ const PIPER =
 
 const ROUND = 48; // seconds for the mouse to go once round the cake
 
+/**
+ * The big cake's ring of rosettes: pink ones, and white ones that the mouse pipes over them, and that go again
+ * in the next round. The mouse goes round with its bag. (cx, cy) is the cake's middle, q the letter wheel's radius.
+ */
+function pipedRing({ cx, cy, q, wide }) {
+  let h = '';
+  const n = 26;
+  const far = q * 1.125;
+  const size = ((Math.PI * 2 * far) / n) * 1.12;
+  /** Where rosette `i` is, starting at the top and going round clockwise. */
+  const spot = (i) => {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+    return [cx + Math.cos(a) * far, cy + Math.sin(a) * far];
+  };
+  let ring1 = '';
+  for (let i = 0; i < n; i++) ring1 += put(ROSETTE('#ffc0d0', '#f58ca8', '#c94f76'), ...spot(i), size / 24);
+  const box1 = [cx - far - size, cy - far - size, (far + size) * 2, (far + size) * 2];
+  h += sprite('', ...box1, box1.map(fx).join(' '), ring1);
+  const at0 = 0.31; // how far round the mouse is when the scene begins
+  for (let i = 0; i < n; i++) {
+    const [x, y] = spot(i);
+    // (in the first of its two rounds the mouse makes it, and in the second it's gone when it gets there)
+    const since = (at0 - i / n + 2) % 2;
+    h += sprite(
+      `bi-kpiped${since < 1 ? ' bi-kmade' : ''}`,
+      x - size * 0.56,
+      y - size * 0.56,
+      size * 1.12,
+      size * 1.12,
+      '-13.400 -13.400 26.900 26.900',
+      ROSETTE('#ffffff', '#fff3e6', '#dcb9a4'),
+      { '--d': `${ROUND * 2}s`, '--delay': `${fx(-since * ROUND)}s` }
+    );
+  }
+  // ---- the mouse goes round, always upright
+  const mk = (q * (wide ? 0.44 : 0.5)) / 40;
+  const [mx, my] = [cx, cy - far];
+  h += el(
+    'bi-kround',
+    {
+      left: `${fx(cx)}px`,
+      top: `${fx(cy)}px`,
+      '--d': `${ROUND}s`,
+      '--delay': `${fx(-at0 * ROUND)}s`,
+      '--rest': deg(at0 * 360),
+    },
+    el(
+      'bi-kupright',
+      {
+        left: `${fx(mx - cx)}px`,
+        top: `${fx(my - cy)}px`,
+        '--d': `${ROUND}s`,
+        '--delay': `${fx(-at0 * ROUND)}s`,
+        '--rest': deg(-at0 * 360),
+      },
+      el(
+        'bi-kfaces',
+        { '--d': `${ROUND}s`, '--delay': `${fx(-at0 * ROUND)}s` },
+        sprite('bi-kpipes', -24 * mk, -44 * mk, 48 * mk, 48 * mk, '-24 -44 48 48', PIPER)
+      )
+    )
+  );
+  return h;
+}
+
 /** The bakery. */
 function bakery(r) {
   const p = bakeryPlan();
@@ -660,63 +725,7 @@ function bakery(r) {
     front += oval(x * W, y * H, 28 * k * tk, '#6a5a3a', 5 * k * tk, 0.2) + put(art, x * W, y * H, tk * k);
   front += bigCake(p);
   h += stays(strip(front, awn * 0.5, H + 4));
-  // ---- its ring of rosettes: pink ones, and white ones that come over them, and go again in the next round
-  const n = 26;
-  const far = q * 1.125;
-  const size = ((Math.PI * 2 * far) / n) * 1.12;
-  /** Where rosette `i` is, starting at the top and going round clockwise. */
-  const spot = (i) => {
-    const a = (i / n) * Math.PI * 2 - Math.PI / 2;
-    return [cx + Math.cos(a) * far, cy + Math.sin(a) * far];
-  };
-  let ring1 = '';
-  for (let i = 0; i < n; i++) ring1 += put(ROSETTE('#ffc0d0', '#f58ca8', '#c94f76'), ...spot(i), size / 24);
-  const box1 = [cx - far - size, cy - far - size, (far + size) * 2, (far + size) * 2];
-  h += sprite('', ...box1, box1.map(fx).join(' '), ring1);
-  const at0 = 0.31; // how far round the mouse is when the scene begins
-  for (let i = 0; i < n; i++) {
-    const [x, y] = spot(i);
-    // (in the first of its two rounds the mouse makes it, and in the second it's gone when it gets there)
-    const since = (at0 - i / n + 2) % 2;
-    h += sprite(
-      `bi-kpiped${since < 1 ? ' bi-kmade' : ''}`,
-      x - size * 0.56,
-      y - size * 0.56,
-      size * 1.12,
-      size * 1.12,
-      '-13.400 -13.400 26.900 26.900',
-      ROSETTE('#ffffff', '#fff3e6', '#dcb9a4'),
-      { '--d': `${ROUND * 2}s`, '--delay': `${fx(-since * ROUND)}s` }
-    );
-  }
-  // ---- the mouse goes round, always upright
-  const mk = (q * (wide ? 0.44 : 0.5)) / 40;
-  const [mx, my] = [cx, cy - far];
-  h += el(
-    'bi-kround',
-    {
-      left: `${fx(cx)}px`,
-      top: `${fx(cy)}px`,
-      '--d': `${ROUND}s`,
-      '--delay': `${fx(-at0 * ROUND)}s`,
-      '--rest': deg(at0 * 360),
-    },
-    el(
-      'bi-kupright',
-      {
-        left: `${fx(mx - cx)}px`,
-        top: `${fx(my - cy)}px`,
-        '--d': `${ROUND}s`,
-        '--delay': `${fx(-at0 * ROUND)}s`,
-        '--rest': deg(-at0 * 360),
-      },
-      el(
-        'bi-kfaces',
-        { '--d': `${ROUND}s`, '--delay': `${fx(-at0 * ROUND)}s` },
-        sprite('bi-kpipes', -24 * mk, -44 * mk, 48 * mk, 48 * mk, '-24 -44 48 48', PIPER)
-      )
-    )
-  );
+  h += pipedRing(p);
   h += '<div class="bi-kfront bg-full"></div>';
   // ---- the awning over it all
   h += strip(awning(p), 0, awn * 2.2);
@@ -747,32 +756,19 @@ const tier = (w, t, cake, icing, dots) => {
   );
 };
 
-/** The win: layer after layer drops onto the big cake, until there's a wobbly tower with a cherry on top. Sprinkles rain. */
-function bakeryWin(r) {
-  const p = layout.bakery;
-  if (!p) return '';
-  const { W, H, M, wide, cx, cy, q, awn } = p;
-  const TIERS = [
-    [PINK, CREAM, BERRY],
-    ['#8f5a40', '#ffc3d1', '#fff'],
-    [PISTACHIO, CREAM, BERRY],
-    ['#fff0c2', LEMON, BLUE],
-    [PINK, '#7a4a35', LEMON],
-    [BLUE, CREAM, PINK],
-    ['#fff0dc', '#ee6f92', '#fff'],
-  ];
-  const foot = cy + q * 0.62;
-  const tall = (foot - awn * 1.5) * (wide ? 0.94 : 0.9);
-  const k = tall / 250; // (the tower is 250 tall: its layers, and the cherry)
-  let h = sprite(
-    'bi-kshade',
-    cx - q * 1.05,
-    foot - q * 0.12,
-    q * 2.1,
-    q * 0.3,
-    '-100 -15 200 30',
-    oval(0, 0, 96, '#a8506a', 12, 0.35)
-  );
+// the tower's layers, from the lowest up: [cake, icing, dots]
+const TIERS = [
+  [PINK, CREAM, BERRY],
+  ['#8f5a40', '#ffc3d1', '#fff'],
+  [PISTACHIO, CREAM, BERRY],
+  ['#fff0c2', LEMON, BLUE],
+  [PINK, '#7a4a35', LEMON],
+  [BLUE, CREAM, PINK],
+  ['#fff0dc', '#ee6f92', '#fff'],
+];
+/** The tower, its foot at (cx, foot), `k` px to a unit (it's 150 wide and 250 tall): its layers drop one after the other, and it sways. M sets how far. */
+function cakeTower(cx, foot, k, M) {
+  let h = '';
   let y = foot;
   TIERS.forEach(([cake, icing, dots], i) => {
     // (one layer)
@@ -824,6 +820,27 @@ function bakeryWin(r) {
       { '--from': `${fx(-(y + 60 * k))}px`, '--t': '2.05s' }
     )
   );
+  return h;
+}
+
+/** The win: layer after layer drops onto the big cake, until there's a wobbly tower with a cherry on top. Sprinkles rain. */
+function bakeryWin(r) {
+  const p = layout.bakery;
+  if (!p) return '';
+  const { W, H, M, wide, cx, cy, q, awn } = p;
+  const foot = cy + q * 0.62;
+  const tall = (foot - awn * 1.5) * (wide ? 0.94 : 0.9);
+  const k = tall / 250; // (the tower is 250 tall: its layers, and the cherry)
+  let h = sprite(
+    'bi-kshade',
+    cx - q * 1.05,
+    foot - q * 0.12,
+    q * 2.1,
+    q * 0.3,
+    '-100 -15 200 30',
+    oval(0, 0, 96, '#a8506a', 12, 0.35)
+  );
+  h += cakeTower(cx, foot, k, M);
   // ---- bits of cream that fly up where a layer lands
   let back = '';
   const COLOURS = [BERRY, LEMON, '#7fc7a0', BLUE, PINK, '#ffffff', '#f09a5a', '#a97fd6'];

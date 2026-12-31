@@ -1,0 +1,669 @@
+/*! Diner, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for diner.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.diner {
+  position: relative;
+}
+.diner-scene,
+.diner-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.diner-scene {
+  background: #17474f;
+}
+.diner > * {
+  position: absolute;
+}
+.diner svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* a still part that's in a layer of its own: `stays` in diner.js */
+.diner-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.diner svg.diner-stays {
+  overflow: clip visible;
+}
+
+.diner-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* pictures that are the inside of a piece that moves */
+.diner-sway > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a sprig, a fan, a branch or a palm's crown rocking about its foot */
+.diner-sway {
+  will-change: transform;
+  animation: diner-sway var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes diner-sway {
+  from {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+.diner-sits > *,
+.diner-rises > * {
+  position: absolute;
+}
+
+.diner .diner-sits {
+  inset: 0;
+}
+
+/* light from the film across the road */
+.diner-flick {
+  position: absolute;
+  opacity: 0.2;
+  animation: diner-flick 7s steps(1) infinite;
+}
+@keyframes diner-flick {
+  0%,
+  46% {
+    opacity: 0.55;
+  }
+  9%,
+  62% {
+    opacity: 0.2;
+  }
+  21%,
+  80% {
+    opacity: 0.4;
+  }
+  34%,
+  91% {
+    opacity: 0.12;
+  }
+}
+
+/* the bulbs along the sign's arrow light one after the other */
+.diner-bulbs {
+  opacity: 0.12;
+  animation: diner-bulbs 1.2s steps(1) var(--delay) infinite;
+}
+@keyframes diner-bulbs {
+  0% {
+    opacity: 1;
+  }
+  34%,
+  100% {
+    opacity: 0.12;
+  }
+}
+
+.diner-drives {
+  will-change: transform;
+  animation: diner-drives var(--d) linear var(--delay) infinite;
+}
+@keyframes diner-drives {
+  0% {
+    transform: translateX(0) scaleX(var(--flip));
+  }
+  44%,
+  100% {
+    transform: translateX(var(--dx)) scaleX(var(--flip));
+  }
+}
+
+/* neon hums, and falters now and then */
+.diner-neon {
+  animation: diner-neon var(--d) linear var(--delay) infinite;
+}
+@keyframes diner-neon {
+  0%,
+  91%,
+  94%,
+  97%,
+  100% {
+    opacity: 1;
+  }
+  92.5% {
+    opacity: 0.35;
+  }
+  95.5% {
+    opacity: 0.55;
+  }
+}
+
+/* a pie goes round in its case: from one side to the other in front, and back again behind (smaller) */
+.diner-pie {
+  animation: diner-pie var(--d) linear var(--delay) infinite;
+}
+@keyframes diner-pie {
+  0% {
+    transform: translate(calc(var(--x) * -1), 0) scale(0.94);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  50% {
+    transform: translate(var(--x), 0) scale(0.94);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  100% {
+    transform: translate(calc(var(--x) * -1), 0) scale(0.94);
+  }
+}
+
+.diner-shakes {
+  animation: diner-shakes 0.14s linear infinite alternate;
+}
+@keyframes diner-shakes {
+  from {
+    transform: translate(-0.6px, 0) rotate(-0.6deg);
+  }
+  to {
+    transform: translate(0.6px, 0.4px) rotate(0.6deg);
+  }
+}
+
+.diner-steam {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: diner-steam 4.8s ease-out var(--delay) infinite;
+}
+@keyframes diner-steam {
+  0% {
+    transform: translateY(20%) scale(0.7, 0.4);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(-30%) scale(1.25, 1.15);
+    opacity: 0;
+  }
+}
+
+/* the pancake goes up, turns over, and lands in the pan again: every 4 seconds */
+.diner-chef {
+  animation: diner-chef 4s ease-in-out infinite;
+}
+@keyframes diner-chef {
+  0%,
+  8%,
+  60%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  14% {
+    transform: translateY(1.5%) rotate(1.5deg);
+  }
+  20% {
+    transform: translateY(-1.5%) rotate(-2.5deg);
+  }
+  50% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+}
+
+.diner-pan {
+  animation: diner-pan 4s ease-in-out infinite;
+}
+@keyframes diner-pan {
+  0%,
+  8%,
+  66%,
+  100% {
+    transform: rotate(0deg);
+  }
+  15% {
+    transform: rotate(9deg);
+  }
+  20% {
+    transform: rotate(-13deg);
+  }
+  34% {
+    transform: rotate(-3deg);
+  }
+  57% {
+    transform: rotate(-1deg);
+  }
+  61% {
+    transform: rotate(4deg);
+  }
+}
+
+.diner-pancake {
+  animation: diner-pancake 4s linear infinite;
+}
+@keyframes diner-pancake {
+  0%,
+  9% {
+    transform: translateY(0) rotate(0deg);
+  }
+  15% {
+    transform: translateY(40%) rotate(4deg);
+  }
+  19% {
+    transform: translateY(-90%) rotate(-12deg);
+    animation-timing-function: cubic-bezier(0.2, 0.55, 0.5, 1);
+  }
+  38% {
+    transform: translateY(var(--up)) rotate(-270deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.45);
+  }
+  58% {
+    transform: translateY(0) rotate(-540deg);
+  }
+  61% {
+    transform: translateY(24%) rotate(-540deg);
+  }
+  66%,
+  100% {
+    transform: translateY(0) rotate(-540deg);
+  }
+}
+
+/* everybody at the counter shifts a little on their stool, and their tails swing */
+.diner-sits {
+  position: absolute;
+  animation: diner-sits var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes diner-sits {
+  from {
+    transform: rotate(calc(var(--turn) * -1)) scaleX(1);
+  }
+  to {
+    transform: rotate(var(--turn)) scaleX(1);
+  }
+}
+
+.diner-front {
+  opacity: 0;
+}
+
+.diner-tail {
+  animation: diner-tail var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes diner-tail {
+  from {
+    transform: rotate(calc(var(--turn) * -0.5));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+/* the light in its tubes goes from one colour to the next */
+.diner-hue {
+  opacity: 0;
+  animation: diner-hue 18s ease-in-out var(--delay) infinite;
+}
+@keyframes diner-hue {
+  0%,
+  8% {
+    opacity: 0;
+  }
+  25%,
+  42% {
+    opacity: 1;
+  }
+  58%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.diner-record {
+  animation: diner-record 9s linear infinite;
+}
+@keyframes diner-record {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* a bubble goes up the side, and round to the top */
+.diner-rises {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  animation: diner-rises var(--d) linear var(--delay) infinite;
+}
+@keyframes diner-rises {
+  0% {
+    transform: translateY(var(--low)) rotate(0deg);
+    opacity: 0.95;
+  }
+  42% {
+    transform: translateY(0) rotate(0deg);
+  }
+  90% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(0) rotate(calc(var(--round) * -1));
+    opacity: 0;
+  }
+}
+
+.diner-rises > i {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    #fff 0 18%,
+    rgb(255 255 255 / 0.34) 34%,
+    rgb(255 255 255 / 0.62) 92%
+  );
+}
+
+/* everybody spins round on their stool twice, stays facing us for a while, and turns back: the
+   two pictures of each take turns, the one that shows as wide as it would be from the front */
+.diner-sits:has(~ .diner-behind > .diner-win) .diner-back {
+  animation: diner-back 4s linear var(--late) both;
+}
+@keyframes diner-back {
+  0%,
+  4% {
+    transform: scaleX(1);
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  9% {
+    transform: scaleX(0.04);
+    opacity: 1;
+    animation-timing-function: step-start;
+  }
+  9.1%,
+  17% {
+    transform: scaleX(0.04);
+    opacity: 0;
+    animation-timing-function: step-end;
+  }
+  17.1% {
+    transform: scaleX(0.04);
+    opacity: 1;
+    animation-timing-function: linear;
+  }
+  21% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  25% {
+    transform: scaleX(0.04);
+    opacity: 1;
+    animation-timing-function: step-start;
+  }
+  25.1%,
+  76% {
+    transform: scaleX(0.04);
+    opacity: 0;
+    animation-timing-function: step-end;
+  }
+  76.1% {
+    transform: scaleX(0.04);
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  83%,
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.diner-sits:has(~ .diner-behind > .diner-win) .diner-front {
+  animation: diner-front 4s linear var(--late) both;
+}
+@keyframes diner-front {
+  0%,
+  9% {
+    transform: translateY(0) scaleX(0.04);
+    opacity: 0;
+    animation-timing-function: step-end;
+  }
+  9.1% {
+    transform: translateY(0) scaleX(0.04);
+    opacity: 1;
+  }
+  13% {
+    transform: translateY(0) scaleX(1);
+    opacity: 1;
+  }
+  17% {
+    transform: translateY(0) scaleX(0.04);
+    opacity: 1;
+    animation-timing-function: step-start;
+  }
+  17.1%,
+  25% {
+    transform: translateY(0) scaleX(0.04);
+    opacity: 0;
+    animation-timing-function: step-end;
+  }
+  25.1% {
+    transform: translateY(0) scaleX(0.04);
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  31% {
+    transform: translateY(0) scaleX(1);
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  36%,
+  46%,
+  56%,
+  66% {
+    transform: translateY(-4%) scaleX(1);
+    animation-timing-function: ease-in;
+  }
+  41%,
+  51%,
+  61%,
+  70% {
+    transform: translateY(0) scaleX(1);
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  76% {
+    transform: translateY(0) scaleX(0.04);
+    opacity: 1;
+    animation-timing-function: step-start;
+  }
+  76.1%,
+  100% {
+    transform: translateY(0) scaleX(0.04);
+    opacity: 0;
+  }
+}
+
+.diner-tail:has(~ .diner-behind > .diner-win) {
+  animation: diner-tucked 4s steps(1) both;
+}
+@keyframes diner-tucked {
+  0% {
+    opacity: 1;
+  }
+  8% {
+    opacity: 0;
+  }
+  84%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.diner-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: diner-win 4s ease-in-out both;
+}
+@keyframes diner-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.diner-win > * {
+  position: absolute;
+}
+
+.diner-beams {
+  opacity: 0;
+  animation: diner-beams 4s linear both;
+}
+@keyframes diner-beams {
+  0% {
+    transform: rotate(0deg) scale(0.3);
+    opacity: 0;
+  }
+  12% {
+    transform: rotate(8deg) scale(1);
+    opacity: 1;
+  }
+  76% {
+    transform: rotate(52deg) scale(1);
+    opacity: 1;
+  }
+  96%,
+  100% {
+    transform: rotate(68deg) scale(1);
+    opacity: 0;
+  }
+}
+
+.diner-note {
+  opacity: 0;
+  animation: diner-note var(--d) ease-out var(--t) both;
+}
+@keyframes diner-note {
+  0% {
+    transform: translate(0, 0) rotate(calc(var(--a) * -1)) scale(0.2);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--a)) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.diner-blink {
+  opacity: 0;
+  animation: diner-blink 0.5s ease-in-out 0.1s 7 both;
+}
+@keyframes diner-blink {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+/* a record comes out of the middle of the jukebox, spinning, and grows as it gets near */
+.diner-flies {
+  opacity: 0;
+  animation: diner-flies var(--d) cubic-bezier(0.3, 0.1, 0.7, 0.9) var(--t) both;
+}
+@keyframes diner-flies {
+  0% {
+    transform: translate(0, 0) scale(0.25) rotate(var(--a)) scaleY(1) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  96% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.8) rotate(var(--a)) scaleY(var(--flat))
+      rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+.diner-tossed {
+  opacity: 0;
+  animation: diner-tossed 1.9s linear var(--t) both;
+}
+@keyframes diner-tossed {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  5% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(calc(var(--dx) * 0.5), var(--up)) rotate(calc(var(--turn) * 0.45));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  97% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--down)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+.diner-cut {
+  overflow: hidden;
+}
+/* the dark that neon needs, and a sky to stand against */
+.diner-night {
+  background: radial-gradient(#2b2a55, #15152f);
+  border-radius: 12%;
+}
+.diner-evening {
+  overflow: hidden;
+  background: linear-gradient(#4a3578, #cf5f80 60%, #ff9d6c);
+  border-radius: 12%;
+}
+/* (what a tap starts doesn't fade in and out as a whole) */
+.diner-win.diner-party {
+  animation: none;
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .diner * {
+    animation: none !important;
+  }
+}
+.reduce-motion .diner * {
+  animation: none !important;
+}

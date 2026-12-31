@@ -58,6 +58,9 @@ const READY = [
   'starboard',
   'seaside-station',
   'after-the-rain',
+  'balloons',
+  'popup',
+  'bakery',
   'dusk',
   'sage',
   'clay',
@@ -84,6 +87,7 @@ const READY = [
   'lava-lamp',
   'kayak',
   'portbound',
+  'diner',
   'midnight',
   'graphite',
   'plum',
@@ -110,6 +114,7 @@ const READY = [
   'haunted',
   'night-walk',
   'chart-table',
+  'drive-in',
   'neon',
   'neon-blue',
   'neon-orange',
@@ -127,7 +132,7 @@ const READY = [
 ];
 
 /** Those of them that have no cards. */
-const WITHOUT_CARDS = ['codebreaker'];
+const WITHOUT_CARDS = ['diner', 'drive-in', 'balloons', 'popup', 'bakery', 'codebreaker'];
 /** Themes that have nothing but cards here: the game shows them without a scene, to keep it clear. */
 const ONLY_CARDS = ['contrast', 'mono', 'color-safe'];
 /** Has the Gallery a page for this theme? */

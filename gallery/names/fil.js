@@ -73,6 +73,40 @@ export default {
   'Beech leaf': 'Dahon ng beech',
   Sunlight: 'Sikat ng araw',
 
+  // bakery
+  'Strawberry cake': 'Strawberry cake',
+  'Piping mouse': 'Dagang panadero',
+  Awning: 'Tolda',
+  'The big cake': 'Ang malaking cake',
+  'Tall cake': 'Matangkad na cake',
+  Macarons: 'Mga macaron',
+  'Lemon cake': 'Lemon cake',
+  Croissant: 'Croissant',
+  'Shop shelf': 'Estante ng tindahan',
+  Cupcake: 'Cupcake',
+  'Chocolate cake': 'Chocolate cake',
+  'Pistachio cake': 'Pistachio cake',
+  'Bread basket': 'Basket ng tinapay',
+  'Round loaf': 'Bilog na tinapay',
+  'Jar of sweets': 'Garapon ng kendi',
+  Rosettes: 'Mga rosas na icing',
+
+  // balloons
+  'Rainbow balloon': 'Lobong bahaghari',
+  'The valley': 'Ang lambak',
+  'Striped balloon': 'Lobong may guhit',
+  Burner: 'Burner',
+  Basket: 'Basket ng lobo',
+  'Heart balloon': 'Lobong may puso',
+  'Balloon race': 'Karera ng mga lobo',
+  'Starry balloon': 'Lobong may bituin',
+  'Sun balloon': 'Lobong may araw',
+  Birds: 'Mga ibon',
+  'Zigzag balloon': 'Lobong zigzag',
+  'Green balloon': 'Lobong berde',
+  Sandbag: 'Supot ng buhangin',
+  'Orange balloon': 'Lobong kahel',
+
   // blanket-fort
   'Rabbit shadow': 'Aninong kuneho',
   'Dog shadow': 'Aninong aso',
@@ -357,6 +391,32 @@ export default {
   'Sea pens': 'Mga sea pen',
   Shipwreck: 'Lumubog na barko',
   'Dumbo octopus': 'Pugitang Dumbo',
+
+  // diner
+  Jukebox: 'Jukebox',
+  'Pancake bear': 'Osong nagpa-pancake',
+  'The road at sundown': 'Ang daan sa takipsilim',
+  'Cat on a stool': 'Pusa sa bangkito',
+  Milkshake: 'Milkshake',
+  'Neon milkshake': 'Neon na milkshake',
+  'Pie case': 'Lalagyan ng pie',
+  'Fox on a stool': 'Soro sa bangkito',
+  'Drive-in sign': 'Karatula ng drive-in',
+  'Coffee machine': 'Makina ng kape',
+  Mixer: 'Mixer',
+  Lamp: 'Lampara',
+  'Cups and sauce': 'Mga tasa at sarsa',
+
+  // drive-in
+  'The cartoon': 'Ang cartoon',
+  'Open car': 'Kotseng walang bubong',
+  'Back seat': 'Upuan sa likod',
+  Pickup: 'Pickup',
+  'Winking moon': 'Kumikindat na buwan',
+  'The diner at night': 'Ang kainan sa gabi',
+  'Steering wheel': 'Manibela',
+  Soda: 'Soda',
+  'Car radio': 'Radyo ng kotse',
 
   // dunes
   'Fennec fox': 'Fennec fox',
@@ -935,6 +995,17 @@ export default {
   'Sun of feathers': 'Araw na balahibo',
   'Down feather': 'Malambot na balahibo',
   'Small feather': 'Maliit na balahibo',
+
+  // popup
+  'The sea': 'Ang dagat',
+  Whale: 'Balyena',
+  'Dragon in love': 'Umiibig na dragon',
+  'Letter tree': 'Puno ng mga letra',
+  'Toadstool house': 'Bahay na kabute',
+  'The wood': 'Ang gubat',
+  Bookworm: 'Bookworm',
+  'The mountains': 'Ang mga bundok',
+  'Paper bird': 'Ibong papel',
 
   // porcelain
   Plate: 'Plato',

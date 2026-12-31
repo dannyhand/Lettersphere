@@ -1,0 +1,380 @@
+/*! Balloons, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for balloons.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.balloons {
+  position: relative;
+}
+.balloons-scene,
+.balloons-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.balloons-scene {
+  background: #fff1e2;
+}
+.balloons > * {
+  position: absolute;
+}
+.balloons svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* a still part that's in a layer of its own: `stays` in balloons.js */
+.balloons-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.balloons svg.balloons-stays {
+  overflow: clip visible;
+}
+
+.balloons-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.balloons-hfloats > *,
+.balloons-hrises > * {
+  position: absolute;
+}
+
+.balloons-hdrifts {
+  will-change: transform;
+  animation: balloons-hdrifts var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes balloons-hdrifts {
+  from {
+    transform: translateX(calc(var(--dx) * -1));
+  }
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+.balloons-hmist {
+  background: radial-gradient(
+    closest-side,
+    rgb(255 246 236 / 0.62),
+    rgb(255 240 226 / 0.26) 55%,
+    transparent
+  );
+  will-change: transform;
+  animation: balloons-hdrifts var(--d) ease-in-out var(--delay) infinite alternate;
+}
+
+/* a balloon rises and sinks a little, and turns with the wind */
+.balloons-hfloats {
+  will-change: transform;
+  animation: balloons-hfloats var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes balloons-hfloats {
+  from {
+    transform: translateY(calc(var(--dy) * -1)) rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: translateY(var(--dy)) rotate(var(--turn));
+  }
+}
+
+/* now and then its burner lights it up from inside */
+.balloons-hlit {
+  opacity: 0;
+  animation: balloons-hlit var(--d) linear var(--delay) infinite;
+}
+@keyframes balloons-hlit {
+  0%,
+  78% {
+    opacity: 0;
+  }
+  82%,
+  86% {
+    opacity: 0.8;
+  }
+  84% {
+    opacity: 0.6;
+  }
+  94%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.balloons-hbirds {
+  animation: balloons-hbirds 48s linear -9s infinite;
+}
+@keyframes balloons-hbirds {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* the flames flicker low, and roar for a moment every so often */
+.balloons-hjet {
+  animation: balloons-hjet 9s linear var(--delay) infinite;
+}
+@keyframes balloons-hjet {
+  0%,
+  8%,
+  16%,
+  24%,
+  32%,
+  40%,
+  48%,
+  56%,
+  64% {
+    transform: scale(0.5, 0.26) skewX(-3deg);
+    opacity: 0.85;
+  }
+  4%,
+  12%,
+  20%,
+  28%,
+  36%,
+  44%,
+  52%,
+  60%,
+  68% {
+    transform: scale(0.56, 0.34) skewX(3deg);
+    opacity: 0.85;
+  }
+  71%,
+  75%,
+  79%,
+  83% {
+    transform: scale(0.95, 1.02) skewX(-3deg);
+    opacity: 1;
+  }
+  73%,
+  77%,
+  81%,
+  85% {
+    transform: scale(1.05, 0.9) skewX(3deg);
+    opacity: 1;
+  }
+  90%,
+  100% {
+    transform: scale(0.5, 0.26) skewX(-3deg);
+    opacity: 0.85;
+  }
+}
+
+/* every balloon lights up like a lantern, one after the other */
+.balloons-hfloats:has(~ .balloons-hover > .balloons-win) .balloons-hlit {
+  animation: balloons-hlantern 4s ease-in-out var(--late) both;
+}
+@keyframes balloons-hlantern {
+  0% {
+    opacity: 0;
+  }
+  8%,
+  26%,
+  44%,
+  62% {
+    opacity: 1;
+  }
+  17%,
+  35%,
+  53% {
+    opacity: 0.45;
+  }
+  80%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.balloons-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: balloons-win 4s ease-in-out both;
+}
+@keyframes balloons-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.balloons-win > * {
+  position: absolute;
+}
+
+.balloons-hrays {
+  opacity: 0;
+  animation: balloons-hrays 4s linear both;
+}
+@keyframes balloons-hrays {
+  0% {
+    transform: rotate(0deg) scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    transform: rotate(4deg) scale(1);
+    opacity: 1;
+  }
+  75% {
+    transform: rotate(20deg) scale(1);
+    opacity: 1;
+  }
+  95%,
+  100% {
+    transform: rotate(25deg) scale(1);
+    opacity: 0;
+  }
+}
+
+.balloons-hrises {
+  opacity: 0;
+  animation: balloons-hrises var(--d) cubic-bezier(0.35, 0.1, 0.5, 0.95) var(--t) both;
+}
+@keyframes balloons-hrises {
+  0% {
+    transform: translate(0, 0) rotate(-3deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) rotate(3deg);
+    opacity: 0;
+  }
+}
+
+.balloons-hglow {
+  background: radial-gradient(
+    closest-side,
+    rgb(255 244 190 / 0.95),
+    rgb(255 206 120 / 0.42) 45%,
+    transparent
+  );
+  opacity: 0;
+  animation: balloons-hglow 0.5s ease-in-out 7 alternate both;
+}
+@keyframes balloons-hglow {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+
+.balloons-hroar {
+  opacity: 0;
+  animation: balloons-hroar 0.16s linear var(--delay) 21 alternate both;
+}
+@keyframes balloons-hroar {
+  from {
+    transform: scale(0.94, 0.92) skewX(-3deg);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.06, 1.05) skewX(3deg);
+    opacity: 1;
+  }
+}
+
+.balloons-hspark {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fffbe0, rgb(255 208 92 / 0.85) 45%, transparent);
+  opacity: 0;
+  animation: balloons-hspark var(--d) ease-in var(--t) both;
+}
+@keyframes balloons-hspark {
+  0% {
+    transform: translate(0, 0) scale(0.5);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+.balloons-cut {
+  overflow: hidden;
+}
+.balloons-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* (what a tap starts doesn't fade in and out as a whole) */
+.balloons-win.balloons-party {
+  animation: none;
+}
+/* a balloon that rises from below the box to above it */
+.balloons-climbs {
+  will-change: transform;
+  animation: balloons-climbs var(--d) linear var(--delay) infinite;
+}
+@keyframes balloons-climbs {
+  from {
+    transform: translate(0, 0) rotate(-3deg);
+  }
+  to {
+    transform: translate(var(--dx), var(--up)) rotate(3deg);
+  }
+}
+.balloons-swings {
+  animation: balloons-swings 3.2s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes balloons-swings {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+.balloons-glides {
+  animation: balloons-glides 5s ease-in-out infinite alternate;
+}
+@keyframes balloons-glides {
+  from {
+    transform: translate(-4%, 4%) rotate(-3deg);
+  }
+  to {
+    transform: translate(4%, -4%) rotate(3deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .balloons * {
+    animation: none !important;
+  }
+}
+.reduce-motion .balloons * {
+  animation: none !important;
+}

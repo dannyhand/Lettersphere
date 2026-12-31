@@ -1,0 +1,670 @@
+/*! Drive-In, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for drive-in.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.drive-in {
+  position: relative;
+}
+.drive-in-scene,
+.drive-in-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.drive-in-scene {
+  background: #0f1530;
+}
+.drive-in > * {
+  position: absolute;
+}
+.drive-in svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* a still part that's in a layer of its own: `stays` in drive-in.js */
+.drive-in-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.drive-in svg.drive-in-stays {
+  overflow: clip visible;
+}
+
+.drive-in-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.drive-in-lot > *,
+.drive-in-way > * {
+  position: absolute;
+}
+
+/* neon hums, and falters now and then */
+.drive-in-neon {
+  animation: drive-in-neon var(--d) linear var(--delay) infinite;
+}
+@keyframes drive-in-neon {
+  0%,
+  91%,
+  94%,
+  97%,
+  100% {
+    opacity: 1;
+  }
+  92.5% {
+    opacity: 0.35;
+  }
+  95.5% {
+    opacity: 0.55;
+  }
+}
+
+.drive-in-twinkle {
+  animation: drive-in-twinkle var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes drive-in-twinkle {
+  from {
+    transform: scale(0.35) rotate(0deg);
+    opacity: 0.25;
+  }
+  to {
+    transform: scale(1) rotate(30deg);
+    opacity: 0.95;
+  }
+}
+
+.drive-in-falls {
+  height: 2px;
+  border-radius: 1px;
+  opacity: 0;
+  background: linear-gradient(90deg, #fff, rgb(200 216 255 / 0));
+  animation: drive-in-falls 17s linear -9s infinite;
+}
+@keyframes drive-in-falls {
+  0%,
+  92% {
+    transform: translate(0, 0) rotate(-26deg);
+    opacity: 0;
+  }
+  93% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(-26deg);
+    opacity: 0;
+  }
+}
+
+.drive-in-film {
+  overflow: hidden;
+}
+
+.drive-in-film > *,
+.drive-in-shot > * {
+  position: absolute;
+}
+
+/* its three shots take turns, 8 seconds each */
+.drive-in-shot {
+  opacity: 0;
+  animation: drive-in-shot 24s step-end var(--delay) infinite;
+}
+@keyframes drive-in-shot {
+  0% {
+    opacity: 1;
+  }
+  33.33%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.drive-in-shot:first-child {
+  opacity: 1;
+}
+
+.drive-in-frames {
+  background: #fff;
+  opacity: 0;
+  animation: drive-in-frames 1.7s step-end infinite;
+}
+@keyframes drive-in-frames {
+  0%,
+  22%,
+  51%,
+  76% {
+    opacity: 0;
+  }
+  11%,
+  60% {
+    opacity: 0.07;
+  }
+  35%,
+  88% {
+    opacity: 0.12;
+  }
+}
+
+.drive-in-scratch {
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 100%;
+  background: rgb(255 255 255 / 0.5);
+  opacity: 0;
+  animation: drive-in-scratch 7s step-end infinite;
+}
+@keyframes drive-in-scratch {
+  0%,
+  46%,
+  84% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  81% {
+    opacity: 0.8;
+  }
+}
+
+.drive-in-turnsup {
+  animation: drive-in-turnsup 8s ease-in-out infinite;
+}
+@keyframes drive-in-turnsup {
+  0%,
+  100% {
+    transform: translateY(6%) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-5%) rotate(4deg);
+  }
+}
+
+/* the moon shuts its eyes for a moment as the rocket goes by */
+.drive-in-wink {
+  animation: drive-in-wink 8s ease-in-out infinite;
+}
+@keyframes drive-in-wink {
+  0%,
+  42% {
+    transform: translateX(-2%) scaleY(1);
+  }
+  46%,
+  52% {
+    transform: translateX(2%) scaleY(0.12);
+  }
+  56%,
+  100% {
+    transform: translateX(4%) scaleY(1);
+  }
+}
+
+.drive-in-flyby {
+  animation: drive-in-flyby 8s linear infinite;
+}
+@keyframes drive-in-flyby {
+  0% {
+    transform: translate(calc(var(--u) * -30), calc(var(--u) * 22)) rotate(-12deg);
+  }
+  30% {
+    transform: translate(calc(var(--u) * 36), calc(var(--u) * 2)) rotate(-6deg);
+  }
+  60% {
+    transform: translate(calc(var(--u) * 98), calc(var(--u) * 6)) rotate(8deg);
+  }
+  100% {
+    transform: translate(calc(var(--u) * 200), calc(var(--u) * -26)) rotate(-22deg);
+  }
+}
+
+/* slow, high hops, as there's so little to pull the mouse down */
+.drive-in-hops {
+  animation: drive-in-hops 8s linear infinite;
+}
+@keyframes drive-in-hops {
+  0% {
+    transform: translate(calc(var(--u) * -18), 0) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  14% {
+    transform: translate(calc(var(--u) * 4), calc(var(--u) * -30)) rotate(8deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  28% {
+    transform: translate(calc(var(--u) * 26), 0) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  44% {
+    transform: translate(calc(var(--u) * 50), calc(var(--u) * -38)) rotate(-8deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  60% {
+    transform: translate(calc(var(--u) * 74), 0) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  72% {
+    transform: translate(calc(var(--u) * 90), calc(var(--u) * -18)) rotate(6deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  84%,
+  100% {
+    transform: translate(calc(var(--u) * 104), 0) rotate(0deg);
+  }
+}
+
+.drive-in-titled {
+  animation: drive-in-titled 1s ease-in-out infinite alternate;
+}
+@keyframes drive-in-titled {
+  from {
+    transform: translateY(4%) rotate(-5deg);
+  }
+  to {
+    transform: translateY(-6%) rotate(5deg);
+  }
+}
+
+/* the film's light in the air round the screen, and on the ground */
+.drive-in-spill {
+  position: absolute;
+  background: radial-gradient(
+    closest-side,
+    rgb(190 208 255 / 0.42),
+    rgb(160 184 255 / 0.14) 55%,
+    transparent
+  );
+  animation: drive-in-spill 5s step-end infinite;
+}
+@keyframes drive-in-spill {
+  0%,
+  44% {
+    opacity: 1;
+  }
+  13%,
+  71% {
+    opacity: 0.72;
+  }
+  28%,
+  85% {
+    opacity: 0.88;
+  }
+  57% {
+    opacity: 0.6;
+  }
+}
+
+/* what's behind a car's back window */
+.drive-in-inside,
+.drive-in-glass {
+  position: absolute;
+  overflow: hidden;
+}
+
+.drive-in-inside {
+  border-radius: 34% 34% 6% 6% / 60% 60% 10% 10%;
+}
+
+.drive-in-inside > * {
+  width: 100cqw;
+  height: 100cqh;
+}
+
+.drive-in-inside > * > *,
+.drive-in-glass > * {
+  position: absolute;
+}
+
+.drive-in-looks {
+  animation: drive-in-looks var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes drive-in-looks {
+  from {
+    transform: translateY(0) rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: translateY(1.5%) rotate(var(--turn));
+  }
+}
+
+.drive-in-dim {
+  left: 0;
+  right: 0;
+  background: linear-gradient(rgb(13 18 48 / 0), rgb(13 18 48 / 0.3) 45%, rgb(9 12 34 / 0.54));
+}
+
+.drive-in-firefly {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #fff9c9,
+    rgb(230 255 122 / 0.85) 30%,
+    rgb(190 240 90 / 0.22) 62%,
+    transparent
+  );
+  opacity: 0;
+  animation: drive-in-firefly var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes drive-in-firefly {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0.2;
+  }
+  70% {
+    opacity: 1;
+  }
+}
+
+.drive-in-tunes {
+  animation: drive-in-tunes 16s ease-in-out infinite;
+}
+@keyframes drive-in-tunes {
+  0%,
+  22%,
+  100% {
+    transform: translateX(0);
+  }
+  30%,
+  54% {
+    transform: translateX(calc(var(--x) * 0.62));
+  }
+  62%,
+  80% {
+    transform: translateX(var(--x));
+  }
+}
+
+.drive-in-pop {
+  opacity: 0;
+  animation: drive-in-pop 5s linear infinite;
+}
+@keyframes drive-in-pop {
+  0% {
+    transform: translate(0, 60%) rotate(0deg);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  8% {
+    transform: translate(calc(var(--dx) * 0.5), var(--dy)) rotate(160deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  16% {
+    transform: translate(var(--dx), 60%) rotate(300deg);
+    opacity: 1;
+  }
+  16.1%,
+  100% {
+    transform: translate(var(--dx), 60%) rotate(300deg);
+    opacity: 0;
+  }
+}
+
+.drive-in-sound {
+  opacity: 0;
+  animation: drive-in-sound 3s ease-out var(--delay) infinite;
+}
+@keyframes drive-in-sound {
+  0% {
+    transform: scale(0.45);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.drive-in-dice {
+  animation: drive-in-dice 3.4s ease-in-out infinite alternate;
+}
+@keyframes drive-in-dice {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+.drive-in-kid {
+  animation: drive-in-kid var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes drive-in-kid {
+  from {
+    transform: translateY(3%) rotate(-4deg);
+  }
+  to {
+    transform: translateY(-3%) rotate(4deg);
+  }
+}
+
+.drive-in-bursts {
+  opacity: 0;
+  animation: drive-in-bursts 1.7s linear var(--t) both;
+}
+@keyframes drive-in-bursts {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  5% {
+    opacity: 1;
+  }
+  42% {
+    transform: translate(calc(var(--dx) * 0.45), var(--up)) rotate(calc(var(--turn) * 0.45));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--down)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+/* everybody jumps up and down, also the two in the mirror */
+.drive-in-lot:has(~ .drive-in-over > .drive-in-win) .drive-in-looks {
+  animation: drive-in-jumps 0.4s ease-out var(--late) 9 alternate;
+}
+@keyframes drive-in-jumps {
+  from {
+    transform: translateY(0) rotate(calc(var(--turn, 3deg) * -1));
+  }
+  to {
+    transform: translateY(-11%) rotate(var(--turn, 3deg));
+  }
+}
+
+.drive-in-over:has(> .drive-in-win) ~ .drive-in-glass .drive-in-kid {
+  animation: drive-in-jumps 0.36s ease-out 10 alternate;
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.drive-in-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: drive-in-win 4s ease-in-out both;
+}
+@keyframes drive-in-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.drive-in-win > * {
+  position: absolute;
+}
+
+.drive-in-beams {
+  opacity: 0;
+  animation: drive-in-beams 4s linear both;
+}
+@keyframes drive-in-beams {
+  0% {
+    transform: rotate(0deg) scale(0.3);
+    opacity: 0;
+  }
+  12% {
+    transform: rotate(8deg) scale(1);
+    opacity: 1;
+  }
+  76% {
+    transform: rotate(52deg) scale(1);
+    opacity: 1;
+  }
+  96%,
+  100% {
+    transform: rotate(68deg) scale(1);
+    opacity: 0;
+  }
+}
+
+/* the cars flash their lights */
+.drive-in-flash {
+  opacity: 0;
+  animation: drive-in-flash 0.65s ease-in-out var(--t) 5 both;
+}
+@keyframes drive-in-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  60% {
+    opacity: 1;
+  }
+}
+
+/* the rocket: its way (drive-in-way) is worked out in js/backgrounds-roadside.js */
+.drive-in-way {
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  animation: drive-in-way var(--d) cubic-bezier(0.4, 0.1, 0.75, 0.75) var(--t) both;
+}
+
+.drive-in-fades {
+  opacity: 0;
+  animation: drive-in-fades 0.9s linear 0.2s both;
+}
+@keyframes drive-in-fades {
+  0%,
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* a star that the rocket leaves behind */
+.drive-in-left {
+  opacity: 0;
+  animation: drive-in-left 1.7s ease-out var(--t) both;
+}
+@keyframes drive-in-left {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(0.2);
+    opacity: 0;
+  }
+  18% {
+    transform: translateY(0) rotate(calc(var(--a) * 0.3)) scale(1);
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--dy)) rotate(var(--a)) scale(0.25);
+    opacity: 0;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+.drive-in-cut {
+  overflow: hidden;
+}
+/* (what a tap starts doesn't fade in and out as a whole) */
+.drive-in-win.drive-in-party {
+  animation: none;
+}
+/* the rocket by itself: it hangs in the air, trembling a little, and flies off when it's tapped */
+.drive-in-hovers {
+  will-change: transform;
+  animation: drive-in-hovers 2.4s ease-in-out infinite alternate;
+}
+@keyframes drive-in-hovers {
+  from {
+    transform: translate(-1.5%, 2%) rotate(9deg);
+  }
+  to {
+    transform: translate(1.5%, -3%) rotate(15deg);
+  }
+}
+.drive-in-hovers[data-playing] {
+  animation: drive-in-goes 2.6s both;
+}
+@keyframes drive-in-goes {
+  0% {
+    transform: translate(0, 0) rotate(12deg);
+    animation-timing-function: ease-in-out;
+  }
+  14% {
+    transform: translate(-3%, 8%) rotate(20deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  48% {
+    transform: translate(40%, -130%) rotate(20deg);
+    animation-timing-function: step-end;
+  }
+  50% {
+    transform: translate(-40%, 130%) rotate(20deg);
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.3, 1);
+  }
+  100% {
+    transform: translate(0, 0) rotate(12deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .drive-in * {
+    animation: none !important;
+  }
+}
+.reduce-motion .drive-in * {
+  animation: none !important;
+}

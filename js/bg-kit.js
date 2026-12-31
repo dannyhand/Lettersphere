@@ -304,7 +304,7 @@ export function view() {
 }
 
 /**
- * Where the letter wheel is in a level, near enough (--wheel in css/style.css says how big it is), for a scene
+ * Where the letter wheel is in a level, near enough (the game's --wheel says how big it is), for a scene
  * that has something round it: [the middle of it, across and down, and half as wide as it is].
  */
 export function letterSpot(W, H) {

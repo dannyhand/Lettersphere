@@ -710,7 +710,7 @@ function balloonsWin(r) {
     '-100 -100 200 200',
     area(rays, 'url(#bi-hray)')
   );
-  /** One that rises. k: how wide, from the ground at y0 up past the top of the window. */
+  /** One that rises. k: how wide, from the ground at y0 up out of sight. */
   const rises = (k, x, y0, t, secs, art, lit) => {
     const u = (M * k) / 100;
     return el(

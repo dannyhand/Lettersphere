@@ -720,6 +720,77 @@ function floorPrint(land, { x0, x1, fold, lip, flare, pw, u }) {
   return `<g style="clip-path:url(#bi-pflat)"><g transform="translate(${fx(x0 - flare)} ${fx(fold)}) scale(${fx(u)} ${fx(u / 1.5)})">${land.floor(w, h)}</g>${box(x0 - flare, fold, x1 - x0 + flare * 2, (lip - fold) * 0.4, 'url(#bi-pcrease)')}</g>`;
 }
 
+/**
+ * All that stands on a land's pages, in the book that `p` tells of (see bookPlan). hung: how late what hangs
+ * from the top is with coming down (a CSS time); up(j): how late piece `j` is with folding up, in seconds.
+ */
+function standing(land, r, { W, wide, fold, top, lip, pw, x0, flare, u }, hung, up) {
+  const deep = lip - fold;
+  const wide1 = pw / u;
+  const pieces = land.pieces(r, wide1 * 1.04);
+  let inner = '';
+  for (const [x, y, k, colour] of land.hung) {
+    const c = u * k * (wide ? 1 : 0.72);
+    const long = ((fold - top) * y) / c;
+    inner += el(
+      'bi-pdown',
+      {
+        left: `${fx(x0 + pw * x - 23 * c)}px`,
+        top: `${fx(top)}px`,
+        width: `${fx(46 * c)}px`,
+        height: `${fx((long + 10) * c)}px`,
+        '--delay': hung,
+      },
+      sprite(
+        'bi-pswing',
+        0,
+        0,
+        46 * c,
+        (long + 10) * c,
+        `-23 ${fx(-long)} 46 ${fx(long + 10)}`,
+        HUNG_CLOUD(colour, long),
+        {
+          'transform-origin': '50% 0',
+          '--d': `${fx(4 + x * 3)}s`,
+        }
+      )
+    );
+  }
+  pieces.forEach((it, j) => {
+    // (one piece)
+    const s = u * (0.98 + it.t * 0.2);
+    // (waves are measured from the bottom of their sheet, and `up`: how far a piece is lifted)
+    const foot =
+      fold + deep * (0.03 + it.t * 0.9) - (it.slide ? it.box[1] + it.box[3] - 2 : (it.up ?? 0)) * s;
+    const [bx, by, bw, bh] = it.box;
+    const across = it.x === undefined;
+    // (a sheet that goes right across is as wide as the page is there, and one that slides is wider)
+    const width = pw + flare * 2 * it.t;
+    const left = across ? W / 2 - width / 2 : W / 2 + (it.x - 0.5) * width + bx * s;
+    const k = across ? width / (it.slide ? wide1 * 1.04 : bw) : s;
+    const vars = {
+      left: `${fx(left)}px`,
+      top: `${fx(foot + by * s)}px`,
+      width: `${fx(across ? width : bw * s)}px`,
+      height: `${fx(bh * s)}px`,
+      'transform-origin': `50% ${fx((-by / bh) * 100)}%`,
+      '--delay': `${up(j)}s`,
+    };
+    let art = '';
+    if (it.slide)
+      art = `<div class="bi-pcut bg-full">${sprite('bi-pslide', it.slide < 0 ? it.slide * k : 0, 0, bw * k, bh * s, it.box.join(' '), it.art, { '--dx': `${fx(it.slide * k)}px`, '--d': `${fx(3.4 + it.t * 2)}s` })}</div>`;
+    else if (it.art)
+      art = `<svg class="${across ? 'bi-pcut ' : ''}bg-full" viewBox="${it.box.join(' ')}"${across ? ' preserveAspectRatio="none"' : ''}>${it.art}</svg>`;
+    for (const [cls, [a, b, c, d], drawing, more = {}] of it.on ?? [])
+      art += sprite(cls, (a - bx) * s, (b - by) * s, c * s, d * s, `${a} ${b} ${c} ${d}`, drawing, {
+        '--u': `${fx(s)}px`,
+        ...more,
+      });
+    inner += el('bi-pup', vars, art);
+  });
+  return inner;
+}
+
 /** Pop-Up Book. */
 function popup(r) {
   const p = bookPlan();
@@ -786,68 +857,10 @@ function popup(r) {
   h += '<div class="bi-pstage bg-full">';
   LANDS.forEach((land, i) => {
     // (its pieces)
-    const wide1 = pw / u;
-    const pieces = land.pieces(r, wide1 * 1.04);
-    let inner = '';
-    for (const [x, y, k, colour] of land.hung) {
-      const c = u * k * (wide ? 1 : 0.72);
-      const long = ((fold - top) * y) / c;
-      inner += el(
-        'bi-pdown',
-        {
-          left: `${fx(x0 + pw * x - 23 * c)}px`,
-          top: `${fx(top)}px`,
-          width: `${fx(46 * c)}px`,
-          height: `${fx((long + 10) * c)}px`,
-          '--delay': since(i)['--delay'],
-        },
-        sprite(
-          'bi-pswing',
-          0,
-          0,
-          46 * c,
-          (long + 10) * c,
-          `-23 ${fx(-long)} 46 ${fx(long + 10)}`,
-          HUNG_CLOUD(colour, long),
-          {
-            'transform-origin': '50% 0',
-            '--d': `${fx(4 + x * 3)}s`,
-          }
-        )
-      );
-    }
-    pieces.forEach((it, j) => {
-      // (one piece)
-      const s = u * (0.98 + it.t * 0.2);
-      // (waves are measured from the bottom of their sheet, and `up`: how far a piece is lifted)
-      const foot =
-        fold + deep * (0.03 + it.t * 0.9) - (it.slide ? it.box[1] + it.box[3] - 2 : (it.up ?? 0)) * s;
-      const [bx, by, bw, bh] = it.box;
-      const across = it.x === undefined;
-      // (a sheet that goes right across is as wide as the page is there, and one that slides is wider)
-      const width = pw + flare * 2 * it.t;
-      const left = across ? W / 2 - width / 2 : W / 2 + (it.x - 0.5) * width + bx * s;
-      const k = across ? width / (it.slide ? wide1 * 1.04 : bw) : s;
-      const vars = {
-        left: `${fx(left)}px`,
-        top: `${fx(foot + by * s)}px`,
-        width: `${fx(across ? width : bw * s)}px`,
-        height: `${fx(bh * s)}px`,
-        'transform-origin': `50% ${fx((-by / bh) * 100)}%`,
-        '--delay': `${fx(-((FIRST + (LANDS.length - i) * TURN) % (TURN * LANDS.length)) + 0.05 * j)}s`,
-      };
-      let art = '';
-      if (it.slide)
-        art = `<div class="bi-pcut bg-full">${sprite('bi-pslide', it.slide < 0 ? it.slide * k : 0, 0, bw * k, bh * s, it.box.join(' '), it.art, { '--dx': `${fx(it.slide * k)}px`, '--d': `${fx(3.4 + it.t * 2)}s` })}</div>`;
-      else if (it.art)
-        art = `<svg class="${across ? 'bi-pcut ' : ''}bg-full" viewBox="${it.box.join(' ')}"${across ? ' preserveAspectRatio="none"' : ''}>${it.art}</svg>`;
-      for (const [cls, [a, b, c, d], drawing, more = {}] of it.on ?? [])
-        art += sprite(cls, (a - bx) * s, (b - by) * s, c * s, d * s, `${a} ${b} ${c} ${d}`, drawing, {
-          '--u': `${fx(s)}px`,
-          ...more,
-        });
-      inner += el('bi-pup', vars, art);
-    });
+    const early = FIRST + (LANDS.length - i) * TURN;
+    const inner = standing(land, r, p, since(i)['--delay'], (j) =>
+      fx(-(early % (TURN * LANDS.length)) + 0.05 * j)
+    );
     h += el(i ? 'bi-pland bg-full' : 'bi-pland bi-pfirst bg-full', since(i), inner);
   });
   h += '</div>';

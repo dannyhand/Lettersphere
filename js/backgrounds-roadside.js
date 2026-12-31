@@ -125,7 +125,7 @@ function dinerPlan() {
 
 // ---------- who's there ----------
 
-// The animals at the counter from behind, in the units of HEADS (js/backgrounds-fair.js): chin at
+// The animals at the counter from behind, in the units that HEADS has: chin at
 // (0, 0), the seat of the stool at y = 15. [ears and head, tail]; the tail hangs from (0, 0).
 /** A back in a shirt: its colour, the darker one for its folds, and the trousers'. */
 const backOf = (shirt, shade, legs) =>
@@ -684,6 +684,141 @@ const CREST =
   oval(-5.7, -8.5, 3.5, '#7a1c2a', 2.7) +
   oval(3.8, -11.5, 3.5, '#7a1c2a', 2.7);
 
+/** The jukebox with all that moves on it: its record, the bubbles in its tubes, and the light in them. (cx, cy) is the record's middle, q the letter wheel's radius, H how far down it goes. */
+function jukeboxPlays(r, { cx, cy, q, H }) {
+  const R = q * 1.32;
+  const [bx, by, bw] = [cx - R, cy - R, R * 2];
+  const bh = H - by;
+  let h = '';
+  /** A picture that covers the jukebox. */
+  const over = (cls, art, vars) => sprite(cls, bx, by, bw, bh, [bx, by, bw, bh].map(fx).join(' '), art, vars);
+  h += over('', jukebox({ cx, cy, q, H }) + put(CREST, cx, cy - q * 1.25, q / 165));
+  h += over(
+    'bi-hue',
+    hoop(cx, cy, q * TUBE[0], q * TUBE[1], H + 20, 'url(#bi-tube2)') +
+      hoop(cx, cy, q * 1.182, q * 1.16, H + 20, '#fff', 0.5),
+    { '--delay': '0s' }
+  );
+  h += over(
+    'bi-hue',
+    hoop(cx, cy, q * TUBE[0], q * TUBE[1], H + 20, 'url(#bi-tube3)') +
+      hoop(cx, cy, q * 1.182, q * 1.16, H + 20, '#fff', 0.5),
+    { '--delay': '-6s' }
+  );
+  h += sprite('bi-record', cx - q * 0.97, cy - q * 0.97, q * 1.94, q * 1.94, '-100 -100 200 200', RECORD());
+  h += sprite('', cx - q * 0.97, cy - q * 0.97, q * 1.94, q * 1.94, '-100 -100 200 200', SHEEN);
+  // bubbles, up the sides and round to the top
+  const mid = (q * (TUBE[0] + TUBE[1])) / 2;
+  const n = 9;
+  for (let i = 0; i < n * 2; i++) {
+    const side = i % 2 ? 1 : -1;
+    const b = q * between(r, 0.034, 0.072);
+    const secs = between(r, 6.5, 10);
+    h += el(
+      'bi-rises',
+      {
+        left: `${fx(cx)}px`,
+        top: `${fx(cy)}px`,
+        '--low': `${fx(H - cy + 12)}px`,
+        '--round': deg(-side * 86),
+        '--d': `${fx(secs)}s`,
+        '--delay': `${fx((-secs * (i + between(r, 0, 0.8))) / (n * 2))}s`,
+      },
+      `<i style="left:${fx(side * mid - b / 2 + between(r, -0.018, 0.018) * q)}px;top:${fx(-b / 2)}px;width:${fx(b)}px;height:${fx(b)}px"></i>`
+    );
+  }
+  return h;
+}
+
+/** The pies that go round in their glass case, and its glass, on (x, foot). (PIE_CASE[0] goes behind them.) */
+function piesGoRound(x, foot, k) {
+  let h = '';
+  // pies that go round: each slides from one side of the case to the other, and passes behind the others
+  const kinds = ['#c4363f', '#4f3f86', '#e08a35', '#8f1f4a'];
+  for (let row = 0; row < 2; row++)
+    for (let i = 0; i < 2; i++)
+      h += sprite(
+        'bi-pie',
+        x - 24 * k,
+        foot - (row ? 72 : 30) * k,
+        48 * k,
+        30 * k,
+        '-24 -28 48 30',
+        pie(kinds[row * 2 + i]),
+        { '--x': `${fx(30 * k)}px`, '--d': '15s', '--delay': `${fx(-row * 4 - i * 7.5)}s` }
+      );
+  h += sprite('', x - 66 * k, foot - 104 * k, 132 * k, 112 * k, '-66 -104 132 112', PIE_CASE[1]);
+  return h;
+}
+/** One of the neon signs (see NEONS) about (x, y). It falters every `secs` seconds. */
+function neonSign(name, x, y, k, secs, late) {
+  let h = '';
+  NEONS[name].forEach(([d, colour], i) => {
+    // (one of its tubes)
+    h += sprite('bi-neon', x - 32 * k, y - 38 * k, 64 * k, 68 * k, '-32 -38 64 68', neon(d, colour, 2.4), {
+      '--d': `${fx(secs + i * 2)}s`,
+      '--delay': `${fx(late)}s`,
+    });
+  });
+  return h;
+}
+/** The bulbs that run along the arrow of the drive-in's sign, with its foot at (x, y). */
+function bulbsRun(x, y, k) {
+  let h = '';
+  for (let n = 0; n < 3; n++)
+    h += sprite(
+      'bi-bulbs',
+      x - 80 * k,
+      y - 160 * k,
+      160 * k,
+      110 * k,
+      '-80 -160 160 110',
+      line(
+        SIGN_BULBS.filter((_, i) => i % 3 === n)
+          .map(([a, b]) => `M${a} ${b}h.01`)
+          .join(''),
+        '#fff3c4',
+        8
+      ),
+      { '--delay': `${fx(n * 0.4 - 1.2)}s` }
+    );
+  return h;
+}
+/** The bear, who tosses his pancake over and over: his chin at (x, y), `s` px to a unit. */
+function bearCooks([x, y], s) {
+  let h = '';
+  h += sprite('bi-chef', x - 12 * s, y - 14 * s, 24 * s, 30 * s, '-12 -14 24 30', CHEF, {
+    'transform-origin': '50% 90%',
+  });
+  h += sprite('bi-pan', x + 1.6 * s, y - 6 * s, 28 * s, 16 * s, '-4 -11 28 16', PAN_ARM, {
+    'transform-origin': '14.300% 69%',
+  });
+  h += sprite('bi-pancake', x + 15.1 * s, y - 4.6 * s, 10 * s, 3.4 * s, '-5 -1.500 10 3.400', PANCAKE, {
+    '--up': `${fx(-15 * s)}px`,
+  });
+  return h;
+}
+/** A lamp over the counter with its light, the bulb at (x, y). `i` sets how it sways. */
+function lampSways(x, y, k, i) {
+  return (
+    sprite(
+      '',
+      x - 90 * k,
+      y - 40 * k,
+      180 * k,
+      180 * k,
+      '-90 -40 180 180',
+      area('M-22 0H22L74 140H-74Z', 'url(#bi-lampcone)') + oval(0, 2, 60, 'url(#bi-lamplight)', 40)
+    ) +
+    sprite('bv-sway', x - 24 * k, y - 200 * k, 48 * k, 206 * k, '-24 -200 48 206', PENDANT, {
+      'transform-origin': '50% 0',
+      '--turn': deg(0.8),
+      '--d': `${5 + i}s`,
+      '--delay': `${-i * 2}s`,
+    })
+  );
+}
+
 /** The diner. */
 function diner(r) {
   const p = dinerPlan();
@@ -750,7 +885,7 @@ function diner(r) {
     background: 'linear-gradient(120deg,#fff,#dfe8ff 60%,#fff)',
   });
   h += sprite(
-    'bi-farfilm',
+    '',
     fx0 - fw / 2,
     fy0 - fh * 1.32,
     fw,
@@ -758,24 +893,7 @@ function diner(r) {
     '0 0 100 52',
     `<g>${oval(70, 18, 9, '#8797c4') + area('M0 40Q24 28 50 40T100 36V52H0Z', '#6d7cab')}</g><g transform="translate(34 30) rotate(34)">${area('M0-14Q7-6 5 6H-5Q-7-6 0-14ZM-5 1L-10 9L-4 7ZM5 1L10 9L4 7Z', '#46527c')}</g>`
   );
-  // the bulbs that run along the sign's arrow
-  for (let k = 0; k < 3; k++)
-    h += sprite(
-      'bi-bulbs',
-      signAt[0] - 80 * signK,
-      signAt[1] - 160 * signK,
-      160 * signK,
-      110 * signK,
-      '-80 -160 160 110',
-      line(
-        SIGN_BULBS.filter((_, i) => i % 3 === k)
-          .map(([x, y]) => `M${x} ${y}h.01`)
-          .join(''),
-        '#fff3c4',
-        8
-      ),
-      { '--delay': `${fx(k * 0.4 - 1.2)}s` }
-    );
+  h += bulbsRun(...signAt, signK);
   // now and then a car comes by
   const ck = (tall * 0.2) / 47;
   for (const [body, dark, roof, y, secs, late, back1] of [
@@ -806,21 +924,7 @@ function diner(r) {
   for (const [what, x, z = 1] of p.goods) {
     const [gx, gk] = [x * W, k * z];
     if (what === 'case') {
-      // pies that go round: each slides from one side of the case to the other, and passes behind the others
-      const kinds = ['#c4363f', '#4f3f86', '#e08a35', '#8f1f4a'];
-      for (let row = 0; row < 2; row++)
-        for (let i = 0; i < 2; i++)
-          h += sprite(
-            'bi-pie',
-            gx - 24 * gk,
-            back + 2 - (row ? 72 : 30) * gk,
-            48 * gk,
-            30 * gk,
-            '-24 -28 48 30',
-            pie(kinds[row * 2 + i]),
-            { '--x': `${fx(30 * gk)}px`, '--d': '15s', '--delay': `${fx(-row * 4 - i * 7.5)}s` }
-          );
-      h += sprite('', gx - 66 * gk, back + 2 - 104 * gk, 132 * gk, 112 * gk, '-66 -104 132 112', PIE_CASE[1]);
+      h += piesGoRound(gx, back + 2, gk);
     } else if (what === 'mixer')
       h += sprite(
         'bi-shakes',
@@ -854,40 +958,13 @@ function diner(r) {
   for (const [name, x, y] of signs) {
     const ns = (tall * (wide ? 0.34 : 0.4)) / 60;
     const [nx, ny] = [x * W, pane + tall * y];
-    NEONS[name].forEach(([d, colour], i) => {
-      // (one of its tubes)
-      h += sprite(
-        i ? 'bi-neon bi-steamy' : 'bi-neon',
-        nx - 32 * ns,
-        ny - 38 * ns,
-        64 * ns,
-        68 * ns,
-        '-32 -38 64 68',
-        neon(d, colour, 2.4),
-        { '--d': `${fx(7 + i * 2 + x * 5)}s`, '--delay': `${fx(-x * 9)}s` }
-      );
-    });
+    h += neonSign(name, nx, ny, ns, 7 + x * 5, -x * 9);
   }
 
   // ---- the bear and his pancake
   p.chef = [W * (wide ? 0.332 : 0.49), top - 12.5 * s];
   const { chef } = p;
-  h += sprite('bi-chef', chef[0] - 12 * s, chef[1] - 14 * s, 24 * s, 30 * s, '-12 -14 24 30', CHEF, {
-    'transform-origin': '50% 90%',
-  });
-  h += sprite('bi-pan', chef[0] + 1.6 * s, chef[1] - 6 * s, 28 * s, 16 * s, '-4 -11 28 16', PAN_ARM, {
-    'transform-origin': '14.300% 69%',
-  });
-  h += sprite(
-    'bi-pancake',
-    chef[0] + 15.1 * s,
-    chef[1] - 4.6 * s,
-    10 * s,
-    3.4 * s,
-    '-5 -1.500 10 3.400',
-    PANCAKE,
-    { '--up': `${fx(-15 * s)}px` }
-  );
+  h += bearCooks(chef, s);
 
   // ---- the counter, the floor and the stools
   let near = dinerCounter(p);
@@ -936,66 +1013,13 @@ function diner(r) {
     pane * (wide ? 1.42 : 1.5),
   ]);
   p.lamps.forEach(([x, y], i) => {
-    // (its light, and the lamp)
-    h += sprite(
-      'bi-glow',
-      x - 90 * lk,
-      y - 40 * lk,
-      180 * lk,
-      180 * lk,
-      '-90 -40 180 180',
-      area('M-22 0H22L74 140H-74Z', 'url(#bi-lampcone)') + oval(0, 2, 60, 'url(#bi-lamplight)', 40)
-    );
-    h += sprite('bv-sway', x - 24 * lk, y - 200 * lk, 48 * lk, 206 * lk, '-24 -200 48 206', PENDANT, {
-      'transform-origin': '50% 0',
-      '--turn': deg(0.8),
-      '--d': `${5 + i}s`,
-      '--delay': `${-i * 2}s`,
-    });
+    // (one lamp)
+    h += lampSways(x, y, lk, i);
   });
 
   // ---- the jukebox (its win starts behind it)
   h += '<div class="bi-behind bg-full"></div>';
-  const R = q * 1.32;
-  const [bx, by, bw] = [cx - R, cy - R, R * 2];
-  const bh = H - by;
-  /** A picture that covers the jukebox. */
-  const over = (cls, art, vars) => sprite(cls, bx, by, bw, bh, [bx, by, bw, bh].map(fx).join(' '), art, vars);
-  h += over('bi-juke', jukebox(p) + put(CREST, cx, cy - q * 1.25, q / 165));
-  h += over(
-    'bi-hue',
-    hoop(cx, cy, q * TUBE[0], q * TUBE[1], H + 20, 'url(#bi-tube2)') +
-      hoop(cx, cy, q * 1.182, q * 1.16, H + 20, '#fff', 0.5),
-    { '--delay': '0s' }
-  );
-  h += over(
-    'bi-hue',
-    hoop(cx, cy, q * TUBE[0], q * TUBE[1], H + 20, 'url(#bi-tube3)') +
-      hoop(cx, cy, q * 1.182, q * 1.16, H + 20, '#fff', 0.5),
-    { '--delay': '-6s' }
-  );
-  h += sprite('bi-record', cx - q * 0.97, cy - q * 0.97, q * 1.94, q * 1.94, '-100 -100 200 200', RECORD());
-  h += sprite('', cx - q * 0.97, cy - q * 0.97, q * 1.94, q * 1.94, '-100 -100 200 200', SHEEN);
-  // bubbles, up the sides and round to the top
-  const mid = (q * (TUBE[0] + TUBE[1])) / 2;
-  const n = 9;
-  for (let i = 0; i < n * 2; i++) {
-    const side = i % 2 ? 1 : -1;
-    const b = q * between(r, 0.034, 0.072);
-    const secs = between(r, 6.5, 10);
-    h += el(
-      'bi-rises',
-      {
-        left: `${fx(cx)}px`,
-        top: `${fx(cy)}px`,
-        '--low': `${fx(H - cy + 12)}px`,
-        '--round': deg(-side * 86),
-        '--d': `${fx(secs)}s`,
-        '--delay': `${fx((-secs * (i + between(r, 0, 0.8))) / (n * 2))}s`,
-      },
-      `<i style="left:${fx(side * mid - b / 2 + between(r, -0.018, 0.018) * q)}px;top:${fx(-b / 2)}px;width:${fx(b)}px;height:${fx(b)}px"></i>`
-    );
-  }
+  h += jukeboxPlays(r, p);
   return h;
 }
 
@@ -1228,6 +1252,8 @@ const rocket = (body, shade, fin, dark, mouse) =>
   oval(1.5, -0.7, 0.7, '#1b2140') +
   oval(0, 1.4, 0.9, '#1b2140', 0.7) +
   area('M0 14Q3 16 2.600 27H-2.600Q-3 16 0 14Z', fin);
+// and the colours that it has once it's out of the film
+const ROCKET_COLORS = ['#fff6e6', '#d8c3d6', '#ff5a5f', '#a8323f', '#b9bdcd'];
 const FILM_ROCKET = rocket(FILM.light, FILM.pale, FILM.deep, FILM.ink, FILM.mid);
 const FLAME_OUT = area('M-5 0Q-8 10 0 22Q8 10 5 0Z', FILM.pale) + area('M-3 0Q-4 6 0 13Q4 6 3 0Z', '#fff');
 /** The moon with a face, 60 across about (0, 0). Its eyes are apart: it winks. */
@@ -1466,6 +1492,8 @@ const POPCORN = (() => {
     )
   );
 })();
+// one that has popped, about (0, 0)
+const PUFF = oval(0, 0, 6, '#e9c97c') + oval(-1, -1, 5, '#fff6dc');
 /** The speaker that hangs in the window, 44 wide and 62 tall from its hook at (0, 0). */
 const SPEAKER =
   line('M-4 52Q-14 90-30 120', '#151a33', 3.4) +
@@ -1564,6 +1592,18 @@ const RADIO =
     .map((x) => box(x - 9, 7, 18, 10, '#5a668f', 2) + box(x - 9, 7, 18, 7, '#e9dcc0', 2))
     .join('');
 
+/** The diner across the road: a low building with lit windows and a red stripe, 120 wide on (0, 0). Its neon is apart. */
+const CAFE =
+  area('M-60 0V-24Q-60-30-54-30H54Q60-30 60-24V0Z', '#2b6b72') +
+  area('M-60-24Q-60-30-54-30H54Q60-30 60-24V-22H-60Z', '#dfe7fb') +
+  [-48, -30, -12, 18, 36].map((a) => box(a, -19, 14, 10, '#ffd98f', 1)).join('') +
+  box(5, -20, 9, 20, '#ffb45e', 1) +
+  box(-60, -6, 65, 2.4, '#ff5a5f') +
+  box(14, -6, 46, 2.4, '#ff5a5f') +
+  line('M-34-30V-42M34-30V-42', '#dfe7fb', 1.5);
+const CAFE_NEON =
+  neon('M-42-53H42M-36-46H36', '#ff7aa8', 1.8) + put(word('DINER', '#9af5e6', 3.4), 0, -47, 0.56);
+
 /** What's outside: the night, hills and trees, the big screen on its frame, and the diner across the road. */
 function driveNight(r, p) {
   const {
@@ -1607,20 +1647,11 @@ function driveNight(r, p) {
     return area(`${d}V${fx(hz + 5)}Z`, colour);
   };
   s += hills(0.13, '#1c2450', M * 0.36) + hills(0.07, '#141a3c', M * 0.24);
-  // the diner: a low building with lit windows and a red stripe, under its neon
+  // the diner
   const dk = (M * (wide ? 0.2 : 0.205)) / 120;
   const at = (p.cafe = [wide ? W * 0.86 : W * 0.845, hz + 3, dk]);
   s += oval(at[0], at[1] - 14 * dk, 120 * dk, 'url(#bi-cafelight)', 56 * dk);
-  s += put(
-    area('M-60 0V-24Q-60-30-54-30H54Q60-30 60-24V0Z', '#2b6b72') +
-      area('M-60-24Q-60-30-54-30H54Q60-30 60-24V-22H-60Z', '#dfe7fb') +
-      [-48, -30, -12, 18, 36].map((a) => box(a, -19, 14, 10, '#ffd98f', 1)).join('') +
-      box(5, -20, 9, 20, '#ffb45e', 1) +
-      box(-60, -6, 65, 2.4, '#ff5a5f') +
-      box(14, -6, 46, 2.4, '#ff5a5f') +
-      line('M-34-30V-42M34-30V-42', '#dfe7fb', 1.5),
-    ...at
-  );
+  s += put(CAFE, ...at);
   // the screen: its frame and its legs
   const t = w * 0.02;
   s += [0.12, 0.37, 0.63, 0.88]
@@ -1665,13 +1696,13 @@ function driveNight(r, p) {
   return s;
 }
 
-/** A row of cars: [which kind, where across (0 to 1), who's in it, its colours] each, with their wheels at `foot` and `k` px to a unit. */
-function carRow(list, W, foot, k, i0) {
+/** A row of cars: [which kind, where across (0 to 1), who's in it, its colours] each, with their wheels at `foot` and `k` px to a unit. Where they are goes into `tails`. */
+function carRow(list, W, foot, k, i0, tails) {
   let h = '';
   list.forEach(([kind, x, who, colours], i) => {
     // (one car)
     const cx = x * W;
-    layout.drive.tails.push([cx, foot, k]);
+    tails.push([cx, foot, k]);
     /** A picture of the whole car. */
     const whole = (art, cls = '') =>
       sprite(cls, cx - 70 * k, foot - 104 * k, 140 * k, 112 * k, '-70 -104 140 112', art);
@@ -1795,6 +1826,56 @@ function ourCar(p) {
   return h;
 }
 
+/** The box of popcorn on (x, y), one of which pops up now and then. */
+const popcornPops = (x, y, k) =>
+  sprite('bi-pop', x - 7 * k, y - 76 * k, 14 * k, 14 * k, '-7 -7 14 14', PUFF, {
+    '--dx': `${fx(9 * k)}px`,
+    '--dy': `${fx(-46 * k)}px`,
+  }) + sprite('', x - 26 * k, y - 82 * k, 52 * k, 84 * k, '-26 -82 52 84', POPCORN);
+/** The speaker on its hook at (x, y), its sound coming out in rings. side: 1, or -1 for its cord on the other side. */
+function speakerPlays(x, y, k, side) {
+  let h = '';
+  h += sprite('', x - 40 * k, y - 8 * k, 80 * k, 130 * k, '-40 -8 80 130', put(SPEAKER, 0, 0, side, 1));
+  for (let i = 0; i < 2; i++)
+    h += sprite(
+      'bi-sound',
+      x - 34 * k,
+      y - 7 * k,
+      68 * k,
+      68 * k,
+      '-34 -34 68 68',
+      `<circle r="28" style="stroke:#dfe7fb;stroke-width:2"/>`,
+      { '--delay': `${-i * 1.5}s` }
+    );
+  return h;
+}
+/** The mirror with the two in the back seat, and the dice that hang from it, about (x, y). */
+function mirrorSwings(x, y, k) {
+  let h = '';
+  h += sprite('bi-dice', x - 28 * k, y + 16 * k, 56 * k, 80 * k, '-28 0 56 80', DICE, {
+    'transform-origin': '50% 0',
+  });
+  h += sprite('', x - 68 * k, y - 42 * k, 136 * k, 66 * k, '-68 -42 136 66', MIRROR_BACK);
+  h += `<div class="bi-glass" style="left:${fx(x - 62 * k)}px;top:${fx(y - 18.5 * k)}px;width:${fx(124 * k)}px;height:${fx(37 * k)}px">`;
+  [-26, 26].forEach(
+    // (one of the two)
+    (a, i) =>
+      (h += sprite(
+        'bi-kid',
+        (62 + a - 20) * k,
+        3 * k,
+        40 * k,
+        46 * k,
+        '-10.500 -11 21 24',
+        guest('raccoon'),
+        { '--d': `${2.6 + i * 0.7}s`, '--delay': `${-i * 1.1}s` }
+      ))
+  );
+  h +=
+    `${sprite('', 50 * k, 9 * k, 24 * k, 40 * k, '-26 -80 52 84', POPCORN)}</div>` +
+    sprite('', x - 68 * k, y - 42 * k, 136 * k, 66 * k, '-68 -42 136 66', MIRROR_FRONT);
+  return h;
+}
 /** The drive-in. */
 function driveIn(r) {
   const p = drivePlan();
@@ -1841,16 +1922,10 @@ function driveIn(r) {
   });
   // the diner's neon, humming
   const [ax, ay, dk] = p.cafe;
-  h += sprite(
-    'bi-neon',
-    ax - 50 * dk,
-    ay - 62 * dk,
-    100 * dk,
-    30 * dk,
-    '-50 -62 100 30',
-    neon('M-42-53H42M-36-46H36', '#ff7aa8', 1.8) + put(word('DINER', '#9af5e6', 3.4), 0, -47, 0.56),
-    { '--d': '9s', '--delay': '-3s' }
-  );
+  h += sprite('bi-neon', ax - 50 * dk, ay - 62 * dk, 100 * dk, 30 * dk, '-50 -62 100 30', CAFE_NEON, {
+    '--d': '9s',
+    '--delay': '-3s',
+  });
   // ---- the film, and its light on everything round it
   h += film(r, box1);
   h += el('bi-spill', {
@@ -1890,7 +1965,8 @@ function driveIn(r) {
     W,
     far,
     kf,
-    0
+    0,
+    p.tails
   );
   h += carRow(
     wide
@@ -1906,7 +1982,8 @@ function driveIn(r) {
     W,
     near,
     kn,
-    3
+    3,
+    p.tails
   );
   h += '</div>';
   // the night lies over them, but for the light from the screen
@@ -1957,81 +2034,39 @@ function driveIn(r) {
     line('M-40-15V1', '#ff6a5a', 1.8),
     { '--x': `${fx(80 * radio[2])}px` }
   );
-  // the soda and the popcorn, with one that pops now and then
+  // the soda and the popcorn
   const tk = M * (wide ? 0.0021 : 0.0022);
   const [px, py] = [W * (wide ? 0.665 : 0.865), dash + M * 0.018];
   const soda = [W * (wide ? 0.735 : 0.125), dash + M * 0.018];
-  h += sprite(
-    'bi-pop',
-    px - 7 * tk,
-    py - 76 * tk,
-    14 * tk,
-    14 * tk,
-    '-7 -7 14 14',
-    oval(0, 0, 6, '#e9c97c') + oval(-1, -1, 5, '#fff6dc'),
-    { '--dx': `${fx(9 * tk)}px`, '--dy': `${fx(-46 * tk)}px` }
-  );
   h +=
-    sprite('', px - 26 * tk, py - 82 * tk, 52 * tk, 84 * tk, '-26 -82 52 84', POPCORN) +
+    popcornPops(px, py, tk) +
     sprite('', soda[0] - 18 * tk, soda[1] - 72 * tk, 36 * tk, 74 * tk, '-18 -72 36 74', SODA);
   p.popcorn = [px, py - 60 * tk, tk];
   // the speaker in the window: its sound comes out in rings
   const [vx, vy, vk] = [W * (wide ? 0.955 : 0.078), H * (wide ? 0.34 : 0.44), M * (wide ? 0.0021 : 0.0021)];
-  h += sprite(
-    '',
-    vx - 40 * vk,
-    vy - 8 * vk,
-    80 * vk,
-    130 * vk,
-    '-40 -8 80 130',
-    wide ? put(SPEAKER, 0, 0, -1, 1) : SPEAKER
-  );
-  for (let i = 0; i < 2; i++)
-    h += sprite(
-      'bi-sound',
-      vx - 34 * vk,
-      vy - 7 * vk,
-      68 * vk,
-      68 * vk,
-      '-34 -34 68 68',
-      `<circle r="28" style="stroke:#dfe7fb;stroke-width:2"/>`,
-      { '--delay': `${-i * 1.5}s` }
-    );
+  h += speakerPlays(vx, vy, vk, wide ? -1 : 1);
   // the mirror with the two in the back seat, and the dice on it
   const [mx, my, mk] = [W * (wide ? 0.5 : 0.7), H * (wide ? 0.052 : 0.112), M * (wide ? 0.0019 : 0.0023)];
-  h += sprite('bi-dice', mx - 28 * mk, my + 16 * mk, 56 * mk, 80 * mk, '-28 0 56 80', DICE, {
-    'transform-origin': '50% 0',
-  });
-  h += sprite('', mx - 68 * mk, my - 42 * mk, 136 * mk, 66 * mk, '-68 -42 136 66', MIRROR_BACK);
-  h += `<div class="bi-glass" style="left:${fx(mx - 62 * mk)}px;top:${fx(my - 18.5 * mk)}px;width:${fx(124 * mk)}px;height:${fx(37 * mk)}px">`;
-  [-26, 26].forEach(
-    // (one gauge)
-    (a, i) =>
-      (h += sprite(
-        'bi-kid',
-        (62 + a - 20) * mk,
-        3 * mk,
-        40 * mk,
-        46 * mk,
-        '-10.500 -11 21 24',
-        guest('raccoon'),
-        { '--d': `${2.6 + i * 0.7}s`, '--delay': `${-i * 1.1}s` }
-      ))
-  );
-  h +=
-    `${sprite('', 50 * mk, 9 * mk, 24 * mk, 40 * mk, '-26 -80 52 84', POPCORN)}</div>` +
-    sprite('', mx - 68 * mk, my - 42 * mk, 136 * mk, 66 * mk, '-68 -42 136 66', MIRROR_FRONT);
+  h += mirrorSwings(mx, my, mk);
   // the steering wheel
-  h += sprite(
-    'bi-steers',
-    sx - sq * 1.04,
-    sy - sq * 1.04,
-    sq * 2.08,
-    sq * 2.08,
-    '-104 -104 208 208',
-    STEERING
-  );
+  h += sprite('', sx - sq * 1.04, sy - sq * 1.04, sq * 2.08, sq * 2.08, '-104 -104 208 208', STEERING);
   return h;
+}
+
+/** The popcorn that goes up all over the car in the win, from its box at (x, y). */
+function popcornFlies(r, [x, y, k], W, H) {
+  let pop = '';
+  for (let i = 0; i < 18; i++) {
+    const s = 14 * k * between(r, 0.85, 1.3);
+    pop += sprite('bi-bursts', x - s / 2 + between(r, -14, 14) * k, y - s / 2, s, s, '-7 -7 14 14', PUFF, {
+      '--dx': `${fx(-between(r, -0.12, 0.62) * W)}px`,
+      '--up': `${fx(-between(r, 0.12, 0.42) * H)}px`,
+      '--down': `${fx(H * 0.5)}px`,
+      '--turn': deg(between(r, -500, 500)),
+      '--t': `${fx(0.4 + (i % 9) * 0.2)}s`,
+    });
+  }
+  return pop;
 }
 
 /** The way the rocket goes in the win: `at(t)` is where it is at t (0 to 1), as [x, y, how tall it is]. It comes out of the film, loops over the cars and goes off over our heads. */
@@ -2074,7 +2109,6 @@ function driveWin(r) {
     M,
     film: [x, y, w, h0],
     tails,
-    popcorn: [px, py, tk],
   } = p;
   // ---- behind the cars: light that bursts from the screen
   const far = Math.hypot(W, H) * 0.62;
@@ -2157,29 +2191,9 @@ function driveWin(r) {
   /** The rocket in some colours, in its own box. */
   const shape = (cls, colours) =>
     sprite(cls, -38, -50, 76, 100, '-38 -44 76 100', put(FLAME_OUT, 0, 30, 1.2) + rocket(...colours));
-  over += `<style>@keyframes bi-way{${way}}</style>${el('bi-way', { '--d': `${secs}s`, '--t': `${t0}s` }, shape('', ['#fff6e6', '#d8c3d6', '#ff5a5f', '#a8323f', '#b9bdcd']) + shape('bi-fades', [FILM.light, FILM.pale, FILM.deep, FILM.ink, FILM.mid]))}`;
+  over += `<style>@keyframes bi-way{${way}}</style>${el('bi-way', { '--d': `${secs}s`, '--t': `${t0}s` }, shape('', ROCKET_COLORS) + shape('bi-fades', [FILM.light, FILM.pale, FILM.deep, FILM.ink, FILM.mid]))}`;
   // ---- in our car: the popcorn goes up
-  let pop = '';
-  for (let i = 0; i < 18; i++) {
-    const s = 14 * tk * between(r, 0.85, 1.3);
-    pop += sprite(
-      'bi-bursts',
-      px - s / 2 + between(r, -14, 14) * tk,
-      py - s / 2,
-      s,
-      s,
-      '-7 -7 14 14',
-      oval(0, 0, 6, '#e9c97c') + oval(-1, -1, 5, '#fff6dc'),
-      {
-        '--dx': `${fx(-between(r, -0.12, 0.62) * W)}px`,
-        '--up': `${fx(-between(r, 0.12, 0.42) * H)}px`,
-        '--down': `${fx(H * 0.5)}px`,
-        '--turn': deg(between(r, -500, 500)),
-        '--t': `${fx(0.4 + (i % 9) * 0.2)}s`,
-      }
-    );
-  }
-  return [sky, lights, over, pop];
+  return [sky, lights, over, popcornFlies(r, p.popcorn, W, H)];
 }
 
 const DRIVE_PAINT =
