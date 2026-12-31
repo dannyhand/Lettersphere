@@ -139,6 +139,8 @@ change, or a new one is added.
   animation that begins again. `tools/claude/busy.py --seconds 30` shows it.
 - **An element that's only there to move what's in it** is as big as that, not `inset: 0`: each
   one that covers the window is a layer as big as the window (Diner's guests were).
+- **Nobody's face may be behind something else, on a phone either**: a drawing made for a wide window
+  gets places (and sizes) of its own for a narrow one, as `slim` does in `js/backgrounds-popup.js`.
 - **Something round behind the letter wheel** (Diner's record, Bakery's cake) asks
   `letterSpot(W, H)` in `js/bg-kit.js` where the wheel is.
 - **Painting on canvases** for a background goes in `js/painting.js`, which runs

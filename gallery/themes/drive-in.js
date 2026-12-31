@@ -24,8 +24,8 @@
 // (Open the page from a web server: browsers don't load modules from a file.)
 //
 // What's in it: background, win, cartoon, carInFront, cheer, rocketShip,
-// blastOff, popcornBox, popAll, backSeat, filmMoon, steeringWheel, carRadio,
-// windowSpeaker, soda, dinerAtNight, CAR_COLORS.
+// blastOff, popcornBox, popAll, dice, speedometer, speedUp, backSeat, filmMoon,
+// steeringWheel, carRadio, windowSpeaker, soda, dinerAtNight, CAR_COLORS.
 
 // ---------------- the whole background ----------------
 
@@ -95,6 +95,29 @@ function drawScene(r, W, H) {
     width: `${fx(w * 1.9)}px`,
     height: `${fx(h0 * 2.6)}px`,
   });
+  // the projector is behind us: its light goes over our car to the screen, and flickers with the film
+  h += sprite(
+    'drive-in-beam',
+    0,
+    0,
+    W,
+    y + h0 * 0.4,
+    `0 0 ${fx(W)} ${fx(y + h0 * 0.4)}`,
+    [
+      [-0.62, 1.62, 0.5],
+      [-0.2, 0.34, 0.6],
+      [0.72, 1.06, 0.6],
+    ]
+      // (one ray: from where to where at the top of the window, in the screen's width, and how strong)
+      .map(([a, b, o]) =>
+        area(
+          `M${fx(x + w * a)} 0H${fx(x + w * b)}L${fx(x + w * (0.5 + (b - 0.5) * 0.44))} ${fx(y + h0 * 0.4)}H${fx(x + w * (0.5 + (a - 0.5) * 0.44))}Z`,
+          'url(#drive-in-beamed)',
+          o
+        )
+      )
+      .join('')
+  );
   h += '<div class="drive-in-sky drive-in-full"></div>';
   // ---- the cars
   const RED = ['#a8323f', '#641b2a', '#e58a8f'];
@@ -179,12 +202,21 @@ function drawScene(r, W, H) {
         [sx - M * 0.17, sy - sq * 0.42, gk * 1.2],
         [sx + M * 0.17, sy - sq * 0.42, gk * 1.2],
       ];
-  gauges.forEach(([a, b, k], i) => (on += put(GAUGE(i), a, b, k)));
+  gauges.forEach(([a, b, k], i) => (on += put(GAUGE(i ? '' : '00142'), a, b, k)));
   const radio = wide
     ? [W * 0.5, face + (strip1 - face) * 0.5, M * 0.0024]
     : [W * 0.5, H - (H - sy) * 0.16, M * 0.0015];
   on += put(RADIO, ...radio);
   h += stays(strip(W, H, car + on, p.hood, H)) + p.frame;
+  // (the car stands still, its tank nearly full. In the win the needles swing round)
+  gauges.forEach(([a, b, k], i) => {
+    // (one needle)
+    h += sprite('drive-in-needle', a - 24 * k, b - 24 * k, 48 * k, 48 * k, '-24 -24 48 48', NEEDLE, {
+      '--rest': deg(i ? 74 : -118),
+      '--swing': deg(i ? -40 : 96),
+      '--late': `${i * 0.12}s`,
+    });
+  });
   h += sprite(
     'drive-in-tunes',
     radio[0] - 54 * radio[2],
@@ -454,7 +486,41 @@ export function popAll(place) {
     );
 }
 
-/** The mirror with two raccoons in the back seat, and furry dice swinging from it, in a box of `w` x `h` px. */
+/** Two dice with twenty sides on their strings, `size` px across, swinging. */
+export const dice = (size) =>
+  painted(
+    size,
+    size,
+    sprite('drive-in-dice', 0, size * 0.03, size, size, '-43 0 86 86', DICE, { 'transform-origin': '50% 0' })
+  );
+
+/** The speedometer, `size` px across. (`speedUp` has its needle swing round.) */
+export const speedometer = (size) =>
+  painted(
+    size,
+    size,
+    screen(put(GAUGE('00142'), size / 2, size / 2, size / 68)) +
+      sprite(
+        'drive-in-needle',
+        size * 0.147,
+        size * 0.147,
+        size * 0.706,
+        size * 0.706,
+        '-24 -24 48 48',
+        NEEDLE,
+        { '--rest': '-118deg', '--swing': '96deg', '--late': '-.5s' }
+      )
+  );
+
+/** The needle swings all the way round, and back: place is the element it was put in. */
+export function speedUp(place) {
+  const it = place.querySelector('.drive-in');
+  if (!it || 'fast' in it.dataset || still()) return;
+  it.dataset.fast = '';
+  setTimeout(() => delete it.dataset.fast, 2700);
+}
+
+/** The mirror with a raccoon and a cat in the back seat, and dice swinging from it, in a box of `w` x `h` px. */
 export function backSeat(w, h) {
   const k = Math.min(w / 146, h / 148);
   return painted(w, h, mirrorSwings(w / 2, h / 2 - 24 * k, k));
@@ -837,38 +903,69 @@ const WEAR = {
   mouse: ['#d3525a', '#97303c', '#2f4a5c', '#b9bdcd', '#9297ab'],
 };
 
-/** A back in a shirt: its colour, the darker one for its folds, and the trousers'. */
-function backOf(shirt, shade, legs) {
+/** A back in a shirt with braces, from the collar down to the seat, and the arms, whose elbows are on the counter: the colours are those in WEAR. */
+function backOf(shirt, shade, legs, fur, furDark) {
+  // the arms: a sleeve, and an arm that goes away from us
   return (
-    area('M-6.4 14.6Q-7 10-6 9H6Q7 10 6.4 14.6Q3 16.4 0 16.2T-6.4 14.6Z', legs) +
-    area('M-5.8 13Q-8.2 6-5.6 1.4Q-4-1 0-1T5.6 1.4Q8.2 6 5.8 13Q0 14.6-5.8 13Z', shirt) +
-    area('M2.4-.6Q5.4 0 5.6 1.4Q8.2 6 5.8 13Q4 13.6 2.6 13.8Q5.4 7 2.4-.6Z', shade, 0.55) +
-    // braces
-    line('M-3.4-.2L2.2 12.8M3.4-.2L-2.2 12.8', shade, 0.8, 0.8)
+    both(
+      area(limb([-6.7, 5.6], [-8.9, 8.9], [-4, 9.7], 2.6, 2.2), fur) +
+        line('M-8.500 8.200Q-7.500 10.600-4.500 10.600', furDark, 0.5, 0.6) +
+        area(
+          'M-4.900 1.300Q-7 1.900-7.900 4.700Q-8.500 6.500-8.400 7.100Q-7 8.100-5.300 7.300Q-4.700 5-3.900 3.200Z',
+          mix(shirt, shade, 0.18)
+        ) +
+        line('M-8.300 6.400Q-7 7.400-5.200 6.600', shade, 0.6, 0.9)
+    ) +
+    // the trousers
+    area(
+      'M-6.300 15.200Q-7.300 11.600-5 10.900H5Q7.300 11.600 6.300 15.200Q3 16.700 0 16.300Q-3 16.700-6.300 15.200Z',
+      legs
+    ) +
+    area(
+      'M2.500 11H5Q7.300 11.600 6.300 15.200Q4.900 15.900 3.500 16.100Q5.600 13 2.500 11Z',
+      '#1a1526',
+      0.18
+    ) +
+    // the shirt
+    area(
+      'M-5.300 2.100Q-3.900-.9 0-.9T5.300 2.100Q6.300 6.500 5.300 12.600Q0 14.200-5.300 12.600Q-6.300 6.500-5.300 2.100Z',
+      shirt
+    ) +
+    area(
+      'M2.300-.6Q4.700 0 5.300 2.100Q6.300 6.500 5.300 12.600Q4 13.100 2.700 13.300Q4.800 6.500 2.300-.6Z',
+      shade,
+      0.5
+    ) +
+    // the braces, which cross, and the collar
+    line('M-3.300-.1L2.500 12.700M3.300-.1L-2.500 12.700', shade, 0.85, 0.85) +
+    area('M0 5.200L1.300 7.100L0 9L-1.300 7.100Z', shade) +
+    area('M-3.100-.4Q0 1.700 3.100-.4L2.600 1.300Q0 2.700-2.600 1.300Z', mix(shirt, '#ffffff', 0.42))
   );
 }
 
+const CAT_TAIL = 'M0 0C-1 6 1 9 5 9.600S11 6.600 8.400 4.400';
+
 const BACKS = {
   fox: [
-    both(
-      area('M-1.2-7L-4.4-11.2Q-5.2-8-4.6-4.4Z', '#e9753a') + area('M-3.6-10L-4.4-11.2L-4.9-8.8Z', '#4a3038')
-    ) +
+    backOf(...WEAR.fox) +
+      both(
+        area('M-1.2-7L-4.4-11.2Q-5.2-8-4.6-4.4Z', '#e9753a') + area('M-3.6-10L-4.4-11.2L-4.9-8.8Z', '#4a3038')
+      ) +
       oval(0, -3.8, 4.7, '#e9753a', 4.2) +
-      area('M-4.5-2.4Q0-.6 4.5-2.4Q3.6 .6 0 .6T-4.5-2.4Z', '#c95a28') +
-      backOf(...WEAR.fox),
+      area('M-4.5-2.4Q0-.6 4.5-2.4Q3.6 .6 0 .6T-4.5-2.4Z', '#c95a28'),
     area('M0 0Q7 1 9 6Q11.4 12 7 17Q5.600 13 3 11Q-1.6 7-1.6 1Z', '#e9753a') +
       area('M7 17Q11.4 12 9.400 7Q8.6 10 5 13Q6.600 15 7 17Z', '#fff3e2'),
   ],
   rabbit: [
-    both(
-      area(
-        'M-.8-7Q-2-10-2.300-14Q-2.100-16.600-3.500-16.600Q-5-16.200-4.800-12.600Q-4.600-9.200-3.200-6Z',
-        '#c9a184'
-      )
-    ) +
+    backOf(...WEAR.rabbit) +
+      both(
+        area(
+          'M-.8-7Q-2-10-2.300-14Q-2.100-16.600-3.500-16.600Q-5-16.200-4.800-12.600Q-4.600-9.200-3.200-6Z',
+          '#c9a184'
+        )
+      ) +
       oval(0, -3.8, 4.4, '#d2ab8b', 4) +
-      area('M-4.200-2.300Q0-.6 4.200-2.300Q3.400 .5 0 .5T-4.200-2.300Z', '#b98d6c') +
-      backOf(...WEAR.rabbit),
+      area('M-4.200-2.300Q0-.6 4.200-2.300Q3.400 .5 0 .5T-4.200-2.300Z', '#b98d6c'),
     [
       [0, 0],
       [-1.8, 1],
@@ -879,13 +976,13 @@ const BACKS = {
       .join(''),
   ],
   raccoon: [
-    both(
-      area('M-1.400-7.200Q-3-10.400-4.600-9.600Q-5.600-8-4.700-5Z', '#6d6577') +
-        area('M-2.400-7.600Q-3.200-9.300-4.200-8.900Q-4.700-7.900-4.300-6.300Z', '#a9a3b1')
-    ) +
+    backOf(...WEAR.raccoon) +
+      both(
+        area('M-1.400-7.200Q-3-10.400-4.600-9.600Q-5.600-8-4.700-5Z', '#6d6577') +
+          area('M-2.400-7.600Q-3.200-9.300-4.200-8.900Q-4.700-7.900-4.300-6.300Z', '#a9a3b1')
+      ) +
       oval(0, -3.8, 4.8, '#8b8496', 4.1) +
-      area('M-4.500-2.400Q0-.6 4.500-2.400Q3.600 .6 0 .6T-4.500-2.400Z', '#6d6577') +
-      backOf(...WEAR.raccoon),
+      area('M-4.500-2.400Q0-.6 4.500-2.400Q3.600 .6 0 .6T-4.500-2.400Z', '#6d6577'),
     area('M-1.400 0Q-1 6 3 9.400Q6 12.400 9.600 11.400Q11 8 7.600 5.600Q4 3 2.600-.4Z', '#8b8496') +
       line(
         'M.2 4.800Q2.600 4.600 4 2.800M3 9Q5 7.600 5.400 4.800M7.200 11.600Q8.400 9.600 7.800 6.200',
@@ -894,19 +991,20 @@ const BACKS = {
       ),
   ],
   cat: [
-    both(area('M-1-7L-4.200-10.800Q-5.200-7.600-4.600-4.400Z', '#f0a04d')) +
+    backOf(...WEAR.cat) +
+      both(area('M-1-7L-4.200-10.800Q-5.200-7.600-4.600-4.400Z', '#f0a04d')) +
       oval(0, -3.8, 4.7, '#f0a04d', 4.1) +
       line('M0-7.700V-5.400M-1.800-7.300L-1.500-5.500M1.800-7.300L1.500-5.500', '#c56f26', 0.8) +
-      line('M-4.400-3.600H-2.800M-4.200-2.200H-2.900M4.400-3.600H2.800M4.200-2.200H2.900', '#c56f26', 0.7) +
-      backOf(...WEAR.cat),
-    line('M0 0C-1 6 1 9 5 9.600S11 6.600 8.400 4.400', '#f0a04d', 2) +
-      line('M.2 4H.4M2.200 8.100L2.300 8.200M5.600 9.500H5.700M8.800 8L8.900 7.900', '#c56f26', 2),
+      line('M-4.400-3.600H-2.800M-4.200-2.200H-2.900M4.400-3.600H2.800M4.200-2.200H2.900', '#c56f26', 0.7),
+    line(CAT_TAIL, '#f0a04d', 2.1) +
+      // (its bands: the same line, in dashes)
+      `<path d="${CAT_TAIL}" style="stroke:#c56f26;stroke-width:2.1;stroke-linecap:butt;stroke-dasharray:1 1.9;stroke-dashoffset:-2"/>`,
   ],
   mouse: [
-    both(oval(-4.3, -7.3, 2.9, '#9da2b6') + oval(-4.3, -7.3, 1.9, '#8a8fa5')) +
+    backOf(...WEAR.mouse) +
+      both(oval(-4.3, -7.3, 2.9, '#9da2b6') + oval(-4.3, -7.3, 1.9, '#8a8fa5')) +
       oval(0, -3.7, 4.4, '#b9bdcd', 4) +
-      area('M-4.200-2.300Q0-.6 4.200-2.300Q3.400 .5 0 .5T-4.200-2.300Z', '#9da2b6') +
-      backOf(...WEAR.mouse),
+      area('M-4.200-2.300Q0-.6 4.200-2.300Q3.400 .5 0 .5T-4.200-2.300Z', '#9da2b6'),
     line('M0 0C1 7 6 5 7 10S12 14 13 10', '#eaa3a0', 0.9),
   ],
 };
@@ -1325,8 +1423,8 @@ const STEERING = (() => {
   );
 })();
 
-/** A dial that glows, 60 across about (0, 0): marks from left over the top to the right. Its needle is apart. */
-const GAUGE = (numbers) =>
+/** A dial that glows, 60 across about (0, 0): marks from left over the top to the right, and with `miles`, how far the car has been. Its needle is apart (NEEDLE). */
+const GAUGE = (miles) =>
   oval(0, 0, 30, '#8b99c4') +
   oval(0, 0, 28, '#f4f8ff', 28, 0.7) +
   oval(0, 0, 26.5, '#0f1a2c') +
@@ -1337,7 +1435,22 @@ const GAUGE = (numbers) =>
     const [c, s, long] = [Math.cos(a), Math.sin(a), i % 5 ? 21.5 : 18.5];
     return line(`M${fx(c * 24)} ${fx(s * 24)}L${fx(c * long)} ${fx(s * long)}`, '#aef3e0', i % 5 ? 0.8 : 1.5);
   }).join('') +
-  (numbers ? line('M-8 14H8', '#aef3e0', 3.4, 0.6) : '');
+  (miles
+    ? [...miles]
+        .map(
+          (n, i) =>
+            block(-14.6 + i * 6, 9.4, 5.2, 8, '#dff5ec', 0.8) +
+            put(numeral(n, '#14302f', 1.8), -12 + i * 6, 13.4, 0.46)
+        )
+        .join('')
+    : // (or a petrol pump)
+      area('M-4.500 17V9.500Q-4.500 8.500-3.500 8.500H1.500Q2.500 8.500 2.500 9.500V17Z', '#aef3e0', 0.75) +
+      block(-3, 10, 4, 2.6, '#10202c') +
+      line('M2.500 12.500H4V15.500Q5.500 16.500 5.500 14.500V10.500L4 9', '#aef3e0', 0.9, 0.75));
+
+/** The needle of a dial, on its middle at (0, 0), pointing up. */
+const NEEDLE =
+  area('M-1.500 5L-.5-21H.5L1.500 5Z', '#ff6a5a') + oval(0, 0, 3.6, '#f4f8ff') + oval(0, 0, 2, '#8b99c4');
 
 /** The radio, 120 x 44 about (0, 0): its dial glows, with keys below. The needle is apart. */
 const RADIO =
@@ -1648,7 +1761,7 @@ function mirrorSwings(x, y, k) {
         40 * k,
         46 * k,
         '-10.500 -11 21 24',
-        guest('raccoon'),
+        guest(i ? 'cat' : 'raccoon'),
         { '--d': `${2.6 + i * 0.7}s`, '--delay': `${-i * 1.1}s` }
       ))
   );
@@ -1746,6 +1859,11 @@ const DRIVE_PAINT =
     [0, '#ffb98a', 0.55],
     [0.4, '#ff7aa8', 0.2],
     [1, '#ff7aa8', 0],
+  ]) +
+  lin('drive-in-beamed', [
+    [0, '#dbe4ff', 0.05],
+    [0.6, '#dbe4ff', 0.24],
+    [1, '#dbe4ff', 0],
   ]) +
   rad('drive-in-dialglow', [
     [0, '#7ff5d2', 0.42],
@@ -1874,6 +1992,17 @@ const sprite = (cls, x, y, w, h, box, inner, vars = {}) =>
     { left: `${fx(x)}px`, top: `${fx(y)}px`, width: `${fx(w)}px`, height: `${fx(h)}px`, ...vars },
     `<svg viewBox="${box}" style="width:100%;height:100%">${inner}</svg>`
   );
+/** Two colours ('#rrggbb') mixed: t = 0 is all a, 1 all b. */
+function mix(a, b, t) {
+  const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return `#${A.map((v, i) =>
+    // (red, green or blue: part of the way from a's to b's, as two hex digits)
+    Math.round(v + (B[i] - v) * t)
+      .toString(16)
+      .padStart(2, '0')
+  ).join('')}`;
+}
 /**
  * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
  * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
@@ -1897,6 +2026,23 @@ const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>$
 /** A closed shape through `pts` ([x, y] each), as an SVG polygon. */
 function poly(pts, style) {
   return `<polygon points="${pts.map(([x, y]) => `${fx(x)},${fx(y)}`).join(' ')}" style="${style}"/>`;
+}
+/**
+ * An arm or a leg as path data: a smooth curve from `a`, bent toward `b`, to `c`, `w0` thick where it starts
+ * and `w1` where it ends, with round ends.
+ */
+function limb(a, b, c, w0, w1) {
+  const steps = 10;
+  const [left, right] = [[], []]; // (its two edges)
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const [x, y] = [0, 1].map((k) => (1 - t) ** 2 * a[k] + 2 * t * (1 - t) * b[k] + t * t * c[k]);
+    const [dx, dy] = [0, 1].map((k) => (1 - t) * (b[k] - a[k]) + t * (c[k] - b[k]));
+    const q = (w0 + (w1 - w0) * t) / 2 / Math.hypot(dx, dy);
+    left.push(`${fx(x - dy * q)} ${fx(y + dx * q)}`);
+    right.unshift(`${fx(x + dy * q)} ${fx(y - dx * q)}`);
+  }
+  return `M${left.join('L')}A${fx(w1 / 2)} ${fx(w1 / 2)} 0 0 0 ${right.join('L')}A${fx(w0 / 2)} ${fx(w0 / 2)} 0 0 0 ${left[0]}Z`;
 }
 /**
  * Where the letter wheel is in a level, near enough (the game's --wheel says how big it is), for a scene
@@ -2024,6 +2170,8 @@ export const items = [
   },
   { id: 'speaker', name: { en: 'Speaker', es: 'Altavoz' }, draw: (s) => windowSpeaker(s) },
   { id: 'wheel', name: { en: 'Steering wheel', es: 'Volante' }, draw: (s) => steeringWheel(s) },
+  { id: 'dice', name: { en: 'Twenty-sided dice', es: 'Dados de veinte caras' }, draw: (s) => dice(s) },
+  { id: 'speed', name: { en: 'Speedometer', es: 'Velocímetro' }, draw: (s) => speedometer(s), win: speedUp },
   { id: 'soda', name: { en: 'Soda', es: 'Refresco' }, draw: (s) => soda(s) },
   {
     id: 'radio',

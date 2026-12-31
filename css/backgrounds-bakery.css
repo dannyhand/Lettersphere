@@ -368,6 +368,74 @@
     transform 0.5s cubic-bezier(0.3, 1.5, 0.6, 1);
 }
 
+/* a sparrow pecks at the crumbs, looks up, and hops a bit further and back */
+.bi-kpecks {
+  transform-origin: 48% 92%;
+  animation: bi-kpecks 7s linear infinite;
+}
+@keyframes bi-kpecks {
+  0%,
+  26%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+    animation-timing-function: ease-in-out;
+  }
+  3%,
+  8%,
+  13%,
+  18% {
+    transform: translate(0, 0) rotate(-46deg);
+    animation-timing-function: ease-in-out;
+  }
+  5.500%,
+  10.500%,
+  15.500% {
+    transform: translate(0, 0) rotate(-30deg);
+    animation-timing-function: ease-in-out;
+  }
+  44%,
+  47% {
+    transform: translate(0, 0) rotate(7deg);
+  }
+  50%,
+  88% {
+    transform: translate(0, 0) rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+  52%,
+  56% {
+    transform: translate(calc(var(--hop) * -0.5), calc(var(--hop) * -1.1)) rotate(-3deg);
+    animation-timing-function: ease-in;
+  }
+  54% {
+    transform: translate(calc(var(--hop) * -1), 0) rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+  58%,
+  62%,
+  74% {
+    transform: translate(calc(var(--hop) * -1), 0) rotate(0deg);
+    animation-timing-function: ease-in-out;
+  }
+  65%,
+  70% {
+    transform: translate(calc(var(--hop) * -1), 0) rotate(-44deg);
+    animation-timing-function: ease-in-out;
+  }
+  67.500% {
+    transform: translate(calc(var(--hop) * -1), 0) rotate(-28deg);
+    animation-timing-function: ease-in-out;
+  }
+  85% {
+    transform: translate(calc(var(--hop) * -1), 0) rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+  86.500% {
+    transform: translate(calc(var(--hop) * -0.5), calc(var(--hop) * -1.1)) rotate(3deg);
+    animation-timing-function: ease-in;
+  }
+}
+
 /* ---------- the win ---------- */
 .bi-kshade {
   opacity: 0;

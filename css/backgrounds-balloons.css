@@ -1,6 +1,8 @@
 /* Background of Balloons (built by js/backgrounds-balloons.js). Same rule as
    css/backgrounds.css: only transform and opacity animate. */
 
+.bi-hbirds,
+.bi-hbirds > *,
 .bi-hfloats > *,
 .bi-hrises > * {
   position: absolute;
@@ -68,6 +70,19 @@
 @keyframes bi-hbirds {
   to {
     transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.bi-hflaps {
+  transform-origin: 50% 62%;
+  animation: bi-hflaps 0.62s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bi-hflaps {
+  from {
+    transform: scaleY(1.1);
+  }
+  to {
+    transform: scaleY(0.45);
   }
 }
 

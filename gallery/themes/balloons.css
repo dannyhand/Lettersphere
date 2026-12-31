@@ -44,6 +44,8 @@
   height: 100%;
 }
 
+.balloons-hbirds,
+.balloons-hbirds > *,
 .balloons-hfloats > *,
 .balloons-hrises > * {
   position: absolute;
@@ -116,6 +118,19 @@
 @keyframes balloons-hbirds {
   to {
     transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.balloons-hflaps {
+  transform-origin: 50% 62%;
+  animation: balloons-hflaps 0.62s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes balloons-hflaps {
+  from {
+    transform: scaleY(1.1);
+  }
+  to {
+    transform: scaleY(0.45);
   }
 }
 
@@ -357,7 +372,12 @@
   }
 }
 .balloons-glides {
+  position: absolute;
+  inset: 0;
   animation: balloons-glides 5s ease-in-out infinite alternate;
+}
+.balloons-glides > * {
+  position: absolute;
 }
 @keyframes balloons-glides {
   from {

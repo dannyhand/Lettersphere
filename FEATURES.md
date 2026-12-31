@@ -167,14 +167,15 @@ goes away.
   the letter wheel; win: the jukebox throws out its records and everybody spins round on
   their stool) and Drive-In (a silent cartoon on the big screen, seen over old cars full of
   animals from our own car, with a pair of D20s on its mirror; win: the cartoon's rocket flies
-  out of the screen and loops over the cars). Balloons is a ride at sunrise, with animals in the other baskets and patchwork
-  fields below (win: our burner roars, every balloon lights up and dozens more rise;
-  `js/backgrounds-balloons.js`). Pop-Up Book is a book on a desk whose page turns every 13
-  seconds: a sea, a wood and mountains fold up out of cut paper (win: a giant paper tree with
-  letters on its leaves, and paper birds; `js/backgrounds-popup.js`). Bakery is a cake shop's
-  window: cakes turn on their stands, and a mouse pipes rosettes round the big cake behind the
-  letter wheel (win: its layers pile up into a tall, wobbly tower while sprinkles rain;
-  `js/backgrounds-bakery.js`).
+  out of the screen and loops over the cars, and our own dials swing round). Balloons is a ride
+  at sunrise, with animals in the other baskets and patchwork fields below (win: our burner
+  roars, every balloon lights up and dozens more rise; `js/backgrounds-balloons.js`). Pop-Up
+  Book is a book on a desk whose page turns every 13 seconds: a sea, a wood and mountains fold
+  up out of cut paper (win: its pages fly over, and out comes a giant paper tree with letters
+  on its leaves, and paper birds; `js/backgrounds-popup.js`). Bakery is a cake shop's window:
+  cakes turn on their stands, a sparrow pecks at crumbs, and a mouse pipes rosettes round the
+  big cake behind the letter wheel (win: its layers pile up into a tall, wobbly tower while
+  sprinkles rain; `js/backgrounds-bakery.js`).
   A new background fades in a moment after the theme changes.
   Locked themes can be tried before unlocking.
 - Special themes also change how the squares and wheel look
