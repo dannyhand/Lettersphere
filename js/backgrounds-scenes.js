@@ -801,7 +801,8 @@ function dunesWin(r, W, H) {
       `<div class="bn-spin" style="--sd:${fx(between(r, 0.5, 0.8))}s">${tumbleweed(r)}</div>`
     );
   }
-  return [weeds, h]; // (the first behind the fennec: see SCENE_WINS)
+  // (the tumbleweeds go behind the fennec: see SCENE_WINS)
+  return [weeds, h];
 }
 
 // ======================================================================

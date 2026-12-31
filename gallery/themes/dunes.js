@@ -269,18 +269,22 @@ export function win(place) {
   if (!scene || 'win' in scene.dataset || still()) return false;
   scene.dataset.win = ''; // (playing)
   hurry(scene.getAnimations({ subtree: true }), 3);
-  const layer = document.createElement('div');
-  layer.className = 'dunes-win';
   Object.assign(layout, JSON.parse(scene.dataset.places)); // (where things are in this one)
-  layer.innerHTML = own(
-    drawWin(seeded(Math.random() * 1e9), scene.clientWidth, scene.clientHeight),
-    scene.dataset.n
-  );
-  scene.querySelector('.dunes-between').append(layer);
-  onTheBeat(layer.getAnimations({ subtree: true }));
+  // The win's pieces come in lots, as some go behind things in the scene. These
+  // are the places of the first ones; what's left goes on top of it all.
+  const places = ['.dunes-between'];
+  const layers = drawWin(seeded(Math.random() * 1e9), scene.clientWidth, scene.clientHeight).map((lot, i) => {
+    // (one lot, in a layer of its own at its place)
+    const layer = document.createElement('div');
+    layer.className = 'dunes-win';
+    layer.innerHTML = own(lot, scene.dataset.n);
+    (places[i] ? scene.querySelector(places[i]) : scene).append(layer);
+    onTheBeat(layer.getAnimations({ subtree: true }));
+    return layer;
+  });
   setTimeout(() => {
     // (over: the pieces come off, and the scene can play its win again)
-    layer.remove();
+    layers.forEach((layer) => layer.remove());
     delete scene.dataset.win;
   }, WIN_MS + 100);
   return true;
@@ -400,7 +404,8 @@ function drawWin(r, W, H) {
       `<div class="dunes-spin" style="--sd:${fx(between(r, 0.5, 0.8))}s">${tumbleweed(r)}</div>`
     );
   }
-  return [weeds, h]; // (the first behind the fennec: see SCENE_WINS)
+  // (the tumbleweeds go behind the fennec: see SCENE_WINS)
+  return [weeds, h];
 }
 
 // ---------------- one thing at a time ----------------
