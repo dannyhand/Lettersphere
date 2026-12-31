@@ -542,6 +542,17 @@ export default {
   'Rocking chair': 'Tumba-tumba',
   Lantern: 'Parol',
 
+  // kayak
+  'Rainbow trout': 'Rainbow trout',
+  Kayak: 'Kayak',
+  'Bear at its camp': 'Oso sa kampo nito',
+  'Tent on the sand bar': 'Tolda sa buhanginan',
+  'Loon and chick': 'Loon at sisiw nito',
+  'Fishing rod': 'Pamingwit',
+  'Fish deep down': 'Mga isda sa kailaliman',
+  Float: 'Palutang',
+  Dragonfly: 'Tutubi',
+
   // lagoon
   'Palm tree': 'Puno ng palma',
   Fish: 'Isda',

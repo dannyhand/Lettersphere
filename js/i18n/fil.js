@@ -1355,6 +1355,7 @@ export default {
   'theme.needlework': 'Burda',
   'theme.shortwave': 'Shortwave',
   'theme.lava-lamp': 'Lava Lamp',
+  'theme.kayak': 'Kayak',
   'theme.portbound': 'Patungong Daungan',
   'theme.temple': 'Templo',
   'theme.museum': 'Museo',

@@ -94,7 +94,7 @@ goes away.
 
 ## Themes, tokens and perks
 
-- 88 themes: 22 light, 25 semi-dark, 26 dark and 15 special, with their own
+- 89 themes: 22 light, 26 semi-dark, 26 dark and 15 special, with their own
   animated backgrounds and win effects (`js/themes.js`, `js/backgrounds*.js`);
   High contrast, Monochrome and Color-safe have none, to keep the game clear.
   Most are moving scenes (Daylight: a raccoon and a skunk flying kites above the clouds;
@@ -148,7 +148,10 @@ goes away.
   Portbound (the helm at dusk, a harbor ahead whose windows come on, and on a phone
   the ship's wheel goes round the letter wheel; win: the wheel spins and stars join up
   into a compass) and Chart Table (a map by lantern light below deck; win: the quill
-  draws a course and the little ship sails off the map). A new
+  draws a course and the little ship sails off the map).
+  Kayak is seen from the seat of a wooden kayak on a lake at first light: a rod with
+  its line out, loons, fish deep down, and a bear by its tent on a sand bar (win: a
+  trout leaps on the line and the sun comes up; `js/backgrounds-kayak.js`). A new
   background fades in a moment after the theme changes.
   Locked themes can be tried before unlocking.
 - Special themes also change how the squares and wheel look
@@ -180,7 +183,7 @@ goes away.
   while it plays do nothing) over a grid of everything in it. Each thing opens
   to fill the window, with arrows, swipes
   and arrow keys to the next one. Every theme that has a scene is there: 22 light,
-  25 semi-dark, 26 dark and 12 special (all but High contrast, Monochrome and
+  26 semi-dark, 26 dark and 12 special (all but High contrast, Monochrome and
   Color-safe, whose pages have only their cards). Under Extras, last, are themes that aren't in the game (`EXTRAS` in
   `js/themes.js`): Codebreaker, a cipher machine at work (win: its wheels stop at
   stars and tape flies out). Cosmos and Rainy Window also have their older scene there, as
@@ -215,7 +218,7 @@ goes away.
   GitHub APK keep the links. Not tried in a real store yet.
 - Special tokens: 149 earned at level milestones up to 2000, quickest up to
   level 80 (`TOKEN_LEVELS`).
-  66 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
+  67 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
 - Perks (`PERKS` in `js/unlocks.js`): Theme Shuffle (free, on by default: a new
   token theme every 2 levels and each day, with group filters: Light,
   Semi-dark, Dark, Neon, Special; the free Neon takes its turn in the Neon
@@ -227,7 +230,7 @@ goes away.
   much faster or slower; every fastest run's word times are kept, perk or
   not: `Pace` in `js/progress.js`), Second Pet and Third Pet (1 token each: one
   more pet out at once; Third Pet can't be unlocked before Second Pet), Swipe
-  Trails (a swipe leaves little pieces on the wheel that suit the theme: 31 looks shared by the 88 themes, such as
+  Trails (a swipe leaves little pieces on the wheel that suit the theme: 32 looks shared by the 89 themes, such as
   bubbles on the sea themes, embers on the fire ones, stars on the night
   skies, leaves, petals, snow, confetti, cogs, little envelopes, notes of
   music, stitches that lie along the swipe, beads threaded on it, hieroglyphs,
