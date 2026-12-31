@@ -15,21 +15,12 @@
 //   is taken down (the server keeps a copy for 30 days, then deletes it).
 import { CONFIG } from './config.js';
 import { Store, Settings } from './storage.js';
-import { Native } from './native.js';
+import { Native, placeName } from './native.js';
 import { Backup, inBackup, levelReached } from './progress.js';
 import { Scores } from './scores.js';
 import { tr } from './i18n.js';
 
 const URL_ = Native.isApp ? CONFIG.CLOUD_APP_URL : 'api/cloud.php';
-// Where a save was made, noted with it (js/app.js describeSave shows it in the
-// player's language): an app's name, or the website's address.
-export const APP_NAMES = {
-  android: 'Android app',
-  ios: 'iOS app',
-  windows: 'Windows app',
-  macos: 'macOS app',
-  linux: 'Linux app',
-};
 const TIMEOUT_MS = 15000;
 const QUIET_MS = 15000; // save this long after the last change...
 const MAX_WAIT_MS = 120000; // ...but no later than this after the first one
@@ -130,7 +121,7 @@ export function summary() {
     levels: Scores.levelsDone(),
     dailies: Store.get('dailyDone', []).length,
     // (shown in the player's language: js/app.js describeSave)
-    device: Native.isApp ? APP_NAMES[Native.platform] || 'Android app' : location.host,
+    device: placeName(),
   };
 }
 

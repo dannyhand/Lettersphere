@@ -26,7 +26,8 @@
 //        total, which the game draws their Star Rank's badge from: js/ranks.js.
 //        Both can be asked for a "period": "day" for Today's scores only, "week"
 //        for This week's, or "all")
-//   (a submit also carries "totalStars", "levelsDone" and "highestLevel": the
+//   (a submit also carries "device": the app or website it was played on, which only
+//   the moderation page shows; and "totalStars", "levelsDone" and "highestLevel": the
 //   player's stars, levels finished and highest level finished on the numbered
 //   levels, counted by the game)
 //   { "action": "stars", "id": "1234567890", "offset": 0 }
@@ -198,7 +199,7 @@ function secret(string $dir): string
 
 // Bumped whenever the tables or indexes change; older databases are brought up
 // to date on their next request (scores are kept).
-const SCHEMA_VERSION = 17;
+const SCHEMA_VERSION = 18;
 
 /**
  * The leaderboard database ($dir/leaderboard.sqlite, shared by every site on
@@ -478,7 +479,9 @@ function setUp(PDO $pdo): void
                       // moderation: left off every board (they still see their own scores)
                       'hidden' => 'INTEGER NOT NULL DEFAULT 0',
                       // names moderation took away (one per line): sending one again shows "Player"
-                      'removed_name' => 'TEXT'],
+                      'removed_name' => 'TEXT',
+                      // the app or website they last played on, and when that was (v18; for the moderation page)
+                      'device' => "TEXT NOT NULL DEFAULT ''", 'device_at' => 'INTEGER NOT NULL DEFAULT 0'],
         'scores' => ['theme' => 'TEXT'], // color theme code ("10" = Midnight), not shown
         // Global Stats: free hints found, rockets found, bought and used on a play (v9; 0 before)
         'plays' => ['free_hints_found' => 'INTEGER NOT NULL DEFAULT 0', 'rockets_found' => 'INTEGER NOT NULL DEFAULT 0', 'rockets_bought' => 'INTEGER NOT NULL DEFAULT 0',
@@ -1225,6 +1228,23 @@ function timeStars(array $rules, array $p, float $timeMs): int
     return $rules['MAX'] - count($rules['TIME_TIERS']);
 }
 
+/**
+ * The app or website a score was played on, as the moderation page shows it: what the game sent ("Android app",
+ * "lettersphere.net": placeName() in js/native.js). Older versions (1.0.6 and before) don't say, but where the
+ * request comes from does. '' if that isn't one of ours.
+ */
+function playedOn($sent, string $origin): string
+{
+    if (is_string($sent) && preg_match('/^[^\p{C}]{1,40}/u', trim($sent), $m)) return $m[0];
+    global $ALLOWED_ORIGINS;
+    if (!in_array($origin, $ALLOWED_ORIGINS, true)) return '';
+    if ($origin === 'https://localhost') return 'Android app';
+    if ($origin === 'capacitor://localhost') return 'iOS app';
+    if ($origin === 'tauri://localhost') return str_contains($_SERVER['HTTP_USER_AGENT'] ?? '', 'Mac') ? 'macOS app' : 'Linux app';
+    $host = (string) parse_url($origin, PHP_URL_HOST);
+    return $host === 'tauri.localhost' ? 'Windows app' : $host;
+}
+
 /** Why this score can't be real, or null if it could be. */
 function implausible(string $level, int $stars, int $timeMs): ?string
 {
@@ -1412,6 +1432,12 @@ try {
         if ($highest !== null) {
             $pdo->prepare('UPDATE players SET highest_level = ? WHERE player = ? AND highest_level < ?')
                 ->execute([$highest, $me, $highest]);
+        }
+        // Where they last played, by when it was: a score that waited on a phone doesn't go over a later one from a computer.
+        $device = playedOn($in['device'] ?? null, $origin);
+        if ($device !== '') {
+            $pdo->prepare('UPDATE players SET device = ?, device_at = ? WHERE player = ? AND device_at <= ?')
+                ->execute([$device, $at, $me, $at]);
         }
         // Global Stats: every score, replays too
         $q = $pdo->prepare('SELECT 1 FROM scores WHERE level = ? AND player = ?');

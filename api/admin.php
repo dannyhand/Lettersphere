@@ -211,6 +211,7 @@ function playerRow(array $r): array
         'seen' => gmdate('c', (int) ($r['seen'] ?? $r['updated'])),
         'hidden' => (bool) $r['hidden'],
         'removedNames' => removedNames($r['removed_name']),
+        'device' => $r['device'], // the app or website they last played on ('' until they play again: v18)
     ];
 }
 

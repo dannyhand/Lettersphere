@@ -867,7 +867,7 @@ address, or 20 from anywhere, in 15 minutes lock sign-in for the rest of those
 
 | Tab | What it's for |
 | --- | --- |
-| **Players** | Most recently active first, or search by name or by the 10-digit player ID a player reads out from Options. Tap one for their scores, plays, rejected scores and what's been done to them. |
+| **Players** | Most recently active first, or search by name or by the 10-digit player ID a player reads out from Options. Each says which app or website they last played on. Tap one for their scores, plays, rejected scores and what's been done to them. |
 | **Feedback** | What players sent with **Send feedback** in Options, and the words and clues they reported. The number on the tab is how many are waiting. A reported word can be taken out of the game right there, unless it's a puzzle answer. |
 | **Rejected** | Scores the cheat check turned away (30 days). |
 | **Log** | Every sign-in and action. |
