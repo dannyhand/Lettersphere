@@ -143,7 +143,7 @@ function airLabel(w) {
   const label =
     slab(-36, -20, 72, 40, POST_BLUE, 3) +
     '<rect x="-33" y="-17" width="66" height="34" rx="1.500" style="stroke:#fff;stroke-width:1"/>' +
-    `<g transform="translate(-26.500 4) scale(.75)">${words}</g>` +
+    `<g transform="translate(-27.300 4.500) scale(.7)">${words}</g>` +
     put(PLANE_MARK, 0, -6.5, 0.62);
   return put(label, 0, 0, w / 72);
 }
@@ -172,7 +172,7 @@ function envelopeFront(r, w, h, n, { paper = '#fffdf7', label = true } = {}) {
     slab(-w / 2, -h / 2, w, h, paper, w * 0.006) +
     `<clipPath id="bb-edge${n}"><path d="${at}${inner}"/></clipPath><g clip-path="url(#bb-edge${n})">${area(red, POST_RED)}${area(blue, POST_BLUE)}</g>` +
     // the address, and who it's from
-    line(scrawl(r, -w * 0.08, h * 0.1, w * 0.4, w * 0.021, [0.8, 1, 0.62]), INK, w * 0.0058, 0.85) +
+    line(scrawl(r, -w * 0.08, h * 0.18, w * 0.4, w * 0.021, [0.8, 1, 0.62]), INK, w * 0.0058, 0.85) +
     line(scrawl(r, -w * 0.43, -h * 0.3, w * 0.25, w * 0.012, [0.8, 1, 0.7]), INK, w * 0.004, 0.6) +
     (label
       ? `<g transform="translate(${fx(-w * 0.31)} ${fx(h * 0.26)}) rotate(-4)">${airLabel(w * 0.2)}</g>`
@@ -507,7 +507,7 @@ const STAMPS = {
     cost: ['20', '#8a4a1e'],
     back:
       slab(0, 0, 100, 122, 'url(#bb-heat)') +
-      disc(78, 34, 12, '#fff3c4') +
+      disc(20, 22, 8.5, '#fff3c4') +
       area('M8 114V100C30 95 60 98 92 94V114Z', '#e09a42') +
       line('M80 96V72M80 82L72 74M80 80L87 73', '#8a5226', 2.6) +
       area('M62 74C62 67 70 64 77 66C82 61 92 64 94 72C90 76 66 77 62 74Z', '#7f9a3c'),
@@ -655,9 +655,16 @@ function brownPaper(r, W, H, M) {
   );
 }
 
-/** Where everything on the paper goes. x and y are parts of the window, sizes parts of its shorter side. */
+/**
+ * Where everything on the paper goes. x and y are parts of the window, sizes parts of its shorter
+ * side (but for the two stamps that are stuck on an envelope: those go by where that one is).
+ */
 function mailPlan() {
-  const { W, H, M, wide } = view();
+  const { W, H, wide } = view();
+  // (in a window that's hardly taller than it's wide everything is smaller, or it would lie on top of
+  // each other)
+  const snug = wide ? 1 : Math.max(0.64, Math.min(1, H / W / 1.75));
+  const M = Math.min(W, H) * snug;
   // envelopes: [front (0), another front (1) or back (2), x, y, how wide, how far it's turned]
   const envelopes = wide
     ? [
@@ -675,8 +682,8 @@ function mailPlan() {
   // stamps: [which, x, y, how wide, how far it's turned]
   const stamps = wide
     ? [
-        ['plane', 0.262, 0.105, 0.165, -8],
-        ['toucan', 0.166, 0.138, 0.125, -8],
+        ['plane', 0.168, -0.099, 0.155, -8],
+        ['toucan', 0.018, -0.07, 0.12, -8],
         ['rocket', 0.545, 0.2, 0.135, 8],
         ['giraffe', 0.545, 0.79, 0.135, -4],
         ['boat', 0.95, 0.54, 0.14, 7],
@@ -684,14 +691,15 @@ function mailPlan() {
         ['kangaroo', 0.325, 0.86, 0.15, -6],
       ]
     : [
-        ['plane', 0.585, 0.057, 0.25, -7],
-        ['toucan', 0.345, 0.077, 0.19, -7],
+        ['plane', 0.245, -0.127, 0.25, -7],
+        ['toucan', 0.01, -0.084, 0.19, -7],
         ['rocket', 0.13, 0.36, 0.2, 7],
         ['giraffe', 0.125, 0.665, 0.205, -6],
         ['boat', 0.875, 0.62, 0.2, 6],
         ['whale', 0.63, 0.895, 0.25, -5],
-        ['kangaroo', 0.15, 0.94, 0.21, 4],
+        ['kangaroo', 0.15 + (1 - snug) * 0.4, 0.94 - (1 - snug) * 0.12, 0.21, 4], // (clear of the seal)
       ];
+  const [, ex, ey] = envelopes[1]; // (the envelope that the first two are on)
   return {
     W,
     H,
@@ -699,13 +707,14 @@ function mailPlan() {
     wide,
     envelopes: envelopes.map(([kind, x, y, w, turn]) => ({ kind, x: x * W, y: y * H, w: w * M, turn })),
     card: { x: card[0] * W, y: card[1] * H, w: card[2] * M, turn: card[3] },
-    stamps: stamps.map(([id, x, y, w, turn]) => {
+    stamps: stamps.map(([id, x, y, w, turn], i) => {
       // where a stamp goes, how it's turned, and k: how big its drawing comes out (some lie on
       // their side)
       const it = STAMPS[id];
       const [bw, bh] = it.wide ? [126, 100] : [100, 122];
       const k = (w * M) / bw;
-      return { id, x: x * W, y: y * H, turn, k, bw, bh };
+      const at = i < 2 ? { x: ex * W + x * M, y: ey * H + y * M } : { x: x * W, y: y * H };
+      return { id, ...at, turn, k, bw, bh };
     }),
     knot: wide ? [W * 0.545, H * 0.5] : [W * 0.27, H * 0.54],
     care: wide ? [0.4, 0.6, 0.034] : [0.6, 0.585, 0.055],
@@ -2760,18 +2769,32 @@ const MOUSE_BED =
   area('M-6 40Q38 49 84 38V49Q84 57 76 57H2Q-6 57-6 49Z', '#e9d8b6') +
   `<path d="M-1 2H80L79 51H-1Z" style="stroke:#c78f26;stroke-width:1.2;stroke-dasharray:4 3;stroke-linejoin:round"/>`;
 const MOUSE_ASLEEP =
-  disc(41, 33, 29, '#6b4a25', 21, 0.25) +
-  disc(40, 28, 27, FUR[0], 21) +
-  area('M15 22C20 10 36 6 50 10C40 10 26 13 15 22Z', FUR[1]) +
-  // its nose tucked in beside its tail
-  area('M66 25C68 37 58 46 44 44C35 43 32 36 37 32C46 24 58 20 66 25Z', '#c9bcb4') +
-  disc(60, 20.5, 8, FUR[2]) +
-  disc(60.3, 21.4, 5, '#f2bdb6') +
-  disc(48.5, 25, 7, FUR[2], 6) +
-  disc(48.8, 25.8, 4.2, '#f2bdb6', 3.6) +
-  line('M49 35.500Q52 38 55 35.500', '#4a3a38', 1.6) +
-  disc(37, 37.5, 2.5, '#e0787f') +
-  line('M14 34C16 49 34 55 52 52C66 50 72 41 69 33', '#e09a98', 3.6);
+  disc(45, 51, 39, '#6b4a25', 6, 0.25) +
+  // its back, round and lit from above, and its hind leg
+  area('M17 44C16 20 33 5 53 6C73 7 83 22 80 39C78 50 67 53.500 50 53.500H25C19 53 17 49 17 44Z', FUR[0]) +
+  area('M30 17C37 10 45 8 54 9C64 10 72 16 75 24C66 16 47 12 30 17Z', FUR[1]) +
+  line('M62 52.500C51 48 51 34 63 31.500', '#8f8078', 1.8) +
+  // its head, its nose on its paws: an ear behind, the face, an eye shut, and the ear in front
+  disc(20.5, 25, 7.5, FUR[2]) +
+  disc(20, 26, 4.8, '#f2bdb6') +
+  disc(12, 51, 4.2, '#efb9b3', 3) +
+  disc(20, 52, 4.2, '#efb9b3', 3) +
+  area(
+    'M1.500 44C5 36 13 27.500 24 25C36 22.500 45 30 44 40C43 49 33 53 22 51.500C13 50.500 4 48.500 1.500 44Z',
+    '#cfc3bb'
+  ) +
+  area(
+    'M1.500 44C4 48.500 13 50.500 22 51.500C31 52.700 39 50 42.500 44C32 48.500 14 48 1.500 44Z',
+    '#e4dad3'
+  ) +
+  disc(35.5, 25, 10, FUR[2]) +
+  disc(35.8, 26, 6.8, '#f2bdb6') +
+  line('M14 38Q17.500 41.800 21.500 38.600', '#4a3a38', 1.9) +
+  disc(25.5, 43.5, 3.2, '#ee9d98', 2.4, 0.7) +
+  disc(2.6, 43.6, 3, '#e0787f', 2.6) +
+  line('M8 45.500L-2 50M9 46.500L1 53', '#86776f', 0.8) +
+  // and its tail, round the front
+  line('M79 42C86 52 74 57 58 56.500C46 56 38 57.500 29 55.500', '#e09a98', 3.6);
 
 /**
  * The mouse (`inner`, one of the drawings above) in a place of its own with its middle at (x, y),

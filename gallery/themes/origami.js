@@ -175,6 +175,14 @@ function drawScene(r, W, H) {
   }
   // the hills (in front of the sticks' feet), with fir trees, a fox and a rabbit
   const k = M / 1000;
+  /** The shadow at the feet of one of them, folded too, `w` units long from (x, y). */
+  const under = (x, y, w, q) =>
+    put(
+      `<path d="M-3 0H${w}L${w + 20} 6L${w * 0.5} 11L8 7Z" style="fill:#2f5d34;fill-opacity:.28"/>`,
+      x,
+      y,
+      q
+    );
   h += strip(
     W,
     H,
@@ -183,7 +191,9 @@ function drawScene(r, W, H) {
       put(PAPER_FIR, W - hill * 0.76 - 22 * k, sea - high * 0.4 - 66 * k, 0.95 * k) +
       paperHill(0, sea + foot, hill, high + foot, 1) +
       paperHill(W, sea + foot, hill, high + foot, -1) +
+      under(hill * 0.4, sea - high * 0.36, 58, 1.15 * k) +
       put(PAPER_FOX, hill * 0.4, sea - high * 0.36 - 78 * k * 1.15, 1.15 * k) +
+      under(W - hill * 0.62 + 24 * k, sea - high * 0.36, 46, 0.9 * k) +
       put(PAPER_RABBIT, W - hill * 0.62, sea - high * 0.36 - 78 * k * 0.9, 0.9 * k),
     sea - high - M * 0.1,
     sea + foot

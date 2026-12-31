@@ -191,24 +191,17 @@ function drawScene(r, W, H) {
   front += plant(wide ? 0.735 : 0.67, 0.02, (x, y) => tubes(r, x, y, M * 0.15 * side, '#59c3b8', '#1f8d83'));
   front += plant(wide ? 0.215 : 0.3, 0.02, (x, y) => tubes(r, x, y, M * 0.2 * side, '#f2ae5e', '#c9762f'));
   front += plant(wide ? 0.3 : 0.45, 0.012, (x, y) => brain(x, y, M * 0.2, '#f9b8a5', '#e07a68'));
-  // small ones growing out of the sides
-  near.left.forEach(
-    (p, i) =>
-      i % 2 &&
-      i < near.left.length - 1 &&
-      (front += fromSide(p, 1, 48, branches(r, 0, 0, M * between(r, 0.09, 0.13), '#ee7a63', 34, '#ffb8a4')))
-  );
-  near.right.forEach(
-    (p, i) =>
-      i % 2 ||
-      (i < near.right.length - 1 &&
-        (front += fromSide(
-          p,
-          -1,
-          48,
-          branches(r, 0, 0, M * between(r, 0.09, 0.13), '#e8604f', 34, '#ff9a86')
-        )))
-  );
+  // small ones growing out of the sides, down to the tops of the big ones
+  near.left.forEach((p, i) => {
+    if (!(i % 2) || i > near.left.length - 2) return;
+    const small = branches(r, 0, 0, M * between(r, 0.09, 0.13), '#ee7a63', 34, '#ffb8a4');
+    if (p[1] < ground(0) - M * 0.5 * side) front += fromSide(p, 1, 48, small);
+  });
+  near.right.forEach((p, i) => {
+    if (i % 2 || i > near.right.length - 2) return;
+    const small = branches(r, 0, 0, M * between(r, 0.09, 0.13), '#e8604f', 34, '#ff9a86');
+    if (p[1] < ground(W) - M * 0.42 * side) front += fromSide(p, -1, 48, small);
+  });
   front += paperSheet(near, '#f2a08d', M);
   // the sand: ripples, specks and pebbles, a starfish and shells
   let ripples = '';
@@ -651,53 +644,93 @@ function branches(r, x, y, size, colour, spread = 34, light = '') {
   );
 }
 
-/** A sea fan growing up from (0, 0), `size` tall: a net of fine ribs on a short stalk, with a lobe round the end of each. */
+/**
+ * A sea fan growing up from (0, 0), `size` tall: ribs that fork again and again on their way to the
+ * edge, none of them crossing another, with fine threads between them, and a lobe round the tips.
+ */
 function fan(r, size, face, rib) {
-  const n = 11;
-  const angle = (i) => -78 + (156 * i) / (n - 1); // which way rib `i` goes
-  const reaches = []; // how long each is
-  let ribs = '';
-  let twigs = '';
-  for (let i = 0; i < n; i++) {
-    const a = angle(i);
-    const reach = size * (0.86 + 0.14 * Math.cos((a * Math.PI) / 180)) * between(r, 0.92, 1);
-    reaches.push(reach);
-    const [mx, my] = go(0, -size * 0.1, a * 0.72, reach * 0.55);
-    const [ex, ey] = go(0, -size * 0.1, a, reach);
-    ribs += `M0 ${fx(-size * 0.08)}Q${fx(mx)} ${fx(my)} ${fx(ex)} ${fx(ey)}`;
+  const RIBS = 11; // (as many as there are lobes)
+  const foot = -size * 0.1; // where the ribs come out of the stalk
+  const wide = 82; // how many degrees the fan reaches to either side
+  const long = Array.from({ length: RIBS }, () => between(r, 0.9, 1)); // how long each lobe is
+  /** The angle that's f of the way across the fan (0 to 1). */
+  const angle = (f) => (f - 0.5) * 2 * wide;
+  /** The point f of the way across the fan and k of the way out to its edge; `more` px further. */
+  const at = (f, k, more = 0) => {
+    const a = angle(f);
+    const lobe = Math.min(RIBS - 1, Math.max(0, f * RIBS - 0.5));
+    const i = Math.min(RIBS - 2, Math.floor(lobe));
+    const reach = long[i] + (long[i + 1] - long[i]) * (lobe - i);
+    return go(0, foot, a, size * (0.66 + 0.24 * Math.cos((a * Math.PI) / 180)) * reach * k + more);
+  };
+  const [thick, middling, fine] = [[], [], []]; // the ribs, by how thick they are
+  let threads = '';
+  /** A rib from [across, out] to [across, out]: it sets off straight outwards, and arrives so too. */
+  const reachOut = ([f0, k0], [f1, k1]) => {
+    const [p, q, s, t] = [
+      at(f0, k0),
+      at(f0, k0 + (k1 - k0) * 0.5),
+      at(f1, k0 + (k1 - k0) * 0.45),
+      at(f1, k1),
+    ];
+    return `M${p.map(fx).join(' ')}C${[q, s, t].map((c) => c.map(fx).join(' ')).join(' ')}`;
+  };
+  for (let i = 0; i < RIBS; i++) {
+    const f = (i + 0.5) / RIBS;
+    const half = 0.25 / RIBS; // how far to either side its forks go
+    // the ribs next to each other share a stem, but for the one in the middle
+    const stem = i === 5 ? 0.5 : (i < 5 ? Math.floor(i / 2) * 2 + 1 : Math.ceil(i / 2) * 2) / RIBS;
+    const fork = 0.3 + 0.04 * (i % 3);
+    if (i === 5 || i % 2 === (i < 5 ? 0 : 1))
+      thick.push(reachOut([0.5 + (stem - 0.5) * 0.45, 0.02], [stem, 0.2]));
+    thick.push(reachOut([stem, 0.2], [f, fork]));
     for (const side of [-1, 1]) {
-      const [fx1, fy1] = go(mx, my, a + side * 26, reach * 0.42);
-      ribs += `M${fx(mx)} ${fx(my)}Q${fx((mx + fx1) / 2)} ${fx((my + fy1) / 2 - size * 0.03)} ${fx(fx1)} ${fx(fy1)}`;
+      const g = f + side * half;
+      const next = fork + 0.24 + (side > 0 ? 0.05 : 0);
+      middling.push(reachOut([f, fork], [g, next]));
+      for (const turn of [-1, 1]) {
+        const tip = g + (turn * half) / 2;
+        fine.push([g, next, tip]);
+      }
     }
-    // finer twigs all the way out
-    for (let k = 0; k < 7; k++) {
-      const [px, py] = go(0, -size * 0.1, a * (0.8 + k * 0.03), reach * (0.34 + k * 0.09));
-      const [qx, qy] = go(px, py, a + (k % 2 ? 40 : -40), reach * 0.12);
-      twigs += `M${fx(px)} ${fx(py)}L${fx(qx)} ${fx(qy)}`;
-    }
   }
-  let rings = '';
-  for (const k of [0.4, 0.6, 0.8]) {
-    const [x0, y0] = go(0, -size * 0.1, -72, size * k);
-    const [x1, y1] = go(0, -size * 0.1, 72, size * k);
-    rings += `M${fx(x0)} ${fx(y0)}A${fx(size * k)} ${fx(size * k)} 0 0 1 ${fx(x1)} ${fx(y1)}`;
-  }
-  // the edge of the fan: a lobe round the end of each rib
-  let edge = 'M0 0';
-  for (let i = 0; i <= n; i++) {
-    const dip = Math.max(reaches[i - 1] ?? 0, reaches[i] ?? 0) * 0.97; // (how far out it is between two ribs)
-    const [x, y] = go(0, -size * 0.1, angle(i - 0.5), dip);
-    if (i) {
-      const [cx, cy] = go(0, -size * 0.1, angle(i - 1), reaches[i - 1] * 1.1);
-      edge += `Q${fx(cx)} ${fx(cy)} ${fx(x)} ${fx(y)}`;
-    } else edge += `L${fx(x)} ${fx(y)}`;
-  }
-  /** The fan's shape, `k` times its size, for the darker part in its middle. */
-  const heart = (k) => `M0 0${around(reaches.map((q, i) => go(0, -size * 0.1, angle(i), q * k)))}`;
+  /** Where the fine rib [from, where it begins, its tip] is, k of the way out. */
+  const along = ([g, begin, tip], k) => {
+    const t = (k - begin) / (0.95 - begin);
+    return at(g + (tip - g) * t * t * (3 - 2 * t), k);
+  };
+  // threads from each fine rib to the next, a little further out each time
+  fine.forEach((one, i) => {
+    const next = fine[i + 1];
+    if (!next) return;
+    for (let k = Math.max(one[1], next[1]) + 0.05 + (i % 2) * 0.04; k < 0.9; k += 0.085)
+      threads += `M${along(one, k).map(fx).join(' ')}L${along(next, k + 0.015)
+        .map(fx)
+        .join(' ')}`;
+  });
+  // the edge of the fan: a lobe for each rib
+  let edge = `M0 0L${at(0, 0.3).map(fx).join(' ')}L${at(0, 0.9).map(fx).join(' ')}`;
+  for (let i = 0; i < RIBS; i++)
+    edge += `Q${at((i + 0.5) / RIBS, 1.12)
+      .map(fx)
+      .join(' ')} ${at((i + 1) / RIBS, 0.98)
+      .map(fx)
+      .join(' ')}`;
+  edge += `L${at(1, 0.3).map(fx).join(' ')}Z`;
+  /** The fan's shape, k of its size, for the darker part in its middle. */
+  const heart = (k) => `M0 0${around(long.map((_, i) => at((i + 0.5) / RIBS, k)))}`;
+  /** Ribs, `w` times the fan's size thick. */
+  const drawn = (list, w) =>
+    `<path d="${list.join('')}" style="fill:none;stroke:${rib};stroke-width:${fx(Math.max(0.7, size * w))};stroke-linecap:round"/>`;
   return (
-    `<path d="${edge}Z" style="fill:${face}"/><path d="${heart(0.72)}" style="fill:${mix(face, rib, 0.22)}"/>` +
-    `<path d="${rings}${twigs}" style="fill:none;stroke:${rib};stroke-opacity:.5;stroke-width:${fx(Math.max(0.6, size * 0.008))}"/>` +
-    `<path d="${ribs}" style="fill:none;stroke:${rib};stroke-width:${fx(Math.max(0.8, size * 0.016))};stroke-linecap:round"/>` +
+    `<path d="${edge}" style="fill:${face}"/><path d="${heart(0.62)}" style="fill:${mix(face, rib, 0.22)}"/>` +
+    `<path d="${threads}" style="fill:none;stroke:${rib};stroke-opacity:.45;stroke-width:${fx(Math.max(0.5, size * 0.005))}"/>` +
+    drawn(
+      fine.map(([g, begin, tip]) => reachOut([g, begin], [tip, 0.95])),
+      0.0085
+    ) +
+    drawn(middling, 0.014) +
+    drawn(thick, 0.022) +
     `<path d="M0 ${fx(size * 0.03)}V${fx(-size * 0.12)}" style="stroke:${rib};stroke-width:${fx(size * 0.05)};stroke-linecap:round"/>`
   );
 }

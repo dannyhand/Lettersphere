@@ -117,8 +117,8 @@ export function drawBoat(pic, i, j, z) {
 const GULL = {
   // flying, seen from the side: wings up, level and down; big ones, then small ones
   big: [
-    ['g.........', '.gs.....g.', '..ss..sgg.', '...swssg..', '..wwwwwws.', '.yewwwwwww', '...wwww...'],
-    ['..........', '..........', '..........', 'ggss.sssgg', '..swwwwss.', '.yewwwwwww', '...wwww...'],
+    ['g.........', '.gs.....g.', '..ss..sgg.', '...swssg..', '..wwwwwws.', '.yewwwwwww', '...ssss...'],
+    ['..........', '..........', 'g........g', '.ggs..ssgg', '..sswwss..', '.yewwwwwww', '...ssss...'],
     [
       '..........',
       '..........',
@@ -126,14 +126,14 @@ const GULL = {
       '..........',
       '..wwwwwws.',
       '.yewwwwwww',
-      '..sswwss..',
-      '.ggs..sgg.',
+      '.ssswwsss.',
+      'ggs....sgg',
     ],
   ],
   small: [
     ['g...g', '.s.s.', '.www.', '.....'],
     ['.....', 'gs.sg', '.www.', '.....'],
-    ['.....', '.....', 'swwws', 'g...g'],
+    ['.....', '.....', '.www.', 'gs.sg'],
   ],
   // sitting: looking about, and pecking at its feathers
   sit: [
@@ -294,11 +294,13 @@ function drawGrass(pic, blades, t, gust) {
 const FUR = colours('#b86a2c #dd8f43 #f2b468 #fbe3bd');
 const PINK = [232, 140, 130];
 const NIGHT = [58, 40, 40];
+const LASHES = [124, 66, 34]; // (its eyes when they're shut)
 /**
  * The colour of the cat at a point, u metres to the right of its middle and y up from the bench, or null. up: how
  * far it has raised its head (0: asleep, 1: looking at the train); breath: 0 to 1; tail: which way its tip is; ear: does one twitch?
+ * dot: how big a dot is (metres).
  */
-export function catAt(u, y, up, breath, tail, ear) {
+export function catAt(u, y, up, breath, tail, ear, dot = 0.03) {
   // its head, on its paws at the left; it comes up when it looks
   const [hx, hy] = [-0.27 - up * 0.02, 0.13 + up * 0.17];
   const [a, b] = [u - hx, y - hy];
@@ -315,8 +317,9 @@ export function catAt(u, y, up, breath, tail, ear) {
       return FUR[3];
     }
     const eye = Math.min(Math.abs(a + 0.095), Math.abs(a - 0.035));
-    if (up > 0.5 ? eye < 0.024 && b > 0 && b < 0.05 : eye < 0.034 && Math.abs(b - 0.012) < 0.026)
-      return NIGHT;
+    if (up > 0.5 && eye < 0.024 && b > 0 && b < 0.05) return NIGHT;
+    // (shut, they're lines, two dots long and one high)
+    if (up <= 0.5 && eye < dot && Math.abs(b - 0.008) < dot / 2) return LASHES;
     if (b > 0.05 && Math.abs(a + 0.03) < 0.05 && ((a + 0.13) / 0.035) % 2 < 1) return FUR[0];
     return a < 0 || b > 0.03 ? FUR[2] : FUR[1];
   }
@@ -350,7 +353,7 @@ function drawCat(pic, v, t, win) {
   const [mid, foot] = [v.sx(x, z), v.sy(y, z)];
   for (let j = Math.floor(foot - 0.55 * one); j < foot; j++)
     for (let i = Math.floor(mid - 0.5 * one); i <= mid + 0.45 * one; i++) {
-      const c = catAt((i + 0.5 - mid) / one, (foot - j - 0.5) / one, up, breath, tail, ear);
+      const c = catAt((i + 0.5 - mid) / one, (foot - j - 0.5) / one, up, breath, tail, ear, 1 / one);
       if (c) pic.put(i, j, z, c);
     }
 }

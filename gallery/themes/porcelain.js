@@ -48,7 +48,8 @@ function drawScene(r, W, H) {
   const top = H - (W / n) * 1.25;
   // the plate fits between the rim and the tiles
   const under = M * 0.111;
-  const R = Math.min(W * 0.46, H * 0.36, (top - under) * 0.48);
+  const R = Math.min(W * 0.41, H * 0.36, (top - under) * 0.48);
+  const climb = Math.min(M * 0.1, W / 2 - R - M * 0.045); // (how far in the vines are: beside the plate)
   const [cx, cy] = [W / 2, Math.min(H * 0.42, (under + top) / 2)];
   const FAINT = 0.42; // (its paint is pale: it hangs behind the crossword)
   layout.porcelain = { cx, cy, R, top, n };
@@ -57,8 +58,8 @@ function drawScene(r, W, H) {
     scallopedRim(W, M) +
     chinaPlate(cx, cy, R, FAINT) +
     // vines climbing both sides
-    vineAt(r, M * 0.1, H, M, 1) +
-    vineAt(r, W - M * 0.1, H, M, -1) +
+    vineAt(r, climb, H, M, 1) +
+    vineAt(r, W - climb, H, M, -1) +
     tileWall(W, H, top, n) +
     `<path d="M0 ${fx(top - 4)}H${fx(W)}" style="${BRUSH};stroke-width:2"/>`;
   let h =
@@ -650,17 +651,19 @@ function vineAt(r, x0, H, M, dir) {
   return g;
 }
 
-/** A swallow in flight (wings in their own layer so they can beat). */
+/** A swallow in flight, facing right (its wings in a layer of their own, so that they can beat): a long forked tail, and a pale breast. */
 const SWALLOW_BODY =
   '<svg viewBox="-50 -30 100 60">' +
-  `<path d="M-30 2C-18-4 6-7 22-4 28-6 33-4 35-1 31 1 27 2 22 3 8 8-10 8-22 5L-46 14-36 5-48 0Z" style="fill:${COBALT.deep}"/>` +
-  `<path d="M-12 5C0 8 12 6 20 3" style="fill:none;stroke:#f3f6fb;stroke-width:2;stroke-linecap:round"/>` +
+  `<path d="M38-2L31-5C28-9.500 20-10 14-7.500C2-6-12-3.500-23-1.500C-32-4-41-8-50-13C-45-6-39-1-32 2C-37 5-42 9-47 14.500C-38 11-30 7.500-22 5.500C-8 9 9 8.500 19 4.500C26 2.500 31 .5 33-1Z" style="fill:${COBALT.deep}"/>` +
+  `<path d="M31-1.500C24-1.500 20 1 14 2.500C2 5-10 4.800-22 4C-8 8 9 7.600 18.500 3.800C24 2 29 .3 31-1.500Z" style="fill:#f3f6fb"/><path d="M31-2C28-.2 24 .8 20 .6C21-2 24-4 28-4.200Z" style="fill:${COBALT.mid}"/><circle cx="27.500" cy="-5" r="1.300" style="fill:#f3f6fb"/>` +
   '</svg>';
 
 const SWALLOW_WINGS =
   '<svg viewBox="-50 -30 100 60">' +
-  `<path d="M2-3C-4-14-14-24-30-28-18-18-12-8-8 0Z" style="fill:${COBALT.mid};stroke:${COBALT.deep};stroke-width:1.2"/>` +
-  `<path d="M6-2C2-10-4-18-14-22-8-14-6-8-2 0Z" style="fill:${COBALT.deep}"/>` +
+  // the far wing, then the near one with its feathers
+  `<path d="M16-6C18-15 14-25 4-30C6-23 5-14 6-5Z" style="fill:${COBALT.mid}"/>` +
+  `<path d="M12-3C10-13 0-23-26-29.500C-20-24-17-21-13-19C-15-18.500-17-18.500-19-19C-14-14-11-9-9-1.500C-2 1 6 .5 12-3Z" style="fill:${COBALT.deep}"/>` +
+  `<path d="M7-5C2-13-6-19-15-23.500M3-4C-1-10-6-15-11-18M-2-3C-4-7-7-10.500-10-13" style="fill:none;stroke:${COBALT.light};stroke-width:1.200;stroke-linecap:round"/>` +
   '</svg>';
 
 /** The rim along the top, `W` px across: a band of blue, a row of scallops with curls, and a line. */

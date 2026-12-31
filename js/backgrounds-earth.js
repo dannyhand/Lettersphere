@@ -537,6 +537,8 @@ function picnic(r) {
     mid[0] + u * bw * Math.cos(slant) - v * bh * Math.sin(slant),
     mid[1] + u * bw * Math.sin(slant) + v * bh * Math.cos(slant),
   ];
+  // the size the food is measured in (smaller where a wide window isn't so wide, to keep apart)
+  const u = M * 0.2 * (wide ? Math.min(1, bw / M / 1.15) : 1);
   // where the cat lies: [x, y, how big, how far it's turned]
   const cat = wide ? [W * 0.085, H * 0.8, M * 0.24, -12] : [W * 0.15, H * 0.945, M * 0.23, -6];
   layout.picnic = { mid, bw, bh, cat };
@@ -565,7 +567,6 @@ function picnic(r) {
   let cloth = '';
   {
     cloth += gingham(bw, bh, M);
-    const u = M * 0.2; // the size the food is measured in
     // where it all goes: round the edges, the middle left clear
     // [thing, where (as parts of the blanket's width and height from its middle), how far it's turned, its shadow's size]
     const spread = wide
@@ -615,7 +616,7 @@ function picnic(r) {
   let h = el('bg-glow', { background: 'linear-gradient(160deg, #cfe9b5, #c2e2a8 50%, #cde8b4)' });
   h += screen(art);
   const [jx, jy] = on(...layout.jug);
-  h += jugLemons(jx, jy, M * 0.2);
+  h += jugLemons(jx, jy, u);
   h += catAt(
     'be-asleep',
     cat,
@@ -664,10 +665,10 @@ function picnic(r) {
   h += el(
     'be-bee',
     {
-      left: `${fx(jx - M * 0.07)}px`,
-      top: `${fx(jy - M * 0.07)}px`,
-      width: `${fx(M * 0.14)}px`,
-      height: `${fx(M * 0.14)}px`,
+      left: `${fx(jx - u * 0.35)}px`,
+      top: `${fx(jy - u * 0.35)}px`,
+      width: `${fx(u * 0.7)}px`,
+      height: `${fx(u * 0.7)}px`,
       '--d': '7s',
     },
     `<svg viewBox="0 0 20 14" class="be-buzz">${BEE_ABOVE}</svg>`
