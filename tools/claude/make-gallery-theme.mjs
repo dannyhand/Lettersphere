@@ -45,7 +45,7 @@
 //   @@rename     a helper of the game's whose name is wanted for something else here: box block
 //   @@scene      a drawScene written by hand (its comment, then the body in { }), and
 //   @@winner     a drawWin, for a theme whose own can't work by itself
-//   @@painted    for a theme that's painted by a script on a small canvas (Castle, Treasure, Night Walk): SHOWS,
+//   @@painted    for a theme that's painted by a script on a small canvas (Castle, or one in pixel art): SHOWS,
 //                what there is to show, and what it needs. tools/claude/gallery-painted.js, which
 //                plays them, comes along, and says what SHOWS has in it
 //   @@edit js    changes to the finished .js (or @@edit css), each written as
@@ -358,7 +358,7 @@ if (painted) {
     ? player.replace(/\/\/ ---- (only for 3D|\(to here\)) ----\n/g, '')
     : player.replace(/\/\/ ---- only for 3D ----\n[\s\S]*?\/\/ ---- \(to here\) ----\n/, '');
   recipe.use = `pixel-stage.js sketch LINES
-${in3D ? 'lowpoly.js Shapes camera blank paint clamp\nretro-scenes.js layout frameAt\nbackgrounds-retro.js sceneDrawer TAU' : 'night-walk.js clamp'}
+${in3D ? 'lowpoly.js Shapes camera blank paint clamp\nretro-scenes.js layout frameAt\nbackgrounds-retro.js sceneDrawer TAU' : 'pixel-paint.js clamp'}
 ${recipe.use ?? ''}`;
 }
 // (the game's helpers that the recipe uses)
@@ -424,7 +424,7 @@ function sizeAskers() {
 function change(code) {
   if (painted)
     code = code.replace(
-      / ?\(?js\/(retro-scenes|night-walk|lowpoly|painting|pixel-stage|backgrounds-retro|backgrounds-night-walk)\.js\)?/g,
+      / ?\(?js\/(retro-scenes|night-walk|station|after-rain|pixel-paint|lowpoly|painting|pixel-stage|backgrounds-(retro|night-walk|station|after-rain))\.js\)?/g,
       ''
     ); // (it's all in one file here)
   for (const line of (recipe.rename ?? '').split('\n').filter(Boolean)) {

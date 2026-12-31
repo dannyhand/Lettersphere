@@ -531,9 +531,9 @@ function drawPetals(pic, v, petals, win) {
 
 // ---------------- all of it ----------------
 
-/** Seaside Station from its painted pictures (stationPictures), w by h dots: returns draw(ctx, t, win) (see js/pixel-stage.js). */
-export function stationPlay(w, h, [now, { dots: map }, far, near]) {
-  const v = stationView(w, h);
+/** Seaside Station from its painted pictures (stationPictures), w by h dots: returns draw(ctx, t, win) (see js/pixel-stage.js). over: see stationView. */
+export function stationPlay(w, h, [now, { dots: map }, far, near], over) {
+  const v = stationView(w, h, over);
   const pic = picture(w, h, map);
   const scene = pic.dots.slice(); // the sky, the sea and the land, without what's in front of them
   const sky = daySky(v, map, SKY, [

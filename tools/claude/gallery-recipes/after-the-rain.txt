@@ -1,0 +1,311 @@
+@@about
+A country road just after a shower, in pixel art: its puddles, the wet road and the flooded rice fields mirror the sky and all that stands round them. Clouds drift, drops still fall from the wires and send rings over the water, and a heron stands in the field. It's painted dot by dot, by a script, on small canvases.
+@@one
+fox
+@@call fox(200)
+@@win The clouds open, the sun comes out and a rainbow with it, and a fox in a yellow raincoat cycles through the puddles.
+@@use
+backgrounds-after-rain.js rainPlay drawFox drawSplashes rainbowIn HERON FEATHERS daySky picture steps swell eased
+after-rain.js rainPictures rainView hills farm hydrangeas skies PETALS SKY BLUE PUDDLE both
+pixel-paint.js plate dice viewer shade noise
+bg-kit.js seeded
+@@things
+/** The fox in its raincoat on its bicycle, `size` px high. Its own win: it splashes through a puddle, and another one. */
+export const fox = (size) => box(size, size, view('fox', size, size, clamp(Math.round(size / 100), 2, 6)));
+/** A rainbow over the hills, filling a box of `w` x `h` px. Its own win: it's drawn over the sky from one end to the other. */
+export const rainbow = (w, h) => filling('rainbow', w, h, 130);
+/** A heron in the water, `size` px high: it looks round, and pecks at something. Its own win: it catches a fish. */
+export const heron = (size) => box(size, size, view('heron', size, size, clamp(Math.round(size / 34), 2, 12)));
+/** A puddle that mirrors the sky, with drops falling in it, filling a box of `w` x `h` px. Its own win: the sun comes out. */
+export const puddle = (w, h) => filling('puddle', w, h, 130);
+/** A bush of hydrangeas, `size` px across, in blue, purple or pink (0, 1, 2). Its own win, like the farmhouse's: the sun comes out. */
+export const hydrangea = (size, colour = 0) => model(['blue', 'purple', 'pink'][colour], size);
+/** The rice fields under water, filling a box of `w` x `h` px. Their own win: the sun comes out. */
+export const riceFields = (w, h) => filling('fields', w, h, 130);
+/** The farmhouse with its red roof, `size` px across. */
+export const farmhouse = (size) => model('farmhouse', size);
+/** The wires over the road, with drops on them, filling a box of `w` x `h` px. Their own win: the clouds open. */
+export const wires = (w, h) => filling('wires', w, h, 130);
+/** The road where it winds into the hills, filling a box of `w` x `h` px. Its own win: the fox comes cycling down it. */
+export const road = (w, h) => filling('road', w, h, 140);
+/** A swallow on a wire, `size` px across: it looks round. Its own win: it flies a round. */
+export const swallow = (size) => box(size, size, view('swallow', size, size, clamp(Math.round(size / 28), 2, 14)));
+/** Drops that fall into water, one after another, and the rings they make, `size` px across. Its own win: a whole shower. */
+export const raindrops = (size) => box(size, size, view('raindrops', size, size, clamp(Math.round(size / 60), 2, 8)));
+/** The clouds after a shower, filling a box of `w` x `h` px. */
+export const clouds = (w, h) => filling('clouds', w, h, 110);
+@@painted
+/** A picture w by h dots with nothing on it: what's put on it is all that's seen. (Like `picture`, and clear() wipes it.) */
+function onNothing(w, h) {
+  const paper = new ImageData(w, h);
+  const { data } = paper;
+  return {
+    w,
+    h,
+    /** Paint a dot (z isn't used here: what's painted last is in front). */
+    put(i, j, z, colour, a = 1) {
+      if (i < 0 || j < 0 || i >= w || j >= h || a <= 0) return;
+      const k = (j * w + i) * 4;
+      const there = data[k + 3];
+      for (let n = 0; n < 3; n++) data[k + n] = there ? data[k + n] + (colour[n] - data[k + n]) * a : colour[n];
+      data[k + 3] = Math.max(there, a * 255);
+    },
+    /** Wipe it. */
+    clear: () => data.fill(0),
+    /** Put it on the canvas. */
+    show: (ctx) => ctx.putImageData(paper, 0, 0),
+  };
+}
+/** For SHOWS: something that's painted once, by draw(plate, random numbers, w, h), under the clouds and in the sun, which comes out for its win. */
+const inTheSun = (draw) => ({
+  /** It in both lights. */
+  paint(w, h) {
+    const s = plate(w, h, 2);
+    draw(s, dice(7), w, h);
+    return s.pictures.slice(0, 2);
+  },
+  /** Shows it. */
+  play(w, h, [now, sunlit]) {
+    const paper = new ImageData(w, h);
+    /** Draw it for a moment. */
+    return (ctx, t, win) => {
+      const open = win == null ? 0 : eased(swell(win, 0.1, 1, 3.1, 3.9));
+      for (let k = 0; k < paper.data.length; k++) paper.data[k] = now.dots[k] + (sunlit.dots[k] - now.dots[k]) * open;
+      ctx.putImageData(paper, 0, 0);
+    };
+  },
+});
+/**
+ * For SHOWS: the scene, looked at from another spot. look(w, h): what's different then (see rainView). above: how much more
+ * of the sky is painted than there's room for, in heights: it's not seen itself, only in the water.
+ */
+const from = (look, above = 0) => ({
+  paint: (w, h) => rainPictures(w, h + Math.round(h * above), look(w, h)),
+  /** Plays it, moved up by what isn't seen. */
+  play(w, h, pics) {
+    const more = Math.round(h * above);
+    const draw = rainPlay(w, h + more, pics, look(w, h));
+    return (ctx, t, win) => draw({ putImageData: (paper) => ctx.putImageData(paper, 0, -more) }, t, win);
+  },
+});
+/** A bush of hydrangeas by itself, with flowers of a colour. */
+const bush = (n) => inTheSun((s, r, w, h) => {
+  for (const [x, y, q] of [[0.5, 0.42, 0.33], [0.3, 0.6, 0.27], [0.7, 0.6, 0.27], [0.5, 0.7, 0.28]])
+    hydrangeas(s, r, w * x, h * y, w * q, h * q * 0.86, 10 - y, w * 0.72, PETALS[n]);
+});
+/** How the hills are seen, big, with a rainbow over them. */
+const bowView = (w, h) => rainView(w, h, { far: h * 1.7, line: Math.round(h * 0.94), mid: w * 0.4 });
+
+const SHOWS = {
+  scene: { paint: rainPictures, play: rainPlay },
+  fox: {
+    /** It cycles on the spot, over a puddle; for its win it splashes through two. */
+    play(w, h) {
+      const one = h / 2.3; // dots to a metre
+      const foot = Math.round(h * 0.8);
+      const v = viewer({ w, h, far: one * 6, line: foot - 1.6 * one, mid: w / 2, eye: { x: 0, y: 1.6 } });
+      const pic = onNothing(w, h);
+      const map = new Uint8ClampedArray(w * h * 4);
+      const water = [];
+      for (let j = 0; j < h; j++)
+        for (let i = 0; i < w; i++) {
+          const near = 1 - Math.hypot((i - w / 2) / (w * 0.46), (j - foot - h * 0.03) / (h * 0.14)) + (noise(i / 9, j / 4, 3) - 0.5) * 0.3;
+          if (near < 0) continue;
+          map[(j * w + i) * 4 + 1] = PUDDLE;
+          water.push([i, j, shade(BLUE, 0.3 + (j - foot) / (h * 0.3), i, j)]);
+        }
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        pic.clear();
+        for (const [i, j, c] of water) pic.put(i, j, 0, c);
+        const fast = win == null ? t * 0.32 : win;
+        drawFox(pic, v, map, { x: 0, z: 6, lean: Math.sin(t * 1.6) * 0.04 }, fast);
+        if (win != null) drawSplashes(pic, v, [0.2, 0.75, 1.5, 2.1, 2.8].map((at) => ({ win: at, x: 0, z: 6 })), win);
+        pic.show(ctx);
+      };
+    },
+  },
+  rainbow: {
+    /** The hills in the sun, and the clouds that are left. */
+    paint(w, h) {
+      const v = bowView(w, h);
+      const s = plate(w, h, 2);
+      hills(s, v, dice(7));
+      const [, land, map] = s.pictures;
+      return [land, map, skies(v)[1]];
+    },
+    /** The rainbow over them. */
+    play(w, h, [land, { dots: map }, few]) {
+      const v = bowView(w, h);
+      const pic = picture(w, h);
+      const sky = daySky(v, map, BLUE, [{ pic: few, speed: 1.6, from: 120 }]);
+      const back = pic.dots.slice();
+      for (let k = 0; k < map.length; k += 4) if (map[k]) back.set(land.dots.subarray(k, k + 3), k);
+      const bow = rainbowIn(v, map);
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        sky(back, t);
+        pic.dots.set(back);
+        for (const [k, i, j, colour, strong] of bow) {
+          const there = win == null || win > 3.6 ? 1 : clamp((win * 0.5 - i / w) * 5);
+          const a = steps(there * strong * 1.15, i, j);
+          for (let c = 0; c < 3; c++) pic.dots[k + c] += (colour[c] - pic.dots[k + c]) * a;
+        }
+        pic.show(ctx);
+      };
+    },
+  },
+  heron: {
+    /** It stands in the water and is mirrored in it; for its win it catches a fish. */
+    play(w, h) {
+      const pic = onNothing(w, h);
+      const foot = Math.round(h * 0.62);
+      const left = Math.round(w / 2) - 5;
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        pic.clear();
+        for (let j = foot - 2; j < h * 0.98; j++) {
+          const wide = w * 0.47 * Math.sqrt(clamp(1 - ((j - foot - h * 0.14) / (h * 0.21)) ** 2));
+          for (let i = Math.ceil(w / 2 - wide); i < w / 2 + wide; i++) {
+            const ring = Math.abs(Math.hypot((i - w / 2 - 1) / 2.4, j - foot) - ((t * 1.6) % 7)) < 0.45;
+            pic.put(i, j, 0, shade(BLUE, 0.34 + (j - foot) / (h * 0.8) + (ring ? 0.2 : 0), i, j, 0.8));
+          }
+        }
+        const s = t % 9;
+        const pose = win == null ? (s < 5 ? 0 : s < 8 ? 1 : 2) : win < 0.4 ? 1 : win < 0.9 ? 2 : win < 3.4 ? 0 : 1;
+        HERON[pose].forEach((row, y) =>
+          [...row].forEach((what, x) => {
+            if (what === '.') return;
+            pic.put(left + x, foot - 14 + y, 0, FEATHERS[what]);
+            pic.put(left + x, foot + 13 - y, 0, FEATHERS[what], 0.45);
+          })
+        );
+        if (win > 0.9 && win < 2.6)
+          for (const [x, y] of [[0, 0], [0, 1], [-1, 1], [1, 1], [Math.floor(win * 8) % 2 ? -1 : 1, 2]]) pic.put(left + 2 + x, foot - 13 + y + 1, 0, FISH[y]); // (a fish in its beak)
+        if (win != null)
+          for (let n = 0; n < 6; n++) {
+            const age = win - 0.85 - n * 0.02;
+            if (age > 0 && age < 0.6) pic.put(Math.round(left + (n - 2.5) * age * 9), Math.round(foot - 2 - age * 16 + age * age * 34), 0, [250, 253, 255]);
+          }
+        pic.show(ctx);
+      };
+    },
+  },
+  swallow: {
+    /** It sits on its wire; for its win it flies up, round and back. */
+    play(w, h) {
+      const pic = onNothing(w, h);
+      const top = Math.round(h * 0.62);
+      /** Rows of dots on the picture, the first one's left end at (i, j); flip: it looks right. */
+      const draw = (rows, i, j, flip) =>
+        rows.forEach((row, y) => [...(flip ? [...row].reverse() : row)].forEach((what, x) => what !== '.' && pic.put(Math.round(i) + x, Math.round(j) + y, 0, PLUMES[what])));
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        pic.clear();
+        const away = win != null && win > 0.25 && win < 3.6;
+        const sway = win != null && !away ? Math.round(Math.sin(win * 14)) : 0;
+        for (let i = 0; i < w; i++) pic.put(i, top + Math.round(Math.sin((Math.PI * i) / w) * 1.6) + sway, 0, PLUMES.y);
+        const s = t % 8;
+        if (!away) draw(SWALLOW_SITS, w / 2 - 5, top - 5 + (s > 5 && s < 5.4 ? 0 : 1) + sway, s > 3.4 && s < 6.6);
+        else {
+          const p = (win - 0.25) / 3.35;
+          const a = eased(p) * Math.PI * 2;
+          draw(SWALLOW_FLIES[Math.floor(win * 9) % 3 ? 0 : 1], w / 2 - 6 - Math.sin(a) * w * 0.28, top - 6 - (1 - Math.cos(a)) * h * 0.23, p > 0.25 && p < 0.75);
+        }
+        pic.show(ctx);
+      };
+    },
+  },
+  raindrops: {
+    /** Drops, on a round of water. */
+    play(w, h) {
+      const pic = onNothing(w, h);
+      const [cx, cy, rx, ry] = [w / 2, h * 0.68, w * 0.46, h * 0.25];
+      const water = [];
+      for (let j = Math.floor(cy - ry); j < cy + ry; j++)
+        for (let i = Math.floor(cx - rx); i < cx + rx; i++) {
+          const [a, b] = [(i + 0.5 - cx) / rx, (j + 0.5 - cy) / ry];
+          if (a * a + b * b < 1) water.push([i, j, 0.08 + (b + 1) * 0.17 + (noise(i / 11, j / 4, 7) > 0.62 ? 0.1 : 0)]);
+        }
+      const r = seeded(8);
+      const many = Array.from({ length: 16 }, (_, n) => {
+        const [a, out] = [r() * 6.3, Math.sqrt(r()) * 0.72];
+        return n ? { x: cx + Math.cos(a) * out * rx, y: cy + Math.sin(a) * out * ry, when: 0.2 + r() * 2.2 } : { x: cx, y: cy };
+      });
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        pic.clear();
+        // (each has 0.45 seconds to fall, and its rings 1.3 to go)
+        const now = win == null ? [{ ...many[0], age: ((t + 0.4) % 2.4) - 0.45 }] : many.map((d) => ({ ...d, age: win - (d.when ?? 0.1) - 0.45 }));
+        for (const [i, j, v] of water) {
+          let light = v;
+          for (const { x, y, age } of now)
+            if (age > 0 && age < 1.3) {
+              const d = Math.hypot((i + 0.5 - x) / 1.9, j + 0.5 - y);
+              const out = age * h * 0.17;
+              for (const ring of [out, out * 0.5]) if (Math.abs(d - ring) < 0.62) light += (1 - age / 1.3) * 0.75;
+            }
+          pic.put(i, j, 0, shade(BLUE, light, i, j, 0.8));
+        }
+        for (const { x, y, age } of now) {
+          if (age > -0.45 && age < 0) for (let n = 0; n < 4; n++) pic.put(Math.round(x), Math.round(y - (1 - ((age + 0.45) / 0.45) ** 2) * (y + 4)) - n, 0, FISH[1]);
+          if (age > 0 && age < 0.4) for (const way of [-1, 1]) pic.put(Math.round(x + way * (1 + age * h * 0.12)), Math.round(y - age * h * 0.55 + age * age * h * 1.35), 0, [250, 253, 255]);
+        }
+        pic.show(ctx);
+      };
+    },
+  },
+  puddle: from((w, h) => ({ far: h * 1.7, line: Math.round(h * 0.82), mid: w * 0.44, eye: { x: 0.5, y: 1.5 } }), 0.75),
+  blue: bush(0),
+  purple: bush(1),
+  pink: bush(2),
+  fields: from((w, h) => ({ far: h * 1.75, line: Math.round(h * 0.7), mid: w * 0.5 + h * 1.35, eye: { x: 0.35, y: 1.9 } }), 0.4),
+  farmhouse: inTheSun((s, r, w, h) => {
+    const one = w / 13;
+    farm(s, rainView(w, h, { far: one * 47, line: Math.round(h * 0.6), mid: w * 0.47, eye: { x: -14.8, y: 2.6 } }), r);
+  }),
+  wires: from((w, h) => ({ far: h * 0.95, line: Math.round(h * 0.93), mid: w * 0.5 + h * 0.2 })),
+  road: from((w, h) => ({ far: h * 1.5, line: Math.round(h * 0.44), mid: w * 0.52 })),
+  clouds: {
+    paint: (w, h) => [skies(rainView(w, h, { line: h }))[0]],
+    /** They drift over the sky. */
+    play(w, h, [full]) {
+      const pic = picture(w, h);
+      const sky = daySky(rainView(w, h, { line: h }), null, SKY, [{ pic: full, speed: 2.4, from: 60 }]);
+      /** Draw it for a moment. */
+      return (ctx, t) => {
+        sky(pic.dots, t);
+        pic.show(ctx);
+      };
+    },
+  },
+};
+// A swallow in rows of dots, sitting and flying with its wings up and down: b dark blue, r its red throat, w its white front, y its beak.
+const SWALLOW_SITS = ['..bbb.....', '.ybrrb....', '..rrwb....', '...wwbb...', '...wwbbb..', '....wwbbb.', '......bbbb', '........bb', '.........b'];
+const SWALLOW_FLIES = [
+  ['......b.....', '.....bb.....', '....bbb...b.', '.bbbbbb.bb..', 'yrrwwwbbb...', '..wwwww..b..', '..........b.'],
+  ['............', '............', '..........b.', '.bbbbbbbbb..', 'yrrwwbbbb...', '..wwwbb..b..', '.....bb...b.', '......b.....'],
+];
+const PLUMES = { b: [58, 74, 122], r: [202, 92, 60], w: [250, 244, 232], y: [52, 54, 70] };
+const FISH = [[150, 176, 200], [190, 212, 228], [120, 150, 180]];
+@@paper linear-gradient(#dfe9f2, #a9cae6)
+@@items
+{ id: 'fox', name: { en: 'Fox on a bicycle', es: 'Zorro en bicicleta' }, draw: (s) => fox(s), win },
+{ id: 'rainbow', name: { en: 'Rainbow', es: 'Arcoíris' }, fills: true, wide: true, draw: (w, h) => rainbow(w, h), win },
+{ id: 'heron', name: { en: 'Heron', es: 'Garza' }, draw: (s) => heron(s), win },
+{ id: 'hydrangea', name: { en: 'Hydrangeas', es: 'Hortensias' }, draw: (s) => hydrangea(s), win },
+{ id: 'puddle', name: { en: 'Puddles', es: 'Charcos' }, fills: true, wide: true, draw: (w, h) => puddle(w, h), win },
+{ id: 'farmhouse', name: { en: 'Farmhouse', es: 'Casa de campo' }, draw: (s) => farmhouse(s), win },
+{ id: 'wires', name: { en: 'Drops on the wires', es: 'Gotas en los cables' }, fills: true, draw: (w, h) => wires(w, h), win },
+{ id: 'fields', name: { en: 'Rice fields', es: 'Arrozales' }, fills: true, wide: true, draw: (w, h) => riceFields(w, h), win },
+{ id: 'swallow', name: { en: 'Swallow', es: 'Golondrina' }, draw: (s) => swallow(s), win },
+{ id: 'raindrops', name: { en: 'Raindrops', es: 'Gotas de lluvia' }, draw: (s) => raindrops(s), win },
+{ id: 'road', name: { en: 'Country road', es: 'Camino rural' }, fills: true, draw: (w, h) => road(w, h), win },
+{ id: 'clouds', name: { en: 'Clouds after the rain', es: 'Nubes tras la lluvia' }, fills: true, wide: true, draw: (w, h) => clouds(w, h) },
+@@edit js
+<<<
+const filling = (what, w, h) => box(w, h, view(what, w, h, clamp(Math.round(h / LINES), 2, 8)), 'after-the-rain-cut');
+===
+const filling = (what, w, h, rows = LINES) =>
+  box(w, h, view(what, w, h, clamp(Math.round(h / rows), 2, 8)), 'after-the-rain-cut');
+>>>

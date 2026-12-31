@@ -11,11 +11,16 @@
 //   node tools/claude/painted.mjs seaside-station 412x883 --save /tmp --at 1,20:0.9,20:2.1       and what the
 //                                                       player sees at these moments: seconds, and after a colon
 //                                                       how far into its win
+//   node tools/claude/painted.mjs --against HEAD        is every dot of them the same as in that commit (or branch)?
+//                                                       For after tidying their code, or making it faster
 //
 // "painting" is done off the game's own thread, so it only says how long the scene is in coming. "getting ready"
 // holds the game up, once. "calm" and "win" are for one picture: a phone of 2020 takes about 4 times as long, and has
 // 83 ms for each, or 42 in a win. (Castle and Treasure are drawn by the browser: speed.py measures those.)
+import { execFileSync, execSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 // the little of a browser that the game's files ask for as they're loaded
@@ -29,27 +34,24 @@ globalThis.window = { addEventListener() {}, matchMedia: () => ({ matches: false
 globalThis.document = { documentElement: { classList: { toggle() {} } }, addEventListener() {} };
 globalThis.localStorage = { getItem: () => null, setItem() {} };
 
-// what paints each theme, what plays it, and the names of its pictures
-const SCENES = {
-  'night-walk': [
-    (await import('../../js/night-walk.js')).nightPictures,
-    (await import('../../js/backgrounds-night-walk.js')).nightPlay,
-    ['scene', 'lamp-off', 'headlights', 'map', 'branches', 'drifting'],
-  ],
-  'seaside-station': [
-    (await import('../../js/station.js')).stationPictures,
-    (await import('../../js/backgrounds-station.js')).stationPlay,
-    ['scene', 'map', 'far-clouds', 'clouds'],
-  ],
-  'after-the-rain': [
-    (await import('../../js/after-rain.js')).rainPictures,
-    (await import('../../js/backgrounds-after-rain.js')).rainPlay,
-    ['scene', 'in-the-sun', 'map', 'mirrored', 'clouds', 'clouds-open'],
-  ],
-};
-const { LINES } = await import('../../js/pixel-stage.js');
+const JS = new URL('../../js/', import.meta.url).href;
+/** What paints each theme, what plays it, and the names of its pictures: from the game's files in the folder `js` (a URL). A theme that isn't there is left out. */
+async function scenesIn(js) {
+  const scenes = {};
+  for (const [theme, painter, pictures, player, play, names] of [
+    ['night-walk', 'night-walk.js', 'nightPictures', 'backgrounds-night-walk.js', 'nightPlay', ['scene', 'lamp-off', 'headlights', 'map', 'branches', 'drifting']], // prettier-ignore
+    ['seaside-station', 'station.js', 'stationPictures', 'backgrounds-station.js', 'stationPlay', ['scene', 'map', 'far-clouds', 'clouds']], // prettier-ignore
+    ['after-the-rain', 'after-rain.js', 'rainPictures', 'backgrounds-after-rain.js', 'rainPlay', ['scene', 'in-the-sun', 'map', 'mirrored', 'clouds', 'clouds-open']], // prettier-ignore
+  ])
+    if (fs.existsSync(new URL(painter, js)))
+      scenes[theme] = [(await import(js + painter))[pictures], (await import(js + player))[play], names];
+  return scenes;
+}
+const SCENES = await scenesIn(JS);
+const { LINES } = await import(`${JS}pixel-stage.js`);
 
 const args = process.argv.slice(2);
+const against = args.includes('--against') ? args.splice(args.indexOf('--against'), 2)[1] : null;
 const folder = args.includes('--save') ? args.splice(args.indexOf('--save'), 2)[1] : null;
 const moments = args.includes('--at') ? args.splice(args.indexOf('--at'), 2)[1].split(',') : [];
 const themes = args.filter((a) => SCENES[a]);
@@ -70,12 +72,17 @@ function save({ w, h, dots }, file) {
   fs.writeFileSync(file, Buffer.concat([Buffer.from(`P6 ${w} ${h} 255\n`), colours]));
 }
 
+/** How many dots a picture has in a window of this size, across and down (as in js/pixel-stage.js). */
+function dotsIn(size) {
+  const [W, H] = size.split('x').map(Number);
+  const dot = Math.max(2, Math.min(8, Math.round(H / LINES)));
+  return [Math.ceil(W / dot), Math.ceil(H / dot)];
+}
+
 /** Paint and play one theme in a window of this size, and say what that costs. */
 function measure(theme, size) {
   const [pictures, play, names] = SCENES[theme];
-  const [W, H] = size.split('x').map(Number);
-  const dot = Math.max(2, Math.min(8, Math.round(H / LINES))); // (as in js/pixel-stage.js)
-  const [w, h] = [Math.ceil(W / dot), Math.ceil(H / dot)];
+  const [w, h] = dotsIn(size);
   const [painting, pics] = timed(() => pictures(w, h));
   if (folder) pics.forEach((pic, n) => save(pic, path.join(folder, `${theme}-${size}-${names[n]}.ppm`)));
   const [ready, draw] = timed(() => play(w, h, pics));
@@ -107,6 +114,54 @@ function measure(theme, size) {
   );
 }
 
-for (const theme of themes.length ? themes : Object.keys(SCENES))
-  for (const size of sizes.length ? sizes : ['412x883', '1280x800', '1920x1080', '2560x1440'])
-    measure(theme, size);
+/** Everything a theme paints and plays in a window of this size, as a number each: its pictures, then moments of its scene and its win. */
+function prints([pictures, play, names], size) {
+  const [w, h] = dotsIn(size);
+  /** A number that's different for any other dots. */
+  const print = (dots) => crypto.createHash('md5').update(dots).digest('hex');
+  const pics = pictures(w, h);
+  const all = pics.map(({ dots }, n) => [names[n], print(dots)]);
+  const draw = play(w, h, pics);
+  for (const [t, win] of [
+    [1],
+    [7.3],
+    [21.6],
+    ...Array.from({ length: 13 }, (_, n) => [30 + n * 0.3, 0.1 + n * 0.3]),
+  ])
+    // prettier-ignore
+    draw(
+      {
+        putImageData: ({ data }) =>
+          all.push([`${t.toFixed(1)} s${win ? `, ${win.toFixed(1)} s into a win` : ''}`, print(data)]),
+      },
+      t,
+      win ?? null
+    );
+  return all;
+}
+
+const chosen = themes.length ? themes : Object.keys(SCENES);
+if (against) {
+  const old = fs.mkdtempSync(path.join(os.tmpdir(), 'painted-'));
+  const root = path.resolve(new URL('../..', import.meta.url).pathname);
+  fs.writeFileSync(path.join(old, 'js.tar'), execFileSync('git', ['archive', against, 'js'], { cwd: root, maxBuffer: 1e9 })); // prettier-ignore
+  execSync('tar xf js.tar', { cwd: old });
+  fs.writeFileSync(path.join(old, 'package.json'), '{ "type": "module" }');
+  const before = await scenesIn(`file://${old}/js/`);
+  let wrong = 0;
+  for (const theme of chosen) {
+    if (!before[theme]) console.log(`${theme}: isn't in ${against}`);
+    else
+      for (const size of sizes.length ? sizes : ['412x883', '1280x800', '740x360']) {
+        const was = prints(before[theme], size);
+        const other = prints(SCENES[theme], size).filter(([, dots], n) => dots !== was[n][1]);
+        console.log(`${theme} ${size}: ${other.length} of ${was.length} pictures are different${other.length ? `: ${other.map(([name]) => name).join('; ')}` : ''}`); // prettier-ignore
+        wrong += other.length;
+      }
+  }
+  fs.rmSync(old, { recursive: true });
+  process.exitCode = wrong ? 1 : 0;
+} else
+  for (const theme of chosen)
+    for (const size of sizes.length ? sizes : ['412x883', '1280x800', '1920x1080', '2560x1440'])
+      measure(theme, size);

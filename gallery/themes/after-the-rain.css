@@ -1,0 +1,34 @@
+/*! After the Rain, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for after-the-rain.js, which says how to use them. What moves is drawn on
+   small canvases by the script. */
+
+/* the box the scene, or one thing from it, comes in */
+.after-the-rain {
+  position: relative;
+}
+.after-the-rain-scene,
+.after-the-rain-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.after-the-rain-scene {
+  background: #e4ebf1;
+}
+.after-the-rain > * {
+  position: absolute;
+}
+/* what shows its pictures: they're small, and shown big, with every dot sharp */
+after-the-rain-view {
+  top: 0;
+  opacity: 0; /* (until it's painted) */
+  transition: opacity 0.35s ease;
+}
+after-the-rain-view.after-the-rain-on {
+  opacity: 1;
+}
+after-the-rain-view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}

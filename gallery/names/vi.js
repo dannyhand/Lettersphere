@@ -1,6 +1,16 @@
 // The names of the things in the Gallery in Vietnamese, by their English name: an entry
 // for each different one, under the first theme that has it. (See nameOf in gallery.js.)
 export default {
+  // after-the-rain
+  'Fox on a bicycle': 'Cáo đi xe đạp',
+  Hydrangeas: 'Hoa cẩm tú cầu',
+  Puddles: 'Các vũng nước',
+  'Drops on the wires': 'Giọt nước trên dây điện',
+  'Rice fields': 'Ruộng lúa',
+  Raindrops: 'Giọt mưa',
+  'Country road': 'Đường quê',
+  'Clouds after the rain': 'Mây sau cơn mưa',
+
   // airmail
   'Rocket stamp': 'Tem tên lửa',
   'Airmail envelope': 'Phong bì máy bay',
@@ -1046,6 +1056,18 @@ export default {
   'Bucket and spade': 'Xô và xẻng',
   'Rubber ring': 'Phao tròn',
   'Flip-flops': 'Dép xỏ ngón',
+
+  // seaside-station
+  'Little train': 'Đoàn tàu nhỏ',
+  'Gulls over the sea': 'Hải âu trên biển',
+  'Cat on the bench': 'Mèo trên ghế',
+  'Train tunnel': 'Đường hầm tàu hỏa',
+  'Drinks machine': 'Máy bán nước',
+  'Station shelter': 'Nhà chờ ở ga',
+  'Flower pot': 'Chậu hoa',
+  Sailboat: 'Thuyền buồm',
+  'Summer clouds': 'Mây mùa hè',
+  'Station sign': 'Biển tên ga',
 
   // shortwave
   'Vacuum tube': 'Bóng chân không',

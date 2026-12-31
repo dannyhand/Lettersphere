@@ -38,7 +38,7 @@ const FAR = colours('#8fb0c9 #a3c1d2 #b8d1da #cde0e1');
 const ROAD = colours('#4b5563 #5a6573 #6b7684 #7f8a95 #969fa6 #b0b6b8 #cbcec9');
 const LINE = colours('#aab0ae #c8cbc4 #e2e2d6 #f5f3e6');
 const WOOD = colours('#443733 #5f4d44 #7d6858 #9c866f #bba68c');
-const PETALS = [
+export const PETALS = [
   colours('#4a5fc0 #6f86dd #9db0f0 #cdd8fb'),
   colours('#7a55b8 #9d7ad4 #c2a6ea #e6d8f9'),
   colours('#b85a9a #d583b8 #edb0d3 #fadcec'),
@@ -69,8 +69,8 @@ export const bend = (z) =>
   27 * eased(clamp((z - 47) / 26)) +
   22 * eased(clamp((z - 72) / 30));
 
-/** How the scene is seen on a picture w by h dots. (See `viewer` in js/pixel-paint.js.) */
-export function rainView(w, h) {
+/** How the scene is seen on a picture w by h dots (see `viewer` in js/pixel-paint.js). over: what's different, for a look from another spot. */
+export function rainView(w, h, over) {
   const wide = w > h;
   return viewer({
     w,
@@ -80,6 +80,7 @@ export function rainView(w, h) {
     line: Math.round(h * (wide ? 0.49 : 0.545)),
     mid: w * 0.5,
     eye: { x: 0.35, y: 1.62 },
+    ...over,
   });
 }
 
@@ -192,7 +193,7 @@ function ground(s, v) {
 }
 
 /** Paint the far mountains, the hills, and the trees on them. */
-function hills(s, v, r) {
+export function hills(s, v, r) {
   for (const [z, tone, high, slow, own] of [
     [900, 0.35, 0.12, 34, 41],
     [700, 0.7, 0.085, 21, 42],
@@ -242,7 +243,7 @@ const trees = (s, x, y, rx, ry, z, list, own, { flowers = null, dim = 0 } = {}) 
   leafy(s, x, y, rx, ry, z, LAND, lit(list), own, { flowers: flowers && lit(flowers), dim });
 
 /** Paint a farmhouse far off among the fields, with a red roof. */
-function farm(s, v, r) {
+export function farm(s, v, r) {
   const [x0, x1, z] = [-17.5, -11.5, 47];
   const y0 = rise(z) - 0.4;
   block(s, v, [x0, x1, y0, y0 + 2.7, z, z + 6], LAND, (face, x, y, z2, i, j) => {
@@ -320,7 +321,7 @@ function poles(s, v) {
 }
 
 /** A bush of hydrangeas round the dot (x, y), rx by ry dots, z metres off: leaves, and round heads of small flowers. one: dots to a metre there. */
-function hydrangeas(s, r, x, y, rx, ry, z, one, list) {
+export function hydrangeas(s, r, x, y, rx, ry, z, one, list) {
   trees(s, x, y, rx, ry, z, GREEN, Math.floor(r() * 999), { dim: 0.13 });
   const q = Math.max(1.1, 0.115 * one); // the size of a head
   const many = Math.round(clamp((rx * ry) / (q * q) / 1.7, 2, 30));
@@ -447,7 +448,7 @@ function mirrored(s, v, map) {
 // ---------------- all of it ----------------
 
 /** The clouds: a sky full of soft heaps with gaps between them; and the few that are left when they open. */
-function skies(v) {
+export function skies(v) {
   const r = dice(17);
   const h = v.line;
   const [full, few] = [[], []];
@@ -471,9 +472,9 @@ function skies(v) {
   ];
 }
 
-/** After the Rain's pictures, w by h dots, each { w, h, dots }: the scene under the clouds, in the sun, its map, what its water mirrors, and the clouds, many and few. */
-export function rainPictures(w, h) {
-  const v = rainView(w, h);
+/** After the Rain's pictures, w by h dots, each { w, h, dots }: the scene under the clouds, in the sun, its map, what its water mirrors, and the clouds, many and few. (over: see rainView) */
+export function rainPictures(w, h, over) {
+  const v = rainView(w, h, over);
   const s = plate(w, h, 2);
   const r = dice(7);
   ground(s, v);

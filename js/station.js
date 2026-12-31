@@ -58,8 +58,8 @@ export const LAND = 1;
 export const SEAS = 2;
 export const WATER = -5.5; // the sea, below the platform
 
-/** How the scene is seen on a picture w by h dots. (See `viewer` in js/pixel-paint.js.) */
-export function stationView(w, h) {
+/** How the scene is seen on a picture w by h dots (see `viewer` in js/pixel-paint.js). over: what's different, for a look from another spot. */
+export function stationView(w, h, over) {
   const wide = w > h;
   return viewer({
     w,
@@ -69,6 +69,7 @@ export function stationView(w, h) {
     line: Math.round(h * (wide ? 0.47 : 0.535)),
     mid: w * (wide ? 0.54 : 0.655),
     eye: { x: 0, y: 1.6 },
+    ...over,
   });
 }
 
@@ -233,13 +234,15 @@ function headland(s, v, r) {
     const up = far ? -5.3 : WATER + 0.5 + (x > -10.5 ? (x + 10.5) * 1.1 : 0);
     leafy(s, v.sx(x, z), v.sy(up, z), q, q * 0.75, z, LAND, [far ? FARCLIFF : STONE], n + 400);
   }
-  // the lighthouse
-  const [foot, high] = [ridge(TIP.x, 0) - 1.5, 10];
-  const one = v.far / TIP.z;
-  const [i0, j0, j1] = [v.sx(TIP.x, TIP.z), v.sy(foot + high, TIP.z), v.sy(foot, TIP.z)].map(Math.round);
+  const foot = ridge(TIP.x, 0) - 1.5;
+  const places = [v.sx(TIP.x, TIP.z), v.sy(foot + 10, TIP.z), v.sy(foot, TIP.z)].map(Math.round);
+  lighthouse(s, ...places, v.far / TIP.z);
+}
+/** Paint the lighthouse: its middle at column i0, from row j0 down to j1. one: dots to a metre there. */
+export function lighthouse(s, i0, j0, j1, one) {
   for (let j = j0; j <= j1; j++) {
-    const half = Math.max(1, Math.round(one * (0.75 + (0.55 * (j - j0)) / (j1 - j0))));
     const up = (j - j0) / (j1 - j0);
+    const half = Math.max(1, Math.round(one * (0.75 + 0.55 * up)));
     for (let i = -half; i < half; i++) {
       const c =
         up < 0.1
@@ -355,7 +358,7 @@ function bench(s, v) {
 }
 
 /** Paint the station's sign: a white board with a stripe, on two posts. */
-function sign(s, v) {
+export function sign(s, v) {
   const [x0, x1, z] = [1.25, 2.55, 20.4];
   for (const x of [x0 + 0.1, x1 - 0.2]) block(s, v, [x, x + 0.1, 0, 2, z, z + 0.1], LAND, () => TILES[1]);
   panel(s, v, [x0, 1.2, z - 0.05], [x1 - x0, 0, 0], [0, 0.8, 0], LAND, (f, g) =>
@@ -363,9 +366,9 @@ function sign(s, v) {
   );
 }
 
-/** Paint what else is on the platform: a drinks machine, pots of flowers, and a white fence behind it all. */
-function extras(s, v, r) {
-  const [x0, x1, y1, z] = [SHELTER.x1 - 1.05, SHELTER.x1 - 0.1, 1.85, SHELTER.z0 - 0.75];
+/** Paint a drinks machine, its left side at x0, z metres on. */
+export function drinksMachine(s, v, x0, z) {
+  const [x1, y1] = [x0 + 0.95, 1.85];
   block(s, v, [x0, x1, 0.05, y1, z, z + 0.7], LAND, (face, x, y, z1, i, j) => {
     if (face !== 'front') return shade(RED, face === 'left' ? 0.5 : 0.9, i, j, 0.5);
     const [f, g] = [(x - x0) / (x1 - x0), y / y1];
@@ -385,17 +388,22 @@ function extras(s, v, r) {
     if (g < 0.2 && f > 0.22 && f < 0.78) return DARK[1];
     return g > 0.3 && g < 0.42 && f > 0.68 && f < 0.82 ? DARK[2] : RED[1 + (f < 0.5)];
   });
-  const POTS = colours('#8a4b33 #b0633f #cd8155 #e2a577');
-  for (const [n, z2] of [4.6, 5.7, 6.8].entries()) {
-    const x = BACK - 0.55;
-    block(s, v, [x - 0.24, x + 0.24, 0, 0.36, z2, z2 + 0.48], LAND, (face, x3, y, z3, i, j) =>
-      shade(POTS, face === 'left' ? 0.75 : 0.5, i, j, 0.6)
-    );
-    const q = (0.36 * v.far) / z2;
-    leafy(s, v.sx(x, z2), v.sy(0.62, z2), q, q * 0.95, z2 - 0.02, LAND, [GREEN], 700 + n, {
-      flowers: [n % 2 ? colours('#5b6fd0 #8297ea #b9c6fb') : colours('#d9a12c #f3c945 #fff0a8')],
-    });
-  }
+}
+const POTS = colours('#8a4b33 #b0633f #cd8155 #e2a577');
+/** Paint a pot of flowers, its middle at x, z metres on. n: which of them (they're yellow and blue by turns). */
+export function flowerPot(s, v, x, z, n) {
+  block(s, v, [x - 0.24, x + 0.24, 0, 0.36, z, z + 0.48], LAND, (face, x1, y, z1, i, j) =>
+    shade(POTS, face === 'left' ? 0.75 : 0.5, i, j, 0.6)
+  );
+  const q = (0.36 * v.far) / z;
+  leafy(s, v.sx(x, z), v.sy(0.62, z), q, q * 0.95, z - 0.02, LAND, [GREEN], 700 + n, {
+    flowers: [n % 2 ? colours('#5b6fd0 #8297ea #b9c6fb') : colours('#d9a12c #f3c945 #fff0a8')],
+  });
+}
+/** Paint what else is on the platform: a drinks machine, pots of flowers, and a white fence behind it all. */
+function extras(s, v) {
+  drinksMachine(s, v, SHELTER.x1 - 1.05, SHELTER.z0 - 0.75);
+  for (const [n, z] of [4.6, 5.7, 6.8].entries()) flowerPot(s, v, BACK - 0.55, z, n);
   for (let z3 = 1.4; z3 < ENDS; z3 += 0.3) {
     if (z3 > SHELTER.z0 - 0.2 && z3 < SHELTER.z1) continue;
     block(s, v, [BACK - 0.06, BACK, 0, 0.9, z3, z3 + 0.14], LAND, (face) => CREAM[face === 'left' ? 4 : 2]);
@@ -487,7 +495,7 @@ function behind(s, v, r) {
 // ---------------- all of it ----------------
 
 /** The clouds: big heaps over the sea, and a row of small far ones. */
-function skies(v) {
+export function skies(v) {
   const r = dice(23);
   const h = v.line;
   const big = [];
@@ -501,9 +509,9 @@ function skies(v) {
   return [heaped(h, small, FARCLOUD, 5), heaped(h, big, CLOUD, 8)];
 }
 
-/** Seaside Station's pictures, w by h dots, each { w, h, dots }: the scene, its map, and the clouds, far and near. */
-export function stationPictures(w, h) {
-  const v = stationView(w, h);
+/** Seaside Station's pictures, w by h dots, each { w, h, dots }: the scene, its map, and the clouds, far and near. (over: see stationView) */
+export function stationPictures(w, h, over) {
+  const v = stationView(w, h, over);
   const s = plate(w, h);
   const r = dice(7);
   below(s, v);
@@ -514,7 +522,7 @@ export function stationPictures(w, h) {
   shelter(s, v);
   bench(s, v);
   sign(s, v);
-  extras(s, v, r);
+  extras(s, v);
   poles(s, v);
   return [...s.pictures, ...skies(v)];
 }

@@ -421,9 +421,9 @@ function drawSwallows(pic, v, t) {
 
 // ---------------- all of it ----------------
 
-/** After the Rain from its painted pictures (rainPictures), w by h dots: returns draw(ctx, t, win) (see js/pixel-stage.js). */
-export function rainPlay(w, h, [now, sunlit, { dots: map }, mirror, full, few]) {
-  const v = rainView(w, h);
+/** After the Rain from its painted pictures (rainPictures), w by h dots: returns draw(ctx, t, win) (see js/pixel-stage.js). over: see rainView. */
+export function rainPlay(w, h, [now, sunlit, { dots: map }, mirror, full, few], over) {
+  const v = rainView(w, h, over);
   const pic = picture(w, h, map);
   const { dots } = pic;
   const [scene, bright] = [dots.slice(), dots.slice()]; // the sky and the land, under the clouds and in the sun
