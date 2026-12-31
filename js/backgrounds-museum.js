@@ -1388,7 +1388,8 @@ const WING =
 
 /** Where the parts of the hall go, in a window of this shape and size. */
 function hallPlan() {
-  const { W, H, M, wide } = view();
+  const { W, H, M } = view();
+  const wide = W > H * 0.95; // (in a square window too: there the armour would stand in front of a painting)
   // the skeleton: right across a phone, or most of a wide screen
   const k = wide ? Math.min((W * 0.8) / 680, (H * 0.6) / 330) : (W * 1.01) / 680;
   const cornice = M * (wide ? 0.07 : 0.08); // the ceiling's edge, how deep
@@ -1401,6 +1402,13 @@ function hallPlan() {
   const beside = cx - ww / 2 - M * 0.05; // the right-hand edge of that painting's frame
   const pk = Math.min(M * 0.235, (beside - M * 0.01 - (skull[0] - skull[1]) + M * 0.02) / 1.26) / 100; // px a unit
   const hx = wide ? Math.min(W * 0.52, beside - 126 * pk + M * 0.02 + skull[1]) : W * 0.535; // its hips
+  const ground = H * (wide ? 0.885 : 0.943); // what the skeleton stands on
+  // The guard, his face clear of its tail: under that if there's room, or else above it, with the tail across his chest
+  const gx = wide ? cx + Math.min(M * 0.3, W * 0.19) : W * 0.655;
+  const tail = ground - k * (202 + ((gx - hx) / k - 222) * 0.83); // (about how high it is there)
+  let gy = fy + M * (wide ? 0.085 : 0.035);
+  if (wide)
+    gy = tail + M * 0.29 < ground ? Math.max(gy, tail + M * 0.29) : Math.max(fy + M * 0.03, tail + M * 0.15);
   return {
     W,
     H,
@@ -1410,15 +1418,15 @@ function hallPlan() {
     k,
     cornice,
     fy,
-    ground: H * (wide ? 0.885 : 0.943), // what the skeleton stands on
+    ground,
     hx,
     pk,
     skull: [hx - skull[0], hx - skull[1]], // from where to where the skull is
     ww,
     window: [cx - ww / 2, cornice + M * (wide ? 0.05 : 0.09), wide ? H * 0.43 : H * 0.37], // its left, top, and how tall
     dado: fy - M * (wide ? 0.15 : 0.2), // the top of the wall's panelling
-    gx: wide ? cx + Math.min(M * 0.3, W * 0.19) : W * 0.655, // the guard
-    gy: fy + M * (wide ? 0.085 : 0.035),
+    gx,
+    gy,
     gk: (M * (wide ? 0.27 : 0.29)) / 152,
   };
 }
@@ -1675,16 +1683,18 @@ const FOSSILS = (() => {
 })();
 
 /** What stands along the wall: [drawing, x, y of its foot, px a unit, how wide it is, its shadow's half width] each. */
-function standing({ W, M, wide, hx, fy, k, skull }) {
+function standing({ W, M, wide, hx, fy, k, skull, ground }) {
   const y = fy + M * 0.028;
   const a = (M * (wide ? 0.42 : 0.47)) / 200; // px a unit
   if (!wide) return { armour: [M * 0.125, y, a], gramophone: [W - M * 0.125, y, a * 0.94] };
-  // the gramophone and the armour beyond the end of the skeleton's tail, the bust under its skull
+  // the gramophone and the armour beyond the end of the skeleton's tail, and the bust under its skull, if
+  // that's high enough
   const armour = Math.min(W - M * 0.1, hx + 360 * k + M * 0.22);
+  const room = ground - 262 * k < y - 152 * a + M * 0.045;
   return {
     armour: [armour, y, a],
     gramophone: [Math.min(hx + 360 * k, armour - M * 0.18), y, a * 0.98],
-    bust: [Math.max(M * 0.1, (skull[0] + skull[1]) / 2), y, a * 0.96],
+    ...(room && { bust: [Math.max(M * 0.1, (skull[0] + skull[1]) / 2), y, a * 0.96] }),
   };
 }
 
