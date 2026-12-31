@@ -7,7 +7,7 @@ A green coast just after a shower, for St. Patrick's Day: a rainbow that ends in
 /** All five dancers on their boards, filling a box of `w` x `h` px. (`leap` makes them jump.) */
 export function lineDance(w, h) {
   const q = Math.min(w / 400, h / 200);
-  const [x, foot, half] = [w / 2, h / 2 + 78 * q, 190 * q];
+  const [x, foot, half] = [w / 2, h / 2 + 53 * q, 190 * q];
   const top = foot - 138 * q;
   return lit(
     w,

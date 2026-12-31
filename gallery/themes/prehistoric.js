@@ -104,7 +104,8 @@ function drawScene(r, W, H) {
   h += `<div class="prehistoric-full prehistoric-nest">${eggs.join('')}</div>`;
   h += atNest(twigs(r, w, true));
   // close by: boughs of ginkgo hanging in at the top, and great ferns in the bottom corners
-  const bough = M * (wide ? 0.33 : 0.56);
+  // (short enough, in an upright window that isn't as tall as a phone's, to leave the tall one's head in the open)
+  const bough = wide ? M * 0.29 : Math.min(M * 0.56, H * 0.27);
   /**
    * Something (`inner`) rocking about (x, y), turned over if `flip` says so. reach and opts: as
    * rocker's.

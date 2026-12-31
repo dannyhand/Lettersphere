@@ -163,7 +163,12 @@ function drawScene(r, W, H) {
   ).map(([x, y, s]) => [W * x, hy + M * y, M * s]);
   plain += powerLine(poles);
   plain += put(FARMHOUSE, W * (wide ? 0.55 : 0.6), hy + M * 0.015, (M * 0.13) / 40);
-  const [wx, foot, top] = [W * (wide ? 0.94 : 0.885), H * (wide ? 0.93 : 0.9), H * (wide ? 0.56 : 0.655)];
+  // (it stands just behind where the wheat begins: between the stalks its legs would only be seen in pieces)
+  const [wx, foot, top] = [
+    W * (wide ? 0.94 : 0.885),
+    H * (wide ? 0.95 : 0.93) - M * 0.116,
+    H * (wide ? 0.53 : 0.64),
+  ];
   plain += pumpTower(wx, foot, top, M);
   plain += `<rect x="0" y="${fx(H * 0.935)}" width="${fx(W)}" height="${fx(H * 0.07)}" style="fill:url(#storm-wheat);fill-opacity:.8"/>`;
   h += stays(strip(W, H, plain, Math.min(hy - M * 0.3, top - M * 0.08)));
@@ -693,7 +698,10 @@ function pumpTower(wx, foot, top, M) {
     tower += `M${leg(a, -1)}L${leg(b, 1)}M${leg(a, 1)}L${leg(b, -1)}M${leg(b, -1)}L${leg(b, 1)}`;
   }
   // (its tail streams out to the left: the wind comes from the right)
-  return `<path d="${tower}" style="fill:none;stroke:#171b22;stroke-width:${fx(M * 0.006)}"/><path d="M${fx(wx)} ${fx(top)}l${fx(-M * 0.12)} ${fx(-M * 0.012)}l${fx(-M * 0.055)} ${fx(-M * 0.03)}v${fx(M * 0.075)}l${fx(M * 0.055)} ${fx(-M * 0.026)}" style="fill:#c4473a;stroke:#171b22;stroke-width:1.4"/>`;
+  /** A block of stone under one leg. */
+  const block = (side) =>
+    `M${fx(wx + side * hw - M * 0.011)} ${fx(foot + M * 0.008)}v${fx(-M * 0.013)}h${fx(M * 0.022)}v${fx(M * 0.013)}Z`;
+  return `<path d="${block(-1)}${block(1)}" style="fill:#59594e"/><path d="${tower}" style="fill:none;stroke:#171b22;stroke-width:${fx(M * 0.006)}"/><path d="M${fx(wx)} ${fx(top)}l${fx(-M * 0.12)} ${fx(-M * 0.012)}l${fx(-M * 0.055)} ${fx(-M * 0.03)}v${fx(M * 0.075)}l${fx(M * 0.055)} ${fx(-M * 0.026)}" style="fill:#c4473a;stroke:#171b22;stroke-width:1.4"/>`;
 }
 
 // The wind pump's fan about (0, 0), 104 across.

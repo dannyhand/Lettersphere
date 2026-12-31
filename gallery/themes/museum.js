@@ -1947,6 +1947,12 @@ function hallPlan(W, H) {
   const fy = H * (wide ? 0.735 : 0.775); // where the floor meets the wall
   const cx = W / 2;
   const ww = M * (wide ? 0.27 : 0.3); // the window's width
+  // On a wide screen one painting hangs between the window and the skeleton's skull, which is in front
+  // of bare wall. There's less room for it in one that's not much wider than high, so there they're smaller.
+  const skull = [357 * k, 203 * k]; // how far to the left of its hips the skull begins, and ends
+  const beside = cx - ww / 2 - M * 0.05; // the right-hand edge of that painting's frame
+  const pk = Math.min(M * 0.235, (beside - M * 0.01 - (skull[0] - skull[1]) + M * 0.02) / 1.26) / 100; // px a unit
+  const hx = wide ? Math.min(W * 0.52, beside - 126 * pk + M * 0.02 + skull[1]) : W * 0.535; // its hips
   return {
     W,
     H,
@@ -1957,7 +1963,9 @@ function hallPlan(W, H) {
     cornice,
     fy,
     ground: H * (wide ? 0.885 : 0.943), // what the skeleton stands on
-    hx: W * (wide ? 0.52 : 0.535), // its hips
+    hx,
+    pk,
+    skull: [hx - skull[0], hx - skull[1]], // from where to where the skull is
     ww,
     window: [cx - ww / 2, cornice + M * (wide ? 0.05 : 0.09), wide ? H * 0.43 : H * 0.37], // its left, top, and how tall
     dado: fy - M * (wide ? 0.15 : 0.2), // the top of the wall's panelling
@@ -2130,17 +2138,19 @@ function moonWindow(r, x, y, w, h) {
 }
 
 /** Where the paintings hang: [whose (a name in SITTERS), x of its middle, the canvas's top, px a unit] each. */
-function hangings({ W, H, M, wide, cx, cornice, ww, dado, window: [, wy] }) {
+function hangings({ W, H, M, wide, cx, cornice, ww, dado, pk, skull, window: [, wy] }) {
   const out = [];
   if (wide) {
-    // a row to each side of the window, as far as there's room
-    const k = (M * 0.235) / 100;
+    // a row to each side of the window, as far as there's room, with a gap for the skeleton's skull
+    const k = pk;
     const step = 126 * k + M * 0.04;
     const y = cornice + M * 0.085;
-    const sitters = ['seaFox', 'vixen', 'hound', 'ewe', 'goat'];
-    let i = 0;
-    for (let x = ww / 2 + M * 0.05 + 63 * k; x + 40 * k < W / 2; x += step)
-      for (const s of [-1, 1]) out.push([sitters[i++ % sitters.length], cx + s * x, y, k]);
+    const sitters = ['seaFox', 'vixen', 'ewe', 'hound', 'goat'];
+    const first = ww / 2 + M * 0.05 + 63 * k; // (how far from the middle)
+    const places = [cx - first];
+    for (let x = first; x + 40 * k < W / 2; x += step) places.push(cx + x);
+    for (let x = skull[0] - M * 0.03 - 63 * k; x > 40 * k; x -= step) places.push(x);
+    places.forEach((x, i) => out.push([sitters[i % sitters.length], x, y, k]));
   } else {
     // two columns, beside the window and below it
     const room = (W - ww) / 2;
@@ -2217,16 +2227,17 @@ const FOSSILS = (() => {
 })();
 
 /** What stands along the wall: [drawing, x, y of its foot, px a unit, how wide it is, its shadow's half width] each. */
-function standing({ W, M, wide, cx, fy, k }) {
+function standing({ W, M, wide, hx, fy, k, skull }) {
   const y = fy + M * 0.028;
   const a = (M * (wide ? 0.42 : 0.47)) / 200; // px a unit
-  return wide
-    ? {
-        armour: [Math.max(M * 0.1, cx - 345 * k - M * 0.1), y, a],
-        gramophone: [Math.min(W - M * 0.12, cx + 360 * k), y, a * 0.98],
-        bust: [cx - Math.min(M * 0.36, W * 0.2), y, a * 0.96],
-      }
-    : { armour: [M * 0.125, y, a], gramophone: [W - M * 0.125, y, a * 0.94] };
+  if (!wide) return { armour: [M * 0.125, y, a], gramophone: [W - M * 0.125, y, a * 0.94] };
+  // the gramophone and the armour beyond the end of the skeleton's tail, the bust under its skull
+  const armour = Math.min(W - M * 0.1, hx + 360 * k + M * 0.22);
+  return {
+    armour: [armour, y, a],
+    gramophone: [Math.min(hx + 360 * k, armour - M * 0.18), y, a * 0.98],
+    bust: [Math.max(M * 0.1, (skull[0] + skull[1]) / 2), y, a * 0.96],
+  };
 }
 
 /** The dark that lies over the hall, `W` x `H` px, but for pools of light. `lights`: [x, y, how far, how bright (0 to 1), how far up and down if that's different] each. */

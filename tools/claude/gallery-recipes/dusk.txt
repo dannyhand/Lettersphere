@@ -103,13 +103,14 @@ export function meteors(w, h) {
   return box(w, h, el('dusk-glow', { background: 'linear-gradient(#232c48, #39456a)' }) + screen(stars) + out, 'dusk-cut');
 }
 
-/** A cottage, `size` px across, the lamps in its windows lit. */
-export const cottageAt = (size) =>
-  box(
-    size,
-    size,
-    screen(put(cottage('#262c42', '#141828') + windows(LAMPS[0], true), size / 2, size * 0.86, size / 44))
-  );
+/** A house, `size` px across, the lamps in its windows lit. kind: 'cottage', 'tall', 'long', 'ell' or 'church'. */
+export function houseAt(size, kind = 'cottage') {
+  const { left, right } = HOUSES[kind];
+  const high = { tall: 46, church: 69 }[kind] ?? 36;
+  const k = size / (Math.max(left + right, high) * 1.12);
+  const at = [size / 2 + ((left - right) / 2) * k, size / 2 + high * 0.49 * k, k];
+  return box(size, size, DUSK_PAINTS + screen(put(darkHouse(kind, FAR_HOUSES) + lampsIn(seeded(4), kind, FAR_HOUSES[5]), ...at)));
+}
 
 /** The village at night, its lamps going on and off, filling a box of `w` x `h` px. */
 export function village(w, h) {
@@ -117,24 +118,26 @@ export function village(w, h) {
   const tall = Math.min(h, w);
   let houses = '';
   const lamps = ['', '', ''];
-  // rows of them, from the far one to the near one: [how far down, their size, how far apart (parts of `tall`), the ground, walls, roofs]
-  for (const [y, s, gap, ground, wall, roof] of [
-    [0.44, 0.2, 0.27, '#2f3650', '#262c42', '#1d2236'],
-    [0.68, 0.27, 0.36, '#232941', '#1c2135', '#141828'],
-    [0.96, 0.36, 0.5, '#191d30', '#12162a', '#0c0f1e'],
+  // rows of them, from the far one to the near one: [how far down, how big a unit is and how much room there is
+  // between two (parts of `tall`), the ground, their colours, which houses]
+  for (const [y, s, gap, ground, colours, names] of [
+    [0.42, 0.0045, 0.03, '#2f3650', FAR_HOUSES, ['cottage', 'church', 'long', 'tall', 'ell']],
+    [0.68, 0.0056, 0.05, '#232941', NEAR_HOUSES, ['ell', 'cottage', 'long']],
+    [0.955, 0.007, 0.08, '#191d30', ['#1a2036', '#141930', '#0a0d18', '#1a2036', '#0a0d18', '#0a0d18'], ['cottage', 'long', 'ell']],
   ]) {
     const foot = h - tall * (1 - y);
     houses += land([[0, foot - tall * 0.09], [w * 0.4, foot - tall * 0.05], [w * 0.75, foot - tall * 0.1], [w, foot - tall * 0.06]], w, h, ground);
-    for (let i = 0; i < w / (tall * gap); i++) {
-      const at = [tall * gap * (i + between(r, 0.2, 0.8)), foot + tall * between(r, -0.02, 0.02), (tall * s * between(r, 0.85, 1.1)) / 40];
-      houses += put(cottage(wall, roof), ...at);
-      lamps[i % 3] += put(windows(pick(r, LAMPS), r() < 0.6), ...at);
-      houses += put(windows('#0f1322', false), ...at);
-    }
+    street(r, w, names, [tall * s * 0.92, tall * s * 1.08], [tall * gap * 0.6, tall * gap * 1.6]).forEach(({ name, x, k }, i) => {
+      // (one house, and its lamps)
+      const at = [x, foot + tall * between(r, -0.012, 0.012), k];
+      houses += put(darkHouse(name, colours), ...at);
+      lamps[i % 3] += put(lampsIn(r, name, colours[5]), ...at);
+    });
   }
   return box(
     w,
     h,
+    DUSK_PAINTS +
     el('dusk-glow', { background: 'linear-gradient(#4f5a88, #8f7a96 40%, #d99a86 70%)' }) +
       screen(houses + lamps[0]) +
       lamps
@@ -278,7 +281,7 @@ export function hillsAtDusk(w, h, seed = 4) {
 { id: 'observatory', name: { en: 'Observatory', es: 'Observatorio' }, draw: (s) => observatory(s) },
 { id: 'planets', name: { en: 'Planets going round', es: 'Planetas en órbita' }, fills: true, wide: true, draw: (w, h) => orrery(w, h) },
 { id: 'moon', name: { en: 'Crescent moon', es: 'Luna creciente' }, draw: (s) => planet(s, 'moon') },
-{ id: 'cottage', name: { en: 'Cottage', es: 'Casita' }, draw: (s) => cottageAt(s) },
+{ id: 'cottage', name: { en: 'Cottage', es: 'Casita' }, draw: (s) => houseAt(s) },
 { id: 'meteors', name: { en: 'Shooting stars', es: 'Estrellas fugaces' }, fills: true, draw: (w, h) => meteors(w, h) },
 { id: 'striped-planet', name: { en: 'Striped planet', es: 'Planeta rayado' }, draw: (s) => planet(s, 'banded') },
 { id: 'telescope', name: { en: 'Telescope', es: 'Telescopio' }, draw: (s) => telescope(s) },

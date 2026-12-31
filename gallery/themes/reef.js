@@ -213,33 +213,33 @@ function drawScene(r, W, H) {
   // small corals along the very front, and sea grass that sways
   let front = '';
   const taken = []; // where something already is: [x, y, how far round it]
+  // (in the middle of the sand there's a clam, with none of them in front of it)
+  let clamX = 0;
   {
+    const y = H + M * 0.01;
     const n = Math.max(3, Math.round(W / (M * 0.3)));
-    for (let i = 0; i < n; i++) {
+    const row = Array.from({ length: n }, (_, i) => {
+      // (one of them: [where, its drawing, how long it takes to sway if it's grass])
       const x = (W * (i + between(r, 0.2, 0.8))) / n;
-      const y = H + M * 0.01;
       const kind = (i + (wide ? 1 : 0)) % 3;
-      taken.push([x, y - M * 0.03, M * 0.1]);
       if (kind === 0)
-        front += put(
+        return [
+          x,
           branchCoral(r, M * between(r, 0.1, 0.14), pick(r, ['#ff8f7f', '#e667a5', '#ffa64d']), 1.2),
-          x,
-          y,
-          1
-        );
-      else if (kind === 1)
-        front += put(brainCoral(r, M * 0.13, M * 0.07, pick(r, ['#f0a95a', '#f29ab0'])), x, y, 1);
-      else
-        sway.push([
-          x,
-          y,
-          M * 0.2,
-          M * 0.17,
-          arms(r, 7, M * 0.16, 0.5, M * 0.07, '#7fcf9a', ''),
-          between(r, 4, 6),
-          4,
-          'grass',
-        ]);
+        ];
+      if (kind === 1) return [x, brainCoral(r, M * 0.13, M * 0.07, pick(r, ['#f0a95a', '#f29ab0']))];
+      return [x, arms(r, 7, M * 0.16, 0.5, M * 0.07, '#7fcf9a', ''), between(r, 4, 6)];
+    });
+    /** How far the nearest of them is from a place across the window, up to as much room as the clam needs. */
+    const room = (at) => Math.min(M * 0.17, ...row.map(([x]) => Math.abs(x - at * W)));
+    const spots = [0.52, 0.48, 0.44, 0.56, 0.4];
+    clamX = W * spots.reduce((a, b) => (room(b) > room(a) ? b : a));
+    for (const [x0, inner, secs] of row) {
+      // (one that still is too near makes way)
+      const x = Math.abs(x0 - clamX) < M * 0.17 ? clamX + Math.sign(x0 - clamX || 1) * M * 0.17 : x0;
+      taken.push([x, y - M * 0.03, M * 0.1]);
+      if (secs) sway.push([x, y, M * 0.2, M * 0.17, inner, secs, 4, 'grass']);
+      else front += put(inner, x, y, 1);
     }
   }
   // on the open sand: a clam, starfish, urchins, pebbles, and room for the crab to walk
@@ -247,11 +247,7 @@ function drawScene(r, W, H) {
   const sandY = (t) => floor + (H - floor) * t;
   const crab = wide ? [W * 0.28, W * 0.42] : [W * 0.36, W * 0.6];
   taken.push([(crab[0] + crab[1]) / 2, sandY(0.33), (crab[1] - crab[0]) / 2 + M * 0.03]);
-  // (the clam where nothing at the very front hides it)
-  const clear = [0.52, 0.48, 0.44, 0.56, 0.4].find(
-    (k) => !taken.some(([x, , R]) => R < M * 0.11 && Math.abs(x - k * W) < M * 0.17)
-  );
-  layout.clam = [W * (clear ?? 0.52), sandY(wide ? 0.68 : 0.58)];
+  layout.clam = [clamX, sandY(wide ? 0.68 : 0.58)];
   taken.push([...layout.clam, M * 0.1]);
   art += put(CLAM, ...layout.clam, M * 0.0015);
   /**

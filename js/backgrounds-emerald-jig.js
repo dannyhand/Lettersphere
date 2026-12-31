@@ -624,10 +624,23 @@ const MUSICIANS = {
 /** One of them, by name, sitting at (x, y), at q px to a unit. */
 const musician = (name, x, y, q) => joint('', x, y, MUSICIANS[name](q), { '--u': `${fx(q)}px` });
 
-/** The boards they dance on, the middle of them at (x, y) and `half` px to each side, at q px to a unit, with a pole at each end up to `top`. */
+/** The boards they dance on, the middle of them at (x, y) and `half` px to each side, at q px to a unit, on legs, with a pole at each end up to `top`. */
 function stage(x, y, half, q, top) {
   const deep = 15 * q;
-  let h = `<path d="${oval(x, y + deep * 1.5, half * 1.08, deep * 0.9)}" ${paint('bp-shade')}/>`;
+  const under = y + deep * 1.1; // (the boards' lower edge)
+  const foot = under + 20 * q;
+  let h = `<path d="${oval(x, foot + q, half * 1.1, deep * 0.75)}" ${paint('bp-shade')}/>`;
+  // the dark under it, the legs at the back, then those in front, with planks nailed across them
+  h += poly([[x - half * 0.95, under], [x + half * 0.95, under], [x + half * 0.92, foot - 3 * q], [x - half * 0.92, foot - 3 * q]], 'fill:#123f26;fill-opacity:.55'); // prettier-ignore
+  let [back, legs, planks] = ['', '', ''];
+  for (let i = 0; i < 5; i++) {
+    const lx = x + half * 0.93 * (i / 2 - 1);
+    if (i < 4) back += `M${fx(lx + half * 0.2)} ${fx(under)}V${fx(foot - 4 * q)}`;
+    legs += `M${fx(lx)} ${fx(under)}V${fx(foot)}`;
+    if (i < 4) planks += i % 2 ? `M${fx(lx)} ${fx(foot - 2.5 * q)}L${fx(lx + half * 0.465)} ${fx(under + 2 * q)}` : `M${fx(lx)} ${fx(under + 2 * q)}L${fx(lx + half * 0.465)} ${fx(foot - 2.5 * q)}`; // prettier-ignore
+  }
+  h += `<path d="${back}" ${pen('#4c2f17', 4 * q)}/><path d="${planks}" ${pen('#6b4322', 2.6 * q)}/>`;
+  h += `<path d="${legs}" ${pen('#7d4f28', 6 * q)}/><path d="${legs}" transform="translate(${fx(-1.6 * q)} 0)" ${pen('#a8703c', 1.6 * q)}/>`;
   h += poly([[x - half * 0.95, y - deep * 0.75], [x + half * 0.95, y - deep * 0.75], [x + half, y + deep * 0.5], [x - half, y + deep * 0.5]], 'fill:url(#bp-deck)'); // prettier-ignore
   h += `<path d="M${fx(x - half)} ${fx(y + deep * 0.5)}h${fx(half * 2)}v${fx(deep * 0.62)}h${fx(-half * 2)}Z" ${ink('#7d4f28')}/>`;
   let boards = '';

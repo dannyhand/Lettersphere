@@ -3,6 +3,7 @@ The heart of a fireplace, close up: a bed of coals brightening and dimming as if
 @@one flame
 @@call flame(140)
 @@win Someone blows on the coals: they flare up, flames leap, and showers of sparks go with them.
+@@use backgrounds-nature.js fireOf
 @@things
 /** A flame, `size` px tall, flickering. kind: 0, 1 or 2, its shape; colours: from the outside in. */
 export const flame = (size, kind = 0, colours = FIRE_COLOURS) =>
@@ -46,7 +47,7 @@ export function log(w, h, seed = 6) {
   return box(
     w,
     h,
-    defs(lin('ember-log', [[0, '#c8441a'], [0.45, '#ff8a34'], [1, '#ffd27a']])) + layer(fire) + layer(char) + flames,
+    HEARTH_PAINTS + defs(lin('ember-log', [[0, '#c8441a'], [0.45, '#ff8a34'], [1, '#ffd27a']])) + layer(fire) + layer(char) + flames,
     'ember-cut'
   );
 }
@@ -135,15 +136,8 @@ export function smallFire(size) {
   const r = seeded(11);
   const [L, q] = [size * 0.62, size * 0.065];
   const base = size * 0.8;
-  let out = defs(lin('ember-log', [[0, '#c8441a'], [0.45, '#ff8a34'], [1, '#ffd27a']]));
-  /** A flame of the fire: which shape, how far from the middle, how wide and how tall. */
-  const f = (i, dx, w, tall, secs) =>
-    el(
-      'ember-flame',
-      { position: 'absolute', left: `${fx(size * (0.5 + dx - w / 2))}px`, top: `${fx(base - size * tall)}px`, width: `${fx(size * w)}px`, height: `${fx(size * tall)}px`, '--d': `${secs}s`, '--delay': `${fx(-secs * r())}s` },
-      `<svg viewBox="0 0 60 60" preserveAspectRatio="none">${fireOf(i)}</svg>`
-    );
-  out += f(1, -0.15, 0.3, 0.46, 1.4) + f(2, 0.16, 0.3, 0.42, 1.2) + f(0, 0, 0.42, 0.72, 1.6);
+  let out = HEARTH_PAINTS + defs(lin('ember-log', [[0, '#c8441a'], [0.45, '#ff8a34'], [1, '#ffd27a']]));
+  out += hearthFire(r, size * 0.5, base + size * 0.03, size * 0.52, size * 0.68);
   for (const [x, y, a, end] of [
     [0.16, 0.76, 13, 1],
     [0.24, 0.92, -14, -1],
