@@ -691,6 +691,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | Something new to tap, or a page or pop-up laid out in another way | `reach.py`, so that a controller gets to all of it |
 | `js/controller.js` | `situations.py controller`, in all three browsers, `reach.py`, and `monkey.py --controller` |
 | The server (`api/`) or the moderation page | `server.py` |
+| The star times (`STARS` in `js/config.js`) | `star-times.mjs --against main` |
 | The feedback card (`js/feedback.js`) | `situations.py feedback`, `pictures.py --screens feedback,report,report-clue`, and `server.py moderation` for its tab |
 | What the apps do differently, or which files they get | `apps.py`, and `situations.py android` for reminders, the Shop and Play Games |
 | The release's steps for the Android app | `android.py --against main` |
@@ -1266,6 +1267,19 @@ Lists them by what keeps them out, and the ones that a form is in of ("corgis", 
 "corgi"). Wiktionary labels every meaning of some ordinary words as unkind, old, or short
 for something, and a rebuild leaves those out. The ones to put in go in
 `dictionary-add.txt`.
+
+### star-times.mjs: how fast for how many stars
+
+```
+node tools/claude/star-times.mjs                   the star times on the real levels, by number of letters
+node tools/claude/star-times.mjs --against main    beside those of main, and what's left of them
+```
+
+For tuning `STARS` in `js/config.js`. For each number of letters, and for Daily Puzzles, it gives the
+typical times and the shortest and longest there are. It says when two counts of stars have the same time on some
+puzzle, so that one of them can't be had, and with `--against` also when the server would turn away
+scores earned under the other times: players with an older app still send those, so `STAR_SLACK` in
+`api/leaderboard.php` has to allow them.
 
 ### clues.mjs: the clues, as text
 

@@ -726,12 +726,14 @@ function playerName(PDO $pdo, string $player, $raw): string
 //   120 words a minute) plus MIN_MS_PER_WORD for each word, with no thinking
 //   time at all.
 // - More stars than the time can earn. The star times are read from the game's
-//   own js/config.js, with STAR_SLACK spare (an app that's a version behind may
-//   have slightly different times). If they can't be read, this check is skipped.
+//   own js/config.js, with STAR_SLACK spare: an app that's a version behind may
+//   have longer times, and a score earned with those is as real. So after making
+//   the times shorter, see that it's enough (tools/claude/star-times.mjs --against
+//   main says so). If they can't be read, this check is skipped.
 // - A level that doesn't exist, or totals that don't add up.
 const MIN_MS_PER_LETTER = 100;
 const MIN_MS_PER_WORD = 150; // (pressing Enter)
-const STAR_SLACK = 0.8; // stars are checked as if the time were 20% faster
+const STAR_SLACK = 0.6; // stars are checked as if the time were 40% faster
 
 /**
  * What the cheat check needs to know of a level ("12" or "daily-2026-12-13"): ['letters' => how
@@ -1215,9 +1217,10 @@ function timeStars(array $rules, array $p, float $timeMs): int
     $factor = max(1, $words / $rules['TIER_BASE_WORDS'])
         * (1 + $rules['PER_EXTRA_LETTER'] * max(0, $letters - 4))
         * ($p['daily'] ? ($rules['DAILY_TIME'] ?? 1) : ($rules['LETTER_TIME'][(string) $letters] ?? 1));
+    $limit = 0;
     foreach ($rules['TIME_TIERS'] as $i => $sec) {
-        $limit = max(5, round(($sec * $factor) / 5) * 5) * 1000;
-        if ($timeMs < $limit) return $rules['MAX'] - $i;
+        $limit = max($limit + 5, round(($sec * $factor) / 5) * 5);
+        if ($timeMs < $limit * 1000) return $rules['MAX'] - $i;
     }
     return $rules['MAX'] - count($rules['TIME_TIERS']);
 }
