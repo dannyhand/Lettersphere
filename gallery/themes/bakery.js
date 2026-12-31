@@ -53,7 +53,7 @@ function drawScene(r, W, H) {
   const p = bakeryPlan(W, H);
   layout.bakery = p;
   const { M, wide, cx, cy, q, R, awn, boards, table } = p;
-  // [what, where across, which shelf, how big]. The cakes on stands turn.
+  // [what, where across, which shelf, how big]. The cakes on stands are for turningCake.
   const u = (wide ? (boards[1] - boards[0]) * 0.8 : (boards[1] - boards[0]) * 0.83) / 100;
   const goods = wide
     ? [
@@ -97,9 +97,7 @@ function drawScene(r, W, H) {
   // ---- the shop, and the cakes that turn in it
   const cakes = goods
     .filter(([what]) => CAKES[what])
-    .map(([what, x, shelf, k], i) =>
-      turningCake(what, x * W, boards[shelf], k, (15 + i * 2) * (i % 2 ? -1 : 1))
-    );
+    .map(([what, x, shelf, k]) => turningCake(what, x * W, boards[shelf], k, TURNS[what] ?? 0));
   h += strip(W, H, shopWall(p, goods) + cakes.map(([still]) => still).join(''), 0, table + 4);
   h += cakes.map(([, moving]) => moving).join('');
   // steam from the bread that's just out of the oven
@@ -941,9 +939,13 @@ const CAKES = {
   },
 };
 
+// How long once round takes, for those that turn in the window (s; less than 0: the other way). The others stand still:
+// all four turning took a phone as much work as all the rest of the scene.
+const TURNS = { strawberry: 16, chocolate: -20 };
+
 /**
  * A cake that turns on its stand, its foot at (x, y), `k` px to a unit: 94 units wide and 94 tall. secs: how
- * long once round takes, less than 0 for the other way. Returns [what stands still, what moves on it].
+ * long once round takes, less than 0 for the other way, and 0 to stand still. Returns [what never moves, what does].
  *
  * Nothing goes all the way round. The slices of its side are all the same, so each moves only as far as where the
  * next one was, and jumps back there: that can't be seen, and only the four in front have to exist. The things on its
@@ -999,7 +1001,7 @@ function turningCake(kind, x, y, k, secs) {
   return [
     put(still, x, y, k),
     el(
-      'bakery-kcake',
+      secs ? 'bakery-kcake' : 'bakery-kcake bakery-kstill',
       {
         left: `${fx(x)}px`,
         top: `${fx(y)}px`,

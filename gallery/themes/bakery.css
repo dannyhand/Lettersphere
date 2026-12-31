@@ -365,6 +365,12 @@
   }
 }
 
+/* (a cake that stands still: the browser can put it in one picture with the shelves) */
+.bakery-kstill > * {
+  animation: none;
+  will-change: auto;
+}
+
 /* the mouse goes round it, and stays upright */
 .bakery-kround {
   width: 0;

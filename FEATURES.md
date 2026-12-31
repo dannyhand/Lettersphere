@@ -165,9 +165,9 @@ goes away.
   Two face each other across a road (`js/backgrounds-roadside.js`): Diner (animals on the
   stools at sundown, a bear who tosses pancakes, and a jukebox whose record is right behind
   the letter wheel; win: the jukebox throws out its records and everybody spins round on
-  their stool) and Drive-In (a silent cartoon on the big screen, seen from our own car over
-  old cars full of animals; win: the cartoon's rocket flies out of the screen and loops over
-  the cars). Balloons is a ride at sunrise, with animals in the other baskets and patchwork
+  their stool) and Drive-In (a silent cartoon on the big screen, seen over old cars full of
+  animals from our own car, with a pair of D20s on its mirror; win: the cartoon's rocket flies
+  out of the screen and loops over the cars). Balloons is a ride at sunrise, with animals in the other baskets and patchwork
   fields below (win: our burner roars, every balloon lights up and dozens more rise;
   `js/backgrounds-balloons.js`). Pop-Up Book is a book on a desk whose page turns every 13
   seconds: a sea, a wood and mountains fold up out of cut paper (win: a giant paper tree with

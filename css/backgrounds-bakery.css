@@ -279,6 +279,11 @@
 .bi-kspins {
   animation: bi-kspins calc(var(--turn) / 2) cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
 }
+/* (a cake that stands still: the browser can put it in one picture with the shelves) */
+.bi-kstill > * {
+  animation: none;
+  will-change: auto;
+}
 @keyframes bi-kspins {
   from {
     transform: scaleX(1);

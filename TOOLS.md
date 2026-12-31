@@ -1168,6 +1168,10 @@ recipe's own that has the name of one of the game's isn't: call it something els
 so is '"oval" comes from' two files: a line `oval ring bg-kit.js` in the recipe's `@@rename`
 gives the one from that file another name).
 
+It reads names, and doesn't work anything out. So a scene's class names are written whole in
+its code (`'bi-kring0', 'bi-kring1'`, not `` `bi-kring${i}` ``), and its styles have no
+`[class*='bi-kring']`, which would end up in the files of every theme that shares the prefix.
+
 Things taken out of a scene that are still worth having go in its `@@extras`
 (and `@@extrascss`): they stay on its Gallery page, in a part of their own at the
 end of both files. Seaside's umbrella and sandcastle are there.

@@ -130,6 +130,9 @@ change, or a new one is added.
 - **The glow behind the menu's logo and name** is one rule for all themes (`.logo::before` in
   `css/backgrounds.css`). A new theme with a lot going on right there goes in the list below it
   that makes the glow stronger; don't give a theme a patch of its own.
+- **A moving piece that leans** (`skew`, or turned a little) costs much more to draw than one that only
+  moves or grows. Bakery's turning cakes are made of such slices, so only two of the four turn: all four
+  took ten frames a second on a slowed-down browser. Measure with `tools/claude/cost.py --swiping`.
 - **What takes turns in a scene** (Pop-Up Book's three lands) is only on the page (`display`)
   while it can be seen: hidden with `opacity`, all of it still costs a phone its layers. Do that with
   a timer. While anything listens for `animationiteration`, the browser wakes the page for every
