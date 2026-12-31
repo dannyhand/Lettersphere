@@ -2556,14 +2556,15 @@ function theaterHouse(r, p) {
     stars += ring(cx + Math.cos(t) * dw * q, Math.sin(t) * dh * q, M * between(r, 0.0015, 0.0034));
   }
   back += area(stars, '#f6dc92', 0.85);
-  // the boxes, tier above tier, out to the edges of the window
-  const bw = wide ? Math.min(M * 0.36, side * 0.98) : side * 1.5;
-  const k = bw / 100;
+  // the boxes, tier above tier, out to the edges of the window (each a little taller than it's wide: on a
+  // wide window they're small enough for the two tiers to stay clear of each other)
   const tiers = wide ? [H * 0.115, H * 0.455] : [];
+  const bw = wide ? Math.min(M * 0.36, side * 0.98, (tiers[1] - tiers[0]) / 1.2) : side * 1.5;
+  const k = bw / 100;
   if (!wide) for (let y = stage - bw * 1.75; y > top * 0.7; y -= bw * 1.62) tiers.push(y);
   const [lamps, fans] = [[], []];
   let boxes = '';
-  const columns = wide ? Math.ceil(side / (bw * 1.08)) : 1;
+  const columns = wide ? Math.max(1, Math.round(side / (bw * 1.08))) : 1;
   tiers.forEach((y, j) => {
     // a gold ledge along the wall, under each tier
     for (const [a, w] of [
@@ -4140,8 +4141,10 @@ const HANGINGS = {
 function shopPlan() {
   const { W, H, M, wide } = view();
   const cx = W / 2;
-  const k = (M * (wide ? 0.5 : 0.56)) / 200; // the cauldron, px a unit
-  const foot = H * (wide ? 0.955 : 0.972); // what it stands on
+  const foot = H * (wide ? 0.955 : 0.972); // what the cauldron stands on
+  const py = wide ? H * 0.31 : Math.max(M * 0.4, H * 0.21); // the middle of the round window
+  // the cauldron, px a unit: smaller in a window about as wide as it's tall, or it would hide the round one
+  const k = Math.min((M * (wide ? 0.5 : 0.56)) / 200, wide ? Infinity : (foot - py - M * 0.175) / 178);
   return {
     W,
     H,
@@ -4153,7 +4156,7 @@ function shopPlan() {
     rim: foot - 160 * k, // the middle of its rim
     fy: H * (wide ? 0.83 : 0.895), // where the floor meets the wall
     beam: M * (wide ? 0.075 : 0.09), // the ceiling beam's lower edge
-    pane: [cx, wide ? H * 0.31 : Math.max(M * 0.4, H * 0.21), (M * (wide ? 0.3 : 0.31)) / 120], // the round window: its middle, px a unit
+    pane: [cx, py, (M * (wide ? 0.3 : 0.31)) / 120], // the round window: its middle, px a unit
   };
 }
 

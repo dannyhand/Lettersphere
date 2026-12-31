@@ -1526,13 +1526,14 @@ function hillLine(r, W, y, apart, rough) {
 }
 
 /**
- * The part of a path that goes up over one hill: from (x0, y0), w0 wide, to where it goes
- * over the top (as hillLine's) at x1, w1 wide, swinging `aside` px on the way. Returns
+ * The part of a path that goes up over one hill: from x0, w0 wide, where it comes out from
+ * behind what's in front of it (foot(x): how far down that is), to where it goes over the top
+ * (as hillLine's) at x1, w1 wide, swinging `aside` px on the way. Returns
  * { art: its shape, as a path's d; under(x, y, s): whether a bush at (x, y), s tall, would
  * stand on it }.
  */
-function pathOver([x0, y0, w0], [x1, w1], top, aside) {
-  const y1 = top(x1);
+function pathOver([x0, foot, w0], [x1, w1], top, aside) {
+  const [y0, y1] = [foot(x0), top(x1)];
   /** Its middle and how wide it is, `t` of the way up (more of the way when it's further off). */
   const at = (t) => {
     const up = t ** 0.8;
@@ -1547,9 +1548,13 @@ function pathOver([x0, y0, w0], [x1, w1], top, aside) {
   const right = [];
   for (let i = 0; i <= 20; i++) {
     const [x, y, w] = at(i / 20);
-    left.push([x - w / 2, Math.max(y, top(x - w / 2))]);
-    right.unshift([x + w / 2, Math.max(y, top(x + w / 2))]);
+    for (const [side, edge] of [
+      [left, x - w / 2],
+      [right, x + w / 2],
+    ])
+      side.push([edge, i ? Math.max(Math.min(y, foot(edge)), top(edge)) : foot(edge)]);
   }
+  right.reverse();
   const over = [0, 1, 2, 3, 4].map((i) => x1 + w1 * (i / 4 - 0.5));
   /** A line through `pts`, going on from where the outline has got to. */
   const goOn = (pts) => lumps(pts).replace('M', 'L');
@@ -1711,11 +1716,11 @@ function lilacValley({ W, H, M, wide }) {
         [0.55, 0.69, 0.098, 0.058, -0.06],
         [0.685, gx / W, 0.058, 0.042, 0.03],
       ];
-  // (each piece starts a little below the edge of the hill in front of it)
+  // (each piece starts right behind the edge of the hill in front of it, where the piece on that one ends)
   way.forEach(([x0, x1, w0, w1, aside], i) => {
     const hill = hills[3 - i];
     const next = hills[4 - i];
-    const foot = next ? next.top(W * x0) + M * 0.03 : H + 4;
+    const foot = next ? (x) => next.top(x) + M * 0.006 : () => H + 4;
     hill.path = pathOver([W * x0, foot, M * w0], [W * x1, M * w1], hill.top, M * aside);
   });
   const [mx, my, mr] = [W * (wide ? 0.36 : 0.33), H * HILLS[0].y[tall] - M * 0.045, M * 0.082];
@@ -2109,13 +2114,13 @@ function lilacWin(r, W, H) {
 // ======================================================================
 /** A palm's frond growing from (0, 0) at angle `a` (0 is up), `L` long, its spine w thick: leaflets along both sides of it. */
 function palmFrond(a, L, w, colour) {
-  // the frond's spine: out along its angle, then bending down under its weight
-  // (one that goes straight up falls over to one side)
+  // the frond's spine: out along its angle, then bending down under its weight. (One that
+  // goes nearly straight up only leans over: bent any further, its leaflets run into each
+  // other on the inside, and look like one black wedge.)
   const [mx, my] = go(0, 0, a, L * 0.55);
   const s = Math.sin((a * Math.PI) / 180);
-  const tx = mx + (s < 0 ? -1 : 1) * L * (0.34 + 0.08 * Math.abs(s));
-  const ty =
-    my + L * (0.16 + Math.abs(Math.sin((a * Math.PI) / 180)) * 0.3) - Math.cos((a * Math.PI) / 180) * L * 0.2;
+  const tx = mx + (s < 0 ? -1 : 1) * L * (0.22 + 0.2 * Math.abs(s));
+  const ty = my + L * (0.02 + 0.44 * Math.abs(s)) - Math.cos((a * Math.PI) / 180) * L * 0.2;
   // points on it, and the leaflets hanging from it on both sides
   let d = '';
   const n = 15;
@@ -2167,14 +2172,15 @@ function isle(r, x0, x1, sea, top, colour) {
   pts.push([x1, sea + 1]);
   return `<path d="${lumps(pts)}Z" style="fill:${colour}"/>`;
 }
-/** The low sun's light on the water below it: dashes from `sea` down for `deep`, about x, wider nearer to us. R: the sun's radius; n: 0 or 1, for the two sets that take turns. */
+/** The low sun's light on the water below it: glints with pointed ends, from `sea` down for `deep`, about x, wider, thicker and further apart nearer to us. R: the sun's radius; n: 0 or 1, for the two sets that take turns. */
 function sunDashes(r, x, sea, deep, R, n) {
   let d = '';
   for (let i = 0; i < 17; i++) {
     const t = ((i + (n ? 0.5 : 0)) / 17) ** 1.25;
     const half = R * (1.05 + t * 1.5) * between(r, 0.4, 1);
     const mid = x + between(r, -0.35, 0.35) * R * (1 + t);
-    d += `M${fx(mid - half)} ${fx(sea + 4 + deep * t)}h${fx(half * 2)}`;
+    const [x0, x1, y, k] = [mid - half, mid + half, sea + R * 0.05 + deep * t, R * (0.07 + t * 0.1)];
+    d += `M${fx(x0)} ${fx(y)}Q${fx(mid)} ${fx(y - k)} ${fx(x1)} ${fx(y)}Q${fx(mid)} ${fx(y + k)} ${fx(x0)} ${fx(y)}Z`;
   }
   return d;
 }
@@ -2233,14 +2239,19 @@ function lagoon(r) {
   }
   art += `<path d="${lines}" style="stroke:#a5e4de;stroke-opacity:.2;stroke-width:1.4;stroke-linecap:round"/>`;
   h += screen(art);
-  // the sun's light on the water: two sets of dashes, one bright while the other is dim
+  // the sun's light on the water, all the way to us but fainter there: two sets of glints, one
+  // bright while the other is dim
   for (const n of [0, 1]) {
-    const d = sunDashes(r, sun[0], sea, (H - sea) * 0.86, R, n);
+    const d = sunDashes(r, sun[0], sea, H - sea, R, n);
     h += el(
       'bv-shimmer',
       { inset: '0', '--delay': `${n * -1.7}s` },
       strip(
-        `<path d="${d}" style="stroke:#ffcfa0;stroke-width:${fx(M * 0.0075)};stroke-linecap:round"/>`,
+        `<defs>${lin(`bv-sunpath${n}`, [
+          [0, '#ffdcb0', 1],
+          [0.35, '#ffcfa0', 0.8],
+          [1, '#ffb98a', 0.3],
+        ])}</defs><path d="${d}" style="fill:url(#bv-sunpath${n})"/>`,
         sea
       )
     );
@@ -2292,20 +2303,19 @@ function lagoon(r) {
       palm(W * 1.02, H * 1.02, W * 0.9, H * 0.3, M * 0.3, -1, 8)
     : palm(-W * 0.06, H * 0.92, W * 0.07, H * 0.16, M * 0.4, 1, 7) +
       palm(W * 1.08, H * 0.98, W * 0.97, H * 0.4, M * 0.32, -1, 8);
-  // the bank: a dark hump from x0 to x1, `top` high, with grasses on it (there's one in each bottom
-  // corner)
+  // the bank: a dark hump from x0 to x1, `top` high, running down into the water, with grasses on
+  // it (there's one in each bottom corner)
   const bank = (x0, x1, top) => {
+    const high = (u) => top * Math.sin(Math.PI * u) ** 0.8; // (how high it is there: u goes from 0 to 1 along it)
     const pts = [[x0, H + 6]];
-    for (let i = 0; i <= 5; i++)
-      pts.push([
-        x0 + ((x1 - x0) * i) / 5,
-        H - top * Math.sin((Math.PI * (i + 0.6)) / 6.2) * between(r, 0.8, 1.15),
-      ]);
+    for (let i = 1; i <= 5; i++)
+      pts.push([x0 + ((x1 - x0) * i) / 6, H - high(i / 6) * between(r, 0.88, 1.12)]);
     pts.push([x1, H + 6]);
     let blades = '';
     for (let i = 0; i < 16; i++) {
-      const x = between(r, Math.max(-5, x0), Math.min(W + 5, x1));
-      const y = H - top * 0.5;
+      const u = between(r, Math.max(0.1, (-5 - x0) / (x1 - x0)), Math.min(0.9, (W + 5 - x0) / (x1 - x0)));
+      const x = x0 + (x1 - x0) * u;
+      const y = H - high(u) * 0.8;
       const [ex, ey] = go(x, y, between(r, -34, 34), M * between(r, 0.07, 0.17));
       const [cx, cy] = go(x, y, between(r, -8, 8), M * 0.07);
       blades += `M${fx(x - 2.5)} ${fx(y + 14)}Q${fx(cx)} ${fx(cy)} ${fx(ex)} ${fx(ey)}Q${fx(cx + 3)} ${fx(cy)} ${fx(x + 2.5)} ${fx(y + 14)}Z`;
@@ -2313,7 +2323,7 @@ function lagoon(r) {
     return `<path d="${lumps(pts)}Z" style="fill:${DARK}"/><path d="${blades}" style="fill:${DARK}"/>`;
   };
   trunks +=
-    bank(-W * 0.12, W * (wide ? 0.24 : 0.36), M * 0.13) + bank(W * (wide ? 0.8 : 0.72), W * 1.12, M * 0.1);
+    bank(-W * 0.12, W * (wide ? 0.27 : 0.42), M * 0.13) + bank(W * (wide ? 0.77 : 0.66), W * 1.12, M * 0.11);
   return h + stays(screen(trunks)) + crowns;
 }
 
