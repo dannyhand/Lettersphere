@@ -238,11 +238,11 @@ or the device's own setting) holds every background still.
 
 | Group     | Themes | Free | Unlocked with a token |
 | --------- | ------ | ---- | --------------------- |
-| Light     | 24     | 3    | 21                    |
+| Light     | 24     | 6    | 18                    |
 | Semi-dark | 26     | 6    | 20                    |
 | Dark      | 26     | 6    | 20                    |
 | Special   | 15     | 7    | 8                     |
-| **All**   | **91** | **22** | **69**              |
+| **All**   | **91** | **25** | **66**              |
 
 The Special themes also change how the squares and the wheel are drawn
 (`css/themes-special.css`, `css/themes-retro.css`). Free: High contrast,
@@ -274,7 +274,7 @@ through Reset and are in backups.
 | Golden Letters    | 1      | Gold letters on the wheel, in Art Deco lettering. |
 | Neon Everywhere   | 2      | The Neon themes' glow on any theme, in that theme's own colours. |
 
-69 themes + 18 for the perks = **87 tokens**, so earning all 149 leaves 62 spare
+66 themes + 18 for the perks = **84 tokens**, so earning all 149 leaves 65 spare
 for now.
 
 Under Theme Shuffle, Light, Semi-dark, Dark, Neon and Special choose which

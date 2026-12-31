@@ -228,7 +228,7 @@ goes away.
   GitHub APK keep the links. Not tried in a real store yet.
 - Special tokens: 149 earned at level milestones up to 2000, quickest up to
   level 80 (`TOKEN_LEVELS`).
-  69 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
+  66 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
 - Perks (`PERKS` in `js/unlocks.js`): Theme Shuffle (free, on by default: a new
   token theme every 2 levels and each day, with group filters: Light,
   Semi-dark, Dark, Neon, Special; the free Neon takes its turn in the Neon

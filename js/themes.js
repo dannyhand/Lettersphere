@@ -109,7 +109,6 @@ export const THEMES = [
   }),
   // a valley in cherry time: a snowy mountain, a red bridge, petals drifting down
   theme('blossom', 'Blossom', 'light', {
-    premium: true,
     bg: '#fdf0f3',
     surface: '#ffffff',
     surface2: '#f6dbe3',
@@ -123,7 +122,6 @@ export const THEMES = [
   }),
   // an iceberg above and below the water, penguins, a seal, a whale and her calf
   theme('glacier', 'Glacier', 'light', {
-    premium: true,
     bg: '#edf5fa',
     surface: '#ffffff',
     surface2: '#d8e8f2',
@@ -135,19 +133,18 @@ export const THEMES = [
     cellEmpty: '#b4cde3',
     shadow: '18, 48, 74',
   }),
-  // a field of sunflowers at sunrise, great ones nodding close by
-  theme('sunflower', 'Sunflower', 'light', {
-    premium: true,
-    bg: '#fff8e4',
-    surface: '#fffdf5',
-    surface2: '#f5e6bd',
-    text: '#3a2b0c',
-    muted: '#816f47',
-    accent: '#e39a0c',
-    accentText: '#2a1c00',
-    accent2: '#d4553a',
-    cellEmpty: '#ecd79c',
-    shadow: '58, 43, 12',
+  // a wild beach from above: shells, a crab, baby turtles, gulls and waves washing in
+  theme('seaside', 'Seaside', 'light', {
+    bg: '#fbf2e2',
+    surface: '#fffdf8',
+    surface2: '#f0e2c6',
+    text: '#24363d',
+    muted: '#676f78',
+    accent: '#1690a6',
+    accentText: '#ffffff',
+    accent2: '#ef8458',
+    cellEmpty: '#e7d3ad',
+    shadow: '36, 54, 61',
   }),
   // rolling green hills, wild flowers, a cottage and sheep under a sunny sky
   theme('meadow', 'Meadow', 'light', {
@@ -191,19 +188,19 @@ export const THEMES = [
     cellEmpty: '#d9e3f1',
     shadow: '19, 38, 77',
   }),
-  // a wild beach from above: shells, a crab, baby turtles, gulls and waves washing in
-  theme('seaside', 'Seaside', 'light', {
+  // a field of sunflowers at sunrise, great ones nodding close by
+  theme('sunflower', 'Sunflower', 'light', {
     premium: true,
-    bg: '#fbf2e2',
-    surface: '#fffdf8',
-    surface2: '#f0e2c6',
-    text: '#24363d',
-    muted: '#676f78',
-    accent: '#1690a6',
-    accentText: '#ffffff',
-    accent2: '#ef8458',
-    cellEmpty: '#e7d3ad',
-    shadow: '36, 54, 61',
+    bg: '#fff8e4',
+    surface: '#fffdf5',
+    surface2: '#f5e6bd',
+    text: '#3a2b0c',
+    muted: '#816f47',
+    accent: '#e39a0c',
+    accentText: '#2a1c00',
+    accent2: '#d4553a',
+    cellEmpty: '#ecd79c',
+    shadow: '58, 43, 12',
   }),
   // lined notebook paper with doodles coloured in with crayon, pencils and paper airplanes
   theme('notebook', 'Notebook', 'light', {

@@ -2,8 +2,8 @@
 // a different token theme every two levels, locked or not, and a different
 // one each day for Daily Puzzles.
 //
-// - Levels 1-2 always get a starting theme: Midnight if Dark is picked, else
-//   Seaside if Light is, else Sage if Semi-dark is, else Neon.
+// - Levels 1-2 always get a starting theme, a free one: Midnight if Dark is
+//   picked, else Seaside if Light is, else Sage if Semi-dark is, else Neon.
 // - After that, blocks of two levels (3-4, 5-6, ...) go through the pool in
 //   a shuffled order, every theme once before any comes back, never the same
 //   theme twice in a row. The order depends only on the pool, so every player
