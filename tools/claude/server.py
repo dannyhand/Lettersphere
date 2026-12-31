@@ -64,11 +64,11 @@ def server(folder=None):
         shutil.rmtree(folder, ignore_errors=True)
 
 
-def ask(address, body):
-    """Send a request (an object, or bytes as they are). Gives the status and the reply's bytes."""
+def ask(address, body, **headers):
+    """Send a request (an object, or bytes as they are), and more headers if there are any. Gives the status and the reply's bytes."""
     data = body if isinstance(body, bytes) else json.dumps(body).encode()
     try:
-        with urllib.request.urlopen(urllib.request.Request(address, data=data, headers={'Content-Type': 'text/plain'}), timeout=20) as reply:
+        with urllib.request.urlopen(urllib.request.Request(address, data=data, headers={'Content-Type': 'text/plain', **headers}), timeout=20) as reply:
             return reply.status, reply.read()
     except urllib.error.HTTPError as e:
         return e.code, e.read()
@@ -266,6 +266,15 @@ async def moderation(check):
             status, reply = ask(f'{address}api/leaderboard.php', {**SUBMIT, 'id': f'100000000{i}', 'name': name, 'timeMs': 90000 + i, 'totalStars': 30 + i})
             assert status == 200, reply
         ask(f'{address}api/leaderboard.php', {**SUBMIT, 'id': '1000000000', 'name': names[0], 'stars': 12, 'timeMs': 10, 'hints': 0, 'bonus': 0})  # (one for Rejected)
+        # what they played on: made to cause trouble, not said (an older app: the request comes from it), and an older score that comes later
+        for i, more, headers in (
+            (3, {'device': HTML}, {}),
+            (4, {}, {'Origin': 'https://localhost'}),
+            (5, {'device': 'Windows app'}, {}),
+            (5, {'device': 'Android app', 'level': '11', 'playedAgo': 9000}, {}),
+        ):
+            status, reply = ask(f'{address}api/leaderboard.php', {**SUBMIT, 'id': f'100000000{i}', 'name': names[i], **more}, **headers)
+            assert status == 200, reply
         for code in (CODE, CODE[:-1] + 'J'):
             status, reply = ask(f'{address}api/cloud.php', {**save, 'code': code, 'summary': {**PUT['summary'], 'name': HTML[:40], 'device': HTML[:40]}})
             assert status == 200, reply
@@ -382,6 +391,13 @@ async def moderation(check):
                 await page.wait_for_timeout(700)
                 return await page.inner_text('#players')
 
+            for i, device in ((2, ''), (3, HTML), (4, 'Android app'), (5, 'Windows app')):
+                line = (await find(f'100000000{i}')).splitlines()[-1]
+                check(f'what they last played on: {device or "not known yet"}', line == f'{device} · last active just now'.removeprefix(' · '), line)
+            await page.click('#players .row')
+            await page.wait_for_timeout(700)
+            check("and on a player's own page", 'Last played on\nWindows app' in await page.inner_text('#detail-body'), await page.inner_text('#detail-body .facts'))
+            await page.click('#back')
             check('a player is found by the ID, with the name as it was typed', names[0] in await find('1000000000'))
             await page.click('#players .row')
             await page.wait_for_timeout(700)

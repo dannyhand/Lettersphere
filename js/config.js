@@ -64,7 +64,8 @@ export const CONFIG = {
     HINT_PENALTY: 1,
     // Seconds for a 4-letter, 4-word level: under TIME_TIERS[0] = 12 stars,
     // under TIME_TIERS[1] = 11 stars ... under the last = 2 stars, slower = 1.
-    TIME_TIERS: [20, 27, 34, 40, 50, 60, 70, 80, 105, 130, 160],
+    // (In % of the first: 120, 140, 160, 200, 240, 280, 340, 400, 500 and 600.)
+    TIME_TIERS: [20, 24, 28, 32, 40, 48, 56, 68, 80, 100, 120],
     // The times grow with the size of the level itself (not its position), so
     // an 11-letter challenge level in the range that goes to 9 gets 11-letter times:
     //   x (words / TIER_BASE_WORDS) — more words, more time
@@ -73,13 +74,14 @@ export const CONFIG = {
     PER_EXTRA_LETTER: 0.08,
     // Bigger puzzles get extra time on top of that, per number of letters:
     //   x LETTER_TIME[letters]. 5-6 letters +30%; 7-12 letters are set so a
-    //   typical (median) puzzle's 12 stars is under 2:20 (7), 3:55 (8), 4:35
-    //   (9), 6:10 (10), 7:15 (11) and 8:00 (12). Daily Puzzles (10 letters)
+    //   typical (median) puzzle's 12 stars is under 2:00 (7), 3:20 (8), 3:55
+    //   (9), 5:15 (10), 6:10 (11) and 6:50 (12). (It was more before
+    //   there were clues, which make a puzzle easier.) Daily Puzzles (10 letters)
     //   use DAILY_TIME instead (kept separate so it can be tuned on its own),
-    //   set to match 10 letters: 12 stars under 6:10 on a typical day.
+    //   set to match 10 letters: 12 stars under 5:15 on a typical day.
     //   Every other star time scales with it.
-    LETTER_TIME: { 5: 1.3, 6: 1.3, 7: 2.47, 8: 3.545, 9: 3.545, 10: 4.173, 11: 4.307, 12: 4.173 },
-    DAILY_TIME: 4.55,
+    LETTER_TIME: { 5: 1.3, 6: 1.3, 7: 2.11, 8: 3.02, 9: 3.02, 10: 3.55, 11: 3.66, 12: 3.55 },
+    DAILY_TIME: 3.87,
   },
 
   // ---- Nudges ----
@@ -373,7 +375,11 @@ export function pointsPerFreeHint(reached, daily = false) {
     : CONFIG.POINTS_PER_FREE_HINT;
 }
 
-/** Time thresholds (ms) for a level, index 0 = max stars. Rounded to 5 s. */
+/**
+ * Time thresholds (ms) for a level, index 0 = max stars. Rounded to 5 s, and each at least 5 s after the one
+ * before it: on the smallest levels two would be the same otherwise, and one count of stars out of reach.
+ * (The server works them out the same way: timeStars() in api/leaderboard.php.)
+ */
 export function starTiers(level) {
   const S = CONFIG.STARS;
   const words = level?.words?.length || S.TIER_BASE_WORDS;
@@ -382,7 +388,12 @@ export function starTiers(level) {
     Math.max(1, words / S.TIER_BASE_WORDS) *
     (1 + S.PER_EXTRA_LETTER * Math.max(0, letters - 4)) *
     (level?.daily ? S.DAILY_TIME : S.LETTER_TIME[letters] || 1);
-  return S.TIME_TIERS.map((sec) => Math.max(5, Math.round((sec * factor) / 5) * 5) * 1000);
+  let before = 0;
+  return S.TIME_TIERS.map((sec) => {
+    // (this one's time, but never less than 5 s after the last)
+    before = Math.max(before + 5, Math.round((sec * factor) / 5) * 5);
+    return before * 1000;
+  });
 }
 
 /**

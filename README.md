@@ -95,21 +95,21 @@ For the smallest level (4 letters, 4 words or fewer):
 
 | Stars        | 12   | 11   | 10   | 9    | 8    | 7    | 6    | 5    | 4    | 3    | 2    | 1        |
 | ------------ | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | -------- |
-| Finish under | 0:20 | 0:25 | 0:35 | 0:40 | 0:50 | 1:00 | 1:10 | 1:20 | 1:45 | 2:10 | 2:40 | any time |
+| Finish under | 0:20 | 0:25 | 0:30 | 0:35 | 0:40 | 0:50 | 0:55 | 1:10 | 1:20 | 1:40 | 2:00 | any time |
 
 Bigger levels get more time. Those times (`STARS.TIME_TIERS`) are multiplied by:
 
 - the number of words ÷ 4,
 - 1 + 0.08 for each letter over 4,
 - a factor for the number of letters (`STARS.LETTER_TIME`: 1.3 for 5–6 letters,
-  rising to about 4.3 for 11),
+  rising to about 3.7 for 11),
 
 and rounded to 5 seconds. So a challenge level gets the times of the size it
 really is. The 12-star time of a typical (median) level:
 
 | Letters        | 4    | 5    | 6    | 7    | 8    | 9    | 10   | 11   | 12   | Daily Puzzle |
 | -------------- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ------------ |
-| 12 stars under | 0:20 | 0:40 | 1:00 | 2:20 | 3:55 | 4:35 | 6:10 | 7:15 | 8:00 | 6:10         |
+| 12 stars under | 0:20 | 0:40 | 1:00 | 2:00 | 3:20 | 3:55 | 5:15 | 6:10 | 6:50 | 5:15         |
 
 Daily Puzzles use a factor of their own (`STARS.DAILY_TIME`). The Scores page
 shows the star times of every level.
@@ -867,7 +867,7 @@ address, or 20 from anywhere, in 15 minutes lock sign-in for the rest of those
 
 | Tab | What it's for |
 | --- | --- |
-| **Players** | Most recently active first, or search by name or by the 10-digit player ID a player reads out from Options. Tap one for their scores, plays, rejected scores and what's been done to them. |
+| **Players** | Most recently active first, or search by name or by the 10-digit player ID a player reads out from Options. Each says which app or website they last played on. Tap one for their scores, plays, rejected scores and what's been done to them. |
 | **Feedback** | What players sent with **Send feedback** in Options, and the words and clues they reported. The number on the tab is how many are waiting. A reported word can be taken out of the game right there, unless it's a puzzle answer. |
 | **Rejected** | Scores the cheat check turned away (30 days). |
 | **Log** | Every sign-in and action. |

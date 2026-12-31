@@ -467,9 +467,9 @@ goes away.
 ## Moderation page (`admin/`)
 
 - Password sign-in with lockout after wrong tries.
-- Players: search by name or player ID; see scores, plays and rejected scores;
-  rename to Player (the name stays blocked), hide from boards, delete scores,
-  delete player.
+- Players: search by name or player ID; see what they last played on (an app or the
+  website), scores, plays and rejected scores; rename to Player (the name stays
+  blocked), hide from boards, delete scores, delete player.
 - Feedback: players' messages, and the words and clues they reported (all the reports of
   a word together, with its meaning and where it's an answer). The tab has the number
   that's waiting. Done, Delete, or take the word out of the game right there; search by

@@ -14,9 +14,8 @@
 // address would be personal information, so the card says where to write instead.
 import { CONFIG } from './config.js';
 import { Store } from './storage.js';
-import { Native } from './native.js';
+import { Native, APP_NAMES } from './native.js';
 import { Leaderboard } from './leaderboard.js';
-import { APP_NAMES } from './cloud.js';
 import { Shuffle } from './shuffle.js';
 import { language, num, tr } from './i18n.js';
 

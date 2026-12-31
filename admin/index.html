@@ -1030,7 +1030,10 @@
       // ---------- players ----------
       let playersOff = 0;
       let query = '';
-      /** A player's row in a list: name, badges (hidden, renamed, rejected scores), stars, levels, last seen. */
+      /**
+       * A player's row in a list: name, badges (hidden, renamed, rejected scores), stars, levels, what they
+       * last played on and when they were last active. (The name and the device come from the player: escaped.)
+       */
       function playerLine(p) {
         return (
           `<button class="row" data-ref="${esc(p.ref)}"><b>${esc(p.name)}</b>` +
@@ -1038,7 +1041,8 @@
           (p.removedNames.length ? `<span class="badge">was ${esc(p.removedNames.at(-1))}</span>` : '') +
           (p.rejected ? `<span class="badge red">${p.rejected} rejected</span>` : '') +
           `<small>★ ${n(p.stars)} · ${count(p.levels, 'level')}${p.highest ? ` (up to ${n(p.highest)})` : ''} · ` +
-          `${count(p.scores, 'score')} · ${ago(p.seen)}</small></button>`
+          `${count(p.scores, 'score')}</small>` +
+          `<small>${p.device ? esc(p.device) + ' · ' : ''}last active ${ago(p.seen)}</small></button>`
         );
       }
       /** The Players list for the search box's text: `fresh` starts over, else "Show more" adds the next page. */
@@ -2083,6 +2087,7 @@
             ['Scores on the board', n(p.scores)],
             ['Rejected scores', n(p.rejected)],
             ['Last active', ago(p.seen)],
+            ['Last played on', p.device ? esc(p.device) : 'Not known yet'],
           ]
             .map(([k, v]) => `<div><small>${k}</small>${v}</div>`)
             .join('') +

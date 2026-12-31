@@ -15,7 +15,7 @@
 //   CONFIG.LEADERBOARD_APP_URL.
 import { CONFIG } from './config.js';
 import { Store } from './storage.js';
-import { Native } from './native.js';
+import { Native, placeName } from './native.js';
 import { playerId } from './progress.js';
 import { isNameBlocked } from './name-filter.js';
 import { themeCode } from './themes.js';
@@ -176,6 +176,7 @@ export const Leaderboard = {
       megaRocketsUsed: entry.megaRocketsUsed || 0, // among them: with the Mega Rockets perk
       bonus: entry.bonus || 0,
       theme: themeCode(Shuffle.active()), // the theme on screen (Theme Shuffle's, if on); kept with the score, not shown
+      device: placeName(), // the app or website it was played on (only the moderation page shows it)
       shuffle: !!Shuffle.shuffled(), // Theme Shuffle chose it: Theme Stats counts it as Theme Shuffle, not as that theme
       // the Stars leaderboard: this device's stars and levels on the numbered levels
       ...(totals && { totalStars: totals.stars, levelsDone: totals.levels, highestLevel: totals.highest }),
