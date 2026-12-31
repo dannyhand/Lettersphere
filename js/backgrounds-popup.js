@@ -337,7 +337,7 @@ const SHEEP_CUT =
 // a size (`k`; 1 without), and `foot`, how far to each side its shadow on the page goes. On a phone the page
 // is narrow (`slim`), and things stand elsewhere, and smaller: nobody's face may be behind something else.
 /** Is a page of this width (in the units of the drawings) a phone's? */
-const slim = (w) => w < 130;
+const slim = (w) => w < 155;
 /** Rays from the middle of the fold, printed on the upper page: [colour, how strong]. */
 const rayPrint = (w, h, colour, o, n = 22) => {
   let d = '';
@@ -475,7 +475,7 @@ const LANDS = [
       { t: 0.18, box: [0, -60, w, 70], art: treeRow(r, w, 26, AUTUMNAL, '#6fae7a', 1.1) },
       {
         t: 0.34,
-        x: slim(w) ? 0.5 : 0.56,
+        x: slim(w) ? 0.5 : 0.55,
         k: slim(w) ? 0.76 : 0.92,
         foot: 15,
         box: [-22, -46, 54, 50],

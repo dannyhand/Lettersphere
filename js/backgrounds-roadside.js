@@ -824,7 +824,7 @@ function jukeboxPlays(r, { cx, cy, q, H }) {
   h += sprite('', cx - q * 0.97, cy - q * 0.97, q * 1.94, q * 1.94, '-100 -100 200 200', SHEEN);
   // bubbles, up the sides and round to the top
   const mid = (q * (TUBE[0] + TUBE[1])) / 2;
-  const n = 9;
+  const n = 6;
   for (let i = 0; i < n * 2; i++) {
     const side = i % 2 ? 1 : -1;
     const b = q * between(r, 0.034, 0.072);
@@ -1150,19 +1150,21 @@ function dinerWin(r) {
   const p = layout.diner;
   if (!p) return '';
   const { W, H, M, wide, cx, cy, q, chef, s } = p;
-  // ---- behind it: beams that turn, and notes
+  // ---- behind it: a fan of beams that sways, and notes
   const far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
   let beams = '';
-  for (let i = 0; i < 12; i++) {
-    const [a, b] = [((i - 0.24) / 12) * Math.PI * 2, ((i + 0.24) / 12) * Math.PI * 2];
+  for (let i = 0; i < 7; i++) {
+    // (from the left over the top to the right: what's lower is behind the jukebox)
+    const [a, b] = [-0.27, 0.27].map((c) => ((i - 3 + c) / 12) * Math.PI * 2 - Math.PI / 2);
     beams += area(
       `M0 0L${fx(Math.cos(a) * 100)} ${fx(Math.sin(a) * 100)}L${fx(Math.cos(b) * 100)} ${fx(Math.sin(b) * 100)}Z`,
       `url(#bi-jray${i % 3})`
     );
   }
-  let back = sprite('bi-beams', cx - far, cy - far, far * 2, far * 2, '-100 -100 200 200', beams);
-  for (let i = 0; i < 16; i++) {
-    const a = ((i + between(r, 0.1, 0.9)) / 16 - 0.5) * (wide ? 2.6 : 2);
+  const long = far * 0.76; // (what turns costs the more to draw the bigger it is)
+  let back = sprite('bi-beams', cx - long, cy - long, long * 2, long, '-100 -100 200 100', beams);
+  for (let i = 0; i < 12; i++) {
+    const a = ((i + between(r, 0.1, 0.9)) / 12 - 0.5) * (wide ? 2.6 : 2);
     const size = M * between(r, 0.055, 0.1);
     back += sprite(
       'bi-notefly',
@@ -1193,7 +1195,7 @@ function dinerWin(r) {
     [bx, by, R * 2, bh].map(fx).join(' '),
     hoop(cx, cy, q * TUBE[0], q * TUBE[1], H + 20, '#fffbe8')
   );
-  const n = 11;
+  const n = 9;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2 + between(r, -0.14, 0.14);
     const size = M * between(r, 0.24, 0.36);
@@ -1213,7 +1215,7 @@ function dinerWin(r) {
         '--flat': fx(between(r, 0.36, 0.72)),
         '--spin': deg(between(r, 500, 900) * (i % 2 ? 1 : -1)),
         '--d': `${fx(between(r, 1.5, 2))}s`,
-        '--t': `${fx(0.1 + ((i * 5) % n) * 0.17)}s`,
+        '--t': `${fx(0.1 + ((i * 5) % n) * 0.2)}s`,
       }
     );
   }
@@ -1317,7 +1319,7 @@ const DINER_PAINT =
   ['#ffd27a', '#ff8fc0', '#7fe8e0']
     .map(
       (c, i) =>
-        `<radialGradient id="bi-jray${i}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset=".45" stop-color="${c}" stop-opacity=".18"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`
+        `<radialGradient id="bi-jray${i}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop offset="0" stop-color="${c}" stop-opacity=".6"/><stop offset=".6" stop-color="${c}" stop-opacity=".42"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`
     )
     .join('') +
   lin('bi-tube', [

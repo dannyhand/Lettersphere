@@ -747,6 +747,8 @@ python3 tools/claude/pictures.py --themes reef --scene --still --sizes all --tal
                                         in windows of every shape, all as tall on the sheet
 python3 tools/claude/pictures.py --themes reef --at 0,1.5,3 --part 40%,50%,85%,70% --scale 4
                                         a part of it, close up, at these moments (seconds)
+python3 tools/claude/pictures.py --themes popup --live 3,16,29
+                                        after it has really played for so long
 python3 tools/claude/pictures.py --themes daylight --scene --try 'left[0] - size * ({} + apart)=0.8,1.1,1.5'
                                         with other values for a number in its code
 python3 tools/claude/pictures.py --themes reef --css 'pale=.board { opacity: .5 }'
@@ -760,7 +762,9 @@ python3 tools/claude/pictures.py --themes reef --scene --copy /tmp/idea
 `--try` takes a piece of the code that's in `js/` or `css/` just once, with `{}` where
 the number is (or a colour, or the seed of its random numbers), and the values to
 try. No file is changed: only what the browser gets. `--at` stops the browser's own
-animations, but not what a script paints, as in Castle. `--behind` shows how the game
+animations, but not what a script paints, as in Castle, and what a script does after a
+while (Pop-Up Book's pages, Bakery's rosettes) hasn't happened yet: `--live` waits for
+that, in real time. `--behind` shows how the game
 looks over a sketch for a theme that isn't there yet; try its colours with `--css
 'new=:root { --accent: #4ccfce !important }'`.
 

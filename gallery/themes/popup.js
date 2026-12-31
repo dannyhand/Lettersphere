@@ -1137,7 +1137,7 @@ const SHEEP_CUT =
 // is narrow (`slim`), and things stand elsewhere, and smaller: nobody's face may be behind something else.
 /** Is a page of this width (in the units of the drawings) a phone's? */
 function slim(w) {
-  return w < 130;
+  return w < 155;
 }
 
 /** Rays from the middle of the fold, printed on the upper page: [colour, how strong]. */
@@ -1281,7 +1281,7 @@ const LANDS = [
       { t: 0.18, box: [0, -60, w, 70], art: treeRow(r, w, 26, AUTUMNAL, '#6fae7a', 1.1) },
       {
         t: 0.34,
-        x: slim(w) ? 0.5 : 0.56,
+        x: slim(w) ? 0.5 : 0.55,
         k: slim(w) ? 0.76 : 0.92,
         foot: 15,
         box: [-22, -46, 54, 50],

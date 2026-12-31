@@ -576,24 +576,32 @@
 
 .drive-in-beams {
   opacity: 0;
+  transform-origin: 50% 100%;
   animation: drive-in-beams 4s linear both;
 }
 @keyframes drive-in-beams {
   0% {
-    transform: rotate(0deg) scale(0.3);
+    transform: rotate(-20deg) scale(0.3);
     opacity: 0;
+    animation-timing-function: ease-out;
   }
   12% {
-    transform: rotate(8deg) scale(1);
+    transform: rotate(-15deg) scale(1);
     opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  44% {
+    transform: rotate(15deg) scale(1);
+    animation-timing-function: ease-in-out;
   }
   76% {
-    transform: rotate(52deg) scale(1);
+    transform: rotate(-12deg) scale(1);
     opacity: 1;
+    animation-timing-function: ease-in-out;
   }
-  96%,
+  95%,
   100% {
-    transform: rotate(68deg) scale(1);
+    transform: rotate(-4deg) scale(1);
     opacity: 0;
   }
 }
