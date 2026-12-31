@@ -2,7 +2,7 @@
 An inn on a snowy night: a fire in a stone hearth, mugs on the long table, a cat asleep on the rug, candles, barrels, and snow falling past the window. It's all SVG, moved by CSS.
 @@one sleepingCat
 @@call sleepingCat(240)
-@@win The mugs on the table jump up and clink, one more comes sliding along to join them, and the dice come down on two sixes. The fire roars, every candle flares up, fireworks go off outside, there's music, and the cat wakes to see what the noise is.
+@@win The mugs on the table jump up and clink, one more comes sliding along to join them, and the dice come down on two twenties. The fire roars, every candle flares up, fireworks go off outside, there's music, and the cat wakes to see what the noise is.
 @@rename
 box block
 @@things
@@ -127,13 +127,13 @@ export function candleInABottle(size) {
   );
 }
 
-/** Two dice, `size` px across. (`roll` throws them.) */
+/** Two twenty-sided dice, `size` px across. (`roll` throws them.) */
 export function dice(size) {
   const k = size / 61;
-  const shade = DICE.map(([x, y]) => oval((x + 20) * k, (y + 40) * k, 15 * k, '#2a1407', 2.6 * k, 0.5)).join('');
-  return painted(size, size, screen(shade) + diceAt(15 * k, 40 * k, k), 'tavern-low');
+  const shade = DICE.map(([x, y]) => oval((x + 18) * k, (y + 42) * k, 14 * k, '#2a1407', 2.8 * k, 0.5)).join('');
+  return painted(size, size, screen(shade) + diceAt(16.5 * k, 42 * k, k), 'tavern-low');
 }
-/** Throw the dice: they come down on two sixes, for a moment. place is the element they were put in. */
+/** Throw the dice: they come down on two twenties, for a moment. place is the element they were put in. */
 export const roll = (place) => party(place);
 
 /** Bread and cheese on a board, `size` px across. */

@@ -30,7 +30,8 @@ const AMBER = '#ff9d1a';
  *   lane: x of the rail between the table and the ball's lane, laneTop: where that rail starts;
  *   bumpers: [{ x, y, R, colour }]; slings: [[[x, y] x 3] x 2], triangles above the flippers;
  *   flippers: [{ x, y, dir (1 = points right), L }]; guides: slopes leading down to them;
- *   hub: the round light show in the middle { x, y, R }; ball: the ball's radius.
+ *   hub: the round light show in the middle { x, y, R }; ball: the ball's radius;
+ *   fit: how big things are on an upright table (1: as on a phone); arrows: the arrows up both sides { y, step }.
  */
 function layOut(W, H) {
   const M = Math.min(W, H);
@@ -40,6 +41,8 @@ function layOut(W, H) {
   const left = pad;
   const cx = (left + lane) / 2;
   const across = lane - left;
+  // (in an upright window that isn't as tall as a phone's, what's on the table is smaller, so there's room between it)
+  const fit = wide ? 1 : Math.min(1, H / (M * 1.75));
   // where the bumpers are: [how far from the middle (px), how far down (a part of H), how big]
   const near = Math.min(M * 0.3, across * 0.21);
   const far = Math.min(M * 0.4, across * 0.35);
@@ -57,17 +60,17 @@ function layOut(W, H) {
         [-0.23, 0.2, 0.1],
         [0.26, 0.165, 0.085],
         [0.02, 0.385, 0.1],
-        [-0.33, 0.44, 0.07],
-        [0.36, 0.46, 0.07],
-      ].map(([x, y, s]) => [x * across, y, s]);
+        [-0.33, fit < 1 ? 0.39 : 0.44, 0.07],
+        [0.36, fit < 1 ? 0.39 : 0.46, 0.07],
+      ].map(([x, y, s]) => [x * across, y, s * fit]);
   const fy = H * 0.89;
   const L = M * 0.15;
   const pivot = M * 0.18;
   // the sling on one side (s: -1 left, 1 right): its three corners
   const sling = (s) => [
-    [cx + s * M * 0.35, fy - M * (wide ? 0.42 : 0.5)],
-    [cx + s * M * 0.35, fy - M * 0.29],
-    [cx + s * M * 0.2, fy - M * 0.15],
+    [cx + s * M * 0.35, fy - M * (wide ? 0.42 : 0.5) * fit],
+    [cx + s * M * 0.35, fy - M * 0.29 * fit],
+    [cx + s * M * 0.2, fy - M * 0.15 * fit],
   ];
   return {
     W,
@@ -79,7 +82,7 @@ function layOut(W, H) {
     top: pad,
     round: M * 0.34,
     lane,
-    laneTop: wide ? pad + M * 0.49 : H * 0.36, // (its gate ends below the round corner)
+    laneTop: wide ? pad + M * 0.49 : Math.max(H * 0.36, pad + M * 0.49), // (its gate ends below the round corner)
     cx,
     fy,
     ball: M * 0.021,
@@ -98,7 +101,13 @@ function layOut(W, H) {
       [left, H * (wide ? 0.66 : 0.76), cx - pivot, fy],
       [lane, H * (wide ? 0.66 : 0.76), cx + pivot, fy],
     ],
-    hub: { x: cx, y: H * (wide ? 0.6 : 0.585), R: M * (wide ? 0.15 : 0.19) },
+    hub: { x: cx, y: H * (wide ? 0.6 : 0.585), R: M * (wide ? 0.15 : 0.19 * fit) },
+    fit,
+    // the arrows up both sides: where the lowest is (on an upright table that's above the sling beside it), and from one to the next
+    arrows: {
+      y: wide ? H * 0.58 : Math.min(H * 0.63, fy - M * (0.5 * fit + 0.055)),
+      step: M * 0.055 * fit,
+    },
   };
 }
 
@@ -469,16 +478,13 @@ function pinball() {
   ])
     for (let i = 0; i < n; i++) {
       const a = Math.PI * (1.18 + (0.64 * i) / (n - 1));
-      dots += round(hub.x + Math.cos(a) * M * R, hub.y + Math.sin(a) * M * R, M * 0.0055);
+      dots += round(hub.x + Math.cos(a) * M * R * t.fit, hub.y + Math.sin(a) * M * R * t.fit, M * 0.0055);
     }
   art += `<path d="${dots}" style="fill:${AMBER};fill-opacity:.75"/>`;
   art += hubArt(hub, w);
   // arrows up both sides, while they're off
   /** Where the i-th arrow from the bottom is on one side (s: -1 left, 1 right). */
-  const arrowAt = (s, i) => [
-    s < 0 ? t.left + M * 0.075 : t.lane - M * 0.075,
-    H * (t.wide ? 0.58 : 0.63) - i * M * 0.055,
-  ];
+  const arrowAt = (s, i) => [s < 0 ? t.left + M * 0.075 : t.lane - M * 0.075, t.arrows.y - i * t.arrows.step];
   const ARROWS = 4;
   let arrows = '';
   for (let i = 0; i < ARROWS; i++) arrows += arrowPath(...arrowAt(-1, i), M) + arrowPath(...arrowAt(1, i), M);

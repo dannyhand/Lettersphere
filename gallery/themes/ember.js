@@ -39,9 +39,9 @@ export function background(W, H) {
 
 /**
  * Ember: the heart of a fireplace, close up: a bed of coals brightening and
- * dimming as if it breathed, two logs burnt black with fire in their cracks,
- * small flames that come and go, sparks and ash drifting up, and the light of
- * it all on the bricks behind.
+ * dimming as if it breathed, two logs burnt black with fire in their cracks and
+ * flames all along behind them, small ones that come and go, sparks and ash
+ * drifting up, and the light of it all on the bricks behind.
  */
 function drawScene(r, W, H) {
   const M = Math.min(W, H);
@@ -160,16 +160,27 @@ function drawScene(r, W, H) {
     fire += `<g ${at}>${f}</g>`;
     char += `<g ${at}>${c}</g>`;
   }
+  // the fire: behind both logs, and lower between them
+  h += HEARTH_PAINTS;
+  for (const [[x, y, a, L], t, w, tall] of [
+    [logs[0], wide ? 0.55 : 0.6, 0.48, 0.3],
+    [logs[1], 0.48, 0.48, 0.33],
+  ])
+    h += hearthFire(r, ...go(x, y, a + 90, L * t), M * w, M * tall, a);
+  {
+    const x = wide ? W * 0.49 : M * 0.54;
+    h += hearthFire(r, x, edge(x) + M * 0.03, M * 0.26, M * 0.19);
+  }
   h += strip(W, H, fire, from - M * 0.06) + strip(W, H, char + before[0], from - M * 0.06);
   h += `<div class="ember-full ember-embers"></div>`; // (where the win makes them all glow)
   h += breathing(0, before[1]) + breathing(1, before[2]);
   // (for the win: where the coals begin at 41 places across. Numbers only: the Gallery keeps them on the page)
   layout.ember = { top, all, line: Array.from({ length: 41 }, (_, i) => Math.round(edge((W * i) / 40))) };
-  // small flames that come and go along the logs and among the coals
-  for (let i = 0; i < 9; i++) {
+  // small flames that come and go among the coals
+  for (let i = 0; i < 6; i++) {
     const x = W * ((i * 0.618 + 0.09) % 1);
-    const tall = M * between(r, 0.1, 0.22);
-    h += lick(i, x, edge(x) + M * between(r, 0, 0.07), tall * between(r, 0.6, 0.95), tall, 'ember-lick', {
+    const tall = M * between(r, 0.09, 0.15);
+    h += lick(i, x, edge(x) + M * between(r, 0.09, 0.18), tall * between(r, 0.75, 1), tall, 'ember-lick', {
       '--f': `${fx(between(r, 0.9, 1.5))}s`,
       '--d': `${fx(between(r, 5, 9))}s`,
       '--delay': `${fx(-r() * 9)}s`,
@@ -391,13 +402,14 @@ export function log(w, h, seed = 6) {
   return box(
     w,
     h,
-    defs(
-      lin('ember-log', [
-        [0, '#c8441a'],
-        [0.45, '#ff8a34'],
-        [1, '#ffd27a'],
-      ])
-    ) +
+    HEARTH_PAINTS +
+      defs(
+        lin('ember-log', [
+          [0, '#c8441a'],
+          [0.45, '#ff8a34'],
+          [1, '#ffd27a'],
+        ])
+      ) +
       layer(fire) +
       layer(char) +
       flames,
@@ -500,29 +512,16 @@ export function smallFire(size) {
   const r = seeded(11);
   const [L, q] = [size * 0.62, size * 0.065];
   const base = size * 0.8;
-  let out = defs(
-    lin('ember-log', [
-      [0, '#c8441a'],
-      [0.45, '#ff8a34'],
-      [1, '#ffd27a'],
-    ])
-  );
-  /** A flame of the fire: which shape, how far from the middle, how wide and how tall. */
-  const f = (i, dx, w, tall, secs) =>
-    el(
-      'ember-flame',
-      {
-        position: 'absolute',
-        left: `${fx(size * (0.5 + dx - w / 2))}px`,
-        top: `${fx(base - size * tall)}px`,
-        width: `${fx(size * w)}px`,
-        height: `${fx(size * tall)}px`,
-        '--d': `${secs}s`,
-        '--delay': `${fx(-secs * r())}s`,
-      },
-      `<svg viewBox="0 0 60 60" preserveAspectRatio="none">${fireOf(i)}</svg>`
+  let out =
+    HEARTH_PAINTS +
+    defs(
+      lin('ember-log', [
+        [0, '#c8441a'],
+        [0.45, '#ff8a34'],
+        [1, '#ffd27a'],
+      ])
     );
-  out += f(1, -0.15, 0.3, 0.46, 1.4) + f(2, 0.16, 0.3, 0.42, 1.2) + f(0, 0, 0.42, 0.72, 1.6);
+  out += hearthFire(r, size * 0.5, base + size * 0.03, size * 0.52, size * 0.68);
   for (const [x, y, a, end] of [
     [0.16, 0.76, 13, 1],
     [0.24, 0.92, -14, -1],
@@ -670,7 +669,7 @@ const FIRES = [
 
 const FIRE_COLOURS = ['#e8481a', '#ff7f27', '#ffbe4d', '#fff0b8'];
 
-/** A flame: four of the same shape, one inside another, from the outside in. i: which of FIRES. */
+/** A flame of a wood fire out of doors: four of the same shape, one inside another, from the outside in. i: which of FIRES. */
 const fireOf = (i, colours = FIRE_COLOURS) =>
   [
     [1, 1, 0.72],
@@ -684,9 +683,114 @@ const fireOf = (i, colours = FIRE_COLOURS) =>
     )
     .join('');
 
+// The paints of a hearth's flames, from the outside in: they fade out at the foot, where they come out of the wood.
+const HEARTH_PAINTS = `<svg width="0" height="0"><defs>${[
+  ['#c9300c', '#ff5f17', '#ff6f1e'],
+  ['#ff6a1a', '#ff9a30', '#ffa63c'],
+  ['#ffb63f', '#ffe08a', '#fff1bd'],
+]
+  .map((c, i) =>
+    lin(`ember-fire${i}`, [
+      [0, c[0], 0.8],
+      [0.42, c[1], 0.92],
+      [0.64, c[2], 0.9],
+      [0.97, c[2], 0],
+    ])
+  )
+  .join('')}</defs></svg>`;
+
 /**
- * A flame standing at (x, y), `w` wide and `tall` high, that grows and sinks back as it flickers.
- * i: which of FIRES it is; cls, vars: the class that makes it come and go, and its times.
+ * Tongues of fire in one shape, standing on y: `list` holds [the middle of its foot, how wide it is
+ * there, how tall, how far its tip leans to one side, and how far below y it stands, if it does] for
+ * each. Part of a path. k: how wide and how tall they are, of that: smaller for the hotter fire inside them.
+ */
+const tongues = (list, y, [kw, kh] = [1, 1]) =>
+  list
+    .map(([x, w0, tall0, lean0, down = 0]) => {
+      // (one tongue: up its left side to the tip, and down the right)
+      const [w, tall, lean] = [w0 * kw, tall0 * kh, lean0 * kh];
+      /** A point `a` px to the side of its foot, `b` of the way up. */
+      const p = (a, b) => `${fx(x + a)} ${fx(y + down - tall * b)}`;
+      return `M${p(-w * 0.44, 0)}C${p(-w * 0.62, 0.24)} ${p(-w * 0.34 + lean * 0.05, 0.4)} ${p(-w * 0.2 + lean * 0.3, 0.58)}C${p(-w * 0.1 + lean * 0.5, 0.74)} ${p(lean * 0.72, 0.84)} ${p(lean, 1)}C${p(w * 0.1 + lean * 1.12, 0.84)} ${p(w * 0.34 + lean * 0.7, 0.7)} ${p(w * 0.27 + lean * 0.4, 0.52)}C${p(w * 0.28 + lean * 0.2, 0.38)} ${p(w * 0.64, 0.26)} ${p(w * 0.44, 0)}Z`;
+    })
+    .join('');
+
+/** Those tongues as they're seen: three fires, one inside another. from, to: which of the three. */
+const fireInside = (list, y, from = 0, to = 3) =>
+  [
+    [1, 1],
+    [0.68, 0.7],
+    [0.38, 0.42],
+  ]
+    .map(([kw, kh], i) => {
+      // (the inner ones burn a little way off the wood)
+      const up = i * 0.035 * Math.max(...list.map(([, , tall]) => tall));
+      return `<path d="${tongues(list, y - up, [kw, kh])}" style="fill:url(#ember-fire${i})"/>`;
+    })
+    .slice(from, to)
+    .join('');
+
+// Small flames in a 60 x 60 box, a few tongues each.
+const LICKS = [
+  [
+    [19, 22, 36, -5],
+    [32, 27, 58, 5],
+    [46, 19, 28, 4],
+  ],
+  [
+    [15, 19, 27, -4],
+    [28, 28, 48, -7],
+    [43, 25, 59, 4],
+  ],
+  [
+    [17, 24, 57, 5],
+    [33, 25, 38, -4],
+    [46, 21, 47, 5],
+  ],
+];
+
+/**
+ * The fire that burns behind a log, always there: `w` px wide about x, its tallest tongues `tall` high,
+ * and its foot at y, following the log (`turn`: how many degrees that slopes down to the right). It's in
+ * two parts that flicker by themselves, the hot heart in front.
+ */
+function hearthFire(r, x, y, w, tall, turn = 0) {
+  const slope = Math.tan((turn * Math.PI) / 180);
+  const n = Math.max(3, Math.round(w / (tall * 0.42)));
+  const list = Array.from({ length: n }, (_, i) => {
+    // (one tongue: taller in the middle, and every other one shorter)
+    const t = (i + 0.5) / n;
+    const high = tall * (0.5 + 0.5 * Math.sin(Math.PI * t)) * (i % 2 ? 0.74 : 1) * between(r, 0.88, 1.08);
+    // (they lean in to the middle, where the draught is)
+    return [
+      w * t,
+      (w / n) * 1.9,
+      high,
+      w * (0.5 - t) * 0.16 + tall * between(r, -0.07, 0.07),
+      w * (t - 0.5) * slope,
+    ];
+  });
+  /** One part of it, flickering once in `secs` seconds. */
+  const part = (secs, delay, inner) =>
+    el(
+      'ember-shape',
+      {
+        left: `${fx(x - w / 2)}px`,
+        top: `${fx(y - tall * 1.1)}px`,
+        width: `${fx(w)}px`,
+        height: `${fx(tall * 1.1)}px`,
+      },
+      `<div class="ember-flame" style="--d:${fx(secs)}s;--delay:${delay}s"><svg viewBox="0 0 ${fx(w)} ${fx(tall * 1.1)}">${inner}</svg></div>`
+    );
+  return (
+    part(between(r, 1.9, 2.4), 0, fireInside(list, tall * 1.1, 0, 2)) +
+    part(between(r, 1.2, 1.6), -0.5, fireInside(list, tall * 1.1, 2, 3))
+  );
+}
+
+/**
+ * A small flame standing at (x, y), `w` wide and `tall` high, that grows and sinks back as it flickers.
+ * i: which of LICKS it is; cls, vars: the class that makes it come and go, and its times.
  */
 const lick = (i, x, y, w, tall, cls, vars) =>
   el(
@@ -698,7 +802,7 @@ const lick = (i, x, y, w, tall, cls, vars) =>
       height: `${fx(tall)}px`,
       ...vars,
     },
-    `<div class="ember-flame" style="--d:${vars['--f']}"><svg viewBox="0 0 60 60" preserveAspectRatio="none">${fireOf(i)}</svg></div>`
+    `<div class="ember-flame" style="--d:${vars['--f']}"><svg viewBox="0 0 60 60" preserveAspectRatio="none">${fireInside(LICKS[i % 3], 60)}</svg></div>`
   );
 
 // ---------------- small helpers ----------------
@@ -800,13 +904,15 @@ function mix(a, b, t) {
  * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
  * opacity (1 if left out)] each.
  */
-const lin = (id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) =>
-  `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;
+function lin(id, stops, [x1, y1, x2, y2] = [0, 0, 0, 1]) {
+  return `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${gradientStops(stops)}</linearGradient>`;
+}
 /** The stops of a gradient: [offset, colour, opacity] each. */
-const gradientStops = (stops) =>
-  stops
+function gradientStops(stops) {
+  return stops
     .map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}"${a < 1 ? ` stop-opacity="${a}"` : ''}/>`)
     .join('');
+}
 /** An SVG that shows nothing itself: it holds the gradients (and clip paths) a design's other pictures use. */
 const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>${inner}</defs></svg>`;
 /** An SVG in the scene's own pixels, but only its part from `top` down to `bottom`: the phone needn't keep a picture of the rest. */

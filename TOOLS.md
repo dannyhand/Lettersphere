@@ -1093,6 +1093,17 @@ far what a trick puts on the ground goes from the pet's middle: a letter goes 58
 each side, or 46 where the pets are big (`--big 1.4` with `--blocks`). For how smooth
 a move is, watch it in the game: 937 in the Player ID box has every pet and trick.
 
+### look.py: sheets for looking through many themes
+
+```
+python3 tools/claude/pictures.py --themes light --scene --still --sizes 1280x800 --out /tmp/wide
+python3 tools/claude/look.py /tmp/wide                          six to a sheet, two in a row
+python3 tools/claude/look.py /tmp/tall --columns 6 --rows 2     phones: twelve to a sheet
+```
+
+`pictures.py` puts all of its pictures on one sheet, where 90 themes are each too small to see what's wrong
+in them. This makes as many sheets as it takes from the same folder (`look-1.png`, `look-2.png`...).
+
 ### drawings.py: one thing of a scene, up close
 
 ```

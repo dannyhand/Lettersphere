@@ -199,7 +199,7 @@
 /* the pianist's hand on the keys, the notes going up */
 .burrow-tap {
   will-change: transform;
-  animation: burrow-tap var(--d) ease-in-out infinite alternate;
+  animation: burrow-tap var(--d) ease-in-out var(--delay, 0s) infinite alternate;
 }
 @keyframes burrow-tap {
   from {
@@ -244,7 +244,7 @@
     animation-timing-function: ease-in-out;
   }
   62% {
-    transform: rotate(-42deg);
+    transform: rotate(-12deg);
     animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6);
   }
   88%,
@@ -286,14 +286,14 @@
 @keyframes burrow-sort {
   0%,
   20% {
-    transform: rotate(-6deg);
+    transform: rotate(-13deg);
   }
   50%,
   72% {
-    transform: rotate(26deg);
+    transform: rotate(9deg);
   }
   100% {
-    transform: rotate(-6deg);
+    transform: rotate(-13deg);
   }
 }
 
@@ -328,7 +328,7 @@
     opacity: 1;
   }
   38% {
-    transform: translate(30%, 260%);
+    transform: translate(20%, 90%);
     opacity: 0.9;
   }
   39%,
@@ -341,7 +341,7 @@
   }
   61%,
   100% {
-    transform: translate(30%, 260%);
+    transform: translate(20%, 90%);
     opacity: 0;
   }
 }

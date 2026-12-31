@@ -65,12 +65,16 @@ function drawScene(r, W, H) {
       wisp(r)
     );
   }
+  // (where the sky isn't as high as on a phone they're smaller, or they'd lie one over another)
+  const fit = Math.min(1, Math.max(wide ? 0.68 : 0.55, hz / M));
   const clouds = [];
   for (let i = 0; i < 6; i++) clouds.push(0.03 + ((i + r() * 0.8) / 6) * 0.36);
   clouds.sort((a, b) => b - a); // the low, far ones first, so the near ones pass in front
   clouds.forEach((y, i) => {
-    const size = 20 + (0.42 - y) * 105 + r() * 8;
-    const d = between(r, 130 - size * 0.6, 180 - size * 0.6);
+    // (one cloud: the higher the bigger, and the slower the smaller)
+    const full = 20 + (0.42 - y) * 105 + r() * 8;
+    const size = full * fit;
+    const d = between(r, 130 - full * 0.6, 180 - full * 0.6);
     h += el(
       'meadow-cloud',
       {

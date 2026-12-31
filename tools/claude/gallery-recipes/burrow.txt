@@ -122,8 +122,8 @@ export const find = (size, which = 0) => painted(size, size, `<svg class="burrow
 // The neighbors by themselves: how much room each takes about its feet ([left, top, width,
 // height]), its drawing, and the arm that moves.
 const NEIGHBORS = {
-  toad: { box: [-28, -64, 74, 70], art: GARDENER, arm: part('bz-pour', [4, -50, 46, 38], put(WATERING, 10, -29, 0.84), { '--d': '3.4s' }, [10, -29]) },
-  mailman: { box: [-30, -60, 60, 64], art: POSTMAN, arm: part('bz-sort', [-26, -40, 30, 30], put(POSTMAN_ARM, -5, -23, 1), { '--d': '3.6s' }, [-5, -23]) },
+  toad: { box: [-28, -64, 74, 70], art: GARDENER, arm: part('bz-pour', [4, -40, 46, 38], put(WATERING, 12, -20, 0.84), { '--d': '3.4s' }, [12, -20]) },
+  mailman: { box: [-30, -60, 60, 64], art: POSTMAN, arm: part('bz-sort', [-30, -38, 40, 34], put(POSTMAN_ARM, 1, -23, 1), { '--d': '3.6s' }, [1, -23]) },
   chipmunk: { box: [-30, -58, 60, 62], art: STOREKEEPER + STORE_ARMS },
   miner: { box: [-28, -60, 64, 64], art: MINER, arm: part('bz-dig', [-6, -60, 48, 50], put(MINER_ARM, 2, -23, 1), { '--d': '1.8s' }, [2, -23]) },
 };

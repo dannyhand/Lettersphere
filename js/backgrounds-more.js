@@ -3382,101 +3382,264 @@ function softCloud(x, y, w) {
 /** A cypress: narrow, dark and pointed, its foot at (x, y), `h` px tall. */
 const cypress = (x, y, h) => {
   const w = h * 0.105;
-  /** Its outline, or only the part right of `from` (the side in the shade). */
+  /** Its outline, or only the part right of `from` (the side the sun is on). */
   const side = (from) =>
     `M${fx(x)} ${fx(y - h)}C${fx(x + w * 0.9)} ${fx(y - h * 0.62)} ${fx(x + w * 1.1)} ${fx(y - h * 0.26)} ${fx(x + w * 0.7)} ${fx(y - h * 0.08)}Q${fx(x + w * 0.5)} ${fx(y - h * 0.035)} ${fx(x)} ${fx(y - h * 0.035)}Q${fx(x + from * w * 0.5)} ${fx(y - h * 0.035)} ${fx(x + from * w * 0.7)} ${fx(y - h * 0.08)}C${fx(x + from * w * 1.1)} ${fx(y - h * 0.26)} ${fx(x + from * w * 0.9)} ${fx(y - h * 0.62)} ${fx(x)} ${fx(y - h)}Z`;
   return (
     `<path d="M${fx(x)} ${fx(y - h * 0.06)}V${fx(y)}" style="stroke:#6d5642;stroke-width:${fx(w * 0.36)}"/>` +
-    `<path d="${side(-1)}" style="fill:#5b7350"/><path d="${side(0.1)}" style="fill:#465a3f"/>`
+    `<path d="${side(-1)}" style="fill:#465a3f"/><path d="${side(0.1)}" style="fill:#617b55"/>`
   );
 };
 
-/** A farmhouse `w` px wide standing at (x, y): cream walls, terracotta roofs, a door and windows with shutters. */
-function farmhouse(x, y, w) {
-  const h = w * 0.42;
-  /** A box from (a, b) to (c, d), in parts of the house's width and height, from its bottom left. */
-  const part = (a, b, c, d, fill) =>
-    `<rect x="${fx(x + a * w)}" y="${fx(y - d * h)}" width="${fx((c - a) * w)}" height="${fx((d - b) * h)}" style="fill:${fill}"/>`;
-  /** A roof: its corners ([across, up] each, measured the same way), and its colour. */
-  const roof = (points, fill) =>
-    `<path d="M${points.map(([a, b]) => `${fx(x + a * w)} ${fx(y - b * h)}`).join('L')}Z" style="fill:${fill}"/>`;
-  let windows = '';
-  for (const a of [0.13, 0.38])
-    windows += part(a - 0.045, 0.37, a + 0.145, 0.65, '#8aa3b8') + part(a, 0.37, a + 0.1, 0.65, '#5f7488');
+/** Path data of an arch standing on (x, y): `w` wide and `h` high, round at the top. */
+const archway = (x, y, w, h) =>
+  `M${fx(x)} ${fx(y)}V${fx(y - h + w / 2)}A${fx(w / 2)} ${fx(w / 2)} 0 0 1 ${fx(x + w)} ${fx(y - h + w / 2)}V${fx(y)}Z`;
+// The colours of the farmhouse: [in the light, in the shade] each, and its stones, tiles and shutters.
+const MAS = {
+  wall: ['#f6e8cb', '#dfc8a2'],
+  stone: '#cdb287',
+  roof: ['#d9835a', '#b9603c', '#8f4529'],
+  shutter: ['#8fa9dc', '#6a83ba'],
+};
+/** A roof of round tiles from x0 to x1: its eaves at y, its ridge `up` higher and `inn` in from each side. */
+const tiled = (x0, x1, y, up, inn) => {
+  let rows = '';
+  for (let x = x0 + 2.4; x < x1 - 1; x += 3.1) {
+    // (a line between two rows of tiles, from the ridge down to the eaves)
+    const t = (x - x0) / (x1 - x0);
+    rows += `M${fx(x0 + inn + t * (x1 - x0 - 2 * inn))} ${fx(y - up)}L${fx(x)} ${fx(y)}`;
+  }
   return (
-    part(0.5, 1.3, 0.56, 1.62, '#d9c5a2') +
-    part(0.49, 1.6, 0.57, 1.66, '#b9643f') +
-    part(0, 0, 1, 0.72, '#efe1c6') +
-    part(0, 0, 0.66, 1.02, '#f3e7cf') +
-    part(0.62, 0, 1, 0.74, '#e4d2b2') +
-    windows +
-    part(0.74, 0, 0.87, 0.48, '#8a6a4a') +
-    roof(
-      [
-        [-0.05, 1],
-        [0.05, 1.45],
-        [0.61, 1.45],
-        [0.71, 1],
-      ],
-      '#c8714a'
-    ) +
-    roof(
-      [
-        [-0.05, 1],
-        [-0.035, 1.07],
-        [0.695, 1.07],
-        [0.71, 1],
-      ],
-      '#a95935'
-    ) +
-    roof(
-      [
-        [0.58, 0.72],
-        [0.66, 1.06],
-        [0.95, 1.06],
-        [1.05, 0.72],
-      ],
-      '#b9643f'
+    `<path d="M${x0} ${y}L${x0 + inn} ${y - up}H${x1 - inn}L${x1} ${y}Z" style="fill:${MAS.roof[0]}"/>` +
+    `<path d="${rows}" style="stroke:${MAS.roof[1]};stroke-width:.9"/>` +
+    // the ridge, and the ends of the tiles along the eaves, with their shade on the wall
+    `<path d="M${x0 + inn - 0.6} ${y - up}H${x1 - inn + 0.6}" style="stroke:#e9a27a;stroke-width:1.8;stroke-linecap:round"/>` +
+    `<path d="M${x0 + 1.5} ${y + 2.6}H${x1 - 1.5}" style="stroke:#7d5a3c;stroke-opacity:.35;stroke-width:2.6"/>` +
+    `<path d="M${x0 + 0.8} ${y + 0.5}H${x1 - 0.4}" style="stroke:${MAS.roof[2]};stroke-width:2.2;stroke-dasharray:1.9 1.2;stroke-linecap:round"/>`
+  );
+};
+/** A window of the farmhouse, its foot at (x, y), `w` x `h`, its shutters open; `lit`: someone's home. */
+const shuttered = (x, y, w, h, lit) =>
+  `<path d="M${x - 0.7} ${y + 0.8}V${y - h - 0.8}H${x + w + 0.7}V${y + 0.8}Z" style="fill:#fff6e2"/>` +
+  `<path d="M${x} ${y}V${y - h}H${x + w}V${y}Z" style="fill:${lit ? '#ffd98a' : '#5d6f8c'}"/>` +
+  `<path d="M${x + w / 2} ${y}V${y - h}M${x} ${fx(y - h * 0.55)}H${x + w}" style="stroke:#fff6e2;stroke-width:.7"/>` +
+  [x - w * 0.62 - 0.8, x + w + 0.8]
+    .map(
+      (a, i) =>
+        `<path d="M${fx(a)} ${y + 0.4}V${fx(y - h - 0.4)}h${fx(w * 0.62)}V${y + 0.4}Z" style="fill:${MAS.shutter[i ? 0 : 1]}"/><path d="M${fx(a + w * 0.12)} ${fx(y - h * 0.24)}h${fx(w * 0.38)}M${fx(a + w * 0.12)} ${fx(y - h * 0.5)}h${fx(w * 0.38)}M${fx(a + w * 0.12)} ${fx(y - h * 0.76)}h${fx(w * 0.38)}" style="stroke:#5a72a8;stroke-width:.6"/>`
     )
+    .join('');
+/** A pot with lavender in it, standing at (x, 0). */
+const lavenderPot = (x) =>
+  `<path d="M${x - 2.4} -3.600L${x - 1.8} 0H${x + 1.8}L${x + 2.4} -3.600Z" style="fill:#c8714a"/><path d="M${x} -3.600V-9M${x - 1.2} -3.600L${x - 2.6} -8M${x + 1.2} -3.600L${x + 2.6} -8" style="stroke:#7f9a62;stroke-width:.8"/><path d="M${x} -7.500V-10.500M${x - 2.4} -7L${x - 3.2} -9.500M${x + 2.4} -7L${x + 3.2} -9.500" style="stroke:#7d5cc6;stroke-width:1.9;stroke-linecap:round"/>`;
+
+// An old stone farmhouse of Provence, 100 wide and 66 high, standing on y = 0 from x = 0: a barn with an
+// arched door, the house with blue shutters and a vine round its door, and a wing where someone is at home.
+const FARMHOUSE = (() => {
+  const { wall, stone } = MAS;
+  /** A wall from x0 to x1, `h` high, in the shade on its left (the sun is on the right). */
+  const side = (x0, x1, h) =>
+    `<path d="M${x0} 0V${-h}H${x1}V0Z" style="fill:${wall[0]}"/><path d="M${x0} 0V${-h}H${fx(x0 + (x1 - x0) * 0.16)}L${fx(x0 + (x1 - x0) * 0.1)} 0Z" style="fill:${wall[1]}"/>`;
+  // stones that show in the walls, and up the corners
+  let [stones, corners] = ['', ''];
+  for (const [x, y] of [
+    [29, 12],
+    [33, 39],
+    [66, 8],
+    [52, 24],
+    [28, 27],
+    [69, 32],
+    [3, 20],
+    [18, 6],
+    [94, 20],
+    [78, 4],
+    [96, 6],
+    [45, 42],
+  ])
+    stones += `M${x} ${-y}h3.200M${x + 1.5} ${-y - 1.8}h3.400M${x - 0.8} ${-y + 1.8}h2.400`;
+  for (const [x, h] of [
+    [24.2, 44],
+    [73.6, 44],
+    [98.6, 26],
+  ])
+    for (let y = 1.5; y < h - 2; y += 4)
+      corners += `M${x - (y % 8 < 4 ? 0 : 0.8)} ${fx(-y)}h${y % 8 < 4 ? 1.8 : 3}`;
+  // the vine: leaves up one side of the door and over it, with bunches of flowers
+  const leaves = [
+    [43.5, 2],
+    [42.8, 6],
+    [43.6, 10],
+    [42.6, 14],
+    [44, 18],
+    [46.5, 21],
+    [50, 22.5],
+    [54, 22],
+    [57.5, 20.5],
+    [60, 17.5],
+    [47, 24.5],
+    [52, 25.5],
+    [40, 20],
+    [38, 23],
+    [61.5, 14],
+  ];
+  return (
+    // the chimneys
+    `<path d="M34 -52V-63H39.500V-52Z" style="fill:${wall[1]}"/><path d="M36.500 -52V-63H39.500V-52Z" style="fill:${wall[0]}"/><path d="M33 -62.500H40.500" style="stroke:${MAS.roof[1]};stroke-width:2.2;stroke-linecap:round"/><path d="M87 -34V-42H91V-34Z" style="fill:${wall[1]}"/><path d="M86.200 -41.500H91.800" style="stroke:${MAS.roof[1]};stroke-width:1.8;stroke-linecap:round"/>` +
+    // the barn, the wing, and the house between them
+    side(1, 26, 22) +
+    side(73, 100, 27) +
+    side(24, 75, 45) +
+    `<path d="${stones}" style="stroke:${stone};stroke-opacity:.6;stroke-width:1.1;stroke-linecap:round"/>` +
+    `<path d="${corners}" style="stroke:#fff6e2;stroke-width:2.4"/>` +
+    tiled(-1.5, 24.5, -22, 10, 2) +
+    tiled(74.5, 102, -27, 10.5, 2) +
+    tiled(21.5, 77.5, -45, 13, 5) +
+    // the barn's door
+    `<path d="${archway(6, 0, 12, 17)}" style="fill:#fff0d2"/><path d="${archway(7.2, 0, 9.6, 15.6)}" style="fill:#8a6a4c"/><path d="M12 0V-15.400M7.200 -6.500H16.800" style="stroke:#6b4f37;stroke-width:.9"/>` +
+    // the windows
+    shuttered(32.5, -28, 5.4, 9, false) +
+    shuttered(47, -28, 5.4, 9, true) +
+    shuttered(61.5, -28, 5.4, 9, false) +
+    shuttered(31.5, -6, 6, 9.5, true) +
+    shuttered(65, -6, 5.4, 9.5, false) +
+    shuttered(83.5, -8, 6.5, 10, true) +
+    // the front door, up a step, and the vine round it
+    `<path d="${archway(46.4, 0, 10.4, 18)}" style="fill:#fff6e2"/><path d="${archway(47.8, -1, 7.6, 15.4)}" style="fill:${MAS.shutter[1]}"/><path d="M51.600 -1V-16M49 -4V-9M54.200 -4V-9" style="stroke:#50689f;stroke-width:.8"/><circle cx="53" cy="-7.500" r=".7" style="fill:#ffe9b0"/><path d="M45 -.600H58.400" style="stroke:#d8c3a0;stroke-width:1.8"/>` +
+    `<path d="${leaves.map(([x, y], i) => oval(x, -y, 2.7, 2.1, i * 47)).join('')}" style="fill:#6f8f52"/><path d="${leaves.map(([x, y], i) => oval(x + 0.6, -y - 0.7, 1.6, 1.2, i * 31)).join('')}" style="fill:#94b06c"/>` +
+    `<path d="${leaves
+      .filter((_, i) => i % 2)
+      .map(([x, y]) => oval(x + 1, -y + 0.4, 1.15, 1.15) + oval(x - 0.8, -y + 1.6, 0.85, 0.85))
+      .join('')}" style="fill:#e58bb4"/>` +
+    lavenderPot(61.5) +
+    lavenderPot(80) +
+    lavenderPot(94.5)
+  );
+})();
+/** The farmhouse, `w` px wide, standing at (x, y). */
+const farmhouse = (x, y, w) => put(FARMHOUSE, x, y, w / 100);
+
+// The village's walls: [towards the sun, away from it] each, a little faded by the distance; its shutters; its roofs.
+const VILLAGE = {
+  walls: [
+    ['#f8ecd9', '#dcc8b6'],
+    ['#f6dfc6', '#d8bca6'],
+    ['#f3d3bf', '#d2ae9e'],
+    ['#fbf3e6', '#e0d2c3'],
+  ],
+  shutters: ['#9aaed0', '#a9b99a', '#c08f86', '#8f93b8'],
+  roof: ['#dfa184', '#c98a6e', '#b0735c'],
+};
+/**
+ * One of the village's houses, its foot at (a, b) in hundredths of the hill's width from the middle of
+ * its foot (b is up), `w` wide and `h` high to the eaves. The `i`-th: every one is a little different,
+ * and every third has its gable on the side of the sun.
+ */
+function villageHouse([a, b, w, h], i) {
+  const [lit, dim] = VILLAGE.walls[i % 4];
+  const [tile, shade, dark] = VILLAGE.roof;
+  const g = w * (i % 3 ? 0.36 : 0.42); // (how wide its gable end is)
+  const up = 2.2 + (i % 2) * 0.6;
+  const sun = i % 3 === 0;
+  // the gable end from x0, and the long side beside it, under the slope of the roof that we see
+  const x0 = sun ? a + w - g : a;
+  const [s0, s1] = sun ? [a, a + w - g] : [a + g, a + w];
+  const [y0, eaves, ridge] = [-b, -b - h, -b - h - up];
+  const far = sun ? s0 + 0.5 : s1 - 0.5; // (where the ridge ends)
+  let [glass, shut] = ['', ''];
+  const n = s1 - s0 > 5 ? 2 : 1;
+  for (let row = 0; row < (h > 5.6 ? 2 : 1); row++)
+    for (let k = 0; k < n; k++) {
+      if (row && (i + k) % 3 === 0) continue; // (not every house has them all)
+      const [x, y] = [s0 + ((k + 0.5) / n) * (s1 - s0) - 0.45, eaves + 1.3 + row * 2.7];
+      glass += `M${fx(x)} ${fx(y)}h.9v1.500h-.9Z`;
+      shut += `M${fx(x - 0.55)} ${fx(y)}h.45v1.500h-.45ZM${fx(x + 1)} ${fx(y)}h.45v1.500h-.45Z`;
+    }
+  glass += `M${fx(x0 + g / 2 - 0.4)} ${fx(eaves + 1)}h.8v1.300h-.8Z`;
+  return (
+    `<path d="M${fx(s0)} ${y0}V${fx(eaves)}H${fx(s1)}V${y0}Z" style="fill:${sun ? dim : lit}"/>` +
+    `<path d="M${fx(x0)} ${y0}V${fx(eaves)}L${fx(x0 + g / 2)} ${fx(ridge)}L${fx(x0 + g)} ${fx(eaves)}V${y0}Z" style="fill:${sun ? lit : dim}"/>` +
+    `<path d="${shut}" style="fill:${VILLAGE.shutters[(i * 3) % 4]}"/><path d="${glass}" style="fill:#8f7f8f"/>` +
+    // the roof: the slope we see, the edge over the gable, and the shade under the eaves
+    `<path d="M${fx(s0)} ${fx(eaves + 0.35)}H${fx(s1)}" style="stroke:${dark};stroke-opacity:.45;stroke-width:.8"/>` +
+    `<path d="M${fx(x0 + g / 2)} ${fx(ridge)}H${fx(far)}L${fx(sun ? s0 - 0.6 : s1 + 0.6)} ${fx(eaves)}H${fx(sun ? s1 + 0.2 : s0 - 0.2)}Z" style="fill:${sun ? shade : tile}"/>` +
+    `<path d="M${fx(x0 - 0.5)} ${fx(eaves + 0.3)}L${fx(x0 + g / 2)} ${fx(ridge)}L${fx(x0 + g + 0.5)} ${fx(eaves + 0.3)}" style="fill:none;stroke:${sun ? tile : dark};stroke-width:.8;stroke-linejoin:round"/>` +
+    (i % 4 === 1
+      ? `<path d="M${fx(s0 + (s1 - s0) * 0.6)} ${fx(ridge + 1)}v-2.200h1.200v2.200Z" style="fill:${dim}"/>`
+      : '')
   );
 }
+// Where they stand, from the top of the hill down: see villageHouse.
+const VILLAGE_HOUSES = [
+  [2, 21.5, 10, 7],
+  [-17, 19.5, 9, 6.5],
+  [11, 17, 9, 6.5],
+  [-9.5, 17.5, 8, 5.6],
+  [-24, 14, 9, 6],
+  [-14.5, 12.5, 9, 6.5],
+  [-3, 14, 9.5, 7],
+  [7, 12, 9, 6],
+  [17, 12.5, 8.5, 6],
+  [-30, 8.5, 8.5, 5.4],
+  [-21, 7.5, 8.5, 6],
+  [-10, 8, 9.5, 6],
+  [1.5, 7.5, 9.5, 6.2],
+  [13, 7, 9, 5.8],
+  [23, 7, 8, 5],
+];
 
-/** A village on its hill a long way off, `w` px across, the foot of the hill at (x, y): houses one over another up to a church with its bell tower. */
+/** A village on its hill a long way off, `w` px across, the foot of the hill at (x, y): houses one over another up to a church with its bell tower, a wall round them, and a road up to its gate. */
 function hillVillage(r, x, y, w) {
-  const [LIT, DIM, ROOF, ROOF2] = ['#f4e5d3', '#dfcbbb', '#d59a7e', '#bf8069'];
-  /** A house, its foot at (a, b) in hundredths of the width from the middle of the hill's foot, wide and high. */
-  const house = (a, b, wide, high) =>
-    `<path d="M${a} ${-b}V${fx(-b - high)}H${a + wide}V${-b}Z" style="fill:${LIT}"/><path d="M${fx(a + wide * 0.62)} ${-b}V${fx(-b - high)}H${a + wide}V${-b}Z" style="fill:${DIM}"/><path d="M${a - 0.7} ${fx(-b - high)}L${fx(a + wide * 0.32)} ${fx(-b - high - 2.6)}H${fx(a + wide * 0.8)}L${a + wide + 0.7} ${fx(-b - high)}Z" style="fill:${ROOF}"/><path d="M${fx(a + wide * 0.62)} ${fx(-b - high)}L${fx(a + wide * 0.8)} ${fx(-b - high - 2.6)}L${a + wide + 0.7} ${fx(-b - high)}Z" style="fill:${ROOF2}"/><path d="M${fx(a + wide * 0.2)} ${fx(-b - high * 0.72)}h1v1.700h-1ZM${fx(a + wide * 0.45)} ${fx(-b - high * 0.72)}h1v1.700h-1Z" style="fill:#a58f94"/>`;
-  let trees = '';
+  const [[LIT, DIM]] = VILLAGE.walls;
+  // trees all over the hill: those higher up are behind the houses
+  let [behind, trees] = ['', ''];
   for (let i = 0; i < 26; i++) {
     const a = -46 + i * 3.7 + between(r, -1, 1);
-    trees += oval(
-      a,
-      -(1 - (a / 50) ** 2) * between(r, 3, 15) - 1,
-      between(r, 1.6, 2.8),
-      between(r, 1.3, 2.2)
-    );
+    const up = (1 - (a / 50) ** 2) * between(r, 3, 15) + 1;
+    const tree = oval(a, -up, between(r, 1.6, 2.8), between(r, 1.3, 2.2));
+    if (up > 5.5 && Math.abs(a) < 34) behind += tree;
+    else trees += tree;
   }
+  /** Cypresses on the hill: [foot across, foot up, height] each. */
+  const dark = [
+    [-34, 6, 8],
+    [-31.8, 6.5, 6],
+    [21.5, 17, 7],
+    [33.5, 5, 7.5],
+    [-19.5, 19.5, 7],
+  ]
+    .map(
+      ([a, b, h]) =>
+        `M${a} ${-b - h}Q${fx(a + h * 0.2)} ${fx(-b - h * 0.3)} ${a} ${-b}Q${fx(a - h * 0.2)} ${fx(-b - h * 0.3)} ${a} ${-b - h}Z`
+    )
+    .join('');
+  // the wall round the foot of the village, with its gate and two round towers
+  const wall =
+    `<path d="M-35 -3.500L-33 -9.500Q-2 -7 31 -8.500L34 -3Q0 -1.500 -35 -3.500Z" style="fill:${DIM}"/><path d="M-4 -2.400V-7.600Q14 -7.600 31 -8.500L34 -3Q16 -2 -4 -2.400Z" style="fill:#efdfca"/>` +
+    '<path d="M-28 -5.500h3M-20 -4.600h3M-12 -6h3M8 -4.400h3M16 -6h3M23 -4.600h3" style="stroke:#c4ad98;stroke-width:.6;stroke-linecap:round"/>' +
+    [-35, 30.5]
+      .map(
+        (a) =>
+          `<path d="M${a} -2V-11.500H${a + 5}V-2Z" style="fill:${DIM}"/><path d="M${a + 2} -2V-11.500H${a + 5}V-2Z" style="fill:${LIT}"/><path d="M${a - 0.8} -11.300L${a + 2.5} -15L${a + 5.8} -11.300Z" style="fill:${VILLAGE.roof[1]}"/>`
+      )
+      .join('') +
+    `<path d="${archway(-2.6, -2.2, 5, 6)}" style="fill:${LIT}"/><path d="${archway(-1.7, -2.2, 3.2, 4.6)}" style="fill:#8f7f8f"/>`;
+  // the church: its nave with a round window, and its tower, with a clock, and a bell in an iron cage on top
+  const church =
+    `<path d="M-15 -22V-31.500L-10.500 -34.500L-6 -31.500V-22Z" style="fill:${DIM}"/><path d="M-10.500 -34.500H-3V-31.500H-6Z" style="fill:${VILLAGE.roof[0]}"/><path d="M-15.600 -31.200L-10.500 -34.700L-5.600 -31.200" style="fill:none;stroke:${VILLAGE.roof[2]};stroke-width:.9"/><circle cx="-10.500" cy="-29.600" r="1.300" style="fill:#8f7f8f"/>` +
+    `<path d="M-6 -20V-41.500H1V-20Z" style="fill:${DIM}"/><path d="M-3.500 -20V-41.500H1V-20Z" style="fill:${LIT}"/>` +
+    `<path d="M-6.800 -41.500H1.800M-6.300 -34H1.300" style="stroke:#cdb49e;stroke-width:1.1"/>` +
+    `<path d="${archway(-3.6, -35.2, 2.4, 4.8)}" style="fill:#8f7f8f"/><circle cx="-2.400" cy="-31.200" r="1.500" style="fill:#fffaf0;stroke:#a58f94;stroke-width:.4"/><path d="M-2.400 -31.200V-32.200M-2.400 -31.200H-1.700" style="stroke:#6f6070;stroke-width:.35"/>` +
+    '<path d="M-5 -42V-45.500Q-5 -49 -2.500 -49.500Q0 -49 0 -45.500V-42M-3.300 -42V-46Q-3.300 -48.500 -2.500 -49.500Q-1.700 -48.500 -1.700 -46V-42M-5 -45.200H0M-2.500 -49.500V-52.500M-3.400 -51.500H-1.600" style="fill:none;stroke:#8a7a86;stroke-width:.5"/><path d="M-3.400 -43.200Q-3.300 -45.400 -2.500 -45.400Q-1.700 -45.400 -1.600 -43.200Z" style="fill:#c99a4e"/>';
   return put(
-    '<path d="M-52 2C-40-2-34-12-24-18C-14-24 12-25 22-18C33-11 40-2 52 2Z" style="fill:#a9ae9c"/><path d="M4-23C14-23 18-21 22-18C33-11 40-2 52 2H18C16-6 12-16 4-23Z" style="fill:#979d90"/>' +
-      `<path d="${trees}" style="fill:#8a9a80"/>` +
-      // the church first, then the houses, from the top of the hill down
-      `<path d="M-5-22V-38H1V-22Z" style="fill:${LIT}"/><path d="M-1.200-22V-38H1V-22Z" style="fill:${DIM}"/><path d="M-5.600-38L-2-45L1.600-38Z" style="fill:${ROOF2}"/><path d="M-3.300-32V-35Q-2-36.800-.7-35V-32Z" style="fill:#a58f94"/><path d="M-2-45V-48M-3-46.800H-1" style="stroke:#a58f94;stroke-width:.5"/>` +
-      house(1, 21, 11, 8) +
-      house(-16, 20, 9, 6) +
-      house(-9, 17, 8, 6.5) +
-      house(10, 18, 8, 6) +
-      house(-22, 14.5, 8, 6) +
-      house(-14, 13, 8, 6) +
-      house(-1, 14.5, 9, 6.5) +
-      house(8, 13, 8, 6) +
-      house(17, 13.5, 7, 5.5) +
-      house(-27, 9, 7, 5) +
-      house(-19, 8, 8, 5.5) +
-      house(-8, 9, 8, 6) +
-      house(4, 8.5, 9, 5.5) +
-      house(15, 8, 8, 5.5) +
-      house(24, 7.5, 6, 4.5),
+    '<path d="M-52 2C-40-2-34-12-24-18C-14-24 12-25 22-18C33-11 40-2 52 2Z" style="fill:#a9ae9c"/><path d="M4-23C14-23 18-21 22-18C33-11 40-2 52 2H18C16-6 12-16 4-23Z" style="fill:#b7bba4"/>' +
+      church +
+      `<path d="${behind}" style="fill:#8a9a80"/>` +
+      VILLAGE_HOUSES.map(villageHouse).join('') +
+      `<path d="${dark}" style="fill:#76886f"/>` +
+      wall +
+      // the road up to the gate, and trees below the wall
+      '<path d="M-1.700 -2.200Q-2 -1 4 -.400T12 2H4Q2 1 -3 .600T1.500 -2.200Z" style="fill:#e2d6bb"/>' +
+      `<path d="${trees}" style="fill:#8a9a80"/>`,
     x,
     y,
     w / 104
@@ -3812,25 +3975,26 @@ function lavender(r) {
     ridge(M * 0.03, M * 0.014, 4.4, 0.6, '#b3b9b0');
   art += hillVillage(r, W * (wide ? 0.27 : 0.26), hz + M * 0.004, M * (wide ? 0.5 : 0.52));
   art += ridge(M * 0.008, M * 0.007, 5, 1.4, '#a3b28c');
-  const w = M * 0.15;
-  const [x, y] = [W * (wide ? 0.7 : 0.7), hz + M * 0.004];
+  const w = M * (wide ? 0.21 : 0.225);
+  const [x, y] = [W * (wide ? 0.68 : 0.655), hz + M * 0.004];
+  const tree = M * 0.155; // (what the trees round it go by)
   let olives = '';
   for (const [f, s] of [
     [-1.05, 0.85],
     [-0.72, 0.65],
-    [1.52, 0.9],
-    [1.9, 0.7],
-    [2.3, 0.8],
+    [2.05, 0.9],
+    [2.45, 0.7],
+    [2.85, 0.8],
     [-1.6, 0.6],
     [-2.1, 0.75],
   ])
-    olives += put(OLIVE, x + w * f, y + M * 0.003, (w * 0.42 * s) / 40);
+    olives += put(OLIVE, x + tree * f, y + M * 0.003, (tree * 0.42 * s) / 40);
   art +=
     olives +
-    cypress(x - w * 0.42, y, w * 1.05) +
-    cypress(x - w * 0.22, y, w * 0.8) +
-    cypress(x + w * 1.18, y, w * 0.9) +
-    cypress(x + w * 1.36, y, w * 0.68) +
+    cypress(x - tree * 0.46, y, tree * 1.2) +
+    cypress(x - tree * 0.21, y, tree * 0.9) +
+    cypress(x + w + tree * 0.2, y, tree * 1.05) +
+    cypress(x + w + tree * 0.4, y, tree * 0.76) +
     farmhouse(x, y, w);
   const vx = W * (wide ? 0.47 : 0.45); // the point the rows run to
   // the bicycle: across the bare earth between two rows, with a wheel in each. (It's the gap

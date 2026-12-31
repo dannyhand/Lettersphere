@@ -1365,7 +1365,8 @@
 /* the waterfall: a narrow window with streaks of water sliding down inside it */
 .bn-falls {
   overflow: hidden;
-  border-radius: 1.4vmin 1.4vmin 0 0;
+  /* (rounder on the side where it curls over the edge) */
+  border-radius: 1.2vmin 0.3vmin 0 0;
   background: linear-gradient(rgba(236, 252, 252, 0.85), rgba(190, 232, 236, 0.62));
 }
 #bg .bn-falls > svg {
