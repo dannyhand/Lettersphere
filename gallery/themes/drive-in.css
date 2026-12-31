@@ -305,6 +305,11 @@
   }
 }
 
+/* the light of the projector */
+.drive-in-beam {
+  animation: drive-in-spill 5s step-end infinite;
+}
+
 /* what's behind a car's back window */
 .drive-in-inside,
 .drive-in-glass {
@@ -516,6 +521,33 @@
   }
 }
 
+.drive-in-needle {
+  transform: rotate(var(--rest));
+  will-change: transform;
+}
+
+.drive-in-over:has(> .drive-in-win) ~ .drive-in-needle {
+  animation: drive-in-needle 2.6s linear calc(0.5s + var(--late)) both;
+}
+@keyframes drive-in-needle {
+  0%,
+  100% {
+    transform: rotate(var(--rest));
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+  30% {
+    transform: rotate(var(--swing));
+  }
+  44%,
+  68% {
+    transform: rotate(calc(var(--swing) - 5deg));
+  }
+  56% {
+    transform: rotate(calc(var(--swing) + 5deg));
+    animation-timing-function: ease-in-out;
+  }
+}
+
 .drive-in-over:has(> .drive-in-win) ~ .drive-in-glass .drive-in-kid {
   animation: drive-in-jumps 0.36s ease-out 10 alternate;
 }
@@ -672,6 +704,9 @@
   100% {
     transform: translate(0, 0) rotate(12deg);
   }
+}
+[data-fast] .drive-in-needle {
+  animation: drive-in-needle 2.6s linear both;
 }
 
 /* for anyone whose device asks for less motion, it stays still

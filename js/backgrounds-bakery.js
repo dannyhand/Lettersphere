@@ -77,6 +77,33 @@ const CHERRY =
   oval(0, 0, 6.5, '#d3233f') +
   oval(2, 1.5, 4.2, '#9a1230', 4, 0.35) +
   oval(-2.3, -2.5, 1.9, '#ffb3bd');
+/** A sparrow that came in for the crumbs, looking left, its feet at (0, 0) and 27 or so tall. */
+const SPARROW =
+  line('M-1-3V1M4-3V1M-3 1H0M2 1H5', '#b5673f', 1.3) +
+  area('M12-15L29-19L30-15L15-7Z', '#6f4a35') +
+  area('M14-13L29-17L29.500-15.500L16-9Z', '#8f6444') +
+  area('M-12-17Q-14-7-5-3Q6 0 14-7Q18-13 12-18Q4-24-3-23Q-11-23-12-17Z', '#fbeeda') +
+  area('M-3-23Q5-25 12-19Q19-14 15-8Q9-5 3-8Q-3-13-3-23Z', '#a8744c') +
+  area('M1-19Q9-20 14-15Q17-11 14-8.500Q8-7 4-10Q0-14 1-19Z', '#8a5a3c') +
+  line('M4-15Q8-15.500 11-13M5-11.500Q8-11.500 11-10', '#fbeeda', 1.2, 0.9) +
+  area('M-19-24Q-19-34-9-34T1-25Q1-17-7-16Q-18-15-19-24Z', '#fbeeda') +
+  area('M-18.500-27Q-17.500-35-9-35Q0-35 1.500-25Q0-20-3-19Q-3-27-9-28Q-14-29-18.500-27Z', '#a45f3c') +
+  area('M-18-20.500Q-13-20-10.500-17Q-12-14-14-15.500Q-17.500-17.500-18-20.500Z', '#4a3a3c') +
+  area('M-18.500-25.500L-25-22.500L-18.300-20.800Z', '#f0a33c') +
+  area('M-18.400-22.500L-25-22.500L-18.300-20.800Z', '#c97d22') +
+  oval(-13, -25, 1.7, '#2b2430', 1.9) +
+  oval(-13.6, -25.7, 0.6, '#fff') +
+  oval(-8, -21.5, 2.4, '#f6b0a0', 1.6, 0.8);
+/** A card on the edge of a shelf that says what's on it, 18 wide with the middle of its top at (0, 0). */
+const TAG =
+  box(-8.5, 0.7, 18, 11, '#8a6a4a', 2, 0.22) +
+  box(-9, 0, 18, 11, '#f5b3c3', 2) +
+  box(-8.1, 0.9, 16.2, 9.2, '#fffdf6', 1.4) +
+  area(
+    'M-4 7.500C-6.500 5.800-6.500 3.300-5 3.300Q-4.200 3.300-4 4.300Q-3.800 3.300-3 3.300C-1.500 3.300-1.500 5.800-4 7.500Z',
+    BERRY
+  ) +
+  line('M0 4.300H5.500M0 7H4', '#b59a86', 1);
 /** A rosette of frosting from above, 24 across about (0, 0): folds that turn into the middle. */
 const ROSETTE = (pale, mid, dark) => {
   let h = oval(0.8, 1.6, 12, dark, 11.5, 0.4);
@@ -492,6 +519,10 @@ function shopWall(p, goods) {
     true
   );
   for (const [what, x, shelf, k] of goods) if (ART[what]) h += put(ART[what], x * W, boards[shelf], k);
+  // cards for the bigger things
+  for (const [what, x, shelf] of goods)
+    if (!/jar|cup/.test(what))
+      h += put(TAG, x * W, boards[shelf] + t * 0.25, (M * (wide ? 0.034 : 0.043)) / 18);
   return h;
 }
 
@@ -556,6 +587,66 @@ function tableTop({ W, H, M, table }) {
 
 // ---------- the big cake ----------
 
+/** `n` of a drawing in a ring round (0, 0), from the top on: art(i) is number i, as it is at the top. from: how much of a step further the first is. */
+const ringOf = (n, art, from = 0) =>
+  Array.from(
+    { length: n },
+    // (one of them)
+    (_, i) => `<g transform="rotate(${fx(((i + from) / n) * 360)})">${art(i)}</g>`
+  ).join('');
+/** Half a strawberry with its cut side up, its tip 68 from the middle of the cake. */
+const HALF_BERRY =
+  oval(0.8, -54, 9.4, '#c94f76', 11, 0.22) +
+  area('M0-68C8-64 10-55 8.500-48Q4.500-43.500 0-43.500T-8.500-48C-10-55-8-64 0-68Z', '#e2374f') +
+  area(
+    'M0-64.500C5.500-61 7-54.500 5.800-49.500Q3-46.500 0-46.500T-5.800-49.500C-7-54.500-5.500-61 0-64.500Z',
+    '#ff8f98'
+  ) +
+  area(
+    'M0-60.500C2.600-58 3.200-54 2.600-50.500Q1.200-49 0-49T-2.600-50.500C-3.200-54-2.600-58 0-60.500Z',
+    '#fff1ea'
+  );
+// What's piped on the big cake, 164 across about (0, 0): garlands from berry to berry, two rings of petals with halves
+// of strawberries round them, and a whole one in the middle.
+const CAKE_TOP =
+  ringOf(
+    12,
+    // (a garland, with its shadow)
+    () =>
+      line('M-20.700-74.800Q0-58 20.700-74.800', '#e99db1', 3.4, 0.5) +
+      line('M-20.700-76Q0-59.500 20.700-76', '#fff', 3)
+  ) +
+  ringOf(
+    12,
+    // (a sugar pearl)
+    (i) =>
+      oval(0, -78, 4.3, '#c94f76', 4.3, 0.3) +
+      oval(0, -78.6, 3.7, i % 2 ? '#8fb75f' : BERRY) +
+      oval(-1, -79.8, 1.1, '#fff', 1, 0.8),
+    0.5
+  ) +
+  ringOf(8, () => area('M0-6C-17-20-15-44 0-54C15-44 17-20 0-6Z', '#f3a7ba', 0.55), 0.5) +
+  ringOf(
+    8,
+    // (a petal of the ring behind)
+    () =>
+      area('M0-7C-15-20-13.500-42.500 0-52C13.500-42.500 15-20 0-7Z', '#ffc9d6') +
+      line('M0-14V-41M0-22Q-5-27-6-33M0-22Q5-27 6-33', PINK, 1.3, 0.7),
+    0.5
+  ) +
+  ringOf(8, () => HALF_BERRY) +
+  ringOf(
+    8,
+    // (and one of the ring in front)
+    () =>
+      area('M0-4C-12.500-14-11.500-30 0-39C11.500-30 12.500-14 0-4Z', '#e99db1', 0.6) +
+      area('M0-5C-11-14-10.300-29 0-37C10.300-29 11-14 0-5Z', '#fffaf5') +
+      line('M0-10V-28', '#f7c3cf', 1.2)
+  ) +
+  oval(0.6, 1.2, 12.5, '#e99db1', 12.5, 0.6) +
+  ringOf(12, () => oval(0, -9.5, 3.5, '#fffdf9')) +
+  oval(0, 0, 9.5, '#fffdf9') +
+  put(STRAWBERRY, 0, 0, 0.9);
 /** The big cake from above, without its rosettes: its plate, a side with icing running down, and its top with a pattern in it. */
 function bigCake({ cx, cy, R, M }) {
   const deep = R * 0.2; // how much of its side shows
@@ -591,25 +682,8 @@ function bigCake({ cx, cy, R, M }) {
   h += area(`${run}L${fx(cx + R)} ${fx(cy)}Z`, '#ffc3d1');
   // its top: pink icing, smoothed round and round
   h += oval(cx, cy, R, '#ffd3de', R * 0.99) + oval(cx, cy, R * 0.985, '#ffdfe7', R * 0.975);
-  for (const [k, o] of [
-    [0.8, 0.5],
-    [0.66, 0.4],
-    [0.52, 0.5],
-    [0.38, 0.4],
-    [0.24, 0.5],
-  ])
-    h += `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R * k)}" style="stroke:#fff;stroke-width:${fx(R * 0.03)};stroke-opacity:${o}"/><circle cx="${fx(cx)}" cy="${fx(cy + R * 0.018)}" r="${fx(R * k)}" style="stroke:#f3a7ba;stroke-width:${fx(R * 0.01)};stroke-opacity:${o}"/>`;
-  // a flower of piped lines in the middle
-  h += put(
-    Array.from(
-      { length: 8 },
-      (_, i) =>
-        `<g transform="rotate(${i * 45})">${line('M0-8C-14-20-12-40 0-48C12-40 14-20 0-8Z', '#fff', 4) + oval(0, -58, 3.6, i % 2 ? PISTACHIO : BERRY)}</g>`
-    ).join('') + put(STRAWBERRY, 0, 0, 1.05),
-    cx,
-    cy,
-    (R * 0.55) / 60
-  );
+  h += `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(R * 0.84)}" style="stroke:#fff;stroke-width:${fx(R * 0.03)};stroke-opacity:.5"/>`;
+  h += put(CAKE_TOP, cx, cy, R * 0.0092);
   return h;
 }
 
@@ -837,12 +911,12 @@ function bakery(r) {
         [CROISSANT, 0.14, 0.94, 1.9, 28],
         [
           macaron(PINK, -16, 0) + macaron(PISTACHIO, 14, 0) + macaron(LEMON, 0, -13.5, -4),
-          0.29,
+          0.355,
           0.945,
           1.8,
           28,
         ],
-        [CROISSANT, 0.45, 0.955, 1.8, 28],
+        [CROISSANT, 0.485, 0.955, 1.8, 28],
       ]
     : [
         [cupcake('#d9ebb8', LEMON), 0.175, 0.573, 0.95, 9],
@@ -857,6 +931,22 @@ function bakery(r) {
   for (const [art, x, y, k] of on) front += put(art, x * W, y * H, tk * k);
   front += bigCake(p);
   h += stays(strip(front, awn * 0.5, H + 4));
+  // a sparrow at the crumbs
+  const [sx, sy, sk] = wide ? [W * 0.264, H * 0.968, tk * 1.5] : [W * 0.265, H * 0.567, tk * 1.05];
+  h += sprite(
+    '',
+    sx - 38 * sk,
+    sy - 8 * sk,
+    64 * sk,
+    16 * sk,
+    '-38 -8 64 16',
+    oval(3, 1.6, 15, '#5a4a3a', 2.6, 0.2) +
+      line('M-22 2h.01M-28 0h.01M-17 4.500h.01M-33 3.500h.01M-25 5h.01', '#d99a4e', 2.2) +
+      line('M-19 .5h.01M-30 5.500h.01', '#b87430', 1.6)
+  );
+  h += sprite('bi-kpecks', sx - 30 * sk, sy - 38 * sk, 64 * sk, 42 * sk, '-30 -38 64 42', SPARROW, {
+    '--hop': `${fx(5 * sk)}px`,
+  });
   h += pipedRing(p);
   h += '<div class="bi-kfront bg-full"></div>';
   // ---- the awning over it all

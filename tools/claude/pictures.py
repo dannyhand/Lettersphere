@@ -35,6 +35,9 @@ A scene that's being made:
                                             phones, sideways, folding, tablets, square, wide)
     python3 tools/claude/pictures.py --themes reef --at 0,1.5,3 --part 40%,50%,85%,70% --scale 4
                                             a part of it, close up, stopped at these seconds
+    python3 tools/claude/pictures.py --themes popup --live 3,16,29
+                                            after it has really played this long: for what a script does now
+                                            and then (Pop-Up Book's pages, Bakery's rosettes), which --at misses
     python3 tools/claude/pictures.py --themes daylight --scene --try 'left[0] - size * ({} + apart)=0.8,1.1,1.5'
                                             with other values for a number in its code ({}), and the
                                             files left alone
@@ -118,9 +121,11 @@ async def put_behind(page, file):
 
 
 def moments(a):
-    """The moments to show: ('win', ms) of a win or ('at', seconds) of a scene, or ('', 0) for just as it is."""
+    """The moments to show: ('win', ms) of a win, ('at', seconds) or ('live', seconds) of a scene, or ('', 0) for just as it is."""
     if a.win:
         return [('win', int(ms)) for ms in a.win.split(',')]
+    if a.live:
+        return [('live', float(seconds)) for seconds in a.live.split(',')]
     return [('at', float(seconds)) for seconds in a.at.split(',')] if a.at else [('', 0)]
 
 
@@ -189,7 +194,7 @@ async def take(a, out, root=lib.REPO, more=''):
     """
     files = []
     screens = SCREENS if a.screens == 'all' else a.screens.split(',')
-    bare = a.scene or a.win or a.at
+    bare = a.scene or a.win or a.at or a.live
     player = {**PLAYERS[a.player], **({'level': a.level} if a.level else {})}
     perks = [perk for perk in a.perks.split(',') if perk]
     if a.pets:
@@ -240,12 +245,17 @@ async def take(a, out, root=lib.REPO, more=''):
                     for selector in a.click:
                         await page.click(selector)
                         await page.wait_for_timeout(500)
+                    if a.live:
+                        await lib.show_theme(page, theme, 0)  # (it begins again, from now on)
+                        began = await page.evaluate('performance.now()')
                     for kind, when in moments(a):
                         if kind == 'win':
                             await lib.play_win(page, theme)
                             await page.wait_for_timeout(when)
                         if kind == 'at':
                             await lib.hold_at(page, when)
+                        if kind == 'live':
+                            await page.wait_for_timeout(max(0, when * 1000 - (await page.evaluate('performance.now()') - began)))
                         parts = [theme, '' if bare else screen, f'{w}x{h}', a.lang if a.lang != 'en-US' else '', way, f'{kind}{when:g}' if kind else '', more]
                         name = '-'.join(part for part in parts if part)
                         files.append(out / f'{name}.png')
@@ -288,6 +298,7 @@ options.add_argument('--perks', default='', help='perks switched on, such as neo
 options.add_argument('--scene', action='store_true', help='only the background')
 options.add_argument('--win', help='only the background, this many ms into its win (or several: 700,1500)')
 options.add_argument('--at', help='only the background, stopped this many seconds after it started to move (or several: 0,1.5)')
+options.add_argument('--live', help='only the background, after it has played for this many seconds (or several: 3,16,29)')
 options.add_argument('--part', metavar='X0,Y0,X1,Y1', help='only this part of the window, in CSS pixels or in %% of it (40%%,50%%,85%%,70%%)')
 options.add_argument('--still', action='store_true', help='with Reduce Motion on')
 options.add_argument('--css', action='append', default=[], metavar='NAME=CSS', help='also with this added (can be repeated)')

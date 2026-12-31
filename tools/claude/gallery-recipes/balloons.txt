@@ -140,13 +140,29 @@ export function basket(size) {
   );
 }
 
-/** A flock of birds, `size` px across, gliding. */
-export const birds = (size) =>
-  painted(
+/** Six geese on their way in a V, `size` px across, their wings beating. */
+export function geese(size) {
+  const k = size / 6;
+  return painted(
     size,
     size,
-    sprite('balloons-glides', 0, 0, size, size, '-36 -34 72 72', line('M-26 4Q-20-6-14 2Q-8-6-2 4M2-10Q7-18 12-11Q17-18 22-9M10 14Q15 6 20 13Q25 6 30 15', '#6a5a7a', 2.4))
+    el(
+      'balloons-glides',
+      {},
+      [
+        [4.4, 2.8],
+        [3.3, 2.05],
+        [3.2, 3.6],
+        [2.2, 1.3],
+        [2, 4.4],
+        [1.1, 0.6],
+      ]
+        // (one goose)
+        .map(([x, y], i) => sprite('bi-hflaps', (x - 0.75) * k, y * k, k * 1.25, k * 0.75, '-10 -7 20 12', GOOSE, { '--delay': `${fx(-i * 0.23)}s` }))
+        .join('')
+    )
   );
+}
 
 /** A sandbag, `size` px tall, swinging. */
 export const sandbag = (size) =>
@@ -203,7 +219,12 @@ function party(place, html, within = 'bi-hover') {
   }
 }
 .balloons-glides {
+  position: absolute;
+  inset: 0;
   animation: balloons-glides 5s ease-in-out infinite alternate;
+}
+.balloons-glides > * {
+  position: absolute;
 }
 @keyframes balloons-glides {
   from {
@@ -224,7 +245,7 @@ function party(place, html, within = 'bi-hover') {
 { id: 'race', name: { en: 'Balloon race', es: 'Carrera de globos' }, fills: true, wide: true, draw: (w, h) => race(w, h) },
 { id: 'stars', name: { en: 'Starry balloon', es: 'Globo de estrellas' }, draw: (s) => balloon(s, 4), win: lightUp },
 { id: 'sun', name: { en: 'Sun balloon', es: 'Globo del sol' }, draw: (s) => balloon(s, 2), win: lightUp },
-{ id: 'birds', name: { en: 'Birds', es: 'Pájaros' }, draw: (s) => birds(s) },
+{ id: 'geese', name: { en: 'Geese', es: 'Gansos' }, draw: (s) => geese(s) },
 { id: 'zigzag', name: { en: 'Zigzag balloon', es: 'Globo en zigzag' }, draw: (s) => balloon(s, 3), win: lightUp },
 { id: 'green', name: { en: 'Green balloon', es: 'Globo verde' }, draw: (s) => balloon(s, 6), win: lightUp },
 { id: 'sandbag', name: { en: 'Sandbag', es: 'Saco de arena' }, draw: (s) => sandbag(s) },

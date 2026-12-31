@@ -357,7 +357,7 @@
     opacity: 0.95;
   }
   100% {
-    transform: translateY(0) rotate(calc(var(--round) * -1));
+    transform: translateY(0) rotate(var(--round));
     opacity: 0;
   }
 }

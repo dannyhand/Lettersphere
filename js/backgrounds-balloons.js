@@ -47,14 +47,30 @@ function gore(u, y) {
       : 11 + 39 * Math.max(0, Math.cos(((t - 0.43) / 0.57) * Math.PI * 0.5)) ** 1.12;
   return half * Math.sin(u * Math.PI * 0.5);
 }
-const STEPS = Array.from({ length: 29 }, (_, i) => -112 + i * 4);
+// The heights at which its edges are worked out: close together at the top, where it's nearly flat (with
+// even steps it had corners there)
+const STEPS = [
+  ...Array.from({ length: 13 }, (_, i) => -112 + 48.16 * (1 - Math.cos((i / 13) * Math.PI * 0.5))),
+  ...Array.from({ length: 17 }, (_, i) => -64 + i * 4),
+];
+/** How much lower the middle of a line round the balloon is than its ends: it's round, so those above its middle curve up and those below curve down. */
+const sag = (y) => {
+  const t = (y + 112) / 112;
+  return -6.5 * Math.cos(Math.min(1, t / 0.86) * Math.PI) * Math.sin(t * Math.PI);
+};
+/** A place on the balloon, `u` across (see gore) and y down, as it's seen. */
+const onSkin = (u, y) => `${fx(gore(u, y))} ${fx(y + sag(y) * Math.cos(u * Math.PI * 0.5))}`;
 /** A panel from u = a to b between two heights, as path data. */
 function panel(a, b, y0 = -112, y1 = 0) {
-  const ys = [y0, ...STEPS.filter((y) => y > y0 && y < y1), y1];
-  return `M${ys.map((y) => `${fx(gore(a, y))} ${fx(y)}`).join('L')}L${[...ys]
-    .reverse()
-    .map((y) => `${fx(gore(b, y))} ${fx(y)}`)
-    .join('L')}Z`;
+  const down = [y0, ...STEPS.filter((y) => y > y0 && y < y1), y1];
+  const n = Math.ceil((b - a) / 0.17); // (its top and bottom are curved too)
+  const over = Array.from({ length: n - 1 }, (_, i) => a + ((i + 1) / n) * (b - a));
+  return `M${[
+    ...down.map((y) => onSkin(a, y)),
+    ...over.map((u) => onSkin(u, y1)),
+    ...down.toReversed().map((y) => onSkin(b, y)),
+    ...over.toReversed().map((u) => onSkin(u, y0)),
+  ].join('L')}Z`;
 }
 // Its outline, 100 wide and 112 tall: the top at y = -112, the mouth at y = 0.
 const SKIN = panel(-1, 1);
@@ -73,7 +89,7 @@ const PATTERNS = {
     for (let i = 0; i < GORES; i++) {
       const [u0, u1] = [-1 + (i * 2) / GORES, -1 + ((i + 1) * 2) / GORES];
       const mid = (u0 + u1) / 2;
-      zig += `M${fx(gore(u0, -54))} -54L${fx(gore(mid, -72))} -72L${fx(gore(u1, -54))} -54L${fx(gore(u1, -44))} -44L${fx(gore(mid, -62))} -62L${fx(gore(u0, -44))} -44Z`;
+      zig += `M${onSkin(u0, -54)}L${onSkin(mid, -72)}L${onSkin(u1, -54)}L${onSkin(u1, -44)}L${onSkin(mid, -62)}L${onSkin(u0, -44)}Z`;
     }
     return area(panel(-1, 1, -90, -80), c) + area(panel(-1, 1, -34, -26), c) + area(zig, b);
   },
@@ -143,7 +159,7 @@ const skin = (pattern, colours) =>
     Array.from({ length: GORES - 1 }, (_, i) => {
       // (one seam)
       const u = -1 + ((i + 1) * 2) / GORES;
-      return `M${STEPS.map((y) => `${fx(gore(u, y))} ${y}`).join('L')}`;
+      return `M${STEPS.map((y) => onSkin(u, y)).join('L')}`;
     }).join(''),
     '#5a2d4a',
     0.5,
@@ -259,14 +275,14 @@ function land(r, { W, H, M, wide, hz }) {
       d += `Q${fx(x + M * step * 0.5)} ${fx(hz - M * up * between(r, 0.55, 1.3))} ${fx(x + M * step)} ${fx(hz - M * up * between(r, 0.12, 0.45))}`;
     h += area(`${d}V${fx(hz + 6)}Z`, colour);
   }
-  h += box(0, hz, W, H - hz, '#9ccc7a');
+  h += box(0, hz, W, H - hz, '#cfe0bb');
   // fields: a crooked grid, each with its own colour, and some with rows
-  const rows = [9.5, 6.6, 4.9, 3.75, 2.95, 2.35, 1.9, 1.55, 1.27, 1.04, 0.84];
+  const rows = [44, 27, 18, 13, 9.5, 6.6, 4.9, 3.75, 2.95, 2.35, 1.9, 1.55, 1.27, 1.04, 0.84];
   /** The river's middle at `z`. */
   const river = (z) => 0.2 * Math.sin(z * 1.05 + 0.7) * z ** 0.75 + 0.1 * z - 0.13;
   const grid = rows.map((z, j) => {
     // the corners along one of the grid's lines
-    const step = 0.42;
+    const step = 0.42 * Math.max(1, z / 11); // (the farthest fields are put together)
     const n = Math.ceil(((W / 2 / M) * z) / step) + 2;
     // (the corners along this line)
     return Array.from({ length: n * 2 + 1 }, (_, i) => [
@@ -284,11 +300,12 @@ function land(r, { W, H, M, wide, hz }) {
       const corners = [find(a, i), find(a, i + 1), find(b, i + 1), find(b, i)];
       if (corners.some((c) => !c)) continue;
       const pts = corners.map(([x, z]) => ground(x, z));
-      const colour = pick(r, FIELDS);
+      // (paler with distance)
+      const colour = mix(pick(r, FIELDS), '#cfe0bb', Math.min(0.75, Math.max(0, rows[j] - 4) / 26));
       h += poly(pts, `fill:${colour}`);
       const [p0, p1, p2, p3] = pts;
       const kind = r();
-      if (kind < 0.62) {
+      if (kind < 0.62 && rows[j] < 10) {
         // rows, one way or the other
         const n = 5 + Math.floor(r() * 4);
         let d = '';
@@ -304,7 +321,8 @@ function land(r, { W, H, M, wide, hz }) {
           0.75
         );
       }
-      hedges += `M${fx(p3[0])} ${fx(p3[1])}L${fx(p2[0])} ${fx(p2[1])}M${fx(p1[0])} ${fx(p1[1])}L${fx(p2[0])} ${fx(p2[1])}`;
+      if (rows[j] < 14)
+        hedges += `M${fx(p3[0])} ${fx(p3[1])}L${fx(p2[0])} ${fx(p2[1])}M${fx(p1[0])} ${fx(p1[1])}L${fx(p2[0])} ${fx(p2[1])}`;
     }
   }
   h += line(hedges, '#6a9a58', M * 0.0028, 0.75);
@@ -316,10 +334,10 @@ function land(r, { W, H, M, wide, hz }) {
   };
   /** The road's middle at `z`. */
   const road = (z) => -0.42 - 0.13 * z + 0.12 * Math.sin(z * 1.7);
-  h += poly(winding(road, 0.02, 9, 0.8), 'fill:#f4e2bd');
+  h += poly(winding(road, 0.02, 24, 0.8), 'fill:#f4e2bd');
   h +=
-    poly(winding(river, 0.088, 10, 0.78), 'fill:#6a9a58') +
-    poly(winding(river, 0.072, 10, 0.78), 'fill:url(#bi-hriver)');
+    poly(winding(river, 0.088, 26, 0.78), 'fill:#6a9a58') +
+    poly(winding(river, 0.072, 26, 0.78), 'fill:url(#bi-hriver)');
   // ---- what stands on it: [how far off, drawing] of each, for those farther off to go behind the nearer ones
   const standing = [];
   // the village, with a church at the back of its square
@@ -477,23 +495,36 @@ function mouthOf({ W, M, mouth }) {
   }
   return h + box(0, 0, W, mouth * 1.2, 'url(#bi-hmouth)');
 }
-/** The burner on its frame, 120 wide about (0, 0), its two nozzles up. Their flames are apart. */
+/** The burner on its frame, 120 wide about (0, 0): two steel cans with their coils of copper pipe, their nozzles up, a lever under each, and hoses to the sides. Their flames are apart. */
 const BURNER =
-  line('M-60 6L-30 0H30L60 6', '#6d7a88', 5) +
-  line('M-60 5L-30-1H30L60 5', '#dfe7ec', 1.6) +
+  line('M-15 17Q-17 33-36 25T-60 9M15 17Q17 33 36 25T60 9', '#3b4450', 3) +
+  line('M-60 6L-30 1H30L60 6', '#5f6c79', 6) +
+  line('M-60 4.600L-30-.4H30L60 4.600', '#dfe7ec', 1.8) +
   [-15, 15]
     .map(
-      // (one nozzle)
+      // (one of the two)
       (x) =>
-        area(`M${x - 11}-14H${x + 11}L${x + 8} 8H${x - 8}Z`, '#8b98a5') +
-        area(`M${x - 11}-14H${x - 4}L${x - 3} 8H${x - 8}Z`, '#e6edf1', 0.8) +
-        area(`M${x + 5}-14H${x + 11}L${x + 8} 8H${x + 3.5}Z`, '#4f5b68', 0.7) +
-        oval(x, -14, 11, '#4f5b68', 3) +
-        line(`M${x - 7}-3H${x + 7}M${x - 7} 2H${x + 7}`, '#5f6c79', 1.2)
+        // its lever, with a red grip
+        line(`M${x} 17L${x * 1.5} 27`, '#8b98a5', 2.6) +
+        line(`M${x * 1.36} 24L${x * 1.72} 31.500`, '#d3483c', 4.6) +
+        box(x - 6, 7, 12, 11, '#4f5b68', 2) +
+        box(x - 6, 7, 5, 11, '#77848f', 2) +
+        area(`M${x - 11}-14V7Q${x} 11 ${x + 11} 7V-14Z`, '#aab6c0') +
+        area(`M${x - 11}-14V7Q${x - 8} 8.500 ${x - 5} 8.900V-12Z`, '#eef3f6', 0.85) +
+        area(`M${x + 4}-12V8.900Q${x + 8} 8.500 ${x + 11} 7V-14Z`, '#66737f', 0.7) +
+        [-8.5, -3.5, 1.5]
+          // (one turn of the coil)
+          .map(
+            (y) =>
+              line(`M${x - 11.4} ${y}Q${x} ${y + 4.4} ${x + 11.4} ${y}`, '#b86a34', 2.7) +
+              line(`M${x - 10.6} ${y - 0.3}Q${x - 5} ${y + 2} ${x + 1} ${y + 2}`, '#f2b27c', 1)
+          )
+          .join('') +
+        oval(x, -14, 11.4, '#66737f', 3.4) +
+        oval(x, -14, 9, '#2b3038', 2.4) +
+        oval(x, -13.6, 5.6, '#ff9a4d', 1.3)
     )
-    .join('') +
-  line('M-15 8Q-15 20 0 20T15 8M0 20V34', '#c98a4b', 2.6) +
-  area('M-5 32H5L3 42H-3Z', '#d3483c');
+    .join('');
 /** A flame from a nozzle, 24 wide and 70 tall with its foot at (0, 0): blue at the bottom. */
 const JET =
   area('M-10 0C-16-22-8-34-3-52Q0-62 1-70Q5-52 9-40Q16-20 10 0Z', '#ff9a4d', 0.9) +
@@ -507,6 +538,14 @@ const SANDBAG =
   area('M2 9Q13 14 12 26Q11 35 0 35Q8 24 2 9Z', '#b99a66', 0.7) +
   line('M-5 9H5', '#c25a45', 2.2);
 
+/** A goose flying right, seen from the side and a little from below, 18 wide about (0, 0). */
+const GOOSE =
+  area(
+    'M-7.500 .6Q-3-1 1-.6L6-2.200Q7.600-2.800 8.200-1.900L9.400-1.300L8-.9Q6 .4 3.500 1.200Q-1 2.800-4.500 1.500L-8 2Z',
+    '#5d5470'
+  ) +
+  area('M2.200 0Q-1.500-3-5.500-6.400Q-4.500-1.500-1.500 .8Z', '#7d7391') +
+  area('M2.600 .2Q1.500-3.500 2-6.200Q-1.500-3-1 .8Z', '#4a4260');
 /** Where things are: hz, the horizon; rim, the edge of our basket; mouth, how far down our balloon's mouth comes. */
 function balloonPlan() {
   const { W, H, M, wide } = view();
@@ -660,16 +699,31 @@ function balloons(r) {
     );
   });
   h += '<div class="bi-hover bg-full"></div>';
-  // a few birds
-  h += sprite(
+  // geese, on their way in a V
+  const goose = M * (wide ? 0.034 : 0.042);
+  h += el(
     'bi-hbirds',
-    -M * 0.2,
-    H * (wide ? 0.24 : 0.3),
-    M * 0.16,
-    M * 0.09,
-    '-40 -22 80 44',
-    line('M-26 4Q-20-6-14 2Q-8-6-2 4M2-10Q7-18 12-11Q17-18 22-9M10 14Q15 6 20 13Q25 6 30 15', '#6a5a7a', 2.4),
-    { '--dx': `${fx(W + M * 0.5)}px`, '--dy': `${fx(-H * 0.1)}px` }
+    {
+      left: `${fx(-goose * 6)}px`,
+      top: `${fx(H * (wide ? 0.24 : 0.3))}px`,
+      '--dx': `${fx(W + goose * 13)}px`,
+      '--dy': `${fx(-H * 0.09)}px`,
+    },
+    [
+      [4.4, 1.4],
+      [3.3, 0.7],
+      [3.2, 2.2],
+      [2.2, 0],
+      [2, 3],
+      [1.1, -0.6],
+    ]
+      // (one goose)
+      .map(([x, y], i) =>
+        sprite('bi-hflaps', x * goose, y * goose, goose, goose * 0.6, '-10 -7 20 12', GOOSE, {
+          '--delay': `${fx(-i * 0.23)}s`,
+        })
+      )
+      .join('')
   );
 
   // ---- our own: ropes, burner, mouth and basket
@@ -879,12 +933,13 @@ const BALLOON_PAINT =
     'bi-hburn',
     [
       [0, '#fff6bd', 0.95],
-      [0.45, '#ffd86b', 0.5],
-      [1, '#ffb347', 0.12],
+      [0.35, '#ffd86b', 0.6],
+      [0.75, '#ffb347', 0.16],
+      [1, '#ffb347', 0.03],
     ],
     0.5,
-    0.86,
-    0.75
+    0.9,
+    0.72
   ) +
   lin('bi-hbasket', [
     [0, '#5f3018', 0],

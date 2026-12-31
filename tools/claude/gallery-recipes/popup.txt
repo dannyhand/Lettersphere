@@ -42,12 +42,13 @@ export const paperBoat = (size) =>
 
 /** The dragon in love, `size` px across, behind a hill. */
 export const paperDragon = (size) =>
-  piece(size, [-56, -58, 116, 84], [
-    ['', [-56, -58, 116, 84], put(DRAGON_WING, -12, -12, 1) + DRAGON_BACK],
-    ['bi-pdragon', [-52, -52, 66, 66], put(DRAGON_NECK, -26, 2, 1)],
+  piece(size, [-50, -68, 116, 92], [
+    ['', [-46, -64, 106, 78], DRAGON_BACK],
+    ['bi-pbeat', [-2, -56, 54, 56], DRAGON_WING],
+    ['bi-pdragon', [-46, -66, 64, 84], DRAGON_NECK],
     // (its hearts, one after the other)
-    ...[0, 1, 2].map((i) => ['bi-pheart', [-4, -42, 12, 14], put(HEART, 2, -34, 1), { '--delay': `${-i * 1.4}s` }]),
-    ['', [-56, -10, 116, 36], put(hillRow(seeded(3), 120, 40, 5, '#a9d06c', '#f4f9d2'), -58, 7, 1)],
+    ...[0, 1, 2].map((i) => ['bi-pheart', [10, -52, 12, 14], put(HEART, 16, -44, 1), { '--delay': `${-i * 1.4}s` }]),
+    ['', [-50, -10, 116, 36], put(hillRow(seeded(3), 120, 40, 5, '#a9d06c', '#f4f9d2'), -54, 9, 1)],
   ]);
 
 /** The toadstool house, `size` px across, with the fox peeping out. */
@@ -59,9 +60,17 @@ export const toadstoolHouse = (size) =>
 
 /** The deer, `size` px across, nodding. */
 export const paperDeer = (size) =>
-  piece(size, [-24, -50, 58, 58], [
+  piece(size, [-30, -66, 72, 72], [
     ['', [-24, -50, 58, 58], DEER_BODY],
-    ['bi-pnod', [2, -48, 32, 38], put(DEER_HEAD, 11, -20, 1)],
+    ['bi-pnod', [0, -66, 36, 36], DEER_HEAD],
+  ]);
+
+/** The lighthouse on its island, `size` px tall, its lamp going round. */
+export const paperLighthouse = (size) =>
+  piece(size, [-36, -58, 72, 64], [
+    ['', [-24, -56, 48, 58], BEACON],
+    ['bi-pbeam', [-36, -56, 72, 24], BEACON_LIGHT],
+    ['', [-36, -8, 72, 22], put(waveRow(80, 20, '#2f8fa3', '#bfe9ec'), -40, 4, 1)],
   ]);
 
 /** The castle, `size` px tall, its flag flying. */
@@ -272,6 +281,7 @@ function play(place, cls, ms) {
 { id: 'house', name: { en: 'Toadstool house', es: 'Casa de hongo' }, draw: (s) => toadstoolHouse(s) },
 { id: 'wood', name: { en: 'The wood', es: 'El bosque' }, fills: true, wide: true, draw: (w, h) => pages(w, h, 1), win: foldAgain },
 { id: 'boat', name: { en: 'Sailing boat', es: 'Velero' }, draw: (s) => paperBoat(s) },
+{ id: 'lighthouse', name: { en: 'Lighthouse', es: 'Faro' }, draw: (s) => paperLighthouse(s) },
 { id: 'deer', name: { en: 'Deer', es: 'Ciervo' }, draw: (s) => paperDeer(s) },
 { id: 'worm', name: { en: 'Bookworm', es: 'Gusano de libro' }, draw: (s) => bookworm(s) },
 { id: 'mountains', name: { en: 'The mountains', es: 'Las montañas' }, fills: true, wide: true, draw: (w, h) => pages(w, h, 2), win: foldAgain },

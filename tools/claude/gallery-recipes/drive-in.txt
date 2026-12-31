@@ -47,7 +47,22 @@ export function popAll(place) {
   if (size) party(place, popcornFlies(seeded(Math.floor(Math.random() * 1e9)), [size / 2, size * 0.36, size / 96], size, size));
 }
 
-/** The mirror with two raccoons in the back seat, and furry dice swinging from it, in a box of `w` x `h` px. */
+/** Two dice with twenty sides on their strings, `size` px across, swinging. */
+export const dice = (size) => painted(size, size, sprite('bi-dice', 0, size * 0.03, size, size, '-43 0 86 86', DICE, { 'transform-origin': '50% 0' }));
+
+/** The speedometer, `size` px across. (`speedUp` has its needle swing round.) */
+export const speedometer = (size) =>
+  painted(size, size, screen(put(GAUGE('00142'), size / 2, size / 2, size / 68)) + sprite('bi-needle', size * 0.147, size * 0.147, size * 0.706, size * 0.706, '-24 -24 48 48', NEEDLE, { '--rest': '-118deg', '--swing': '96deg', '--late': '-.5s' }));
+
+/** The needle swings all the way round, and back: place is the element it was put in. */
+export function speedUp(place) {
+  const it = place.querySelector('.drive-in');
+  if (!it || 'fast' in it.dataset || still()) return;
+  it.dataset.fast = '';
+  setTimeout(() => delete it.dataset.fast, 2700);
+}
+
+/** The mirror with a raccoon and a cat in the back seat, and dice swinging from it, in a box of `w` x `h` px. */
 export function backSeat(w, h) {
   const k = Math.min(w / 146, h / 148);
   return painted(w, h, mirrorSwings(w / 2, h / 2 - 24 * k, k));
@@ -174,6 +189,9 @@ function play(place, cls, ms) {
     transform: translate(0, 0) rotate(12deg);
   }
 }
+[data-fast] .bi-needle {
+  animation: bi-needle 2.6s linear both;
+}
 @@paper linear-gradient(#232c63, #10142f)
 @@items
 { id: 'cartoon', name: { en: 'The cartoon', es: 'La caricatura' }, fills: true, wide: true, draw: (w, h) => cartoon(w, h) },
@@ -187,5 +205,7 @@ function play(place, cls, ms) {
 { id: 'car', name: { en: 'Old car', es: 'Coche antiguo' }, draw: (s) => carInFront(s, 'car', ['mouse', 'fox'], CAR_COLORS.plum), win: cheer },
 { id: 'speaker', name: { en: 'Speaker', es: 'Altavoz' }, draw: (s) => windowSpeaker(s) },
 { id: 'wheel', name: { en: 'Steering wheel', es: 'Volante' }, draw: (s) => steeringWheel(s) },
+{ id: 'dice', name: { en: 'Twenty-sided dice', es: 'Dados de veinte caras' }, draw: (s) => dice(s) },
+{ id: 'speed', name: { en: 'Speedometer', es: 'Velocímetro' }, draw: (s) => speedometer(s), win: speedUp },
 { id: 'soda', name: { en: 'Soda', es: 'Refresco' }, draw: (s) => soda(s) },
 { id: 'radio', name: { en: 'Car radio', es: 'Radio del coche' }, fills: true, wide: true, draw: (w, h) => carRadio(w, h) },

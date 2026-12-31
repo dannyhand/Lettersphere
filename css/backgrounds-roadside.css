@@ -295,7 +295,7 @@
     opacity: 0.95;
   }
   100% {
-    transform: translateY(0) rotate(calc(var(--round) * -1));
+    transform: translateY(0) rotate(var(--round));
     opacity: 0;
   }
 }
@@ -767,6 +767,11 @@
   }
 }
 
+/* the light of the projector */
+.bi-beam {
+  animation: bi-spill 5s step-end infinite;
+}
+
 /* ---------- Drive-In: the cars ---------- */
 /* what's behind a car's back window */
 .bi-inside,
@@ -1016,6 +1021,31 @@
 /* everybody jumps up and down, also the two in the mirror */
 .bi-lot:has(~ .bi-over > .bg-win) .bi-looks {
   animation: bi-jumps 0.4s ease-out var(--late) 9 alternate;
+}
+.bi-needle {
+  transform: rotate(var(--rest));
+  will-change: transform;
+}
+.bi-over:has(> .bg-win) ~ .bi-needle {
+  animation: bi-needle 2.6s linear calc(0.5s + var(--late)) both;
+}
+@keyframes bi-needle {
+  0%,
+  100% {
+    transform: rotate(var(--rest));
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+  30% {
+    transform: rotate(var(--swing));
+  }
+  44%,
+  68% {
+    transform: rotate(calc(var(--swing) - 5deg));
+  }
+  56% {
+    transform: rotate(calc(var(--swing) + 5deg));
+    animation-timing-function: ease-in-out;
+  }
 }
 .bi-over:has(> .bg-win) ~ .bi-glass .bi-kid {
   animation: bi-jumps 0.36s ease-out 10 alternate;
