@@ -121,6 +121,7 @@ const READY = [
   'mardi-gras',
   'emerald-jig',
   'bluegrass',
+  'valentine',
   'night-red',
   'castle',
   'treasure',
@@ -129,7 +130,7 @@ const READY = [
 ];
 
 /** Those of them that have no cards. */
-const WITHOUT_CARDS = ['bluegrass', 'codebreaker', 'emerald-jig'];
+const WITHOUT_CARDS = ['bluegrass', 'codebreaker', 'emerald-jig', 'valentine'];
 /** Themes that have nothing but cards here: the game shows them without a scene, to keep it clear. */
 const ONLY_CARDS = ['contrast', 'mono', 'color-safe'];
 /** Has the Gallery a page for this theme? */

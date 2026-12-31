@@ -2579,7 +2579,8 @@ body.big-letters .preview {
     [data-theme='newspaper'],
     [data-theme='blueprint'],
     [data-theme='contrast'],
-    [data-theme='color-safe']
+    [data-theme='color-safe'],
+    [data-theme='valentine']
   )
   :is(.clue-word .cell, .help-sq):not(.filled, .hinted) {
   outline: 1px solid color-mix(in srgb, var(--text) 28%, transparent);

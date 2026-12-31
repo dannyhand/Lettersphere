@@ -1333,6 +1333,7 @@ export default {
   'theme.mardi-gras': 'Mardi Gras',
   'theme.emerald-jig': 'Vũ điệu lục bảo',
   'theme.bluegrass': 'Bluegrass',
+  'theme.valentine': 'Lễ Tình Nhân',
   // ---- Perks ----
   'perk.themeShuffle': 'Chủ đề ngẫu nhiên',
   'perk.themeShuffle.about':

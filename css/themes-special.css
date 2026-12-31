@@ -4,11 +4,11 @@
 
    Color-safe, Night Red       free   (so are Castle and Treasure: css/themes-retro.css)
    Newspaper, Blueprint, Prism, Winter Lights, Mardi Gras,
-   Emerald Jig                 token themes
+   Emerald Jig, Valentine's Day   token themes
 
    Their backgrounds: js/backgrounds-special.js, css/backgrounds-special.css
-   (and js/backgrounds-mardi-gras.js, js/backgrounds-emerald-jig.js, and the css/ files
-   with the same names). */
+   (and js/backgrounds-mardi-gras.js, js/backgrounds-emerald-jig.js,
+   js/backgrounds-valentine.js, and the css/ files with the same names). */
 
 /* ---------- Color-safe: squares differ by pattern, not only by colour ---------- */
 /* empty: white with a solid grey edge; found: solid blue; hinted: orange
@@ -570,6 +570,158 @@
 [data-theme='bluegrass'] .letter.sel {
   background: #c8352b;
   color: #fff8ec;
+}
+
+/* ---------- Valentine's Day: a box of chocolates, and a paper doily round the wheel ---------- */
+/* Every square is a pleated paper cup (--cup), and each word found puts chocolates in its own
+   (--choc): one of four kinds, by turns (data-w: which word found the square first, js/board.js). */
+:root[data-theme='valentine'] {
+  --cup: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2.2' y='2.2' width='35.6' height='35.6' rx='10.5' fill='%23ffd3d3' stroke='%23ffd3d3' stroke-width='3.8' stroke-linecap='round' pathLength='32' stroke-dasharray='.01 .99'/%3E%3Crect x='3.4' y='3.4' width='33.2' height='33.2' rx='9.4' fill='none' stroke='%23d98a9f' stroke-width='4.6' pathLength='32' stroke-dasharray='.27 .73' stroke-dashoffset='-.36'/%3E%3Crect x='5.6' y='5.6' width='28.8' height='28.8' rx='8' fill='%23a34a6e'/%3E%3Crect x='7' y='7' width='26' height='26' rx='7' fill='none' stroke='%237c2f55' stroke-width='3.4' pathLength='32' stroke-dasharray='.24 .76' stroke-dashoffset='-.36' stroke-opacity='.8'/%3E%3Crect x='8.6' y='8.6' width='22.8' height='22.8' rx='6' fill='%238a3a62'/%3E%3Cpath d='M8.600 15V14Q8.600 8.600 14.600 8.600H25.400Q31.400 8.600 31.400 14V15Q31 10.800 25.400 10.800H14.600Q9 10.800 8.600 15Z' fill='%235e1f45' fill-opacity='.75'/%3E%3C/svg%3E");
+}
+:root[data-theme='valentine'] .cell:not(.void) {
+  border-radius: 27%;
+  box-shadow: none;
+  background: var(--cup) center / 100% 100% no-repeat;
+}
+/* milk chocolate, with a drizzle */
+:root[data-theme='valentine'] .cell.filled {
+  --choc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3.200' y='3' width='33.600' height='33.600' rx='8.600' fill='%23532513'/%3E%3Crect x='5.200' y='3.800' width='29.600' height='29.600' rx='7.600' fill='%238a4a2b'/%3E%3Cpath d='M6 13.500L14 5.500M6 20.500L21 5.500M34 19.500L20.500 32.500M34 27L28.500 32.500' stroke='%23f6dfc0' stroke-width='1.7' stroke-linecap='round' stroke-opacity='.9'/%3E%3Cpath d='M7.600 12Q7.800 6.700 13 6.300' stroke='%23d59a70' stroke-width='1.7' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image: var(--choc), var(--cup);
+  color: #fff6ea;
+  padding-bottom: 7%; /* (the letter is on its top, which lies a little higher than its middle) */
+  text-shadow: 0 0.05em 0.04em rgb(50 15 5 / 0.75);
+}
+/* strawberry */
+:root[data-theme='valentine'] .cell.filled:is([data-w='1'], [data-w='5']) {
+  --choc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3.200' y='3' width='33.600' height='33.600' rx='8.600' fill='%23a11f49'/%3E%3Crect x='5.200' y='3.800' width='29.600' height='29.600' rx='7.600' fill='%23d63662'/%3E%3Cpath d='M7 9.500q2.500-2.600 5.200 0t5.200 0 5.200 0 5.200 0 5.200 0M7 29.500q2.500-2.600 5.200 0t5.200 0 5.200 0 5.200 0 5.200 0' stroke='%23ffe3e3' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-opacity='.8'/%3E%3Cpath d='M7.600 12Q7.800 6.700 13 6.300' stroke='%23ffc0cc' stroke-width='1.7' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  color: #fff;
+  text-shadow: 0 0.05em 0.05em rgb(110 10 45 / 0.85);
+}
+/* white, with hearts */
+:root[data-theme='valentine'] .cell.filled:is([data-w='2'], [data-w='6']) {
+  --choc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3.200' y='3' width='33.600' height='33.600' rx='8.600' fill='%23d9b592'/%3E%3Crect x='5.200' y='3.800' width='29.600' height='29.600' rx='7.600' fill='%23fff0dc'/%3E%3Cpath d='M30.4 11.16C28.9 9.96 27.4 8.82 27.4 7.38C27.4 6.3 28.18 5.7 28.9 5.7C29.62 5.7 30.16 6.12 30.4 6.78C30.64 6.12 31.18 5.7 31.9 5.7C32.62 5.7 33.4 6.3 33.4 7.38C33.4 8.82 31.9 9.96 30.4 11.16Z' fill='%23f0567e'/%3E%3Cpath d='M9 31.52C7.85 30.6 6.7 29.72 6.7 28.62C6.7 27.79 7.3 27.33 7.85 27.33C8.4 27.33 8.82 27.65 9 28.16C9.18 27.65 9.6 27.33 10.15 27.33C10.7 27.33 11.3 27.79 11.3 28.62C11.3 29.72 10.15 30.6 9 31.52Z' fill='%23f0567e' fill-opacity='.8'/%3E%3Cpath d='M7.600 12Q7.800 6.700 13 6.300' stroke='%23fff' stroke-width='1.7' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  color: #a3173f;
+  text-shadow: 0 0.04em 0 rgb(255 255 255 / 0.9);
+}
+/* dark, with gold */
+:root[data-theme='valentine'] .cell.filled:is([data-w='3'], [data-w='7']) {
+  --choc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3.200' y='3' width='33.600' height='33.600' rx='8.600' fill='%23260d10'/%3E%3Crect x='5.200' y='3.800' width='29.600' height='29.600' rx='7.600' fill='%234d2320'/%3E%3Cpath d='M10 8h.01M15 6h.01M28.500 7h.01M32.500 12h.01M31.500 27h.01M27.500 31h.01M11 31h.01M7.200 25h.01M22.500 5.600h.01M18 31.800h.01M33 20h.01M7 17h.01' stroke='%23ffc978' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M7.600 12Q7.800 6.700 13 6.300' stroke='%23a3695a' stroke-width='1.7' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  color: #ffe2b4;
+  text-shadow: 0 0.05em 0.04em rgb(20 5 5 / 0.8);
+}
+/* a letter from a hint or a rocket: it's still in its gold foil */
+:root[data-theme='valentine'] .cell.hinted {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='4' y='4' width='32' height='32' rx='8' fill='%23ffc95e' stroke='%23d08a2c' stroke-width='2.4'/%3E%3Crect x='4' y='4' width='32' height='32' rx='8' fill='none' stroke='%23ffe9a8' stroke-width='2.4' pathLength='20' stroke-dasharray='.4 .6'/%3E%3Cpath d='M7 11L15 7L12 14ZM33 27L25 32L29 24ZM30 7L34 15L27 12ZM8 25L12 32L6 30Z' fill='%23fff0b8' fill-opacity='.9'/%3E%3Cpath d='M15 7L20 11L12 14ZM29 24L33 18L33 27ZM27 12L22 6L30 7ZM12 32L18 30L8 25Z' fill='%23e9a63c' fill-opacity='.7'/%3E%3C/svg%3E"),
+    var(--cup);
+  color: #7c1330;
+  padding-bottom: 5%;
+  text-shadow: 0 0.04em 0 rgb(255 244 200 / 0.8);
+}
+/* A chocolate is set down in its cup, which was empty until then: the first animation moves the two, and
+   the second only keeps them hidden for a moment. (On its own, as moving is the graphics chip's work and
+   changing pictures isn't.) */
+:root[data-theme='valentine'] .cell.filled.pop {
+  position: relative;
+  animation:
+    ts-choc 0.5s cubic-bezier(0.3, 0.7, 0.3, 1) both,
+    ts-cup 0.07s steps(1) backwards;
+}
+@keyframes ts-choc {
+  0% {
+    transform: translateY(0) scale(1) rotate(0);
+  }
+  14% {
+    transform: translateY(0) scale(0.88) rotate(0);
+  }
+  14.1% {
+    transform: translateY(-30%) scale(1.32) rotate(-9deg);
+  }
+  58% {
+    transform: translateY(0) scale(0.9) rotate(0);
+  }
+  80% {
+    transform: translateY(0) scale(1.06) rotate(0);
+  }
+  100% {
+    transform: translateY(0) scale(1) rotate(0);
+  }
+}
+@keyframes ts-cup {
+  0%,
+  100% {
+    background-image: none, var(--cup);
+    color: transparent;
+    text-shadow: none;
+  }
+}
+/* and little hearts go up from it (but not where a bulb or a rocket has its badge) */
+:root[data-theme='valentine'] .cell.filled.pop:not(.bulb, .rocket)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 35.23C17.7 33.39 15.4 31.64 15.4 29.44C15.4 27.78 16.6 26.86 17.7 26.86C18.8 26.86 19.63 27.5 20 28.52C20.37 27.5 21.2 26.86 22.3 26.86C23.4 26.86 24.6 27.78 24.6 29.44C24.6 31.64 22.3 33.39 20 35.23Z' fill='%23ff5c80'/%3E%3Cpath d='M9 22.94C7.4 21.66 5.8 20.45 5.8 18.91C5.8 17.76 6.63 17.12 7.4 17.12C8.17 17.12 8.74 17.57 9 18.27C9.26 17.57 9.83 17.12 10.6 17.12C11.37 17.12 12.2 17.76 12.2 18.91C12.2 20.45 10.6 21.66 9 22.94Z' fill='%23ffd3dc'/%3E%3Cpath d='M30 17.31C28.2 15.87 26.4 14.5 26.4 12.78C26.4 11.48 27.34 10.76 28.2 10.76C29.06 10.76 29.71 11.26 30 12.06C30.29 11.26 30.94 10.76 31.8 10.76C32.66 10.76 33.6 11.48 33.6 12.78C33.6 14.5 31.8 15.87 30 17.31Z' fill='%23ffb3c4'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  animation: ts-hearts 1s cubic-bezier(0.2, 0.7, 0.4, 1) backwards;
+  animation-delay: inherit;
+}
+@keyframes ts-hearts {
+  from {
+    opacity: 0;
+    transform: translateY(8%) scale(0.5);
+  }
+  25%,
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-85%) scale(1.1);
+  }
+}
+/* (a little less see-through than in other themes: two white swans meet behind its letters) */
+[data-theme='valentine'] body.bg-on .wheel {
+  background: color-mix(in srgb, var(--wheel-bg) 78%, transparent);
+}
+/* The doily (::before), and a glow round the wheel that beats like a heart (::after). */
+[data-theme='valentine'] .wheel::before,
+[data-theme='valentine'] .wheel::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+[data-theme='valentine'] .wheel::before {
+  inset: -5.4%;
+  background: center / 100% 100% no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-110 -110 220 220'%3E%3Cmask id='m' maskUnits='userSpaceOnUse' x='-110' y='-110' width='220' height='220'%3E%3Ccircle r='99' fill='%23fff' stroke='%23fff' stroke-width='19.200' stroke-linecap='round' pathLength='28' stroke-dasharray='.01 .99'/%3E%3Ccircle r='95.500'/%3E%3Cuse href='%23h' transform='rotate(90)'/%3E%3Cuse href='%23h' transform='rotate(102.86)'/%3E%3Cuse href='%23h' transform='rotate(115.71)'/%3E%3Cuse href='%23h' transform='rotate(128.57)'/%3E%3Cuse href='%23h' transform='rotate(141.43)'/%3E%3Cuse href='%23h' transform='rotate(154.29)'/%3E%3Cuse href='%23h' transform='rotate(167.14)'/%3E%3Cuse href='%23h' transform='rotate(180)'/%3E%3Cuse href='%23h' transform='rotate(192.86)'/%3E%3Cuse href='%23h' transform='rotate(205.71)'/%3E%3Cuse href='%23h' transform='rotate(218.57)'/%3E%3Cuse href='%23h' transform='rotate(231.43)'/%3E%3Cuse href='%23h' transform='rotate(244.29)'/%3E%3Cuse href='%23h' transform='rotate(257.14)'/%3E%3Cuse href='%23h' transform='rotate(270)'/%3E%3Cuse href='%23h' transform='rotate(282.86)'/%3E%3Cuse href='%23h' transform='rotate(295.71)'/%3E%3Cuse href='%23h' transform='rotate(308.57)'/%3E%3Cuse href='%23h' transform='rotate(321.43)'/%3E%3Cuse href='%23h' transform='rotate(334.29)'/%3E%3Cuse href='%23h' transform='rotate(347.14)'/%3E%3Cuse href='%23h' transform='rotate(360)'/%3E%3Cuse href='%23h' transform='rotate(372.86)'/%3E%3Cuse href='%23h' transform='rotate(385.71)'/%3E%3Cuse href='%23h' transform='rotate(398.57)'/%3E%3Cuse href='%23h' transform='rotate(411.43)'/%3E%3Cuse href='%23h' transform='rotate(424.29)'/%3E%3Cuse href='%23h' transform='rotate(437.14)'/%3E%3C/mask%3E%3Cdefs%3E%3Cpath id='h' d='M0 -96.27C-2.3 -98.11 -4.6 -99.86 -4.6 -102.06C-4.6 -103.72 -3.4 -104.64 -2.3 -104.64C-1.2 -104.64 -0.37 -104 0 -102.98C0.37 -104 1.2 -104.64 2.3 -104.64C3.4 -104.64 4.6 -103.72 4.6 -102.06C4.6 -99.86 2.3 -98.11 0 -96.27Z'/%3E%3C/defs%3E%3Cpath d='M-110-110H110V110H-110Z' fill='%23fff3f0' mask='url(%23m)'/%3E%3Ccircle r='95.500' fill='none' stroke='%23ff9db3' stroke-width='1.600'/%3E%3C/svg%3E");
+}
+[data-theme='valentine'] .wheel::after {
+  inset: 0;
+  opacity: 0.5;
+  box-shadow:
+    0 0 26px 5px rgb(255 127 156 / 0.75),
+    inset 0 0 24px rgb(255 127 156 / 0.5);
+  animation: ts-heartbeat 2.8s ease-in-out infinite;
+}
+@keyframes ts-heartbeat {
+  0%,
+  44%,
+  100% {
+    opacity: 0.5;
+  }
+  8% {
+    opacity: 1;
+  }
+  16% {
+    opacity: 0.6;
+  }
+  24% {
+    opacity: 0.95;
+  }
 }
 
 /* ---------- with the Neon Everywhere perk ---------- */

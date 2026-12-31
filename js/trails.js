@@ -470,6 +470,33 @@ const FAMILIES = {
     step: 4.9,
     strung: true,
   },
+  // Valentine's Day: hearts float up off the swipe, and rose petals come down from each letter
+  hearts: {
+    colours: ['#ff5c80', '#ffb3c4', '#fff1e6', '#ffc978'],
+    pick: [
+      piece('heart', 'up', 4, [2.6, 4.4], [800, 1200], [8, 15], {
+        spread: 9,
+        sway: [1, 3],
+        spin: [0, 30],
+        s: [0.5, 1],
+      }),
+      piece('petal', 'down', 3, [2.4, 3.6], [900, 1300], [7, 13], {
+        spread: 9,
+        sway: [2, 5],
+        spin: [100, 280],
+        s: [0.6, 1],
+      }),
+    ],
+    move: [
+      piece('heart', 'up', 1, [2.2, 3.4], [700, 1000], [5, 9], {
+        spread: 3,
+        sway: [0.6, 2],
+        spin: [0, 26],
+        s: [0.6, 1],
+      }),
+    ],
+    step: 6,
+  },
   // the radio: a wave from each letter, and dots and dashes along the swipe
   signals: {
     colours: [ACCENT, ACCENT2, TEXT],
@@ -582,6 +609,7 @@ const THEMES = {
   'mardi-gras': 'beads',
   'emerald-jig': 'shamrocks',
   bluegrass: ['notes', ['#d23a2c', '#a9651f', '#2f6a72']],
+  valentine: 'hearts',
   // (High contrast, Monochrome, Color-safe, Night Red: 'sparkles', in their own colours)
 };
 
@@ -801,6 +829,22 @@ const SHAPES = {
     g.addColorStop(0, 'rgba(255,255,255,0.42)');
     g.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = g;
+    c.fill();
+  },
+  // a heart, with a glint
+  heart(c) {
+    c.beginPath();
+    c.moveTo(0.5, 0.95);
+    c.bezierCurveTo(0.25, 0.75, 0, 0.56, 0, 0.32);
+    c.bezierCurveTo(0, 0.14, 0.13, 0.04, 0.25, 0.04);
+    c.bezierCurveTo(0.37, 0.04, 0.46, 0.11, 0.5, 0.22);
+    c.bezierCurveTo(0.54, 0.11, 0.63, 0.04, 0.75, 0.04);
+    c.bezierCurveTo(0.87, 0.04, 1, 0.14, 1, 0.32);
+    c.bezierCurveTo(1, 0.56, 0.75, 0.75, 0.5, 0.95);
+    c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.6)';
+    c.beginPath();
+    c.ellipse(0.24, 0.24, 0.07, 0.11, 0.6, 0, TAU);
     c.fill();
   },
   // confetti: a strip
