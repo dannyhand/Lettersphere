@@ -184,7 +184,8 @@ change, or a new one is added.
   `cloudDb()` in `api/cloud-saves.php`.
 - **A new link in the game** must not lead to a page with donation links in the Google Play
   version (`Purchases.sells`): Play removes apps for that. GitHub and dannyhand.us have them, so
-  the bottom of Options and the privacy policy (`privacy/?store`) leave those out there.
+  the bottom of Options, Help and the privacy policy (`privacy/?store`) leave those out there, and
+  the menu's card, which opens atmos.cards, isn't there. `situations.py android` looks for more.
 - **The feedback card's choices** ("Not a real word"...) are in three places: `REASONS`
   in `js/feedback.js`, `FEEDBACK_KINDS` in `api/leaderboard.php` (which turns away what it
   doesn't know) and `REASON` in `admin/index.html`. When more is sent with a message,

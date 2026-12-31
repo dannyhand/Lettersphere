@@ -6,11 +6,14 @@
 // The cards are the Gallery's (gallery/cards/, which a tool in that game's
 // repository makes: TOOLS.md). A theme's file is only fetched once the menu is
 // shown in that theme, after everything else. Without it (offline, or a theme
-// that has no deck yet) there's no card, and nothing else changes.
+// that has no deck yet) there's no card, and nothing else changes. Nor is there one
+// in the app from Google Play, for now (CONFIG.GAMES_URL_STORE).
 import { CONFIG } from './config.js';
+import { Purchases } from './purchases.js';
 
 const link = document.getElementById('menu-card');
-link.href = CONFIG.GAMES_URL;
+const address = Purchases.sells ? CONFIG.GAMES_URL_STORE : CONFIG.GAMES_URL; // (empty: no card)
+if (address) link.href = address;
 
 let wanted = ''; // the theme whose card should be there
 let shown = ''; // ...and the one whose card it is
@@ -24,6 +27,7 @@ const quiet = () =>
 
 /** Show this theme's card on the menu (called each time that the menu is shown). */
 export async function showMenuCard(theme) {
+  if (!address) return;
   wanted = theme;
   if (theme === shown) return;
   link.hidden = true; // (not another theme's card meanwhile)

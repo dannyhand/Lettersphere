@@ -252,8 +252,8 @@ goes away.
   theme's own colours, round the line of a swipe too).
 - A small playing card beside the menu's **?** sways: the back of Atmospheric Solitaire's
   deck for the theme that's on (`gallery/cards/`). It opens atmos.cards, with Danny's
-  other games (`js/menu-card.js`). It's under the **?** where "Switch to English" or the
-  logo is beside it, and never over the logo or a pet.
+  other games (`js/menu-card.js`), and isn't in the store apps yet. It's under the **?**
+  where "Switch to English" or the logo is beside it, and never over the logo or a pet.
 - Menu pills: total stars (opens Scores), tokens (opens Themes & Perks) and
   the Star Rank (opens Your Sky; just its badge where the name wouldn't fit).
 - Debug mode: code 8675309 in the Player ID box gives 1000 test tokens. In
@@ -408,7 +408,7 @@ goes away.
   (`js/feedback.js`).
 - Support links: PayPal, Cash App, Ko-fi, GitHub Sponsors (not in the store
   apps). Links to GitHub and dannyhand.us at the bottom of Options; the store apps
-  say "by Danny Hand" there instead, as both pages have donation links. Privacy page
+  say "by Danny Hand" there instead (and in Help), as both pages have donation links. Privacy page
   (`privacy/`; without those two links when a store app opens it: `?store`).
 - How to play page (`how-to-play/`, website only): rules, tips and questions
   in plain HTML, for new players and search engines; linked from the Options
@@ -505,6 +505,8 @@ goes away.
   iOS app.
 - Audio: `FEATURES.audio` is off until sound files are added (`audio/README.md`).
 - An iOS (App Store) version, bundled the same way as Android.
+- The menu's playing card in the Google Play version: once Atmospheric Solitaire is on
+  Google Play, it links to its page there (`CONFIG.GAMES_URL_STORE`).
 - One more theme Danny liked the idea of: Balloons (light).
 - Mardi Gras is February 9 in 2027: its theme could be an event's gift then.
 - Rare pets, a second one for each home (jellyfish, seal, raccoon, butterfly,
