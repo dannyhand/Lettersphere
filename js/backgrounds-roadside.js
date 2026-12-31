@@ -19,7 +19,9 @@ import {
   el,
   fx,
   letterSpot,
+  limb,
   lin,
+  mix,
   poly,
   put,
   rad,
@@ -127,6 +129,14 @@ function dinerPlan() {
 
 // The animals at the counter from behind, in the units that HEADS has: chin at
 // (0, 0), the seat of the stool at y = 15. [ears and head, tail]; the tail hangs from (0, 0).
+/** What each wears, and its fur: [its shirt, the darker one for the folds, its trousers, the fur on its arms, that in shadow]. */
+const WEAR = {
+  fox: ['#4f8fbf', '#2f5f8f', '#3a3350', '#5a3a42', '#3d262e'],
+  rabbit: ['#f3b7c4', '#d0808f', '#7a5068', '#d2ab8b', '#b08a6b'],
+  raccoon: ['#f0bf55', '#c08a2a', '#394a63', '#6b6172', '#4c4353'],
+  cat: ['#9c86d8', '#6d58ab', '#4a3a6b', '#f0a04d', '#cb7a2c'],
+  mouse: ['#d3525a', '#97303c', '#2f4a5c', '#b9bdcd', '#9297ab'],
+};
 /** A back in a shirt: its colour, the darker one for its folds, and the trousers'. */
 const backOf = (shirt, shade, legs) =>
   area('M-6.4 14.6Q-7 10-6 9H6Q7 10 6.4 14.6Q3 16.4 0 16.2T-6.4 14.6Z', legs) +
@@ -141,7 +151,7 @@ const BACKS = {
     ) +
       oval(0, -3.8, 4.7, '#e9753a', 4.2) +
       area('M-4.5-2.4Q0-.6 4.5-2.4Q3.6 .6 0 .6T-4.5-2.4Z', '#c95a28') +
-      backOf('#4f8fbf', '#2f5f8f', '#3a3350'),
+      backOf(...WEAR.fox),
     area('M0 0Q7 1 9 6Q11.4 12 7 17Q5.600 13 3 11Q-1.6 7-1.6 1Z', '#e9753a') +
       area('M7 17Q11.4 12 9.400 7Q8.6 10 5 13Q6.600 15 7 17Z', '#fff3e2'),
   ],
@@ -154,7 +164,7 @@ const BACKS = {
     ) +
       oval(0, -3.8, 4.4, '#d2ab8b', 4) +
       area('M-4.200-2.300Q0-.6 4.200-2.300Q3.400 .5 0 .5T-4.200-2.300Z', '#b98d6c') +
-      backOf('#f3b7c4', '#d0808f', '#7a5068'),
+      backOf(...WEAR.rabbit),
     [
       [0, 0],
       [-1.8, 1],
@@ -171,7 +181,7 @@ const BACKS = {
     ) +
       oval(0, -3.8, 4.8, '#8b8496', 4.1) +
       area('M-4.500-2.400Q0-.6 4.500-2.400Q3.600 .6 0 .6T-4.500-2.400Z', '#6d6577') +
-      backOf('#f0bf55', '#c08a2a', '#394a63'),
+      backOf(...WEAR.raccoon),
     area('M-1.400 0Q-1 6 3 9.400Q6 12.400 9.600 11.400Q11 8 7.600 5.600Q4 3 2.600-.4Z', '#8b8496') +
       line(
         'M.2 4.800Q2.600 4.600 4 2.800M3 9Q5 7.600 5.400 4.800M7.200 11.600Q8.400 9.600 7.800 6.200',
@@ -184,7 +194,7 @@ const BACKS = {
       oval(0, -3.8, 4.7, '#f0a04d', 4.1) +
       line('M0-7.700V-5.400M-1.800-7.300L-1.500-5.500M1.800-7.300L1.500-5.500', '#c56f26', 0.8) +
       line('M-4.400-3.600H-2.800M-4.200-2.200H-2.900M4.400-3.600H2.800M4.200-2.200H2.900', '#c56f26', 0.7) +
-      backOf('#9c86d8', '#6d58ab', '#4a3a6b'),
+      backOf(...WEAR.cat),
     line('M0 0C-1 6 1 9 5 9.600S11 6.600 8.400 4.400', '#f0a04d', 2) +
       line('M.2 4H.4M2.200 8.100L2.300 8.200M5.600 9.500H5.700M8.800 8L8.900 7.900', '#c56f26', 2),
   ],
@@ -192,20 +202,66 @@ const BACKS = {
     both(oval(-4.3, -7.3, 2.9, '#9da2b6') + oval(-4.3, -7.3, 1.9, '#8a8fa5')) +
       oval(0, -3.7, 4.4, '#b9bdcd', 4) +
       area('M-4.200-2.300Q0-.6 4.200-2.300Q3.400 .5 0 .5T-4.200-2.300Z', '#9da2b6') +
-      backOf('#d3525a', '#97303c', '#2f4a5c'),
+      backOf(...WEAR.mouse),
     line('M0 0C1 7 6 5 7 10S12 14 13 10', '#eaa3a0', 0.9),
   ],
 };
+/** One of them from the front, in the same units, on its stool with a milkshake in its paws and its legs hanging down to y = 25. */
+function frontOf(who, shake) {
+  const [shirt, shade, legs, fur, furDark] = WEAR[who];
+  const dark = mix(legs, '#1a1526', 0.35);
+  return (
+    // shins and shoes, and in front of them the thighs, which point at us
+    both(
+      area(limb([-3, 16.5], [-3.3, 19], [-3, 21.8], 3.8, 3), dark) +
+        area('M-5.500 24.400Q-5.800 21.400-3.100 21.400T-.7 24.400Q-3.100 25.400-5.500 24.400Z', CREAM) +
+        area(
+          'M-2.400 21.500Q-.8 22-.7 24.400Q-1.500 24.800-2.300 24.900Q-1.500 23-2.400 21.500Z',
+          '#cdbba2',
+          0.8
+        ) +
+        line('M-5.400 24.500Q-3.100 25.400-.8 24.500', CHERRY, 0.7)
+    ) +
+    both(
+      area('M-5.700 12H.2V16.800Q-.4 18.900-3 18.900Q-6 18.900-6.300 16.200Q-6.500 14-5.700 12Z', legs) +
+        oval(-3.2, 16.3, 2.3, mix(legs, '#ffffff', 0.08), 1.9)
+    ) +
+    line('M0 13.600V17.200', dark, 0.5) +
+    // the shirt, with braces and a collar
+    area(
+      'M-5.800 13.200Q-7.400 6.400-5.700 1.900Q-4-.7 0-.7T5.700 1.900Q7.400 6.400 5.800 13.200Q0 14.700-5.800 13.200Z',
+      shirt
+    ) +
+    area(
+      'M2.600-.4Q5-.1 5.700 1.900Q7.400 6.400 5.800 13.200Q4.200 13.800 2.800 13.900Q5.200 7 2.600-.4Z',
+      shade,
+      0.5
+    ) +
+    line('M-3.700 .1L-3.900 13.500M3.700 .1L3.900 13.500', shade, 0.9, 0.9) +
+    both(area('M0 .2L-3.300 .5L-2.500 3.100L0 1.500Z', mix(shirt, '#ffffff', 0.45))) +
+    HEADS[who] +
+    put(SHAKE(shake), 0, 13.9, 0.146) +
+    // its arms: a sleeve, the arm, and a paw round the glass
+    both(
+      area(limb([-7.3, 7.3], [-7.7, 11.2], [-2.3, 10.1], 2.5, 1.9), fur) +
+        line('M-7.900 9.800Q-6.200 12-3 11.050', furDark, 0.45, 0.55) +
+        area(
+          'M-5.400 1.500Q-7.600 2-8.300 5Q-9 7.600-8.900 8.100Q-7.500 9-5.800 8.200Q-5.300 6-4.400 4.200Z',
+          mix(shirt, shade, 0.12)
+        ) +
+        line('M-8.800 7.300Q-7.400 8.200-5.700 7.400', shade, 0.6, 0.9) +
+        oval(-1.9, 10, 1.45, fur, 1.55) +
+        line('M-1.500 9.200H-.6M-1.400 10.050H-.4M-1.500 10.900H-.6', furDark, 0.35, 0.8)
+    )
+  );
+}
+// (the milkshake that each of them has, by turns)
+const SHAKES = ['#f7a9bd', '#f3dfb4', '#8a5a3c'];
 /** One of them at the counter with the seat of its stool at (x, y): its tail, which hangs to the `left` or the right, and two pictures of it, from behind and (in the win) from the front. */
 function sitter(who, x, y, s, i, left) {
   const [back, tail] = BACKS[who];
-  /** A picture of it, 26 units wide. */
-  const view13 = (cls, art) => sprite(cls, 0, 0, 26 * s, 38 * s, '-13 -20 26 38', art);
-  const front =
-    area('M-6.400 14.600Q-7 10-6 9H6Q7 10 6.400 14.600Q3 16.400 0 16.200T-6.400 14.600Z', '#3a3350') +
-    put(guest(who), 0, 0, 1) +
-    put(SHAKE('#f7a9bd'), 0, 13.5, 0.2) +
-    both(line('M-5.200 3.600Q-7 9-1.800 9.800', HEADS_PAWS[who], 2.2));
+  /** A picture of it, 26 units wide and `tall`. */
+  const view13 = (cls, tall, art) => sprite(cls, 0, 0, 26 * s, tall * s, `-13 -20 26 ${tall}`, art);
   return (
     el(
       'bi-sits',
@@ -220,7 +276,7 @@ function sitter(who, x, y, s, i, left) {
         '--delay': `${fx(-i * 1.3)}s`,
         '--late': `${fx((i % 3) * 0.12)}s`,
       },
-      view13('bi-facing', front) + view13('bi-back', back)
+      view13('bi-facing', 48, frontOf(who, SHAKES[i % 3])) + view13('bi-back', 38, back)
     ) +
     // (toward the middle, where there's room)
     sprite(
@@ -240,33 +296,54 @@ function sitter(who, x, y, s, i, left) {
     )
   );
 }
-const HEADS_PAWS = {
-  fox: '#4a3038',
-  rabbit: '#d2ab8b',
-  raccoon: '#4c4353',
-  cat: '#f0a04d',
-  mouse: '#b9bdcd',
-};
-
 // The bear behind the counter, in the same units: his chin at (0, 0), the counter in front of him at y = 13.
+const BEAR = ['#9a6540', '#6f4527']; // (his fur, and that in shadow)
 const CHEF =
+  // his left arm, that leans on the counter
+  area(limb([-7.9, 7], [-8.6, 10], [-6.9, 12.7], 2.9, 2.3), BEAR[0]) +
   area('M-7.500 14Q-8.600 5-5.600 1Q-3.400-1 0-1T5.600 1Q8.600 5 7.500 14Z', '#fffaf0') +
   area('M3-.4Q8.600 2 7.500 14H4.600Q6.600 6 3-.4Z', '#cfd9dc', 0.8) +
   area('M-3.800 3.600H3.800L5 14H-5Z', CHERRY) +
-  line('M-3.800 3.800L-3-.3M3.800 3.800L3-.3', CHERRY, 0.8) +
+  area('M2.400 3.600H3.800L5 14H3.200Q3.600 8 2.400 3.600Z', '#8f1f2e', 0.45) +
+  area('M-2.600 8.200H2.600V10.600Q0 12.800-2.600 10.600Z', '#e2606a') +
+  line('M-2.600 8.200H2.600', '#8f1f2e', 0.4, 0.6) +
+  line('M-3.800 3.800L-3-.3M3.800 3.800L3-.3', CHERRY, 0.9) +
+  area(
+    'M-5.200 1.200Q-8 1.900-9 5Q-9.700 7.400-9.500 8.200Q-8 9.200-6.200 8.200Q-5.900 6-4.700 4Z',
+    '#fffaf0'
+  ) +
+  line('M-9.500 7.700Q-8 8.700-6.200 7.700', '#cfd9dc', 0.8) +
+  line('M-6 7Q-5.800 5.600-4.900 4.200', '#cfd9dc', 0.45) +
+  oval(-6.5, 13, 1.9, BEAR[0], 1.35) +
+  line('M-6 12.700L-5.300 13.500M-6.800 12.900L-6.400 13.900', BEAR[1], 0.4, 0.8) +
   put(HEADS.bear, 0, 0, 1.06) +
   // his paper hat
   area('M-4.400-7.400L-3.600-11.400H3.600L4.400-7.400Q0-6.400-4.400-7.400Z', '#fffaf0') +
   area('M-4.400-7.400L-4.150-8.700Q0-7.700 4.150-8.700L4.400-7.400Q0-6.400-4.400-7.400Z', CHERRY) +
   area('M1.600-11.400H3.600L4.300-8Q3-7.500 2.400-7.500Z', '#cfd9dc', 0.8);
-// his arm with the pan, about his shoulder at (0, 0), and a pancake about its own middle
+// his right arm, about his shoulder at (0, 0): he holds the pan up high, clear of the heads of those at the
+// counter. (And a pancake about its own middle.)
 const PAN_ARM =
-  line('M0 0Q5 1.500 5.400-3', '#cfd9dc', 3.9) +
-  line('M0 0Q5 1.500 5.400-3', '#fffaf0', 3.1) +
-  line('M5.500-4.400V-5.200', '#9a6540', 3.1) +
-  line('M5.500-5.400L9.600-6.200', '#2b2230', 1.1) +
-  area('M9-8.200H20Q19.600-5 17-4.800H12Q9.400-5 9-8.200Z', '#3b4550') +
-  area('M9-8.200H20L19.800-7.300H9.200Z', '#8fa3ad');
+  area(limb([5, 0.4], [5.6, -3.5], [6.6, -9.4], 3.2, 2.2), BEAR[0]) +
+  line('M6.900-2.400Q7.500-5.500 7.700-8.600', BEAR[1], 0.45, 0.55) +
+  line('M5.600-10.500L10.400-12.300', '#2b2230', 1.2) +
+  line('M5.600-10.700L10.200-12.500', '#6b5f6e', 0.35) +
+  area('M9.400-14.800H20.400Q20-11.600 17.400-11.400H12.400Q9.800-11.600 9.400-14.800Z', '#3b4550') +
+  area('M9.400-14.800H20.400L20.200-13.900H9.600Z', '#8fa3ad') +
+  // the sleeve, rolled up to his elbow
+  area(
+    'M-1.600-3.200Q.8-3.900 3.200-2.500Q5.200-1.500 7.500-2.100Q8 .5 6 2Q3.400 3.600-.6 2.900Q-2 1.600-1.600-3.200Z',
+    '#fffaf0'
+  ) +
+  area(
+    'M-.9 2.700Q3.400 3.600 6 2Q7.600 .8 7.600-.9Q5.400 1.600 .2 1.300Q-.8 1.600-.9 2.700Z',
+    '#cfd9dc',
+    0.9
+  ) +
+  line('M3.200-2.500Q5.200-1.500 7.500-2.100', '#cfd9dc', 0.8) +
+  // and his paw round the handle
+  oval(6.6, -10.8, 1.9, BEAR[0], 1.75) +
+  line('M5.900-12.100V-10.800M6.900-12.300V-11M7.800-11.900V-10.800', BEAR[1], 0.4, 0.8);
 const PANCAKE =
   oval(0, 0.35, 4.4, '#b06a2c', 1.2) + oval(0, 0, 4.4, '#e5ab5c', 1.1) + oval(-0.6, -0.15, 3, '#f4cb86', 0.6);
 
@@ -794,11 +871,11 @@ function bearCooks([x, y], s) {
   h += sprite('bi-chef', x - 12 * s, y - 14 * s, 24 * s, 30 * s, '-12 -14 24 30', CHEF, {
     'transform-origin': '50% 90%',
   });
-  h += sprite('bi-pan', x + 1.6 * s, y - 6 * s, 28 * s, 16 * s, '-4 -11 28 16', PAN_ARM, {
-    'transform-origin': '14.300% 69%',
+  h += sprite('bi-pan', x + 1.6 * s, y - 12 * s, 28 * s, 22 * s, '-4 -17 28 22', PAN_ARM, {
+    'transform-origin': '14.300% 77.300%',
   });
-  h += sprite('bi-pancake', x + 15.1 * s, y - 4.6 * s, 10 * s, 3.4 * s, '-5 -1.500 10 3.400', PANCAKE, {
-    '--up': `${fx(-15 * s)}px`,
+  h += sprite('bi-pancake', x + 15.5 * s, y - 11.2 * s, 10 * s, 3.4 * s, '-5 -1.500 10 3.400', PANCAKE, {
+    '--up': `${fx(-12 * s)}px`,
   });
   return h;
 }
@@ -1229,7 +1306,7 @@ function drivePlan() {
   const dash = H * (wide ? 0.7 : 0.615);
   const w = wide ? Math.min(W * 0.5, H * 0.74) : Math.min(W * 0.78, H * 0.35);
   const h = w * 0.5625;
-  const film = [W * (wide ? 0.5 : 0.475) - w / 2, wide ? H * 0.1 : H * 0.392 - h, w, h];
+  const film = [W * (wide ? 0.5 : 0.475) - w / 2, wide ? H * 0.1 : H * 0.383 - h, w, h];
   // the steering wheel: round the letters on a phone, and in front of you, on the left, on a wide screen
   const steer = wide ? [W * 0.2, H * 0.99, H * 0.4] : [cx, cy, q * 1.22];
   return { W, H, M, wide, hz, dash, film, steer };
@@ -1438,18 +1515,52 @@ const TRUCK = (body, dark, pale) =>
 
 // ---------- inside our car ----------
 
-/** A pair of furry dice on their strings, hanging from (0, 0): 40 wide and 74 tall. */
+// the digits on the dice, each 6 wide and 12 tall about (0, 0)
+const DIGITS = {
+  0: 'M0-6Q3-6 3 0T0 6T-3 0T0-6Z',
+  1: 'M-2-3.500L.5-6V6',
+  2: 'M-3-3.200Q-3-6 0-6T3-3Q3-.6-3 6H3',
+  3: 'M-2.800-5Q-1.600-6 0-6Q3-6 3-3T0 0Q3 0 3 3T0 6Q-1.800 6-3 4.600',
+  4: 'M1.500 6V-6L-3.200 2.600H3.200',
+  7: 'M-3-6H3L-1 6',
+  8: 'M0 0Q-2.700 0-2.700-3T0-6T2.700-3T0 0Q-3 0-3 3T0 6T3 3T0 0Z',
+  9: 'M3-2.600Q3 .6 0 .6T-3-2.700T0-6T3-2.600Q3 3-1.600 6',
+};
+/** A number in those, its middle at (0, 0). */
+const numeral = (n, colour, w) =>
+  [...`${n}`]
+    .map((c, i, all) => put(line(DIGITS[c], colour, w), (i - (all.length - 1) / 2) * 8, 0, 1))
+    .join('');
+/**
+ * A die with twenty sides, 30 tall about (0, 0), looking straight at one of them. numbers: the one on it, and
+ * the three next to it (from the right, clockwise). colours: its own, from light to dark, and the numbers'.
+ */
+function d20(numbers, colours, ink) {
+  /** A corner: `q` out from the middle, `a` degrees round from the top. */
+  const at = (q, a) => [Math.sin((a * Math.PI) / 180) * q, -Math.cos((a * Math.PI) / 180) * q];
+  const [out, near] = [15, 15 * 0.618]; // (how far out its corners are, and those of the side that faces us)
+  /** A side, by its three corners. */
+  const side = (corners, tone) =>
+    poly(corners, `fill:${colours[tone]};stroke:${colours[3]};stroke-width:.5;stroke-linejoin:round`);
+  const inner = [0, 120, 240].map((a) => at(near, a));
+  let h = '';
+  [0, 1, 2].forEach((k) => {
+    // (two sides at each of its three corners, and the one between this corner and the next)
+    const a = k * 120;
+    const next = inner[(k + 1) % 3];
+    h += side([inner[k], at(out, a), at(out, a - 60)], [1, 2, 1][k]);
+    h += side([inner[k], at(out, a), at(out, a + 60)], [1, 3, 2][k]);
+    h += side([inner[k], next, at(out, a + 60)], [1, 2, 0][k]);
+    const [x, y] = at(out * 0.68, a + 60);
+    h += `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${a + 60 - 180}) scale(.3)">${numeral(numbers[k + 1], ink, 2.2)}</g>`;
+  });
+  return h + side(inner, 0) + put(numeral(numbers[0], ink, 2.1), 0, 1.2, 0.56);
+}
+/** A pair of them on their strings, hanging from (0, 0): 46 wide and 80 tall. (On a real one, these are the numbers beside the 20 and the 1.) */
 const DICE =
-  line('M0 0L-9 38M0 0L10 46', '#e9dcc0', 1) +
-  put(
-    box(-11, -11, 22, 22, '#fff6e6', 5) +
-      area('M4-11H6Q11-11 11-6V6Q11 11 6 11H4Q7 0 4-11Z', '#c9b4c8', 0.8) +
-      line('M-5-5h.01M5 5h.01M0 0h.01M5-5h.01M-5 5h.01', '#d3323f', 4.2),
-    -10,
-    48,
-    1
-  ) +
-  `<g transform="translate(11 58) rotate(14)">${box(-11, -11, 22, 22, '#fff6e6', 5)}${area('M4-11H6Q11-11 11-6V6Q11 11 6 11H4Q7 0 4-11Z', '#c9b4c8', 0.8)}${line('M-5-5h.01M5 5h.01M0 0h.01', '#d3323f', 4.2)}</g>`;
+  line('M0 0L-10 36M0 0L11 46', '#e9dcc0', 1) +
+  put(d20([20, 8, 14, 2], ['#fff6e6', '#f0dfcd', '#d6bfc0', '#b79fae'], '#d3323f'), -10, 48, 1) +
+  `<g transform="translate(12 60) rotate(14)">${d20([1, 7, 13, 19], ['#e8505a', '#d3323f', '#a82434', '#7d1a2a'], '#fff6e6')}</g>`;
 /** The mirror's frame, 128 x 40 about (0, 0), and what's seen in it: the back seat and the road behind. */
 const MIRROR_BACK =
   line('M0-22V-40', '#8b99c4', 6) +
@@ -1652,12 +1763,15 @@ function driveNight(r, p) {
   };
   s += hills(0.13, '#1c2450', M * 0.36) + hills(0.07, '#141a3c', M * 0.24);
   // the diner
-  const dk = (M * (wide ? 0.2 : 0.205)) / 120;
-  const at = (p.cafe = [wide ? W * 0.86 : W * 0.845, hz + 3, dk]);
+  const t = w * 0.02; // (how wide the screen's frame is)
+  let dk = (M * (wide ? 0.2 : 0.205)) / 120;
+  const cafeX = W * (wide ? 0.86 : 0.845);
+  // (where its sign would reach over the screen, it's small enough to stand below it)
+  if (cafeX - 56 * dk < x + w + t) dk = Math.min(dk, (hz + 3 - (y + h + t)) / 61);
+  const at = (p.cafe = [cafeX, hz + 3, dk]);
   s += oval(at[0], at[1] - 14 * dk, 120 * dk, 'url(#bi-cafelight)', 56 * dk);
   s += put(CAFE, ...at);
   // the screen: its frame and its legs
-  const t = w * 0.02;
   s += [0.12, 0.37, 0.63, 0.88]
     .map(
       // (one leg of the screen, with its strut)
@@ -1865,7 +1979,7 @@ function speakerPlays(x, y, k, side) {
 /** The mirror with the two in the back seat, and the dice that hang from it, about (x, y). */
 function mirrorSwings(x, y, k) {
   let h = '';
-  h += sprite('bi-dice', x - 28 * k, y + 16 * k, 56 * k, 80 * k, '-28 0 56 80', DICE, {
+  h += sprite('bi-dice', x - 30 * k, y + 16 * k, 60 * k, 80 * k, '-30 0 60 80', DICE, {
     'transform-origin': '50% 0',
   });
   h += sprite('', x - 68 * k, y - 42 * k, 136 * k, 66 * k, '-68 -42 136 66', MIRROR_BACK);

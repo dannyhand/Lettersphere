@@ -210,6 +210,36 @@ const treeDot = (x, y, s, c) =>
   oval(x, y - s * 0.4, s * 0.6, c, s * 0.62) +
   oval(x + s * 0.18, y - s * 0.58, s * 0.3, '#d9f0a0', s * 0.28, 0.55);
 
+/** A house of the village, 31 wide with its front (18 wide) on (0, 0), seen a little from the right. */
+const HOUSE = (roof) =>
+  oval(-1, 0.6, 15, '#3b5a3e', 3, 0.28) +
+  area('M-9 0V-9L0-15L9-9V0Z', '#fff6e4') +
+  area('M9 0V-9L0-15L12-16L19-10V0Z', '#e6d3bd') +
+  area('M0-17L12-18L21-9.500L18-8.800L10.500-9.500Z', roof) +
+  area('M-11-8L0-17L10.800-8.200L9.200-7L0-14.600L-9.500-7Z', mix(roof, '#7a2f2a', 0.18)) +
+  box(-4, -7, 4.4, 7, '#8f6a52') +
+  box(2.6, -6.4, 3.4, 3.4, '#9db9c4') +
+  box(12, -6, 3.4, 3.4, '#8aa3ad');
+/** Its church, 46 wide and 62 tall: a tower with a clock and a pointed roof, and the nave to the right of it. */
+const CHURCH =
+  oval(-1, 0.8, 25, '#3b5a3e', 4, 0.28) +
+  area('M-8 0V-15H24V0Z', '#f3e3cb') +
+  area('M-10-14L-4-25H20L27-14Z', '#d8604a') +
+  area('M-10-14L-9.200-15.500H26L27-14Z', '#a8453a', 0.7) +
+  ['M-1 0', 'M8 0', 'M17 0']
+    .map((at) => area(`${at}m-1.800-4V-9.200a1.800 1.800 0 0 1 3.600 0V-4Z`, '#8aa3ad'))
+    .join('') +
+  area('M-21 0V-34H-7V0Z', '#fffaf0') +
+  area('M-10.500 0V-34H-7V0Z', '#e6d3bd') +
+  area('M-23-33L-14-58L-5-33Z', '#5f7fa6') +
+  area('M-14-58L-5-33H-10.500Z', '#48648a') +
+  line('M-14-58V-62', '#48648a', 1.2) +
+  oval(-14.6, -26.5, 3, '#48648a') +
+  oval(-14.6, -26.5, 2.2, '#fffaf0') +
+  line('M-14.600-26.500V-28M-14.600-26.500H-13.500', '#48648a', 0.5) +
+  area('M-17.500 0V-7.500a2.900 2.900 0 0 1 5.800 0V0Z', '#8f6a52') +
+  area('M-16-14.500V-18.200a1.400 1.400 0 0 1 2.800 0V-14.500Z', '#8aa3ad');
+
 /**
  * The land: hills far off, fields with rows in them, a river and a village. hz: how far down the horizon is.
  * A place on the ground is [across, ahead]: at `ahead` = 1 a unit across is the window's shorter side.
@@ -281,7 +311,7 @@ function land(r, { W, H, M, wide, hz }) {
   // a road, and the river with the sky in it
   /** A winding strip along the ground, `w` wide, as corners. */
   const winding = (mid, w, z0, z1) => {
-    const zs = Array.from({ length: 40 }, (_, i) => 1 / (1 / z0 + ((1 / z1 - 1 / z0) * i) / 39));
+    const zs = Array.from({ length: 160 }, (_, i) => 1 / (1 / z0 + ((1 / z1 - 1 / z0) * i) / 159));
     return [...zs.map((z) => ground(mid(z) - w, z)), ...zs.map((z) => ground(mid(z) + w, z)).reverse()];
   };
   /** The road's middle at `z`. */
@@ -290,74 +320,62 @@ function land(r, { W, H, M, wide, hz }) {
   h +=
     poly(winding(river, 0.088, 10, 0.78), 'fill:#6a9a58') +
     poly(winding(river, 0.072, 10, 0.78), 'fill:url(#bi-hriver)');
-  // trees: along the river, in small woods, and by themselves
-  const trees = [];
-  for (let i = 0; i < (wide ? 210 : 130); i++) {
+  // ---- what stands on it: [how far off, drawing] of each, for those farther off to go behind the nearer ones
+  const standing = [];
+  // the village, with a church at the back of its square
+  const [vx, vz] = wide ? [0.97, 2.65] : [0.56, 2.6];
+  const front = wide ? 0.6 : 0.28; // (how much nearer its front row is: a wide window sees it flatter)
+  /** Something of the village at (x, z) from its middle, with its shadow. */
+  const build = (art, x, z) => {
+    const [a, b] = ground(vx + x, vz + z);
+    standing.push([vz + z, put(art, a, b, (M * 0.0044) / (vz + z))]);
+  };
+  build(CHURCH, 0.02, 0.34);
+  [
+    [-0.385, 0.1],
+    [-0.225, 0.2],
+    [0.2, 0.2],
+    [0.38, 0.06],
+    [-0.27, 0.06 - front],
+    [-0.08, -front - 0.02],
+    [0.12, 0.02 - front],
+    [0.31, -front],
+  ].forEach(([x, z], i) => build(HOUSE(i % 3 ? '#e0694f' : '#c9553f'), x, z));
+  // trees: along the river, in small woods, and by themselves, but never on the road, in the water or on a house
+  /** Is there room for a tree at (x, z)? All of it is looked at, from its foot up to its top. */
+  const free = (x, z) => {
+    if (Math.abs(x - vx) < 0.5 && z - vz > -front - 0.14 && z - vz < 0.62) return false;
+    const [a, b] = ground(x, z);
+    const s = (M * 0.036) / z;
+    return [0, 0.5, 1].every((up) => {
+      // (how far off the ground is that's seen behind this part of it, and what's there)
+      const far = ((H - hz) * 0.92) / Math.max(1, b - up * s - hz);
+      return [
+        [road, 0.024],
+        [river, 0.09],
+      ].every(([mid, w]) => Math.abs(a - ground(mid(far), far)[0]) > (w * M) / far + s * 0.64);
+    });
+  };
+  /** One more tree, if there's room. */
+  const plant = (x, z) => {
+    if (!free(x, z)) return;
+    const [a, b] = ground(x, z);
+    standing.push([z, treeDot(a, b, (M * 0.036) / z, pick(r, ['#5f9a52', '#4f8a4c', '#76ab58', '#6ba35f']))]);
+  };
+  for (let i = 0; i < (wide ? 230 : 145); i++) {
     const z = 0.95 / (0.1 + r() ** 1.3 * 0.9);
     const by = r();
     const x =
       by < 0.35
-        ? river(z) + (r() < 0.5 ? -1 : 1) * between(r, 0.1, 0.16)
+        ? river(z) + (r() < 0.5 ? -1 : 1) * between(r, 0.115, 0.17)
         : between(r, -1, 1) * (W / M) * 0.56 * z;
-    if (Math.abs(x - river(z)) < 0.09) continue;
-    trees.push([x, z]);
-    if (by > 0.86)
-      for (let k = 0; k < 6; k++) trees.push([x + between(r, -0.09, 0.09), z * between(r, 0.98, 1.03)]);
+    plant(x, z);
+    if (by > 0.86) for (let k = 0; k < 6; k++) plant(x + between(r, -0.09, 0.09), z * between(r, 0.98, 1.03));
   }
-  trees.sort((a, b) => b[1] - a[1]);
-  h += trees
-    .map(([x, z]) => {
-      // (one tree)
-      const [a, b] = ground(x, z);
-      return treeDot(a, b, (M * 0.036) / z, pick(r, ['#5f9a52', '#4f8a4c', '#76ab58', '#6ba35f']));
-    })
+  h += standing
+    .sort((a, b) => b[0] - a[0])
+    .map(([, art]) => art)
     .join('');
-  // the village: a church and some houses by the river
-  const vz = wide ? 2.7 : 2.6;
-  const at = wide ? 0.95 : 0.5;
-  const houses = [
-    [-0.2, 0.1],
-    [-0.06, 0.2],
-    [0.09, 0.14],
-    [0.2, 0.04],
-    [-0.12, -0.12],
-    [0.06, -0.16],
-    [0.24, -0.15],
-    [-0.28, -0.05],
-  ];
-  houses
-    .map(([x, z]) => [at + x, vz + z])
-    .sort((a, b) => b[1] - a[1])
-    .forEach(([x, z], i) => {
-      // (one house)
-      const [a, b] = ground(x, z);
-      const k = (M * 0.0044) / z;
-      h += put(
-        oval(2, 1, 13, '#3b5a3e', 3, 0.25) +
-          area('M-9 0V-9L0-15L9-9V0Z', '#fff6e4') +
-          area('M9 0V-9L0-15L12-16L19-10V0Z', '#e6d3bd') +
-          area(
-            'M-11-8L0-17L12-18L21-9.500L18-9L10.500-15.500L0-15L-9.500-7Z',
-            i % 3 ? '#e0694f' : '#c9553f'
-          ) +
-          box(-4, -7, 4, 7, '#8f6a52'),
-        a,
-        b,
-        k
-      );
-    });
-  const [ca, cb] = ground(at + 0.02, vz);
-  h += put(
-    area('M-14 0V-14H12V0Z', '#fff6e4') +
-      area('M-16-13L-10-22H10L14-13Z', '#c9553f') +
-      area('M-22 0V-32H-10V0Z', '#fffaf0') +
-      area('M-24-31L-16-54L-8-31Z', '#5f7fa6') +
-      area('M-16-54V-60', '#5f7fa6') +
-      box(-18, -27, 4, 6, '#8f6a52', 2),
-    ca,
-    cb,
-    (M * 0.0044) / vz
-  );
   return h;
 }
 

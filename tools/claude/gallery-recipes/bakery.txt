@@ -10,19 +10,19 @@ oval ring bg-kit.js
 @@things
 /** A cake turning on its stand, `size` px across: 'strawberry', 'pistachio', 'chocolate' or 'lemon'. */
 export function turningCakeOf(size, kind = 'strawberry') {
-  const [back, side, front] = turningCake(kind, size / 2, size * 0.94, size / 104, 12);
-  return painted(size, size, screen(back) + side + front);
+  const [still, moving] = turningCake(kind, size / 2, size * 0.955, size / 104, 14);
+  return painted(size, size, screen(still) + moving);
 }
 
 /** The big cake, `size` px across, with the mouse going round it and piping its rosettes. */
 export function pipedCake(size) {
   const q = size * 0.31;
   const [cx, cy, R] = [size / 2, size * 0.47, q * 1.24];
-  return painted(size, size, screen(bigCake({ cx, cy, R, M: size })) + pipedRing({ cx, cy, q, wide: false }), 'bakery-cut');
+  return painted(size, size, screen(bigCake({ cx, cy, R, M: size })) + pipedRing({ cx, cy, q, wide: false }), 'bakery-cut bakery-piping');
 }
 
 /** The baker, `size` px tall, piping. */
-export const bakerMouse = (size) => painted(size, size, sprite('bi-kpipes', 0, 0, size, size, '-19 -43 46 46', PIPER));
+export const bakerMouse = (size) => painted(size, size, sprite('bi-kpipes', 0, 0, size, size, '-18 -43 47 47', PIPER));
 
 /** The striped awning, in a box of `w` x `h` px, with a letter on each scallop. */
 export const shopAwning = (w, h) => painted(w, h, screen(block(0, 0, w, h, 'url(#bi-kwall)') + awning({ W: w, H: h, M: Math.min(w, h) * 2, awn: h * 0.62 })), 'bakery-cut');
@@ -129,6 +129,34 @@ function party(place, html) {
   setTimeout(() => spot.querySelector('.bg-win')?.remove(), WIN_MS + 100);
 }
 @@css
+/* by itself the big cake has no script to say when a rosette is piped: each has it in an animation that takes two rounds */
+.bakery-piping .bi-kpiped {
+  transition: none;
+  animation: bakery-piping var(--d) linear var(--delay) infinite;
+}
+@keyframes bakery-piping {
+  0% {
+    transform: scale(0) rotate(-120deg);
+    opacity: 1;
+  }
+  0.8% {
+    transform: scale(1.12) rotate(6deg);
+    opacity: 1;
+  }
+  1.2% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  51%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0;
+  }
+}
 .bakery-cut {
   overflow: hidden;
 }

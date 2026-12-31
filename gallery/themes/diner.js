@@ -903,30 +903,6 @@ const HEADS = {
   giraffe: '', // (its head isn't in the car: see TALL)
 };
 
-// What each of them wears, and the colour of their paws.
-const CLOTHES = {
-  lion: ['#5aa9d6', '#f3bd5f'],
-  cat: ['#ab93e8', '#f0a04d'],
-  mouse: ['#ec6a5e', '#b9bdcd'],
-  panda: ['#7cc47f', '#43394a'],
-  koala: ['#f6c955', '#94a1b6'],
-  bear: ['#8fd0ea', '#9a6540'],
-  fox: ['#5aa9d6', '#4a3038'],
-  rabbit: ['#f48aa6', '#d2ab8b'],
-  pig: ['#8fd0ea', '#f08ba2'],
-  frog: ['#f6c955', '#7fc65f'],
-  dog: ['#7cc47f', '#f5e0c0'],
-  raccoon: ['#ec6a5e', '#4c4353'],
-  wolf: ['#f6c955', '#7f8aa6'],
-  sheep: ['#ab93e8', '#7d6273'],
-  cow: ['#7cc47f', '#fff8ee'],
-  elephant: ['#5aa9d6', '#a6b4cb'],
-  giraffe: ['#ab93e8', '#f6cb63'],
-};
-
-/** One of the animals at the fair (a name in HEADS), head and shoulders, its neck at (0, 0). */
-const guest = (who) => area('M-5.5 6Q-5.5 0 0 0Q5.5 0 5.5 6Z', CLOTHES[who][0]) + HEADS[who];
-
 // Where the things that the win needs were drawn: drawScene notes them here, and
 // the scene keeps them until its win is played.
 const layout = {};
@@ -1020,6 +996,15 @@ function dinerPlan(W, H) {
 
 // The animals at the counter from behind, in the units that HEADS has: chin at
 // (0, 0), the seat of the stool at y = 15. [ears and head, tail]; the tail hangs from (0, 0).
+/** What each wears, and its fur: [its shirt, the darker one for the folds, its trousers, the fur on its arms, that in shadow]. */
+const WEAR = {
+  fox: ['#4f8fbf', '#2f5f8f', '#3a3350', '#5a3a42', '#3d262e'],
+  rabbit: ['#f3b7c4', '#d0808f', '#7a5068', '#d2ab8b', '#b08a6b'],
+  raccoon: ['#f0bf55', '#c08a2a', '#394a63', '#6b6172', '#4c4353'],
+  cat: ['#9c86d8', '#6d58ab', '#4a3a6b', '#f0a04d', '#cb7a2c'],
+  mouse: ['#d3525a', '#97303c', '#2f4a5c', '#b9bdcd', '#9297ab'],
+};
+
 /** A back in a shirt: its colour, the darker one for its folds, and the trousers'. */
 function backOf(shirt, shade, legs) {
   return (
@@ -1038,7 +1023,7 @@ const BACKS = {
     ) +
       oval(0, -3.8, 4.7, '#e9753a', 4.2) +
       area('M-4.5-2.4Q0-.6 4.5-2.4Q3.6 .6 0 .6T-4.5-2.4Z', '#c95a28') +
-      backOf('#4f8fbf', '#2f5f8f', '#3a3350'),
+      backOf(...WEAR.fox),
     area('M0 0Q7 1 9 6Q11.4 12 7 17Q5.600 13 3 11Q-1.6 7-1.6 1Z', '#e9753a') +
       area('M7 17Q11.4 12 9.400 7Q8.6 10 5 13Q6.600 15 7 17Z', '#fff3e2'),
   ],
@@ -1051,7 +1036,7 @@ const BACKS = {
     ) +
       oval(0, -3.8, 4.4, '#d2ab8b', 4) +
       area('M-4.200-2.300Q0-.6 4.200-2.300Q3.400 .5 0 .5T-4.200-2.300Z', '#b98d6c') +
-      backOf('#f3b7c4', '#d0808f', '#7a5068'),
+      backOf(...WEAR.rabbit),
     [
       [0, 0],
       [-1.8, 1],
@@ -1068,7 +1053,7 @@ const BACKS = {
     ) +
       oval(0, -3.8, 4.8, '#8b8496', 4.1) +
       area('M-4.500-2.400Q0-.6 4.500-2.400Q3.600 .6 0 .6T-4.500-2.400Z', '#6d6577') +
-      backOf('#f0bf55', '#c08a2a', '#394a63'),
+      backOf(...WEAR.raccoon),
     area('M-1.400 0Q-1 6 3 9.400Q6 12.400 9.600 11.400Q11 8 7.600 5.600Q4 3 2.600-.4Z', '#8b8496') +
       line(
         'M.2 4.800Q2.600 4.600 4 2.800M3 9Q5 7.600 5.400 4.800M7.200 11.600Q8.400 9.600 7.800 6.200',
@@ -1081,7 +1066,7 @@ const BACKS = {
       oval(0, -3.8, 4.7, '#f0a04d', 4.1) +
       line('M0-7.700V-5.400M-1.800-7.300L-1.500-5.500M1.800-7.300L1.500-5.500', '#c56f26', 0.8) +
       line('M-4.400-3.600H-2.800M-4.200-2.200H-2.900M4.400-3.600H2.800M4.200-2.200H2.900', '#c56f26', 0.7) +
-      backOf('#9c86d8', '#6d58ab', '#4a3a6b'),
+      backOf(...WEAR.cat),
     line('M0 0C-1 6 1 9 5 9.600S11 6.600 8.400 4.400', '#f0a04d', 2) +
       line('M.2 4H.4M2.200 8.100L2.300 8.200M5.600 9.500H5.700M8.800 8L8.900 7.900', '#c56f26', 2),
   ],
@@ -1089,21 +1074,69 @@ const BACKS = {
     both(oval(-4.3, -7.3, 2.9, '#9da2b6') + oval(-4.3, -7.3, 1.9, '#8a8fa5')) +
       oval(0, -3.7, 4.4, '#b9bdcd', 4) +
       area('M-4.200-2.300Q0-.6 4.200-2.300Q3.400 .5 0 .5T-4.200-2.300Z', '#9da2b6') +
-      backOf('#d3525a', '#97303c', '#2f4a5c'),
+      backOf(...WEAR.mouse),
     line('M0 0C1 7 6 5 7 10S12 14 13 10', '#eaa3a0', 0.9),
   ],
 };
 
+/** One of them from the front, in the same units, on its stool with a milkshake in its paws and its legs hanging down to y = 25. */
+function frontOf(who, shake) {
+  const [shirt, shade, legs, fur, furDark] = WEAR[who];
+  const dark = mix(legs, '#1a1526', 0.35);
+  return (
+    // shins and shoes, and in front of them the thighs, which point at us
+    both(
+      area(limb([-3, 16.5], [-3.3, 19], [-3, 21.8], 3.8, 3), dark) +
+        area('M-5.500 24.400Q-5.800 21.400-3.100 21.400T-.7 24.400Q-3.100 25.400-5.500 24.400Z', CREAM) +
+        area(
+          'M-2.400 21.500Q-.8 22-.7 24.400Q-1.500 24.800-2.300 24.900Q-1.500 23-2.400 21.500Z',
+          '#cdbba2',
+          0.8
+        ) +
+        line('M-5.400 24.500Q-3.100 25.400-.8 24.500', CHERRY, 0.7)
+    ) +
+    both(
+      area('M-5.700 12H.2V16.800Q-.4 18.900-3 18.900Q-6 18.900-6.300 16.200Q-6.500 14-5.700 12Z', legs) +
+        oval(-3.2, 16.3, 2.3, mix(legs, '#ffffff', 0.08), 1.9)
+    ) +
+    line('M0 13.600V17.200', dark, 0.5) +
+    // the shirt, with braces and a collar
+    area(
+      'M-5.800 13.200Q-7.400 6.400-5.700 1.900Q-4-.7 0-.7T5.700 1.900Q7.400 6.400 5.800 13.200Q0 14.700-5.800 13.200Z',
+      shirt
+    ) +
+    area(
+      'M2.600-.4Q5-.1 5.700 1.900Q7.400 6.400 5.800 13.200Q4.200 13.800 2.800 13.900Q5.200 7 2.600-.4Z',
+      shade,
+      0.5
+    ) +
+    line('M-3.700 .1L-3.900 13.500M3.700 .1L3.900 13.500', shade, 0.9, 0.9) +
+    both(area('M0 .2L-3.300 .5L-2.500 3.100L0 1.500Z', mix(shirt, '#ffffff', 0.45))) +
+    HEADS[who] +
+    put(SHAKE(shake), 0, 13.9, 0.146) +
+    // its arms: a sleeve, the arm, and a paw round the glass
+    both(
+      area(limb([-7.3, 7.3], [-7.7, 11.2], [-2.3, 10.1], 2.5, 1.9), fur) +
+        line('M-7.900 9.800Q-6.200 12-3 11.050', furDark, 0.45, 0.55) +
+        area(
+          'M-5.400 1.500Q-7.600 2-8.300 5Q-9 7.600-8.900 8.100Q-7.500 9-5.800 8.200Q-5.300 6-4.400 4.200Z',
+          mix(shirt, shade, 0.12)
+        ) +
+        line('M-8.800 7.300Q-7.400 8.200-5.700 7.400', shade, 0.6, 0.9) +
+        oval(-1.9, 10, 1.45, fur, 1.55) +
+        line('M-1.500 9.200H-.6M-1.400 10.050H-.4M-1.500 10.900H-.6', furDark, 0.35, 0.8)
+    )
+  );
+}
+
+// (the milkshake that each of them has, by turns)
+const SHAKES = ['#f7a9bd', '#f3dfb4', '#8a5a3c'];
+
 /** One of them at the counter with the seat of its stool at (x, y): its tail, which hangs to the `left` or the right, and two pictures of it, from behind and (in the win) from the front. */
 function sitter(who, x, y, s, i, left) {
   const [back, tail] = BACKS[who];
-  /** A picture of it, 26 units wide. */
-  const view13 = (cls, art) => sprite(cls, 0, 0, 26 * s, 38 * s, '-13 -20 26 38', art);
-  const front =
-    area('M-6.400 14.600Q-7 10-6 9H6Q7 10 6.400 14.600Q3 16.400 0 16.200T-6.400 14.600Z', '#3a3350') +
-    put(guest(who), 0, 0, 1) +
-    put(SHAKE('#f7a9bd'), 0, 13.5, 0.2) +
-    both(line('M-5.200 3.600Q-7 9-1.800 9.800', HEADS_PAWS[who], 2.2));
+  /** A picture of it, 26 units wide and `tall`. */
+  const view13 = (cls, tall, art) => sprite(cls, 0, 0, 26 * s, tall * s, `-13 -20 26 ${tall}`, art);
   return (
     el(
       'diner-sits',
@@ -1118,7 +1151,7 @@ function sitter(who, x, y, s, i, left) {
         '--delay': `${fx(-i * 1.3)}s`,
         '--late': `${fx((i % 3) * 0.12)}s`,
       },
-      view13('diner-facing', front) + view13('diner-back', back)
+      view13('diner-facing', 48, frontOf(who, SHAKES[i % 3])) + view13('diner-back', 38, back)
     ) +
     // (toward the middle, where there's room)
     sprite(
@@ -1139,34 +1172,56 @@ function sitter(who, x, y, s, i, left) {
   );
 }
 
-const HEADS_PAWS = {
-  fox: '#4a3038',
-  rabbit: '#d2ab8b',
-  raccoon: '#4c4353',
-  cat: '#f0a04d',
-  mouse: '#b9bdcd',
-};
-
 // The bear behind the counter, in the same units: his chin at (0, 0), the counter in front of him at y = 13.
+const BEAR = ['#9a6540', '#6f4527'];
+
 const CHEF =
+  // his left arm, that leans on the counter
+  area(limb([-7.9, 7], [-8.6, 10], [-6.9, 12.7], 2.9, 2.3), BEAR[0]) +
   area('M-7.500 14Q-8.600 5-5.600 1Q-3.400-1 0-1T5.600 1Q8.600 5 7.500 14Z', '#fffaf0') +
   area('M3-.4Q8.600 2 7.500 14H4.600Q6.600 6 3-.4Z', '#cfd9dc', 0.8) +
   area('M-3.800 3.600H3.800L5 14H-5Z', CHERRY) +
-  line('M-3.800 3.800L-3-.3M3.800 3.800L3-.3', CHERRY, 0.8) +
+  area('M2.400 3.600H3.800L5 14H3.200Q3.600 8 2.400 3.600Z', '#8f1f2e', 0.45) +
+  area('M-2.600 8.200H2.600V10.600Q0 12.800-2.600 10.600Z', '#e2606a') +
+  line('M-2.600 8.200H2.600', '#8f1f2e', 0.4, 0.6) +
+  line('M-3.800 3.800L-3-.3M3.800 3.800L3-.3', CHERRY, 0.9) +
+  area(
+    'M-5.200 1.200Q-8 1.900-9 5Q-9.700 7.400-9.500 8.200Q-8 9.200-6.200 8.200Q-5.900 6-4.700 4Z',
+    '#fffaf0'
+  ) +
+  line('M-9.500 7.700Q-8 8.700-6.200 7.700', '#cfd9dc', 0.8) +
+  line('M-6 7Q-5.800 5.600-4.900 4.200', '#cfd9dc', 0.45) +
+  oval(-6.5, 13, 1.9, BEAR[0], 1.35) +
+  line('M-6 12.700L-5.300 13.500M-6.800 12.900L-6.400 13.900', BEAR[1], 0.4, 0.8) +
   put(HEADS.bear, 0, 0, 1.06) +
   // his paper hat
   area('M-4.400-7.400L-3.600-11.400H3.600L4.400-7.400Q0-6.400-4.400-7.400Z', '#fffaf0') +
   area('M-4.400-7.400L-4.150-8.700Q0-7.700 4.150-8.700L4.400-7.400Q0-6.400-4.400-7.400Z', CHERRY) +
   area('M1.600-11.400H3.600L4.300-8Q3-7.500 2.400-7.500Z', '#cfd9dc', 0.8);
 
-// his arm with the pan, about his shoulder at (0, 0), and a pancake about its own middle
+// his right arm, about his shoulder at (0, 0): he holds the pan up high, clear of the heads of those at the
+// counter. (And a pancake about its own middle.)
 const PAN_ARM =
-  line('M0 0Q5 1.500 5.400-3', '#cfd9dc', 3.9) +
-  line('M0 0Q5 1.500 5.400-3', '#fffaf0', 3.1) +
-  line('M5.500-4.400V-5.200', '#9a6540', 3.1) +
-  line('M5.500-5.400L9.600-6.200', '#2b2230', 1.1) +
-  area('M9-8.200H20Q19.600-5 17-4.800H12Q9.400-5 9-8.200Z', '#3b4550') +
-  area('M9-8.200H20L19.800-7.300H9.200Z', '#8fa3ad');
+  area(limb([5, 0.4], [5.6, -3.5], [6.6, -9.4], 3.2, 2.2), BEAR[0]) +
+  line('M6.900-2.400Q7.500-5.500 7.700-8.600', BEAR[1], 0.45, 0.55) +
+  line('M5.600-10.500L10.400-12.300', '#2b2230', 1.2) +
+  line('M5.600-10.700L10.200-12.500', '#6b5f6e', 0.35) +
+  area('M9.400-14.800H20.400Q20-11.600 17.400-11.400H12.400Q9.800-11.600 9.400-14.800Z', '#3b4550') +
+  area('M9.400-14.800H20.400L20.200-13.900H9.600Z', '#8fa3ad') +
+  // the sleeve, rolled up to his elbow
+  area(
+    'M-1.600-3.200Q.8-3.900 3.200-2.500Q5.200-1.500 7.500-2.100Q8 .5 6 2Q3.400 3.600-.6 2.900Q-2 1.600-1.600-3.200Z',
+    '#fffaf0'
+  ) +
+  area(
+    'M-.9 2.700Q3.400 3.600 6 2Q7.600 .8 7.600-.9Q5.400 1.600 .2 1.300Q-.8 1.600-.9 2.700Z',
+    '#cfd9dc',
+    0.9
+  ) +
+  line('M3.200-2.500Q5.200-1.500 7.500-2.100', '#cfd9dc', 0.8) +
+  // and his paw round the handle
+  oval(6.6, -10.8, 1.9, BEAR[0], 1.75) +
+  line('M5.900-12.100V-10.800M6.900-12.300V-11M7.800-11.900V-10.800', BEAR[1], 0.4, 0.8);
 
 const PANCAKE =
   oval(0, 0.35, 4.4, '#b06a2c', 1.2) + oval(0, 0, 4.4, '#e5ab5c', 1.1) + oval(-0.6, -0.15, 3, '#f4cb86', 0.6);
@@ -1717,11 +1772,11 @@ function bearCooks([x, y], s) {
   h += sprite('diner-chef', x - 12 * s, y - 14 * s, 24 * s, 30 * s, '-12 -14 24 30', CHEF, {
     'transform-origin': '50% 90%',
   });
-  h += sprite('diner-pan', x + 1.6 * s, y - 6 * s, 28 * s, 16 * s, '-4 -11 28 16', PAN_ARM, {
-    'transform-origin': '14.300% 69%',
+  h += sprite('diner-pan', x + 1.6 * s, y - 12 * s, 28 * s, 22 * s, '-4 -17 28 22', PAN_ARM, {
+    'transform-origin': '14.300% 77.300%',
   });
-  h += sprite('diner-pancake', x + 15.1 * s, y - 4.6 * s, 10 * s, 3.4 * s, '-5 -1.500 10 3.400', PANCAKE, {
-    '--up': `${fx(-15 * s)}px`,
+  h += sprite('diner-pancake', x + 15.5 * s, y - 11.2 * s, 10 * s, 3.4 * s, '-5 -1.500 10 3.400', PANCAKE, {
+    '--up': `${fx(-12 * s)}px`,
   });
   return h;
 }
@@ -1934,6 +1989,17 @@ const sprite = (cls, x, y, w, h, box, inner, vars = {}) =>
     { left: `${fx(x)}px`, top: `${fx(y)}px`, width: `${fx(w)}px`, height: `${fx(h)}px`, ...vars },
     `<svg viewBox="${box}" style="width:100%;height:100%">${inner}</svg>`
   );
+/** Two colours ('#rrggbb') mixed: t = 0 is all a, 1 all b. */
+function mix(a, b, t) {
+  const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return `#${A.map((v, i) =>
+    // (red, green or blue: part of the way from a's to b's, as two hex digits)
+    Math.round(v + (B[i] - v) * t)
+      .toString(16)
+      .padStart(2, '0')
+  ).join('')}`;
+}
 /**
  * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
  * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,
@@ -1957,6 +2023,23 @@ const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>$
 /** A closed shape through `pts` ([x, y] each), as an SVG polygon. */
 const poly = (pts, style) =>
   `<polygon points="${pts.map(([x, y]) => `${fx(x)},${fx(y)}`).join(' ')}" style="${style}"/>`;
+/**
+ * An arm or a leg as path data: a smooth curve from `a`, bent toward `b`, to `c`, `w0` thick where it starts
+ * and `w1` where it ends, with round ends.
+ */
+function limb(a, b, c, w0, w1) {
+  const steps = 10;
+  const [left, right] = [[], []]; // (its two edges)
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const [x, y] = [0, 1].map((k) => (1 - t) ** 2 * a[k] + 2 * t * (1 - t) * b[k] + t * t * c[k]);
+    const [dx, dy] = [0, 1].map((k) => (1 - t) * (b[k] - a[k]) + t * (c[k] - b[k]));
+    const q = (w0 + (w1 - w0) * t) / 2 / Math.hypot(dx, dy);
+    left.push(`${fx(x - dy * q)} ${fx(y + dx * q)}`);
+    right.unshift(`${fx(x + dy * q)} ${fx(y - dx * q)}`);
+  }
+  return `M${left.join('L')}A${fx(w1 / 2)} ${fx(w1 / 2)} 0 0 0 ${right.join('L')}A${fx(w0 / 2)} ${fx(w0 / 2)} 0 0 0 ${left[0]}Z`;
+}
 /**
  * Where the letter wheel is in a level, near enough (the game's --wheel says how big it is), for a scene
  * that has something round it: [the middle of it, across and down, and half as wide as it is].

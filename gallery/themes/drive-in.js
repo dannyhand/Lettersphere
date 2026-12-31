@@ -828,6 +828,15 @@ function neon(d, colour, w = 3) {
 
 // The animals at the counter from behind, in the units that HEADS has: chin at
 // (0, 0), the seat of the stool at y = 15. [ears and head, tail]; the tail hangs from (0, 0).
+/** What each wears, and its fur: [its shirt, the darker one for the folds, its trousers, the fur on its arms, that in shadow]. */
+const WEAR = {
+  fox: ['#4f8fbf', '#2f5f8f', '#3a3350', '#5a3a42', '#3d262e'],
+  rabbit: ['#f3b7c4', '#d0808f', '#7a5068', '#d2ab8b', '#b08a6b'],
+  raccoon: ['#f0bf55', '#c08a2a', '#394a63', '#6b6172', '#4c4353'],
+  cat: ['#9c86d8', '#6d58ab', '#4a3a6b', '#f0a04d', '#cb7a2c'],
+  mouse: ['#d3525a', '#97303c', '#2f4a5c', '#b9bdcd', '#9297ab'],
+};
+
 /** A back in a shirt: its colour, the darker one for its folds, and the trousers'. */
 function backOf(shirt, shade, legs) {
   return (
@@ -846,7 +855,7 @@ const BACKS = {
     ) +
       oval(0, -3.8, 4.7, '#e9753a', 4.2) +
       area('M-4.5-2.4Q0-.6 4.5-2.4Q3.6 .6 0 .6T-4.5-2.4Z', '#c95a28') +
-      backOf('#4f8fbf', '#2f5f8f', '#3a3350'),
+      backOf(...WEAR.fox),
     area('M0 0Q7 1 9 6Q11.4 12 7 17Q5.600 13 3 11Q-1.6 7-1.6 1Z', '#e9753a') +
       area('M7 17Q11.4 12 9.400 7Q8.6 10 5 13Q6.600 15 7 17Z', '#fff3e2'),
   ],
@@ -859,7 +868,7 @@ const BACKS = {
     ) +
       oval(0, -3.8, 4.4, '#d2ab8b', 4) +
       area('M-4.200-2.300Q0-.6 4.200-2.300Q3.400 .5 0 .5T-4.200-2.300Z', '#b98d6c') +
-      backOf('#f3b7c4', '#d0808f', '#7a5068'),
+      backOf(...WEAR.rabbit),
     [
       [0, 0],
       [-1.8, 1],
@@ -876,7 +885,7 @@ const BACKS = {
     ) +
       oval(0, -3.8, 4.8, '#8b8496', 4.1) +
       area('M-4.500-2.400Q0-.6 4.500-2.400Q3.600 .6 0 .6T-4.500-2.400Z', '#6d6577') +
-      backOf('#f0bf55', '#c08a2a', '#394a63'),
+      backOf(...WEAR.raccoon),
     area('M-1.400 0Q-1 6 3 9.400Q6 12.400 9.600 11.400Q11 8 7.600 5.600Q4 3 2.600-.4Z', '#8b8496') +
       line(
         'M.2 4.800Q2.600 4.600 4 2.800M3 9Q5 7.600 5.400 4.800M7.200 11.600Q8.400 9.600 7.800 6.200',
@@ -889,7 +898,7 @@ const BACKS = {
       oval(0, -3.8, 4.7, '#f0a04d', 4.1) +
       line('M0-7.700V-5.400M-1.800-7.300L-1.500-5.500M1.800-7.300L1.500-5.500', '#c56f26', 0.8) +
       line('M-4.400-3.600H-2.800M-4.200-2.200H-2.900M4.400-3.600H2.800M4.200-2.200H2.900', '#c56f26', 0.7) +
-      backOf('#9c86d8', '#6d58ab', '#4a3a6b'),
+      backOf(...WEAR.cat),
     line('M0 0C-1 6 1 9 5 9.600S11 6.600 8.400 4.400', '#f0a04d', 2) +
       line('M.2 4H.4M2.200 8.100L2.300 8.200M5.600 9.500H5.700M8.800 8L8.900 7.900', '#c56f26', 2),
   ],
@@ -897,7 +906,7 @@ const BACKS = {
     both(oval(-4.3, -7.3, 2.9, '#9da2b6') + oval(-4.3, -7.3, 1.9, '#8a8fa5')) +
       oval(0, -3.7, 4.4, '#b9bdcd', 4) +
       area('M-4.200-2.300Q0-.6 4.200-2.300Q3.400 .5 0 .5T-4.200-2.300Z', '#9da2b6') +
-      backOf('#d3525a', '#97303c', '#2f4a5c'),
+      backOf(...WEAR.mouse),
     line('M0 0C1 7 6 5 7 10S12 14 13 10', '#eaa3a0', 0.9),
   ],
 };
@@ -913,7 +922,7 @@ function drivePlan(W, H) {
   const dash = H * (wide ? 0.7 : 0.615);
   const w = wide ? Math.min(W * 0.5, H * 0.74) : Math.min(W * 0.78, H * 0.35);
   const h = w * 0.5625;
-  const film = [W * (wide ? 0.5 : 0.475) - w / 2, wide ? H * 0.1 : H * 0.392 - h, w, h];
+  const film = [W * (wide ? 0.5 : 0.475) - w / 2, wide ? H * 0.1 : H * 0.383 - h, w, h];
   // the steering wheel: round the letters on a phone, and in front of you, on the left, on a wide screen
   const steer = wide ? [W * 0.2, H * 0.99, H * 0.4] : [cx, cy, q * 1.22];
   return { W, H, M, wide, hz, dash, film, steer };
@@ -1143,18 +1152,56 @@ const TRUCK = (body, dark, pale) =>
   block(-12, -24, 24, 10, '#e9dcc0', 1.5) +
   both(block(-58, -42, 8, 13, '#5b0f1c', 2) + block(-57, -41, 6, 11, '#ff3f3f', 1.5));
 
-/** A pair of furry dice on their strings, hanging from (0, 0): 40 wide and 74 tall. */
+// the digits on the dice, each 6 wide and 12 tall about (0, 0)
+const DIGITS = {
+  0: 'M0-6Q3-6 3 0T0 6T-3 0T0-6Z',
+  1: 'M-2-3.500L.5-6V6',
+  2: 'M-3-3.200Q-3-6 0-6T3-3Q3-.6-3 6H3',
+  3: 'M-2.800-5Q-1.600-6 0-6Q3-6 3-3T0 0Q3 0 3 3T0 6Q-1.800 6-3 4.600',
+  4: 'M1.500 6V-6L-3.200 2.600H3.200',
+  7: 'M-3-6H3L-1 6',
+  8: 'M0 0Q-2.700 0-2.700-3T0-6T2.700-3T0 0Q-3 0-3 3T0 6T3 3T0 0Z',
+  9: 'M3-2.600Q3 .6 0 .6T-3-2.700T0-6T3-2.600Q3 3-1.600 6',
+};
+
+/** A number in those, its middle at (0, 0). */
+function numeral(n, colour, w) {
+  return [...`${n}`]
+    .map((c, i, all) => put(line(DIGITS[c], colour, w), (i - (all.length - 1) / 2) * 8, 0, 1))
+    .join('');
+}
+
+/**
+ * A die with twenty sides, 30 tall about (0, 0), looking straight at one of them. numbers: the one on it, and
+ * the three next to it (from the right, clockwise). colours: its own, from light to dark, and the numbers'.
+ */
+function d20(numbers, colours, ink) {
+  /** A corner: `q` out from the middle, `a` degrees round from the top. */
+  const at = (q, a) => [Math.sin((a * Math.PI) / 180) * q, -Math.cos((a * Math.PI) / 180) * q];
+  const [out, near] = [15, 15 * 0.618]; // (how far out its corners are, and those of the side that faces us)
+  /** A side, by its three corners. */
+  const side = (corners, tone) =>
+    poly(corners, `fill:${colours[tone]};stroke:${colours[3]};stroke-width:.5;stroke-linejoin:round`);
+  const inner = [0, 120, 240].map((a) => at(near, a));
+  let h = '';
+  [0, 1, 2].forEach((k) => {
+    // (two sides at each of its three corners, and the one between this corner and the next)
+    const a = k * 120;
+    const next = inner[(k + 1) % 3];
+    h += side([inner[k], at(out, a), at(out, a - 60)], [1, 2, 1][k]);
+    h += side([inner[k], at(out, a), at(out, a + 60)], [1, 3, 2][k]);
+    h += side([inner[k], next, at(out, a + 60)], [1, 2, 0][k]);
+    const [x, y] = at(out * 0.68, a + 60);
+    h += `<g transform="translate(${fx(x)} ${fx(y)}) rotate(${a + 60 - 180}) scale(.3)">${numeral(numbers[k + 1], ink, 2.2)}</g>`;
+  });
+  return h + side(inner, 0) + put(numeral(numbers[0], ink, 2.1), 0, 1.2, 0.56);
+}
+
+/** A pair of them on their strings, hanging from (0, 0): 46 wide and 80 tall. (On a real one, these are the numbers beside the 20 and the 1.) */
 const DICE =
-  line('M0 0L-9 38M0 0L10 46', '#e9dcc0', 1) +
-  put(
-    block(-11, -11, 22, 22, '#fff6e6', 5) +
-      area('M4-11H6Q11-11 11-6V6Q11 11 6 11H4Q7 0 4-11Z', '#c9b4c8', 0.8) +
-      line('M-5-5h.01M5 5h.01M0 0h.01M5-5h.01M-5 5h.01', '#d3323f', 4.2),
-    -10,
-    48,
-    1
-  ) +
-  `<g transform="translate(11 58) rotate(14)">${block(-11, -11, 22, 22, '#fff6e6', 5)}${area('M4-11H6Q11-11 11-6V6Q11 11 6 11H4Q7 0 4-11Z', '#c9b4c8', 0.8)}${line('M-5-5h.01M5 5h.01M0 0h.01', '#d3323f', 4.2)}</g>`;
+  line('M0 0L-10 36M0 0L11 46', '#e9dcc0', 1) +
+  put(d20([20, 8, 14, 2], ['#fff6e6', '#f0dfcd', '#d6bfc0', '#b79fae'], '#d3323f'), -10, 48, 1) +
+  `<g transform="translate(12 60) rotate(14)">${d20([1, 7, 13, 19], ['#e8505a', '#d3323f', '#a82434', '#7d1a2a'], '#fff6e6')}</g>`;
 
 /** The mirror's frame, 128 x 40 about (0, 0), and what's seen in it: the back seat and the road behind. */
 const MIRROR_BACK =
@@ -1365,12 +1412,15 @@ function driveNight(r, p) {
   };
   s += hills(0.13, '#1c2450', M * 0.36) + hills(0.07, '#141a3c', M * 0.24);
   // the diner
-  const dk = (M * (wide ? 0.2 : 0.205)) / 120;
-  const at = (p.cafe = [wide ? W * 0.86 : W * 0.845, hz + 3, dk]);
+  const t = w * 0.02; // (how wide the screen's frame is)
+  let dk = (M * (wide ? 0.2 : 0.205)) / 120;
+  const cafeX = W * (wide ? 0.86 : 0.845);
+  // (where its sign would reach over the screen, it's small enough to stand below it)
+  if (cafeX - 56 * dk < x + w + t) dk = Math.min(dk, (hz + 3 - (y + h + t)) / 61);
+  const at = (p.cafe = [cafeX, hz + 3, dk]);
   s += oval(at[0], at[1] - 14 * dk, 120 * dk, 'url(#drive-in-cafelight)', 56 * dk);
   s += put(CAFE, ...at);
   // the screen: its frame and its legs
-  const t = w * 0.02;
   s += [0.12, 0.37, 0.63, 0.88]
     .map(
       // (one leg of the screen, with its strut)
@@ -1583,7 +1633,7 @@ function speakerPlays(x, y, k, side) {
 /** The mirror with the two in the back seat, and the dice that hang from it, about (x, y). */
 function mirrorSwings(x, y, k) {
   let h = '';
-  h += sprite('drive-in-dice', x - 28 * k, y + 16 * k, 56 * k, 80 * k, '-28 0 56 80', DICE, {
+  h += sprite('drive-in-dice', x - 30 * k, y + 16 * k, 60 * k, 80 * k, '-30 0 60 80', DICE, {
     'transform-origin': '50% 0',
   });
   h += sprite('', x - 68 * k, y - 42 * k, 136 * k, 66 * k, '-68 -42 136 66', MIRROR_BACK);
@@ -1844,6 +1894,10 @@ function gradientStops(stops) {
 }
 /** An SVG that shows nothing itself: it holds the gradients (and clip paths) a design's other pictures use. */
 const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>${inner}</defs></svg>`;
+/** A closed shape through `pts` ([x, y] each), as an SVG polygon. */
+function poly(pts, style) {
+  return `<polygon points="${pts.map(([x, y]) => `${fx(x)},${fx(y)}`).join(' ')}" style="${style}"/>`;
+}
 /**
  * Where the letter wheel is in a level, near enough (the game's --wheel says how big it is), for a scene
  * that has something round it: [the middle of it, across and down, and half as wide as it is].

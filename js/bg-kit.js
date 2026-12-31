@@ -304,6 +304,24 @@ export function view() {
 }
 
 /**
+ * An arm or a leg as path data: a smooth curve from `a`, bent toward `b`, to `c`, `w0` thick where it starts
+ * and `w1` where it ends, with round ends.
+ */
+export function limb(a, b, c, w0, w1) {
+  const steps = 10;
+  const [left, right] = [[], []]; // (its two edges)
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const [x, y] = [0, 1].map((k) => (1 - t) ** 2 * a[k] + 2 * t * (1 - t) * b[k] + t * t * c[k]);
+    const [dx, dy] = [0, 1].map((k) => (1 - t) * (b[k] - a[k]) + t * (c[k] - b[k]));
+    const q = (w0 + (w1 - w0) * t) / 2 / Math.hypot(dx, dy);
+    left.push(`${fx(x - dy * q)} ${fx(y + dx * q)}`);
+    right.unshift(`${fx(x + dy * q)} ${fx(y - dx * q)}`);
+  }
+  return `M${left.join('L')}A${fx(w1 / 2)} ${fx(w1 / 2)} 0 0 0 ${right.join('L')}A${fx(w0 / 2)} ${fx(w0 / 2)} 0 0 0 ${left[0]}Z`;
+}
+
+/**
  * Where the letter wheel is in a level, near enough (the game's --wheel says how big it is), for a scene
  * that has something round it: [the middle of it, across and down, and half as wide as it is].
  */

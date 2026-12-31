@@ -12,16 +12,17 @@
 //   <div id="scene"></div>
 //   <div id="thing"></div>
 //   <script type="module">
-//     import { background, win, turningCakeOf } from './bakery.js';
+//     import { background, begin, win, turningCakeOf } from './bakery.js';
 //     const scene = document.getElementById('scene');
 //     scene.innerHTML = background(800, 500); // the whole scene
+//     const stop = begin(scene); // starts what a script moves in it (and stop() stops it)
 //     scene.onclick = () => win(scene); // its win animation, when it's tapped
 //     document.getElementById('thing').innerHTML = turningCakeOf(320, 'strawberry'); // one thing from it
 //   </script>
 //
 // (Open the page from a web server: browsers don't load modules from a file.)
 //
-// What's in it: background, win, turningCakeOf, pipedCake, bakerMouse,
+// What's in it: background, begin, win, turningCakeOf, pipedCake, bakerMouse,
 // shopAwning, tallCake, stackAgain, cupcakeOf, macaronTower, croissant, loaf,
 // breadBasket, sweetJar, shopShelf, rosettes.
 
@@ -37,18 +38,28 @@ export function background(W, H) {
   );
 }
 
+/**
+ * Start what a script moves in the scene, once it's on the page (nothing,
+ * where less motion is asked for). place: the element background() was put
+ * in. Returns a function that stops it: call that before you take the scene
+ * away, or put another in its place.
+ */
+export function begin(place) {
+  return (!still() && pipe(place)) || (() => {});
+}
+
 /** The bakery. */
 function drawScene(r, W, H) {
   const p = bakeryPlan(W, H);
   layout.bakery = p;
   const { M, wide, cx, cy, q, R, awn, boards, table } = p;
   // [what, where across, which shelf, how big]. The cakes on stands turn.
-  const u = (wide ? (boards[1] - boards[0]) * 0.86 : (boards[1] - boards[0]) * 0.83) / 100;
+  const u = (wide ? (boards[1] - boards[0]) * 0.8 : (boards[1] - boards[0]) * 0.83) / 100;
   const goods = wide
     ? [
         ['strawberry', 0.085, 0, u],
-        ['jar1', 0.165, 0, u],
-        ['jar2', 0.2, 0, u * 0.9],
+        ['jar1', 0.163, 0, u],
+        ['jar2', 0.208, 0, u * 0.9],
         ['pistachio', 0.285, 0, u],
         ['loaf', 0.385, 0, u],
         ['chocolate', 0.485, 0, u],
@@ -86,9 +97,11 @@ function drawScene(r, W, H) {
   // ---- the shop, and the cakes that turn in it
   const cakes = goods
     .filter(([what]) => CAKES[what])
-    .map(([what, x, shelf, k], i) => turningCake(what, x * W, boards[shelf], k, 13 + i * 2));
-  h += strip(W, H, shopWall(p, goods) + cakes.map(([back]) => back).join(''), 0, table + 4);
-  h += cakes.map(([, side, front]) => side + front).join('');
+    .map(([what, x, shelf, k], i) =>
+      turningCake(what, x * W, boards[shelf], k, (15 + i * 2) * (i % 2 ? -1 : 1))
+    );
+  h += strip(W, H, shopWall(p, goods) + cakes.map(([still]) => still).join(''), 0, table + 4);
+  h += cakes.map(([, moving]) => moving).join('');
   // steam from the bread that's just out of the oven
   for (const [what, x, shelf, k] of goods)
     if (what === 'loaf' || what === 'croissant')
@@ -107,26 +120,36 @@ function drawScene(r, W, H) {
   // ---- the table, the window's frame, and what's on the table
   let front = tableTop(p) + windowFrame(p);
   const tk = M * (wide ? 0.0021 : 0.0022);
+  // [what, where across, how far down, how big, how far its foot reaches]
   const on = wide
     ? [
-        [MACARON_TOWER, 0.09, 0.8, 1.6],
-        [CROISSANT, 0.215, 0.79, 1.7],
-        [cupcake('#ffd3de', PISTACHIO), 0.31, 0.775, 1.6],
-        [cupcake('#fffaf0', PINK, STRAWBERRY), 0.365, 0.82, 1.7],
-        [cupcake('#d9ebb8', LEMON), 0.42, 0.775, 1.6],
-        [LOAF, 0.5, 0.81, 1.5],
-        [CROISSANT, 0.14, 0.94, 1.9],
-        [macaron(PINK, -16, 0) + macaron(PISTACHIO, 14, 2, 6) + macaron(LEMON, 0, -13, -4), 0.29, 0.945, 1.8],
-        [CROISSANT, 0.45, 0.955, 1.8],
+        [MACARON_TOWER, 0.09, 0.8, 1.6, 34],
+        [CROISSANT, 0.215, 0.79, 1.7, 28],
+        [cupcake('#ffd3de', PISTACHIO), 0.31, 0.775, 1.6, 9],
+        [cupcake('#d9ebb8', LEMON), 0.42, 0.775, 1.6, 9],
+        [LOAF, 0.5, 0.81, 1.5, 27],
+        [cupcake('#fffaf0', PINK, STRAWBERRY), 0.365, 0.82, 1.7, 9],
+        [CROISSANT, 0.14, 0.94, 1.9, 28],
+        [
+          macaron(PINK, -16, 0) + macaron(PISTACHIO, 14, 0) + macaron(LEMON, 0, -13.5, -4),
+          0.29,
+          0.945,
+          1.8,
+          28,
+        ],
+        [CROISSANT, 0.45, 0.955, 1.8, 28],
       ]
     : [
-        [cupcake('#ffd3de', PISTACHIO), 0.075, 0.592, 1.05],
-        [cupcake('#d9ebb8', LEMON), 0.175, 0.573, 0.95],
-        [macaron(PINK, -11, 0) + macaron(LEMON, 13, 1, 5) + macaron(BLUE, 1, -13, -4), 0.83, 0.572, 0.95],
-        [CROISSANT, 0.945, 0.605, 1],
+        [cupcake('#d9ebb8', LEMON), 0.175, 0.573, 0.95, 9],
+        [cupcake('#ffd3de', PISTACHIO), 0.075, 0.592, 1.05, 9],
+        [macaron(PINK, -14, 0) + macaron(LEMON, 14, 0) + macaron(BLUE, 1, -13.5, -4), 0.83, 0.572, 0.95, 26],
+        [CROISSANT, 0.945, 0.605, 1, 28],
       ];
-  for (const [art, x, y, k] of on)
-    front += oval(x * W, y * H, 28 * k * tk, '#6a5a3a', 5 * k * tk, 0.2) + put(art, x * W, y * H, tk * k);
+  front += shadows(
+    on.map(([, x, y, k, foot]) => [x * W, y * H, foot, k * tk]),
+    false
+  );
+  for (const [art, x, y, k] of on) front += put(art, x * W, y * H, tk * k);
   front += bigCake(p);
   h += stays(strip(W, H, front, awn * 0.5, H + 4));
   h += pipedRing(p);
@@ -274,8 +297,8 @@ function drawWin(r, W, H) {
 
 /** A cake turning on its stand, `size` px across: 'strawberry', 'pistachio', 'chocolate' or 'lemon'. */
 export function turningCakeOf(size, kind = 'strawberry') {
-  const [back, side, front] = turningCake(kind, size / 2, size * 0.94, size / 104, 12);
-  return painted(size, size, screen(back) + side + front);
+  const [still, moving] = turningCake(kind, size / 2, size * 0.955, size / 104, 14);
+  return painted(size, size, screen(still) + moving);
 }
 
 /** The big cake, `size` px across, with the mouse going round it and piping its rosettes. */
@@ -286,13 +309,13 @@ export function pipedCake(size) {
     size,
     size,
     screen(bigCake({ cx, cy, R, M: size })) + pipedRing({ cx, cy, q, wide: false }),
-    'bakery-cut'
+    'bakery-cut bakery-piping'
   );
 }
 
 /** The baker, `size` px tall, piping. */
 export const bakerMouse = (size) =>
-  painted(size, size, sprite('bakery-kpipes', 0, 0, size, size, '-19 -43 46 46', PIPER));
+  painted(size, size, sprite('bakery-kpipes', 0, 0, size, size, '-18 -43 47 47', PIPER));
 
 /** The striped awning, in a box of `w` x `h` px, with a letter on each scallop. */
 export const shopAwning = (w, h) =>
@@ -624,11 +647,29 @@ const PISTACHIO = '#b5d28b';
 
 const LEAF = '#6f9f55';
 
-const COCOA = '#7a4a35';
-
 const LEMON = '#ffd87a';
 
 const BLUE = '#8a97dc';
+
+/**
+ * The shadows of all that stands on something: [x, y, how far its foot reaches to each side, px to a unit] each. The light
+ * comes from the left. They're one shape, so that it's no darker where two of them meet, and they go
+ * under everything. `flat`: on a shelf, which is seen from the front, only the near half of each shows.
+ */
+const shadows = (list, flat) =>
+  area(
+    list
+      .map(([x, y, foot, k]) => {
+        // (one shadow: it reaches a little farther to the right)
+        const [cx, rx] = [x + foot * 0.16 * k, (foot * 1.1 + 1.5) * k];
+        const ry = (flat ? 2.2 : 1.6 + foot * 0.13) * k;
+        const near = `M${fx(cx - rx)} ${fx(y)}A${fx(rx)} ${fx(ry)} 0 0 0 ${fx(cx + rx)} ${fx(y)}`;
+        return flat ? `${near}Z` : `${near}A${fx(rx)} ${fx(ry)} 0 0 0 ${fx(cx - rx)} ${fx(y)}Z`;
+      })
+      .join(''),
+    '#5a4a3a',
+    flat ? 0.24 : 0.26
+  );
 
 /** A strawberry, 16 wide and 19 tall, its middle at (0, 0). */
 const STRAWBERRY =
@@ -644,7 +685,7 @@ const CHERRY =
   oval(-2.3, -2.5, 1.9, '#ffb3bd');
 
 /** A rosette of frosting from above, 24 across about (0, 0): folds that turn into the middle. */
-function ROSETTE(pale, mid, dark) {
+const ROSETTE = (pale, mid, dark) => {
   let h = oval(0.8, 1.6, 12, dark, 11.5, 0.4);
   // an outer ring of folds and an inner one, and the way the frosting was turned
   for (const [n, d, q, turn, c, e] of [
@@ -662,7 +703,7 @@ function ROSETTE(pale, mid, dark) {
     h += oval(0, 0, d + 1.5, c) + line(folds, c, q * 2) + line(creases, e, 0.8, 0.5);
   }
   return h + oval(0, 0, 3, pale) + oval(-0.7, -0.8, 1.3, '#fff');
-}
+};
 
 /** A macaron from the side, 26 wide and 15 tall on (0, 0). */
 function macaron(c, x = 0, y = 0, a = 0) {
@@ -683,7 +724,6 @@ const cupcake = (frost, cup, top = CHERRY) =>
 
 /** A croissant, 58 wide and 30 tall on (0, 0). */
 const CROISSANT =
-  oval(0, 0, 29, '#5a3a24', 3, 0.22) +
   area(
     'M-31-3Q-33-13-21-20Q-10-29 0-29T21-20Q33-13 31-3Q29 1 22 0Q17-4 9-4.500Q0-5-9-4.500Q-17-4-22 0Q-29 1-31-3Z',
     '#d98a3a'
@@ -770,135 +810,205 @@ const MACARON_TOWER = (() => {
   return h + put(STRAWBERRY, 0, -84, 0.8);
 })();
 
-// Each: what its side is like (a strip 60 long that repeats, 40 tall, its bottom at y = 0), its icing, and what's on top.
-function drips(c, y, n = 4) {
-  // icing that has run down, over a strip 60 long
-  const s = 60 / n;
-  let d = `M-60 ${y - 6}V${y}`;
-  for (let i = 0; i < n * 3; i++) {
-    const long = [9, 15, 6, 12][(i % 4) % n];
-    d += `q0 ${long} ${fx(s * 0.3)} ${long}t${fx(s * 0.3)} ${-long}q${fx(s * 0.2)} -4 ${fx(s * 0.4)} 0`;
-  }
-  return area(`${d}V${y - 6}Z`, c);
+// A cake is R wide to each side and TALL, and seen a little from above: its rim is an oval RIM high.
+// It stands on a plate LOW up.
+const R0 = 36;
+
+const RIM = 8.5;
+
+const TALL = 37;
+
+const LOW = 25;
+
+// (whole names, so that the Gallery's maker finds them)
+const SLICES = ['bakery-kslice0', 'bakery-kslice1', 'bakery-kslice2', 'bakery-kslice3'];
+
+const RINGS = [
+  'bakery-kring0',
+  'bakery-kring1',
+  'bakery-kring2',
+  'bakery-kring3',
+  'bakery-kring4',
+  'bakery-kring5',
+];
+
+/** A blueberry, 10 across about (0, 0). */
+const BLUEBERRY =
+  oval(0, 0, 5, '#6674c4') +
+  oval(1.3, 1.2, 3.6, '#46529c', 3.6, 0.45) +
+  oval(-1.6, -1.7, 1.4, '#c3cbf4') +
+  area(
+    'M-1.600-3.600L0-2.600L1.600-3.600L1.200-1.600L2.400-.4L.6-.2L0 1.200L-.6-.2L-2.400-.4L-1.200-1.600Z',
+    '#46529c',
+    0.8
+  );
+
+const HEART = 'M0 5C-5 1-6-1.500-6-3.500C-6-7-1.500-7.500 0-4.500C1.500-7.500 6-7 6-3.500C6-1.500 5 1 0 5Z';
+
+const STAR = 'M0-6L1.700-2L6-1.700L2.700 1L3.800 5.200L0 2.900L-3.800 5.200L-2.700 1L-6-1.700L-1.700-2Z';
+
+/** A dollop of cream from the side, 15 wide and 12 tall on (0, 0). */
+function dollop(c, fold) {
+  return (
+    area(
+      'M-7-.6Q-8.500-4-4.800-4.600Q-5.400-7.600-2.200-7.900Q-1.600-10.800 .4-11.600Q1.800-10 2-8Q5.200-7.600 4.700-4.700Q8.400-4 7-.6Q0 1.600-7-.6Z',
+      c
+    ) +
+    line('M-5.600-2Q0 0 6-2.700M-3.600-5.400Q0-3.900 4-6', fold, 0.9, 0.8) +
+    line('M-4.600-3.400Q-4.300-4-3.600-4', '#fff', 0.9, 0.9)
+  );
 }
 
-/** The same thing at each of the places in `list` ([x, y, size]), three times over, 60 apart, so that a strip of it repeats. */
-function round60(art, list) {
-  return [-60, 0, 60].map((far) => list.map(([x, y, k]) => put(art, x + far, y, k)).join('')).join('');
+// The side of a cake is made of eight slices like these, each 28 wide with its foot on y = 0:
+/** Piped shells along its foot. */
+function shells(c, fold) {
+  return [-9.2, 0, 9.2]
+    .map(
+      // (one shell)
+      (x) =>
+        area(
+          `M${x - 4.9} 1.200Q${x - 5.4}-4.800 ${x - 0.6}-5.200Q${x + 4.8}-5 ${x + 4.9} 1.200Q${x} 2.600 ${x - 4.9} 1.200Z`,
+          c
+        ) +
+        line(
+          `M${x - 1.8}-3.900Q${x - 2.6}-1.200 ${x - 1.6} 1M${x + 1.6}-4Q${x + 1.6}-1.400 ${x + 2} .9`,
+          fold,
+          0.7,
+          0.8
+        )
+    )
+    .join('');
 }
 
+/** Icing that has run down from its rim in three tongues: a, b and d say how long each is. */
+function runs(c, a, b, d) {
+  return area(
+    `M-14.200-35V${-31 + a}C-14.200 ${-24 + a}-7 ${-24 + a}-6.600-31C-6.200-33-4.600-33-4.200-31C-4 ${-22 + b} 3.800 ${-22 + b} 4-31C4.200-33 6-33 6.400-31C6.800 ${-26 + d} 14.200 ${-26 + d} 14.200 ${-31 + a}V-35Z`,
+    c
+  );
+}
+
+// Each cake: the colour of its side and its icing, one of its slices, one of the six things on its rim, and
+// what turns on a stick in its middle (about (0, 0)).
 const CAKES = {
   strawberry: {
     side: CREAM,
-    band1:
-      block(-60, -23, 180, 6, PINK) +
-      drips(PINK, -36) +
-      round60(STRAWBERRY, [
-        [7, -9, 0.62],
-        [27, -9, 0.62],
-        [47, -9, 0.62],
-      ]),
     icing: PINK,
-    top:
-      [-26, -9, 9, 26]
-        .map((x, i) => put(ROSETTE('#fff', '#ffe9ee', '#e5a5b5'), x, i % 3 ? -45 : -42, 0.62))
-        .join('') +
-      put(STRAWBERRY, -17, -51, 1) +
-      put(STRAWBERRY, 0, -54, 1.15) +
-      put(STRAWBERRY, 18, -51, 1),
+    slice: runs(PINK, 0, 4, 0) + put(STRAWBERRY, 0, -11.5, 0.78) + shells('#ffffff', '#e8cfc6'),
+    piece: dollop('#fff', '#ecc9cf') + put(STRAWBERRY, 0, -14.5, 0.74),
+    topper: area(HEART, BERRY) + put(area(HEART, '#f7a3b9'), 0, -0.3, 0.72),
   },
   pistachio: {
     side: PISTACHIO,
-    band1:
-      round60(oval(0, 0, 5, CREAM), [
-        [0, -4, 1],
-        [10, -4, 1],
-        [20, -4, 1],
-        [30, -4, 1],
-        [40, -4, 1],
-        [50, -4, 1],
-      ]) +
-      drips(CREAM, -36) +
-      round60(
-        area(
-          'M0 5C-5 1-6-1.500-6-3.500C-6-7-1.500-7.500 0-4.500C1.500-7.500 6-7 6-3.500C6-1.500 5 1 0 5Z',
-          BERRY
-        ),
-        [
-          [15, -15, 0.8],
-          [45, -15, 0.8],
-        ]
-      ),
     icing: CREAM,
-    top:
-      [-24, -8, 8, 24]
-        .map((x, i) => put(ROSETTE('#eaf5d3', '#cfe3a8', '#8fb35f'), x, i % 3 ? -46 : -42, 0.66))
-        .join('') +
-      put(CHERRY, -16, -53, 0.9) +
-      put(CHERRY, 0, -56, 1) +
-      put(CHERRY, 16, -53, 0.9),
+    slice:
+      runs(CREAM, 1, 0, 3) +
+      put(area(HEART, BERRY) + oval(-3, -3.6, 1.2, '#f7a3b9', 0.9), 0, -13, 0.95) +
+      shells(CREAM, '#d9c8a6'),
+    piece: dollop('#e3f0c8', '#a9c47c') + put(CHERRY, 0, -14, 0.72),
+    topper:
+      [0, 72, 144, 216, 288]
+        .map((a) => `<g transform="rotate(${a})">${oval(0, -4, 2.7, '#fffdf6', 3.2)}</g>`)
+        .join('') + oval(0, 0, 2.4, '#f2b93a'),
   },
   chocolate: {
     side: '#8f5a40',
-    band1:
-      block(-60, -22, 180, 5, '#f3d9b4') +
-      drips('#5a3224', -36) +
-      round60(line('M0-6V6M-6 0H6', LEMON, 2.6), [
-        [10, -9, 0.7],
-        [30, -9, 0.7],
-        [50, -9, 0.7],
-      ]),
-    icing: '#5a3224',
-    top:
-      [-24, 0, 24].map((x) => put(ROSETTE('#fff', '#f6e4cf', '#c9a584'), x, -44, 0.72)).join('') +
-      line('M-14-52L-8-66M10-50L16-68', '#f3d9b4', 3.4) +
-      line('M-13.500-54L-12-57.500M-10.500-60L-9-64M10.800-53L12-57M13.800-61.500L15-65.500', COCOA, 3.4) +
-      put(oval(0, 0, 6, BLUE) + oval(-2, -2, 1.7, '#fff', 1.7, 0.7), 0, -53, 1),
+    icing: '#55301f',
+    slice: runs('#55301f', 2, 3, -1) + put(area(STAR, LEMON), 0, -12.5, 0.95) + shells('#f3d9b4', '#c79a6a'),
+    piece: dollop('#fff3e0', '#d8b48e') + put(BLUEBERRY, 0, -13.5, 0.85),
+    topper: area(STAR, '#f2b93a') + put(area(STAR, '#ffe39a'), 0, -0.3, 0.6),
   },
   lemon: {
     side: '#fff0c2',
-    band1:
-      drips(LEMON, -36) +
-      round60(oval(0, 0, 4.2, BLUE) + oval(-1.3, -1.4, 1.2, '#fff', 1.2, 0.7), [
-        [6, -7, 1],
-        [17, -11, 0.85],
-        [28, -7, 1],
-        [39, -11, 0.85],
-        [50, -7, 1],
-      ]),
     icing: LEMON,
-    top:
-      [-25, -8, 9, 25]
-        .map((x, i) => put(ROSETTE('#fff', '#fff3d0', '#e0bd6a'), x, i % 3 ? -45 : -42, 0.62))
-        .join('') +
-      put(
-        oval(0, 0, 10, '#f2b93a') +
-          oval(0, 0, 8.3, '#fff6d6') +
-          line('M0 0V-7M0 0L6-3.500M0 0L6 3.500M0 0V7M0 0L-6 3.500M0 0L-6-3.500', '#f2b93a', 1.5),
-        1,
-        -55,
-        0.95
-      ),
+    slice:
+      runs(LEMON, 0, 1, 4) +
+      put(BLUEBERRY, -4.5, -12, 0.75) +
+      put(BLUEBERRY, 4.5, -12, 0.75) +
+      area('M0-12Q-3.500-15-1.200-18.500Q2.600-16.500 0-12Z', LEAF) +
+      shells('#fffdf6', '#e6d29a'),
+    piece:
+      dollop('#fffdf6', '#e6d29a') +
+      `<g transform="translate(0 -13.500) rotate(-18)">${
+        area('M-6.500 2A6.500 6.500 0 0 1 6.500 2Z', '#f2b93a') +
+        area('M-5.200 1.300A5.200 5.200 0 0 1 5.200 1.300Z', '#fff6d6') +
+        line('M0 1.200V-3.400M0 1.200L-3.400-1.600M0 1.200L3.400-1.600', '#f2b93a', 0.9)
+      }</g>`,
+    topper:
+      oval(0, 0, 6.5, '#f2b93a') +
+      oval(0, 0, 5.3, '#fff6d6') +
+      line('M0-4.200V4.200M-3.600-2.100L3.600 2.100M-3.600 2.100L3.600-2.100', '#f2b93a', 1.1),
   },
 };
 
-/** A cake that turns on its stand, its foot at (x, y), `k` px to a unit: 92 units wide and 110 tall. Returns [what's behind its side, its side, what's in front]. */
+/**
+ * A cake that turns on its stand, its foot at (x, y), `k` px to a unit: 94 units wide and 94 tall. secs: how
+ * long once round takes, less than 0 for the other way. Returns [what stands still, what moves on it].
+ *
+ * Nothing goes all the way round. The slices of its side are all the same, so each moves only as far as where the
+ * next one was, and jumps back there: that can't be seen, and only the four in front have to exist. The things on its
+ * rim do the same. (Where they go is in bakery.css, with this cake's measures in it.)
+ */
 function turningCake(kind, x, y, k, secs) {
   const c = CAKES[kind];
-  const low = 26; // how high the stand's plate is
-  const back =
-    area('M-5-22H5L7-6L16 0H-16L-7-6Z', '#eef8f8') +
-    area('M1-22H5L7-6L16 0H6Q4-8 1-22Z', '#a9c6c9', 0.6) +
-    oval(0, -low, 46, '#a9c6c9', 6) +
-    oval(0, -low - 1.5, 46, '#f7fdfd', 5.5) +
-    oval(0, -low - 1, 35, '#8fb0b4', 4, 0.4);
-  const W1 = 68;
-  const side = `<div class="bakery-kside" style="left:${fx(x - (W1 / 2) * k)}px;top:${fx(y - (low + 41) * k)}px;width:${fx(W1 * k)}px;height:${fx(43 * k)}px;background:${c.side}">${sprite('bakery-kturns', 0, 0, W1 * k, 43 * k, `-4 -41 ${W1} 43`, c.band1, { '--dx': `${fx(-60 * k)}px`, '--d': `${secs}s` })}</div>`;
-  const front = `<g transform="translate(0 ${-low})">${block(-W1 / 2, -41, W1, 43, 'url(#bakery-kround)')}${oval(0, -41, W1 / 2, c.icing, 6.5)}${oval(-4, -42.5, W1 / 2 - 8, '#fff', 3.5, 0.22)}${c.top}</g>`;
+  const side = `M${-R0} ${-TALL}V0A${R0} ${RIM} 0 0 0 ${R0} 0V${-TALL}Z`;
+  const still =
+    // the stand
+    area(
+      'M-4.500-22H4.500Q5-9 16-2Q17 1 14 1.600Q0 4-14 1.600Q-17 1-16-2Q-5-9-4.500-22Z',
+      'url(#bakery-kplate)'
+    ) +
+    area('M1-22H4.500Q5-9 16-2Q17 1 14 1.600Q9 2.600 5 2.800Q3-8 1-22Z', '#9fc0c4', 0.6) +
+    oval(0, 1.5 - LOW, 47, '#9fc0c4', 11.5) +
+    oval(0, -LOW, 47, 'url(#bakery-kplate)', 11.2) +
+    oval(0, -LOW, 43, '#cfe2e4', 9.9, 0.7) +
+    oval(0, -LOW, 42, '#f7fdfd', 9.5) +
+    oval(3, 1.2 - LOW, R0 + 3, '#6f8f94', RIM + 1.3, 0.4) +
+    // the cake, with a collar of icing round its rim
+    put(
+      area(side, c.side) +
+        area(
+          `M${-R0} ${-TALL}v5A${R0} ${RIM} 0 0 0 ${R0} ${5 - TALL}v-5A${R0} ${RIM} 0 0 1 ${-R0} ${-TALL}Z`,
+          c.icing
+        ),
+      0,
+      -LOW,
+      1
+    );
+  /** Something of it, in its own box: [left, top, wide, tall] in units from the foot of the stand; (0, `foot`) of the drawing is at the box's (0, 0). */
+  const part = (cls, [a, b, w, h], foot, art) =>
+    sprite(cls, a * k, (b + foot) * k, w * k, h * k, `${a} ${b} ${w} ${h}`, art);
+  const top = -LOW - TALL;
+  /** One of the things on its rim. */
+  const piece = (i) => part(`bakery-kgoes bakery-krim ${RINGS[i]}`, [-10, -30, 20, 34], top, c.piece);
+  const moving =
+    SLICES.map((cls) => part(`bakery-kgoes ${cls}`, [-17, -40, 34, 46], -LOW, c.slice)).join('') +
+    // (how round it is, and its top)
+    part(
+      '',
+      [-38, -TALL - 10, 76, TALL + 20],
+      -LOW,
+      area(side, 'url(#bakery-kround)') +
+        oval(0, -TALL, R0, c.icing, RIM) +
+        oval(0, -TALL - 0.5, R0 - 1.5, mix(c.icing, '#ffffff', 0.22), RIM - 1)
+    ) +
+    [3, 2, 4].map(piece).join('') +
+    part('', [-2, -18, 4, 20], top, line('M0 0V-16', '#d9b98a', 1.6)) +
+    part('bakery-kspins', [-10, -10, 20, 20], top - 22, put(c.topper, 0, 0, 1.35)) +
+    [1, 5, 0].map(piece).join('');
   return [
-    put(back, x, y, k),
-    side,
-    sprite('', x - 50 * k, y - 112 * k, 100 * k, 116 * k, '-50 -112 100 116', front),
+    put(still, x, y, k),
+    el(
+      'bakery-kcake',
+      {
+        left: `${fx(x)}px`,
+        top: `${fx(y)}px`,
+        '--k': `${fx(k)}px`,
+        '--turn': `${Math.abs(secs)}s`,
+        '--way': secs < 0 ? 'reverse' : 'normal',
+      },
+      moving
+    ),
   ];
 }
 
@@ -961,6 +1071,9 @@ function awning({ W, H, M, awn }) {
   return h + block(0, y0 - 1.5, W, 3, '#b83a60', 0, 0.55);
 }
 
+// how far the foot of each thing on the shelves reaches to each side (a cake's stand: 14)
+const FEET = { loaf: 27, baguettes: 21, macarons: 9, jar: 19, cup: 9, croissant: 28 };
+
 /** The shop behind the glass: its wall, the shelves, and what stands on them that doesn't move. `goods`: [what, where across, which shelf, how big]. */
 function shopWall(p, goods) {
   const { W, H, M, wide, boards, table, awn } = p;
@@ -1009,10 +1122,11 @@ function shopWall(p, goods) {
     cup4: cupcake('#7a4a35', '#f3d9b4'),
     croissant: CROISSANT,
   };
-  for (const [what, x, shelf, k] of goods)
-    if (ART[what])
-      h +=
-        oval(x * W, boards[shelf], 30 * k, '#5a4a3a', 3 * k, 0.16) + put(ART[what], x * W, boards[shelf], k);
+  h += shadows(
+    goods.map(([what, x, shelf, k]) => [x * W, boards[shelf], FEET[what.replace(/\d/, '')] ?? 14, k]),
+    true
+  );
+  for (const [what, x, shelf, k] of goods) if (ART[what]) h += put(ART[what], x * W, boards[shelf], k);
   return h;
 }
 
@@ -1078,7 +1192,7 @@ function tableTop({ W, H, M, table }) {
 /** The big cake from above, without its rosettes: its plate, a side with icing running down, and its top with a pattern in it. */
 function bigCake({ cx, cy, R, M }) {
   const deep = R * 0.2; // how much of its side shows
-  let h = oval(cx, cy + deep * 1.35, R * 1.13, '#6a5a3a', R * 1.08, 0.2);
+  let h = oval(cx + R * 0.05, cy + deep * 1.4, R * 1.13, '#5a4a3a', R * 1.07, 0.22);
   h +=
     oval(cx, cy + deep * 1.15, R * 1.1, '#a9c6c9', R * 1.05) +
     oval(cx, cy + deep, R * 1.1, '#f7fdfd', R * 1.05) +
@@ -1132,25 +1246,61 @@ function bigCake({ cx, cy, R, M }) {
   return h;
 }
 
-/** The mouse that pipes, 40 tall with its feet at (0, 0), walking to the right; it holds the bag in front of it, the nozzle down. */
+// what the mouse has on, and its paws: each with its shadow
+const COAT = '#6f86d6';
+
+const FOLD = '#4a5cab';
+
+const PAW = '#eaa3a0';
+
+const NAIL = '#c97877';
+
+/** The mouse that pipes, 42 tall with its feet at (0, 0), walking to the right: one paw squeezes the top of its bag, and the other holds the bottom of it. */
 const PIPER =
+  oval(3, 0.8, 11, '#8a2f55', 2.2, 0.28) +
   line('M-7-5C-15-4-16-12-13-14', '#d98f92', 1.8) +
-  area('M-8 0Q-10-14-5-19H4Q9-14 8 0Q0 2-8 0Z', '#6f86d6') +
-  area('M1-19H4Q9-14 8 0Q6 .8 4 1Q6-9 1-19Z', '#4a5cab', 0.6) +
-  area('M-5-15H5L6-1H-6Z', '#fffdf6') +
-  area('M-3-8H3V-4Q0-2.500-3-4Z', '#ffd3de') +
-  oval(-4, 0.5, 3.6, '#e59a9a', 1.8) +
-  oval(4, 0.5, 3.6, '#e59a9a', 1.8) +
-  // the bag, with a nozzle
-  area('M6-19Q15-24 21-16Q19-8 13.500-1H10.500Q8-10 6-19Z', '#fffdf6') +
-  area('M15-21Q19-20 21-16Q19-8 13.500-1H12Q17-11 15-21Z', '#e2cfc4') +
-  area('M6-19Q15-24 21-16L19-13Q13-19 7.300-14.500Z', BERRY) +
-  area('M10.200-3H14L13 2H11.200Z', '#7f97a1') +
-  line('M2-14Q8-8 11-11M5-16Q11-19 15-14', '#6f86d6', 3.6) +
-  oval(11.7, -10.7, 2.3, '#e59a9a') +
-  oval(15.6, -13.7, 2.3, '#e59a9a') +
+  // coat and apron
+  area('M-8 0Q-10-14-5-19H4Q9-14 8 0Q0 2-8 0Z', COAT) +
+  area('M1-19H4Q9-14 8 0Q6 .8 4 1Q6-9 1-19Z', FOLD, 0.6) +
+  area('M-5-15H5L6-.6Q0 .8-6-.6Z', '#fffdf6') +
+  area('M3-15H5L6-.6L3.800-.2Q4.200-8 3-15Z', '#e2cfc4', 0.7) +
+  area('M-3-7H3V-3.600Q0-2-3-3.600Z', '#ffd3de') +
+  line('M-5-15L-3.200-18.500M5-15L3.200-18.500', '#fffdf6', 0.9) +
+  oval(-4, 0.5, 3.6, PAW, 1.8) +
+  oval(4, 0.5, 3.6, PAW, 1.8) +
+  line('M-6.200 .9L-6 1.500M-4 1.300V2M3.400 1.300V2M5.600 .9L5.800 1.500', NAIL, 0.5) +
+  // the bag: full, twisted shut at the top, its nozzle down
+  area('M10.800-4.500L12.600 2.500H14.200L15-4.500Z', '#8fa3ad') +
+  area('M13.200-4.500L13.700 2.500H14.200L15-4.500Z', '#5c747e', 0.7) +
+  area(
+    'M9.600-4Q6.600-10 8.600-15Q10-18.600 14.800-19Q19.800-18.600 20.200-14Q20-8 16-4Q12.800-2.800 9.600-4Z',
+    '#fffdf6'
+  ) +
+  area(
+    'M16.500-18.800Q19.900-18 20.200-14Q20-8 16-4Q14.600-3.400 13.400-3.400Q18.400-10 16.500-18.800Z',
+    '#e2cfc4'
+  ) +
+  area('M9.400-6.500Q13-4.800 17.400-6.400L16-4Q12.800-2.800 9.600-4Z', PINK) +
+  line('M11-15.500Q10-12.500 10.600-9.500', '#ffffff', 1.1) +
+  area(
+    'M13.400-18.600Q12-21.500 13.600-24Q15 -22.800 15.400-24.600Q17.200-23.600 18.600-24.400Q18.800-21.600 16.600-18.700Z',
+    '#fffdf6'
+  ) +
+  line('M13.600-19.200Q15-18.500 16.600-19.200', BERRY, 1.3) +
+  // the near arm: across its front, a paw under the bag
+  area(limb([-5, -14.6], [-5.6, -6.5], [3.5, -6.6], 4.9, 3.5), COAT) +
+  line('M-7-12Q-6.400-5.600 2.600-5.100', FOLD, 0.8, 0.7) +
+  line('M3.300-8.200L3.700-5.100', '#fffdf6', 1.3) +
+  area(limb([4.6, -6.7], [6, -6.9], [8, -7], 2.7, 2.6), PAW) +
+  oval(9.6, -7.2, 2.3, PAW, 2.1) +
+  line('M10-8.700L11.700-8.500M10.300-7.200H12M10-5.800L11.600-6', NAIL, 0.55) +
+  // the other: up, and a paw squeezing the top
+  area(limb([5, -15.2], [8.5, -11.5], [12.2, -15.5], 4.7, 3.3), COAT) +
+  line('M4.600-13.200Q8.700-9.600 12.800-13.900', FOLD, 0.8, 0.7) +
+  line('M10.900-16.700L13.500-14.500', '#fffdf6', 1.3) +
+  oval(14.6, -17.6, 2.4, PAW, 2.2) +
+  line('M14.200-19.300L15.800-19.600M15.100-18L16.900-18M14.900-16.600L16.500-16.200', NAIL, 0.55) +
   put(HEADS.mouse, 0, -18, 1.35) +
-  // a tall hat
   area(
     'M-5.800-27.500Q-11-35-4.500-37.500Q0-43 5-38.500Q12-37 6.500-27.500Q0-29.500-5.800-27.500Z',
     '#e2cfc4'
@@ -1160,13 +1310,17 @@ const PIPER =
 
 const ROUND = 48;
 
+const START = 0.31;
+
+const ROSES = 26;
+
 /**
  * The big cake's ring of rosettes: pink ones, and white ones that the mouse pipes over them, and that go again
  * in the next round. The mouse goes round with its bag. (cx, cy) is the cake's middle, q the letter wheel's radius.
  */
 function pipedRing({ cx, cy, q, wide }) {
   let h = '';
-  const n = 26;
+  const n = ROSES;
   const far = q * 1.125;
   const size = ((Math.PI * 2 * far) / n) * 1.12;
   /** Where rosette `i` is, starting at the top and going round clockwise. */
@@ -1178,11 +1332,10 @@ function pipedRing({ cx, cy, q, wide }) {
   for (let i = 0; i < n; i++) ring1 += put(ROSETTE('#ffc0d0', '#f58ca8', '#c94f76'), ...spot(i), size / 24);
   const box1 = [cx - far - size, cy - far - size, (far + size) * 2, (far + size) * 2];
   h += sprite('', ...box1, box1.map(fx).join(' '), ring1);
-  const at0 = 0.31; // how far round the mouse is when the scene begins
   for (let i = 0; i < n; i++) {
     const [x, y] = spot(i);
     // (in the first of its two rounds the mouse makes it, and in the second it's gone when it gets there)
-    const since = (at0 - i / n + 2) % 2;
+    const since = (START - i / n + 2) % 2;
     h += sprite(
       `bakery-kpiped${since < 1 ? ' bakery-kmade' : ''}`,
       x - size * 0.56,
@@ -1203,8 +1356,8 @@ function pipedRing({ cx, cy, q, wide }) {
       left: `${fx(cx)}px`,
       top: `${fx(cy)}px`,
       '--d': `${ROUND}s`,
-      '--delay': `${fx(-at0 * ROUND)}s`,
-      '--rest': deg(at0 * 360),
+      '--delay': `${fx(-START * ROUND)}s`,
+      '--rest': deg(START * 360),
     },
     el(
       'bakery-kupright',
@@ -1212,38 +1365,64 @@ function pipedRing({ cx, cy, q, wide }) {
         left: `${fx(mx - cx)}px`,
         top: `${fx(my - cy)}px`,
         '--d': `${ROUND}s`,
-        '--delay': `${fx(-at0 * ROUND)}s`,
-        '--rest': deg(-at0 * 360),
+        '--delay': `${fx(-START * ROUND)}s`,
+        '--rest': deg(-START * 360),
       },
       el(
         'bakery-kfaces',
-        { '--d': `${ROUND}s`, '--delay': `${fx(-at0 * ROUND)}s` },
-        sprite('bakery-kpipes', -24 * mk, -44 * mk, 48 * mk, 48 * mk, '-24 -44 48 48', PIPER)
+        { '--d': `${ROUND}s`, '--delay': `${fx(-START * ROUND)}s` },
+        sprite('bakery-kpipes', -24 * mk, -44 * mk, 48 * mk, 50 * mk, '-24 -44 48 50', PIPER)
       )
     )
   );
   return h;
 }
 
-/** One layer of the tower, `w` wide and `t` thick on (0, 0), with cream that comes out under it. */
+/** Has each rosette piped as the mouse gets there, and in the next round gone again. Returns what stops it. (A timer: as 26 animations they'd be work for a phone all the time, for one that changes every two seconds.) */
+function pipe(box) {
+  const mouse = box.querySelector('.bakery-kround');
+  const roses = [...box.querySelectorAll('.bakery-kpiped')];
+  let timer;
+  /** Which of them are there now? Then wait until the mouse is at the next one. */
+  const look = () => {
+    const rounds = START + (mouse.getAnimations()[0]?.currentTime ?? 0) / 1000 / ROUND + 0.0005;
+    roses.forEach((rose, i) => rose.classList.toggle('bakery-kmade', (rounds - i / ROSES + 2) % 2 < 1));
+    timer = setTimeout(look, ((1 - ((rounds * ROSES) % 1)) / ROSES) * ROUND * 1000);
+  };
+  look();
+  // (what stops it)
+  return () => clearTimeout(timer);
+}
+
+/** One layer of the tower, `w` wide and `t` thick on (0, 0), seen a little from above: icing runs down it, and there's cream in its middle. */
 const tier = (w, t, cake, icing, dots) => {
-  let run = `M${fx(-w / 2 - 1)} ${fx(-t)}`;
+  const q = w / 2;
+  const rim = 5.5;
+  /** How much lower the near side is than the ends, at x. */
+  const low = (x) => rim * Math.sqrt(Math.max(0, 1 - (x / q) ** 2));
+  /** A band round it, from y0 down to y1. */
+  const round = (y0, y1) =>
+    `M${fx(-q)} ${fx(y0)}V${fx(y1)}A${fx(q)} ${rim} 0 0 0 ${fx(q)} ${fx(y1)}V${fx(y0)}A${fx(q)} ${rim} 0 0 1 ${fx(-q)} ${fx(y0)}Z`;
   const n = Math.max(5, Math.round(w / 15));
-  const s = (w + 2) / n;
-  for (let i = 0; i < n; i++)
-    run += `v${fx(t * 0.1)}q0 ${fx(t * [0.3, 0.52, 0.22, 0.42][i % 4])} ${fx(s / 2)} ${fx(t * [0.3, 0.52, 0.22, 0.42][i % 4])}t${fx(s / 2)} ${fx(-t * [0.3, 0.52, 0.22, 0.42][i % 4])}v${fx(-t * 0.1)}`;
+  const step = w / n;
+  let run = `M${fx(-q)} ${fx(-t)}`;
+  let pearls = '';
+  for (let i = 0; i < n; i++) {
+    const [x0, x1] = [-q + i * step, -q + (i + 1) * step];
+    const long = t * [0.34, 0.58, 0.26, 0.46][i % 4];
+    const [y0, y1] = [low(x0) - t * 0.86, low(x1) - t * 0.86];
+    run += `L${fx(x0)} ${fx(y0)}C${fx(x0 + step * 0.1)} ${fx(y0 + long * 1.3)} ${fx(x1 - step * 0.1)} ${fx(y1 + long * 1.3)} ${fx(x1)} ${fx(y1)}`;
+    pearls += `M${fx((x0 + x1) / 2)} ${fx(low((x0 + x1) / 2) - t * 0.13)}h.01`;
+  }
+  const side = `M${fx(-q)} ${fx(-t)}V0A${fx(q)} ${rim} 0 0 0 ${fx(q)} 0V${fx(-t)}Z`;
   return (
-    block(-w / 2, -t, w, t, cake, 5) +
-    block(-w / 2, -t * 0.42, w, t * 0.13, CREAM, 0, 0.9) +
-    block(-w / 2, -t, w, t, 'url(#bakery-kround)', 5) +
-    area(`${run}Z`, icing) +
-    line(
-      Array.from({ length: n }, (_, i) => `M${fx(-w / 2 + (i + 0.5) * s)} ${fx(-t * 0.16)}h.01`).join(''),
-      dots,
-      t * 0.15
-    ) +
-    oval(0, -t, w / 2 + 1, icing, 5) +
-    oval(-w * 0.08, -t - 1.2, w * 0.36, '#fff', 2.4, 0.35)
+    area(side, cake) +
+    area(round(-t * 0.42, -t * 0.29), CREAM, 0.9) +
+    line(pearls, dots, t * 0.15) +
+    area(`${run}L${fx(q)} ${fx(-t)}Z`, icing) +
+    area(side, 'url(#bakery-kround)') +
+    oval(0, -t, q, icing, rim) +
+    oval(0, -t - 0.4, q - 2, mix(icing, '#ffffff', 0.25), rim - 0.9)
   );
 };
 
@@ -1267,7 +1446,7 @@ function cakeTower(cx, foot, k, M) {
     const [w, t] = [150 - i * 15, 31 - i * 0.8];
     const at = 0.25 + i * 0.24;
     // (it's moved about the tower's foot, but its box is no bigger than it is, for the phone's sake)
-    const [wide, tall] = [(w + 16) * k, (t + 12) * k];
+    const [wide, tall] = [(w + 16) * k, (t + 18) * k];
     const top = y - (t + 10) * k;
     h += el(
       'bakery-ksways',
@@ -1286,7 +1465,7 @@ function cakeTower(cx, foot, k, M) {
         0,
         wide,
         tall,
-        `${fx(-w / 2 - 8)} ${fx(-t - 10)} ${fx(w + 16)} ${fx(t + 12)}`,
+        `${fx(-w / 2 - 8)} ${fx(-t - 10)} ${fx(w + 16)} ${fx(t + 18)}`,
         tier(w, t, cake, icing, dots),
         { '--from': `${fx(-(y + 40 * k))}px`, '--t': `${fx(at)}s` }
       )
@@ -1335,16 +1514,20 @@ const BAKERY_PAINT =
     [0, '#7a2f48', 0.2],
     [0.7, '#7a2f48', 0],
   ]) +
+  lin('bakery-kplate', [
+    [0, '#ffffff'],
+    [1, '#dcebec'],
+  ]) +
   // what makes a cake look round
   lin(
     'bakery-kround',
     [
-      [0, '#6a2f3f', 0.34],
-      [0.16, '#6a2f3f', 0.06],
-      [0.3, '#fff', 0.2],
+      [0, '#6a2f3f', 0.3],
+      [0.14, '#6a2f3f', 0.08],
+      [0.3, '#fff', 0.28],
       [0.46, '#fff', 0],
-      [0.7, '#6a2f3f', 0.03],
-      [1, '#6a2f3f', 0.42],
+      [0.72, '#6a2f3f', 0.04],
+      [1, '#6a2f3f', 0.38],
     ],
     [0, 0, 1, 0]
   );
@@ -1481,6 +1664,23 @@ const defs = (inner) => `<svg style="position:absolute;width:0;height:0"><defs>$
 /** A closed shape through `pts` ([x, y] each), as an SVG polygon. */
 const poly = (pts, style) =>
   `<polygon points="${pts.map(([x, y]) => `${fx(x)},${fx(y)}`).join(' ')}" style="${style}"/>`;
+/**
+ * An arm or a leg as path data: a smooth curve from `a`, bent toward `b`, to `c`, `w0` thick where it starts
+ * and `w1` where it ends, with round ends.
+ */
+function limb(a, b, c, w0, w1) {
+  const steps = 10;
+  const [left, right] = [[], []]; // (its two edges)
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const [x, y] = [0, 1].map((k) => (1 - t) ** 2 * a[k] + 2 * t * (1 - t) * b[k] + t * t * c[k]);
+    const [dx, dy] = [0, 1].map((k) => (1 - t) * (b[k] - a[k]) + t * (c[k] - b[k]));
+    const q = (w0 + (w1 - w0) * t) / 2 / Math.hypot(dx, dy);
+    left.push(`${fx(x - dy * q)} ${fx(y + dx * q)}`);
+    right.unshift(`${fx(x + dy * q)} ${fx(y - dx * q)}`);
+  }
+  return `M${left.join('L')}A${fx(w1 / 2)} ${fx(w1 / 2)} 0 0 0 ${right.join('L')}A${fx(w0 / 2)} ${fx(w0 / 2)} 0 0 0 ${left[0]}Z`;
+}
 /**
  * Where the letter wheel is in a level, near enough (the game's --wheel says how big it is), for a scene
  * that has something round it: [the middle of it, across and down, and half as wide as it is].
