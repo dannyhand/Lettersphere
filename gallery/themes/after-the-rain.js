@@ -1480,6 +1480,8 @@ const bush = (n) =>
   });
 /** How the hills are seen, big, with a rainbow over them. */
 const bowView = (w, h) => rainView(w, h, { far: h * 1.7, line: Math.round(h * 0.94), mid: w * 0.4 });
+/** What a view is measured by: its height, or less in one that's upright (a phone's window). */
+const unit = (w, h) => Math.min(h, w * 0.95);
 
 const SHOWS = {
   scene: { paint: rainPictures, play: rainPlay },
@@ -1701,7 +1703,12 @@ const SHOWS = {
   },
   // the road close by
   puddle: from(
-    (w, h) => ({ far: h * 1.7, line: Math.round(h * 0.82), mid: w * 0.44, eye: { x: 0.5, y: 1.5 } }),
+    (w, h) => ({
+      far: (unit(w, h) + h) * 0.85,
+      line: Math.round(h * 0.82),
+      mid: w * 0.44,
+      eye: { x: 0.5, y: 1.5 },
+    }),
     0.75
   ),
   blue: bush(0),
@@ -1710,9 +1717,9 @@ const SHOWS = {
   // to the left of the road, with the heron
   fields: from(
     (w, h) => ({
-      far: h * 1.75,
+      far: unit(w, h) * 1.75,
       line: Math.round(h * 0.7),
-      mid: w * 0.5 + h * 1.35,
+      mid: w * 0.5 + unit(w, h) * 1.35,
       eye: { x: 0.35, y: 1.9 },
     }),
     0.4
@@ -1729,7 +1736,7 @@ const SHOWS = {
   // looking up at the first pole
   wires: from((w, h) => ({ far: h * 0.95, line: Math.round(h * 0.93), mid: w * 0.5 + h * 0.2 })),
   // straight ahead
-  road: from((w, h) => ({ far: h * 1.5, line: Math.round(h * 0.44), mid: w * 0.52 })),
+  road: from((w, h) => ({ far: unit(w, h) * 1.5, line: Math.round(h * 0.44), mid: w * 0.52 })),
   clouds: {
     /** The many ones. */
     paint: (w, h) => [skies(rainView(w, h, { line: h }))[0]],

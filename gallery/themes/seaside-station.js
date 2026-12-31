@@ -1577,6 +1577,8 @@ const closeUp = (w, h, x, z, one, foot, aside = 0) =>
     mid: w / 2 - aside * one,
     eye: { x: x - aside, y: 1.6 },
   });
+/** What a view is measured by: its height, or less in one that's upright (a phone's window). */
+const unit = (w, h) => Math.min(h, w * 0.95);
 
 const SHOWS = {
   scene: { paint: stationPictures, play: stationPlay },
@@ -1665,16 +1667,16 @@ const SHOWS = {
   },
   // out over the wall, along the shore
   gulls: from((w, h) => ({
-    far: h * 1.15,
+    far: unit(w, h) * 1.15,
     line: Math.round(h * 0.52),
     mid: w * 0.93,
     eye: { x: -4.9, y: 2.4 },
   })),
   // the right of the platform
   shelter: from((w, h) => ({
-    far: h * 2.1,
+    far: unit(w, h) * 2.1,
     line: Math.round(h * 0.6),
-    mid: w * 0.5 - h * 0.6,
+    mid: w * 0.5 - unit(w, h) * 0.6,
     eye: { x: 0.2, y: 1.6 },
   })),
   lighthouse: byItself(
@@ -1740,8 +1742,8 @@ const SHOWS = {
   ),
   // along the track
   tunnel: from((w, h) => ({
-    far: h * 2.5,
-    line: Math.round(h * 0.68),
+    far: unit(w, h) * 2.5,
+    line: Math.round(h * 0.62),
     mid: w * 0.6,
     eye: { x: -0.6, y: 1.6 },
   })),
