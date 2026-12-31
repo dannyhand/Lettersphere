@@ -200,7 +200,7 @@ const BACKS = {
 function sitter(who, x, y, s, i, left) {
   const [back, tail] = BACKS[who];
   /** A picture of it, 26 units wide. */
-  const view13 = (cls, art) => sprite(cls, x - 13 * s, y - 35 * s, 26 * s, 38 * s, '-13 -20 26 38', art);
+  const view13 = (cls, art) => sprite(cls, 0, 0, 26 * s, 38 * s, '-13 -20 26 38', art);
   const front =
     area('M-6.400 14.600Q-7 10-6 9H6Q7 10 6.400 14.600Q3 16.400 0 16.200T-6.400 14.600Z', '#3a3350') +
     put(guest(who), 0, 0, 1) +
@@ -210,7 +210,11 @@ function sitter(who, x, y, s, i, left) {
     el(
       'bi-sits',
       {
-        'transform-origin': `${fx(x)}px ${fx(y)}px`,
+        left: `${fx(x - 13 * s)}px`,
+        top: `${fx(y - 35 * s)}px`,
+        width: `${fx(26 * s)}px`,
+        height: `${fx(38 * s)}px`,
+        'transform-origin': `50% ${fx(35 * s)}px`,
         '--turn': deg(0.9 + (i % 3) * 0.4),
         '--d': `${3.1 + ((i * 1.7) % 2)}s`,
         '--delay': `${fx(-i * 1.3)}s`,
@@ -2056,7 +2060,7 @@ function driveIn(r) {
 /** The popcorn that goes up all over the car in the win, from its box at (x, y). */
 function popcornFlies(r, [x, y, k], W, H) {
   let pop = '';
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < 14; i++) {
     const s = 14 * k * between(r, 0.85, 1.3);
     pop += sprite('bi-bursts', x - s / 2 + between(r, -14, 14) * k, y - s / 2, s, s, '-7 -7 14 14', PUFF, {
       '--dx': `${fx(-between(r, -0.12, 0.62) * W)}px`,
@@ -2126,38 +2130,30 @@ function driveWin(r) {
     '-100 -100 200 200',
     area(rays, 'url(#bi-filmray)')
   );
-  // ---- their headlights on the ground ahead of them
-  let lights = '';
-  tails.forEach(([cx, foot, k], i) => {
-    // (one car)
-    lights += sprite(
+  // ---- their headlights on the ground ahead of them, and their red lights: every other car's together, by turns
+  /** What `art` draws for a car, on the spot, for the ones whose turn it is: up to `above` and down to `below` its wheels. */
+  const flashes = (turn, art, above, below) => {
+    const theirs = tails.filter((_, i) => i % 2 === turn);
+    const y0 = Math.min(...theirs.map(([, foot, k]) => foot - above * k));
+    const y1 = Math.max(...theirs.map(([, foot, k]) => foot - below * k));
+    return sprite(
       'bi-flash',
-      cx - 110 * k,
-      foot - 88 * k,
-      220 * k,
-      76 * k,
-      '-110 -38 220 76',
-      oval(0, 0, 108, 'url(#bi-headlamp)', 36),
-      { '--t': `${fx(0.35 + (i % 4) * 0.16)}s` }
+      0,
+      y0,
+      W,
+      y1 - y0,
+      [0, y0, W, y1 - y0].map(fx).join(' '),
+      theirs.map(([cx, foot, k]) => put(art, cx, foot, k)).join(''),
+      { '--t': `${0.35 + turn * 0.3}s` }
     );
-  });
-  // ---- over them: their red lights, and the rocket with the stars it leaves behind
+  };
+  const heads = oval(0, -50, 108, 'url(#bi-headlamp)', 36);
+  const lights = flashes(0, heads, 88, 12) + flashes(1, heads, 88, 12);
+  // ---- over them: the rocket with the stars it leaves behind
   const at = rocketWay(p);
   const [t0, secs] = [0.25, 3.3];
-  let over = '';
-  tails.forEach(([cx, foot, k], i) => {
-    // (one car)
-    over += sprite(
-      'bi-flash',
-      cx - 74 * k,
-      foot - 59 * k,
-      148 * k,
-      38 * k,
-      '-74 -19 148 38',
-      both(oval(-55, 0, 17, 'url(#bi-redlight)', 18)),
-      { '--t': `${fx(0.35 + (i % 4) * 0.16)}s` }
-    );
-  });
+  const reds = both(oval(-55, -40, 17, 'url(#bi-redlight)', 18));
+  let over = flashes(0, reds, 59, 21) + flashes(1, reds, 59, 21);
   let way = '';
   let was = null;
   for (let i = 0; i <= 50; i++) {
@@ -2169,8 +2165,8 @@ function driveWin(r) {
     was = turn;
     way += `${i * 2}%{transform:translate(${fx(a)}px,${fx(b)}px) rotate(${fx(turn)}deg) scale(${(size / 100).toFixed(3)})}`;
   }
-  for (let i = 0; i < 34; i++) {
-    const t = 0.05 + (i / 34) * 0.86;
+  for (let i = 0; i < 26; i++) {
+    const t = 0.05 + (i / 26) * 0.86;
     const [a, b, size] = at(t);
     const s = Math.max(M * 0.04, size * between(r, 0.16, 0.34));
     over += sprite(

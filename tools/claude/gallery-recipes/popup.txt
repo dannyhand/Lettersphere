@@ -114,12 +114,45 @@ export function letterTree(size) {
   );
 }
 
-/** The tree grows again: place is the element it was put in. */
+/** The tree grows again, birds fly out of it and leaves come down: place is the element it was put in. */
 export function growAgain(place) {
+  const spot = place.querySelector('.popup');
   const tree = place.querySelector('.popup-tree');
-  if (!tree || still()) return;
+  if (!tree || spot.querySelector('.bg-win') || still()) return;
   // (taken out and put back, its animations begin again)
   tree.replaceWith(tree.cloneNode(true));
+  const size = spot.clientWidth;
+  const r = seeded(Math.floor(Math.random() * 1e9));
+  let h = '';
+  for (let i = 0; i < 6; i++) {
+    const s = size * between(r, 0.16, 0.24);
+    const colours = [LEAFY[(i * 3 + 1) % LEAFY.length], LEAFY[(i * 5 + 2) % LEAFY.length]];
+    h += el(
+      'bi-pbird',
+      {
+        left: `${fx(size * between(r, 0.35, 0.65) - s / 2)}px`,
+        top: `${fx(size * between(r, 0.2, 0.5) - s / 2)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        '--dx': `${fx((i % 2 ? 1 : -1) * size * between(r, 0.45, 0.7))}px`,
+        '--dy': `${fx(-size * between(r, 0.05, 0.4))}px`,
+        '--flip': i % 2 ? 1 : -1,
+        '--t': `${fx(0.7 + i * 0.22)}s`,
+      },
+      `<svg class="popup-whole" viewBox="-30 -30 60 60">${PAPER_BIRD(...colours)}</svg><svg class="popup-whole bi-pwing" viewBox="-30 -30 60 60">${PAPER_WING(colours[1])}</svg>`
+    );
+  }
+  for (let i = 0; i < 12; i++) {
+    const s = size * between(r, 0.06, 0.1);
+    h += sprite('bi-pleaf', size * between(r, 0.15, 0.8), size * between(r, 0.1, 0.4), s, s, '-20 -20 40 40', cut('M0 17C-17 10-17-9 0-19C17-9 17 10 0 17Z', LEAFY[i % LEAFY.length], 1.6), {
+      '--dx': `${fx(size * between(r, -0.16, 0.16))}px`,
+      '--dy': `${fx(size * between(r, 0.35, 0.6))}px`,
+      '--a': deg(between(r, -260, 260)),
+      '--t': `${fx(0.6 + (i % 8) * 0.17)}s`,
+    });
+  }
+  spot.insertAdjacentHTML('beforeend', `<div class="bg-win popup-party">${h}</div>`);
+  setTimeout(() => spot.querySelector('.bg-win')?.remove(), WIN_MS + 100);
 }
 
 /** A paper bird, `size` px across, flapping. */
@@ -140,6 +173,7 @@ function piece(size, [a, b, c, d], parts) {
     size,
     size,
     parts
+      // (one part)
       .map(([cls, [e, f, g, h], art, more = {}]) => sprite(cls, x + e * k, y + f * k, g * k, h * k, `${e} ${f} ${g} ${h}`, art, { '--u': `${fx(k)}px`, ...more }))
       .join('')
   );
@@ -200,6 +234,10 @@ function play(place, cls, ms) {
   100% {
     transform: scaleY(1);
   }
+}
+/* (what a tap starts doesn't fade in and out as a whole) */
+.bg-win.popup-party {
+  animation: none;
 }
 /* the bird by itself */
 .popup-flies {

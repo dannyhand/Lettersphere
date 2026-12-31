@@ -1140,7 +1140,9 @@ files to work by themselves in anyone's project. The rest comes from its recipe,
 draw one thing each, and the list for the page. The comment at the top of the
 script says what goes in a recipe. The notes it prints are worth a glance, but
 most are fine ("two names met" only means that one was changed; a class of the
-recipe's own that has the name of one of the game's isn't: call it something else).
+recipe's own that has the name of one of the game's isn't: call it something else, and
+so is '"oval" comes from' two files: a line `oval ring bg-kit.js` in the recipe's `@@rename`
+gives the one from that file another name).
 
 Things taken out of a scene that are still worth having go in its `@@extras`
 (and `@@extrascss`): they stay on its Gallery page, in a part of their own at the

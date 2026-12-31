@@ -15,10 +15,15 @@
 .bi-pshown,
 .bi-pland {
   opacity: 0;
-  animation: bi-pshown 39s step-end var(--delay) infinite;
+  animation: bi-pshown 39s step-end calc(var(--delay) - var(--since, 0s)) infinite;
 }
 .bi-pfirst {
   opacity: 1;
+}
+/* the others aren't there at all until it's their turn (see turnPages in js/backgrounds-popup.js, which says in
+   --since how late one comes) */
+.bi-paway {
+  display: none;
 }
 @keyframes bi-pshown {
   0% {
@@ -34,7 +39,7 @@
 .bi-pdown {
   position: absolute;
   will-change: transform;
-  animation: bi-pup 39s linear var(--delay) infinite;
+  animation: bi-pup 39s linear calc(var(--delay) - var(--since, 0s)) infinite;
 }
 .bi-pdown {
   transform-origin: 50% 0;

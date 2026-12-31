@@ -791,6 +791,34 @@ function standing(land, r, { W, wide, fold, top, lip, pw, x0, flare, u }, hung, 
   return inner;
 }
 
+/**
+ * Has only the land that's up in the book, and what's printed on the pages for it and for the next one:
+ * three lands at once, most of it out of sight, are too much for a phone. Returns what stops it.
+ */
+function turnPages(box) {
+  const sheet = box.querySelector('.bi-pturnflat');
+  const lands = [...box.querySelectorAll('.bi-pland')];
+  const prints = [...box.querySelectorAll('.bi-pshown')]; // (the upper pages, and then the lower ones)
+  /** Leave only those of the lands in `wanted`. One that's put back goes on as if it had been there all along (`now`: how many seconds in). */
+  const only = (list, wanted, now) =>
+    list.forEach((it, i) => {
+      // (one land, or one of its pages)
+      const on = wanted.includes(i % LANDS.length);
+      if (on && it.classList.contains('bi-paway')) it.style.setProperty('--since', `${fx(now)}s`);
+      it.classList.toggle('bi-paway', !on);
+    });
+  /** The page has been turned: which land is it now? */
+  const turned = () => {
+    const now = (sheet.getAnimations()[0]?.currentTime ?? 0) / 1000;
+    const n = Math.floor((now + FIRST) / TURN + 0.01) % LANDS.length;
+    only(lands, [n], now);
+    only(prints, [n, (n + 1) % LANDS.length], now);
+  };
+  sheet.addEventListener('animationiteration', turned);
+  // (what stops it)
+  return () => sheet.removeEventListener('animationiteration', turned);
+}
+
 /** Pop-Up Book. */
 function popup(r) {
   const p = bookPlan();
@@ -806,7 +834,7 @@ function popup(r) {
   // ---- what's printed on the pages
   LANDS.forEach((land, i) => {
     h += sprite(
-      i ? 'bi-pshown' : 'bi-pshown bi-pfirst',
+      ['bi-pshown bi-pfirst', 'bi-pshown', 'bi-pshown bi-paway'][i],
       x0,
       top,
       pw,
@@ -819,7 +847,7 @@ function popup(r) {
   LANDS.forEach((land, i) => {
     // (its upper page)
     h += sprite(
-      i ? 'bi-pshown' : 'bi-pshown bi-pfirst',
+      ['bi-pshown bi-pfirst', 'bi-pshown', 'bi-pshown bi-paway'][i],
       x0 - flare,
       fold,
       pw + flare * 2,
@@ -861,7 +889,7 @@ function popup(r) {
     const inner = standing(land, r, p, since(i)['--delay'], (j) =>
       fx(-(early % (TURN * LANDS.length)) + 0.05 * j)
     );
-    h += el(i ? 'bi-pland bg-full' : 'bi-pland bi-pfirst bg-full', since(i), inner);
+    h += el(`bi-pland ${i ? 'bi-paway' : 'bi-pfirst'} bg-full`, since(i), inner);
   });
   h += '</div>';
   h += sprite('bi-pturnflat', 0, sheets[0][0], W, sheets[0][1], sheets[0][2], sheets[0][3], {
@@ -920,7 +948,7 @@ function popup(r) {
       line('M-4 0Q-10-10-4-20T-4-40M5 0Q-1-10 5-20T5-40', '#fffaf0', 3, 0.85)
     );
   }
-  return h;
+  return { html: h, after: turnPages };
 }
 
 // ---------- the win ----------

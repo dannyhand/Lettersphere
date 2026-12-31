@@ -7,9 +7,6 @@
 .bi-way > * {
   position: absolute;
 }
-#bg .bi-sits {
-  inset: 0;
-}
 
 /* ---------- Diner: outside the window ---------- */
 /* light from the film across the road */

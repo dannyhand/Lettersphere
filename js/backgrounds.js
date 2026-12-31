@@ -33,9 +33,12 @@
 //      js/backgrounds-night-walk.js, SHIP_DESIGNS in
 //      js/backgrounds-ship.js, KAYAK_DESIGNS in js/backgrounds-kayak.js,
 //      STATION_DESIGNS in js/backgrounds-station.js, RAIN_DESIGNS in
-//      js/backgrounds-after-rain.js) that takes r (seeded random numbers, 0-1)
-//      and returns the HTML for #bg, or
-//      { html, after(box), paint(box) } (see Background.render)
+//      js/backgrounds-after-rain.js, ROADSIDE_DESIGNS in
+//      js/backgrounds-roadside.js, BALLOON_DESIGNS in js/backgrounds-balloons.js,
+//      POPUP_DESIGNS in js/backgrounds-popup.js, BAKERY_DESIGNS in
+//      js/backgrounds-bakery.js) that takes r (seeded random numbers, 0-1) and
+//      returns the HTML for #bg, or { html, after(box), paint(box) } (see
+//      Background.render)
 //   2. its seed in that file's list of them (EXTRA_SEEDS...): any number, fixed for good
 //   3. its styles and animations in css/backgrounds.css (or -extra.css, with
 //      bx- classes; -more.css, bm-), using the shared ones there where they fit

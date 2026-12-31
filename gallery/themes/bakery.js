@@ -350,6 +350,7 @@ export function shopShelf(w, h) {
   const y = h * 0.86;
   const k = (h * 0.72) / 100;
   const n = Math.max(3, Math.floor(w / (86 * k)));
+  // (what stands on it, one thing after the other)
   const goods = Array.from({ length: n }, (_, i) => [
     ['jar1', 'macarons', 'cup2', 'baguettes', 'jar2', 'cup3', 'loaf'][i % 7],
     (i + 0.5) / n,
@@ -650,19 +651,15 @@ function ROSETTE(pale, mid, dark) {
     [9, 7.6, 4.5, 0, mid, dark],
     [6, 4, 3.9, 0.4, pale, mid],
   ]) {
-    h += oval(0, 0, d + 1.5, c);
+    let folds = ''; // (round dots, all in one line)
+    let creases = ''; // (beside each, curving in to the middle)
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + turn;
-      h += oval(Math.cos(a) * d, Math.sin(a) * d, q, c);
-      // (the crease beside it curves in to the middle)
+      folds += `M${fx(Math.cos(a) * d)} ${fx(Math.sin(a) * d)}h.01`;
       const [b, z] = [a + Math.PI / n, d + q * 0.62];
-      h += line(
-        `M${fx(Math.cos(b) * z)} ${fx(Math.sin(b) * z)}Q${fx(Math.cos(b + 0.55) * z * 0.72)} ${fx(Math.sin(b + 0.55) * z * 0.72)} ${fx(Math.cos(b + 0.9) * d * 0.5)} ${fx(Math.sin(b + 0.9) * d * 0.5)}`,
-        e,
-        0.8,
-        0.5
-      );
+      creases += `M${fx(Math.cos(b) * z)} ${fx(Math.sin(b) * z)}Q${fx(Math.cos(b + 0.55) * z * 0.72)} ${fx(Math.sin(b + 0.55) * z * 0.72)} ${fx(Math.cos(b + 0.9) * d * 0.5)} ${fx(Math.sin(b + 0.9) * d * 0.5)}`;
     }
+    h += oval(0, 0, d + 1.5, c) + line(folds, c, q * 2) + line(creases, e, 0.8, 0.5);
   }
   return h + oval(0, 0, 3, pale) + oval(-0.7, -0.8, 1.3, '#fff');
 }
@@ -1269,23 +1266,26 @@ function cakeTower(cx, foot, k, M) {
     // (one layer)
     const [w, t] = [150 - i * 15, 31 - i * 0.8];
     const at = 0.25 + i * 0.24;
+    // (it's moved about the tower's foot, but its box is no bigger than it is, for the phone's sake)
+    const [wide, tall] = [(w + 16) * k, (t + 12) * k];
+    const top = y - (t + 10) * k;
     h += el(
       'bakery-ksways',
       {
-        left: '0',
-        top: '0',
-        width: '100%',
-        height: '100%',
-        'transform-origin': `${fx(cx)}px ${fx(foot)}px`,
+        left: `${fx(cx - wide / 2)}px`,
+        top: `${fx(top)}px`,
+        width: `${fx(wide)}px`,
+        height: `${fx(tall)}px`,
+        'transform-origin': `50% ${fx(foot - top)}px`,
         '--sway': `${fx(M * 0.0011 * i ** 1.9)}px`,
         '--tilt': deg(0.32 * i),
       },
       sprite(
         'bakery-kdrops',
-        cx - (w / 2 + 8) * k,
-        y - (t + 10) * k,
-        (w + 16) * k,
-        (t + 12) * k,
+        0,
+        0,
+        wide,
+        tall,
         `${fx(-w / 2 - 8)} ${fx(-t - 10)} ${fx(w + 16)} ${fx(t + 12)}`,
         tier(w, t, cake, icing, dots),
         { '--from': `${fx(-(y + 40 * k))}px`, '--t': `${fx(at)}s` }
@@ -1296,18 +1296,18 @@ function cakeTower(cx, foot, k, M) {
   h += el(
     'bakery-ksways',
     {
-      left: '0',
-      top: '0',
-      width: '100%',
-      height: '100%',
-      'transform-origin': `${fx(cx)}px ${fx(foot)}px`,
+      left: `${fx(cx - 24 * k)}px`,
+      top: `${fx(y - 38 * k)}px`,
+      width: `${fx(48 * k)}px`,
+      height: `${fx(44 * k)}px`,
+      'transform-origin': `50% ${fx(foot - y + 38 * k)}px`,
       '--sway': `${fx(M * 0.0011 * 7 ** 1.9)}px`,
       '--tilt': deg(2.4),
     },
     sprite(
       'bakery-kdrops',
-      cx - 24 * k,
-      y - 38 * k,
+      0,
+      0,
       48 * k,
       44 * k,
       '-24 -38 48 44',
@@ -1534,6 +1534,7 @@ function onItsOwn(size, art, [wide, tall], foot = 0.94, more = '') {
 /** Wisps of steam over something `size` px across. */
 const steamOver = (size) =>
   [0, 1]
+    // (one wisp)
     .map((i) =>
       sprite(
         'bakery-steam',

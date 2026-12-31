@@ -1098,7 +1098,7 @@ const BACKS = {
 function sitter(who, x, y, s, i, left) {
   const [back, tail] = BACKS[who];
   /** A picture of it, 26 units wide. */
-  const view13 = (cls, art) => sprite(cls, x - 13 * s, y - 35 * s, 26 * s, 38 * s, '-13 -20 26 38', art);
+  const view13 = (cls, art) => sprite(cls, 0, 0, 26 * s, 38 * s, '-13 -20 26 38', art);
   const front =
     area('M-6.400 14.600Q-7 10-6 9H6Q7 10 6.400 14.600Q3 16.400 0 16.200T-6.400 14.600Z', '#3a3350') +
     put(guest(who), 0, 0, 1) +
@@ -1108,7 +1108,11 @@ function sitter(who, x, y, s, i, left) {
     el(
       'diner-sits',
       {
-        'transform-origin': `${fx(x)}px ${fx(y)}px`,
+        left: `${fx(x - 13 * s)}px`,
+        top: `${fx(y - 35 * s)}px`,
+        width: `${fx(26 * s)}px`,
+        height: `${fx(38 * s)}px`,
+        'transform-origin': `50% ${fx(35 * s)}px`,
         '--turn': deg(0.9 + (i % 3) * 0.4),
         '--d': `${3.1 + ((i * 1.7) % 2)}s`,
         '--delay': `${fx(-i * 1.3)}s`,

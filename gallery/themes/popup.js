@@ -13,18 +13,19 @@
 //   <div id="scene"></div>
 //   <div id="thing"></div>
 //   <script type="module">
-//     import { background, win, paperWhale } from './popup.js';
+//     import { background, begin, win, paperWhale } from './popup.js';
 //     const scene = document.getElementById('scene');
 //     scene.innerHTML = background(800, 500); // the whole scene
+//     const stop = begin(scene); // starts what a script moves in it (and stop() stops it)
 //     scene.onclick = () => win(scene); // its win animation, when it's tapped
 //     document.getElementById('thing').innerHTML = paperWhale(320); // one thing from it
 //   </script>
 //
 // (Open the page from a web server: browsers don't load modules from a file.)
 //
-// What's in it: background, win, pages, foldAgain, paperWhale, paperBoat,
-// paperDragon, toadstoolHouse, paperDeer, paperCastle, paperOwl, paperSun,
-// paperSheep, bookworm, letterTree, growAgain, paperBird.
+// What's in it: background, begin, win, pages, foldAgain, paperWhale,
+// paperBoat, paperDragon, toadstoolHouse, paperDeer, paperCastle, paperOwl,
+// paperSun, paperSheep, bookworm, letterTree, growAgain, paperBird.
 
 // ---------------- the whole background ----------------
 
@@ -36,6 +37,16 @@ export function background(W, H) {
     `<div class="popup popup-scene" data-n="${n}" style="width:${fx(W)}px;height:${fx(H)}px" data-places='${JSON.stringify(layout)}'>${drawing}</div>`,
     n
   );
+}
+
+/**
+ * Start what a script moves in the scene, once it's on the page (nothing,
+ * where less motion is asked for). place: the element background() was put
+ * in. Returns a function that stops it: call that before you take the scene
+ * away, or put another in its place.
+ */
+export function begin(place) {
+  return (!still() && turnPages(place)) || (() => {});
 }
 
 /** Pop-Up Book. */
@@ -53,7 +64,7 @@ function drawScene(r, W, H) {
   // ---- what's printed on the pages
   LANDS.forEach((land, i) => {
     h += sprite(
-      i ? 'popup-pshown' : 'popup-pshown popup-pfirst',
+      ['popup-pshown popup-pfirst', 'popup-pshown', 'popup-pshown popup-paway'][i],
       x0,
       top,
       pw,
@@ -66,7 +77,7 @@ function drawScene(r, W, H) {
   LANDS.forEach((land, i) => {
     // (its upper page)
     h += sprite(
-      i ? 'popup-pshown' : 'popup-pshown popup-pfirst',
+      ['popup-pshown popup-pfirst', 'popup-pshown', 'popup-pshown popup-paway'][i],
       x0 - flare,
       fold,
       pw + flare * 2,
@@ -108,7 +119,7 @@ function drawScene(r, W, H) {
     const inner = standing(land, r, p, since(i)['--delay'], (j) =>
       fx(-(early % (TURN * LANDS.length)) + 0.05 * j)
     );
-    h += el(i ? 'popup-pland popup-full' : 'popup-pland popup-pfirst popup-full', since(i), inner);
+    h += el(`popup-pland ${i ? 'popup-paway' : 'popup-pfirst'} popup-full`, since(i), inner);
   });
   h += '</div>';
   h += sprite('popup-pturnflat', 0, sheets[0][0], W, sheets[0][1], sheets[0][2], sheets[0][3], {
@@ -493,12 +504,54 @@ export function letterTree(size) {
   );
 }
 
-/** The tree grows again: place is the element it was put in. */
+/** The tree grows again, birds fly out of it and leaves come down: place is the element it was put in. */
 export function growAgain(place) {
+  const spot = place.querySelector('.popup');
   const tree = place.querySelector('.popup-tree');
-  if (!tree || still()) return;
+  if (!tree || spot.querySelector('.popup-win') || still()) return;
   // (taken out and put back, its animations begin again)
   tree.replaceWith(tree.cloneNode(true));
+  const size = spot.clientWidth;
+  const r = seeded(Math.floor(Math.random() * 1e9));
+  let h = '';
+  for (let i = 0; i < 6; i++) {
+    const s = size * between(r, 0.16, 0.24);
+    const colours = [LEAFY[(i * 3 + 1) % LEAFY.length], LEAFY[(i * 5 + 2) % LEAFY.length]];
+    h += el(
+      'popup-pbird',
+      {
+        left: `${fx(size * between(r, 0.35, 0.65) - s / 2)}px`,
+        top: `${fx(size * between(r, 0.2, 0.5) - s / 2)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        '--dx': `${fx((i % 2 ? 1 : -1) * size * between(r, 0.45, 0.7))}px`,
+        '--dy': `${fx(-size * between(r, 0.05, 0.4))}px`,
+        '--flip': i % 2 ? 1 : -1,
+        '--t': `${fx(0.7 + i * 0.22)}s`,
+      },
+      `<svg class="popup-whole" viewBox="-30 -30 60 60">${PAPER_BIRD(...colours)}</svg><svg class="popup-whole popup-pwing" viewBox="-30 -30 60 60">${PAPER_WING(colours[1])}</svg>`
+    );
+  }
+  for (let i = 0; i < 12; i++) {
+    const s = size * between(r, 0.06, 0.1);
+    h += sprite(
+      'popup-pleaf',
+      size * between(r, 0.15, 0.8),
+      size * between(r, 0.1, 0.4),
+      s,
+      s,
+      '-20 -20 40 40',
+      cut('M0 17C-17 10-17-9 0-19C17-9 17 10 0 17Z', LEAFY[i % LEAFY.length], 1.6),
+      {
+        '--dx': `${fx(size * between(r, -0.16, 0.16))}px`,
+        '--dy': `${fx(size * between(r, 0.35, 0.6))}px`,
+        '--a': deg(between(r, -260, 260)),
+        '--t': `${fx(0.6 + (i % 8) * 0.17)}s`,
+      }
+    );
+  }
+  spot.insertAdjacentHTML('beforeend', `<div class="popup-win popup-party">${h}</div>`);
+  setTimeout(() => spot.querySelector('.popup-win')?.remove(), WIN_MS + 100);
 }
 
 /** A paper bird, `size` px across, flapping. */
@@ -1537,6 +1590,34 @@ function standing(land, r, { W, wide, fold, top, lip, pw, x0, flare, u }, hung, 
   return inner;
 }
 
+/**
+ * Has only the land that's up in the book, and what's printed on the pages for it and for the next one:
+ * three lands at once, most of it out of sight, are too much for a phone. Returns what stops it.
+ */
+function turnPages(box) {
+  const sheet = box.querySelector('.popup-pturnflat');
+  const lands = [...box.querySelectorAll('.popup-pland')];
+  const prints = [...box.querySelectorAll('.popup-pshown')]; // (the upper pages, and then the lower ones)
+  /** Leave only those of the lands in `wanted`. One that's put back goes on as if it had been there all along (`now`: how many seconds in). */
+  const only = (list, wanted, now) =>
+    list.forEach((it, i) => {
+      // (one land, or one of its pages)
+      const on = wanted.includes(i % LANDS.length);
+      if (on && it.classList.contains('popup-paway')) it.style.setProperty('--since', `${fx(now)}s`);
+      it.classList.toggle('popup-paway', !on);
+    });
+  /** The page has been turned: which land is it now? */
+  const turned = () => {
+    const now = (sheet.getAnimations()[0]?.currentTime ?? 0) / 1000;
+    const n = Math.floor((now + FIRST) / TURN + 0.01) % LANDS.length;
+    only(lands, [n], now);
+    only(prints, [n, (n + 1) % LANDS.length], now);
+  };
+  sheet.addEventListener('animationiteration', turned);
+  // (what stops it)
+  return () => sheet.removeEventListener('animationiteration', turned);
+}
+
 /** A paper bird flying right, 40 wide about (0, 0), without its wing, and the wing. */
 const PAPER_BIRD = (a, b) =>
   cut('M-16 2L-26-5L-24 3L-28 9L-15 7Q-6 13 5 9Q13 7 15-2L21-3L15-6Q12-11 6-9Q1-7-1-2Q-8-1-16 2Z', a, 0.9) +
@@ -1769,6 +1850,7 @@ function piece(size, [a, b, c, d], parts) {
     size,
     size,
     parts
+      // (one part)
       .map(([cls, [e, f, g, h], art, more = {}]) =>
         sprite(cls, x + e * k, y + f * k, g * k, h * k, `${e} ${f} ${g} ${h}`, art, {
           '--u': `${fx(k)}px`,

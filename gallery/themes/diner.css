@@ -70,10 +70,6 @@
   position: absolute;
 }
 
-.diner .diner-sits {
-  inset: 0;
-}
-
 /* light from the film across the road */
 .diner-flick {
   position: absolute;

@@ -130,6 +130,8 @@ change, or a new one is added.
 - **The glow behind the menu's logo and name** is one rule for all themes (`.logo::before` in
   `css/backgrounds.css`). A new theme with a lot going on right there goes in the list below it
   that makes the glow stronger; don't give a theme a patch of its own.
+- **Something round behind the letter wheel** (Diner's record, Bakery's cake) asks
+  `letterSpot(W, H)` in `js/bg-kit.js` where the wheel is.
 - **Painting on canvases** for a background goes in `js/painting.js`, which runs
   in a worker (`js/painter.js`) so the game never waits for it: nothing there
   may use the page (`document`, `window`, CSS variables).

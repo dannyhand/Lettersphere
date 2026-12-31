@@ -68,7 +68,7 @@
 .popup-pshown,
 .popup-pland {
   opacity: 0;
-  animation: popup-pshown 39s step-end var(--delay) infinite;
+  animation: popup-pshown 39s step-end calc(var(--delay) - var(--since, 0s)) infinite;
 }
 @keyframes popup-pshown {
   0% {
@@ -84,12 +84,18 @@
   opacity: 1;
 }
 
+/* the others aren't there at all until it's their turn (see turnPages in js/backgrounds-popup.js, which says in
+   --since how late one comes) */
+.popup-paway {
+  display: none;
+}
+
 /* a piece folds up from its foot (or down from its string), a little too far at first, and folds flat before the page is turned */
 .popup-pup,
 .popup-pdown {
   position: absolute;
   will-change: transform;
-  animation: popup-pup 39s linear var(--delay) infinite;
+  animation: popup-pup 39s linear calc(var(--delay) - var(--since, 0s)) infinite;
 }
 @keyframes popup-pup {
   0% {
@@ -684,6 +690,10 @@
   100% {
     transform: scaleY(1);
   }
+}
+/* (what a tap starts doesn't fade in and out as a whole) */
+.popup-win.popup-party {
+  animation: none;
 }
 /* the bird by itself */
 .popup-flies {

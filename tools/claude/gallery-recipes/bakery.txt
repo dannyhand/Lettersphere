@@ -65,6 +65,7 @@ export function shopShelf(w, h) {
   const y = h * 0.86;
   const k = (h * 0.72) / 100;
   const n = Math.max(3, Math.floor(w / (86 * k)));
+  // (what stands on it, one thing after the other)
   const goods = Array.from({ length: n }, (_, i) => [['jar1', 'macarons', 'cup2', 'baguettes', 'jar2', 'cup3', 'loaf'][i % 7], (i + 0.5) / n, 0, k]);
   return painted(w, h, screen(shopWall({ W: w, H: h, M, wide: false, boards: [y], table: h, awn: 0 }, goods)), 'bakery-cut');
 }
@@ -94,7 +95,9 @@ function onItsOwn(size, art, [wide, tall], foot = 0.94, more = '') {
 }
 /** Wisps of steam over something `size` px across. */
 const steamOver = (size) =>
-  [0, 1].map((i) => sprite('bi-steam', size * 0.3, size * 0.02, size * 0.4, size * 0.4, '-14 -44 28 44', line('M-5 0Q-11-10-5-20T-5-40M6 0Q0-10 6-20T6-40', '#ffffff', 3, 0.95), { '--delay': `${-i * 2.4}s` })).join('');
+  [0, 1]
+    // (one wisp)
+    .map((i) => sprite('bi-steam', size * 0.3, size * 0.02, size * 0.4, size * 0.4, '-14 -44 28 44', line('M-5 0Q-11-10-5-20T-5-40M6 0Q0-10 6-20T6-40', '#ffffff', 3, 0.95), { '--delay': `${-i * 2.4}s` })).join('');
 /** `n` sprinkles that rain over a box of `w` x `h` px. */
 function sprinkles(w, h, n) {
   const r = seeded(Math.floor(Math.random() * 1e9));
