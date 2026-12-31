@@ -84,7 +84,7 @@ export const PETS = {
   // caves, and a shop with a cauldron
   bat: ['plum', 'stone', 'glowshrooms', 'crystal-cave', 'potion-shop', 'haunted'],
   // the night sky, and a museum at night
-  owl: ['midnight', 'dusk', 'cosmos', 'noir', 'ringworld', 'constellations', 'museum'],
+  owl: ['midnight', 'dusk', 'cosmos', 'noir', 'ringworld', 'constellations', 'museum', 'drive-in'],
   // the town, and things people made
   mouse: [
     'graphite',
@@ -101,6 +101,8 @@ export const PETS = {
     'needlework',
     'blanket-fort',
     'chart-table',
+    'popup',
+    'bakery',
   ],
   // bright lights and colours
   parrot: [
@@ -118,6 +120,8 @@ export const PETS = {
     'embroidery',
     'lava-lamp',
     'mardi-gras',
+    'diner',
+    'balloons',
   ],
   // the water's edge: a river, a beach, a harbor and a lake; and the deck of a ship
   otter: ['blossom', 'seaside', 'lighthouse', 'campfire', 'starboard', 'portbound', 'kayak'],

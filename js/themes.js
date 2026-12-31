@@ -399,6 +399,48 @@ export const THEMES = [
     cellEmpty: '#b0c2dc',
     shadow: '50, 60, 90',
   }),
+  // in the basket of a hot-air balloon at sunrise (js/backgrounds-balloons.js)
+  theme('balloons', 'Balloons', 'light', {
+    premium: true,
+    bg: '#fff1e2',
+    surface: '#fffaf4',
+    surface2: '#ffe3cd',
+    text: '#3b2433',
+    muted: '#7d5c66',
+    accent: '#d8493f',
+    accentText: '#ffffff',
+    accent2: '#2f93b5',
+    cellEmpty: '#ffd9bd',
+    shadow: '110, 60, 70',
+  }),
+  // a picture book whose paper lands fold up and are turned over (js/backgrounds-popup.js)
+  theme('popup', 'Pop-Up Book', 'light', {
+    premium: true,
+    bg: '#fdf1dc',
+    surface: '#fffbf3',
+    surface2: '#f7e3c4',
+    text: '#2b2f45',
+    muted: '#6b6272',
+    accent: '#12777f',
+    accentText: '#ffffff',
+    accent2: '#e8702f',
+    cellEmpty: '#f1d9b4',
+    shadow: '90, 59, 51',
+  }),
+  // a baker's window, and a big cake that the letters are on (js/backgrounds-bakery.js)
+  theme('bakery', 'Bakery', 'light', {
+    premium: true,
+    bg: '#f3f7e4',
+    surface: '#fffef9',
+    surface2: '#e2ecca',
+    text: '#47242f',
+    muted: '#75595f',
+    accent: '#c93266',
+    accentText: '#ffffff',
+    accent2: '#5c8a35',
+    cellEmpty: '#d8e5bb',
+    shadow: '90, 60, 60',
+  }),
 
   // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
   theme('dusk', 'Dusk', 'semi', {
@@ -728,6 +770,20 @@ export const THEMES = [
     accent2: '#7fe0b4',
     cellEmpty: '#6b5686',
     shadow: '20, 10, 34',
+  }),
+  // a roadside diner at dusk, and the drive-in across the road from it (js/backgrounds-roadside.js)
+  theme('diner', 'Diner', 'semi', {
+    premium: true,
+    bg: '#17474f',
+    surface: '#215a62',
+    surface2: '#2f7179',
+    text: '#fff6e6',
+    muted: '#b9dbd8',
+    accent: '#ff8573',
+    accentText: '#3a0d10',
+    accent2: '#ffd27a',
+    cellEmpty: '#357a80',
+    shadow: '3, 24, 30',
   }),
 
   // ---------------- dark ----------------
@@ -1060,6 +1116,20 @@ export const THEMES = [
     accent2: '#7fc3d8',
     cellEmpty: '#453426',
     shadow: '6, 4, 2',
+  }),
+  // in a car at the drive-in, by night, across the road from the Diner (js/backgrounds-roadside.js)
+  theme('drive-in', 'Drive-In', 'dark', {
+    premium: true,
+    bg: '#0f1530',
+    surface: '#1b2447',
+    surface2: '#2a3562',
+    text: '#f3f6ff',
+    muted: '#a9b6dc',
+    accent: '#ff6f7d',
+    accentText: '#38060f',
+    accent2: '#ffd98a',
+    cellEmpty: '#2c3869',
+    shadow: '3, 5, 18',
   }),
 
   // ---------------- special ----------------
@@ -1429,6 +1499,11 @@ const THEME_CODES = {
   kayak: '90',
   'seaside-station': '91',
   'after-the-rain': '92',
+  diner: '93',
+  'drive-in': '94',
+  balloons: '95',
+  popup: '96',
+  bakery: '97',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {

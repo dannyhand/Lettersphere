@@ -1,0 +1,1039 @@
+/* Backgrounds of Diner and Drive-In (built by js/backgrounds-roadside.js). Same rule as
+   css/backgrounds.css: only transform and opacity animate. */
+
+.bi-sits > *,
+.bi-rises > *,
+.bi-lot > *,
+.bi-way > * {
+  position: absolute;
+}
+#bg .bi-sits {
+  inset: 0;
+}
+
+/* ---------- Diner: outside the window ---------- */
+/* light from the film across the road */
+.bi-flick {
+  position: absolute;
+  opacity: 0.2;
+  animation: bi-flick 7s steps(1) infinite;
+}
+@keyframes bi-flick {
+  0%,
+  46% {
+    opacity: 0.55;
+  }
+  9%,
+  62% {
+    opacity: 0.2;
+  }
+  21%,
+  80% {
+    opacity: 0.4;
+  }
+  34%,
+  91% {
+    opacity: 0.12;
+  }
+}
+/* the bulbs along the sign's arrow light one after the other */
+.bi-bulbs {
+  opacity: 0.12;
+  animation: bi-bulbs 1.2s steps(1) var(--delay) infinite;
+}
+@keyframes bi-bulbs {
+  0% {
+    opacity: 1;
+  }
+  34%,
+  100% {
+    opacity: 0.12;
+  }
+}
+.bi-drives {
+  will-change: transform;
+  animation: bi-drives var(--d) linear var(--delay) infinite;
+}
+@keyframes bi-drives {
+  0% {
+    transform: translateX(0) scaleX(var(--flip));
+  }
+  44%,
+  100% {
+    transform: translateX(var(--dx)) scaleX(var(--flip));
+  }
+}
+
+/* ---------- Diner: along the counter ---------- */
+/* neon hums, and falters now and then */
+.bi-neon {
+  animation: bi-neon var(--d) linear var(--delay) infinite;
+}
+@keyframes bi-neon {
+  0%,
+  91%,
+  94%,
+  97%,
+  100% {
+    opacity: 1;
+  }
+  92.5% {
+    opacity: 0.35;
+  }
+  95.5% {
+    opacity: 0.55;
+  }
+}
+/* a pie goes round in its case: from one side to the other in front, and back again behind (smaller) */
+.bi-pie {
+  animation: bi-pie var(--d) linear var(--delay) infinite;
+}
+@keyframes bi-pie {
+  0% {
+    transform: translate(calc(var(--x) * -1), 0) scale(0.94);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  50% {
+    transform: translate(var(--x), 0) scale(0.94);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  100% {
+    transform: translate(calc(var(--x) * -1), 0) scale(0.94);
+  }
+}
+.bi-shakes {
+  animation: bi-shakes 0.14s linear infinite alternate;
+}
+@keyframes bi-shakes {
+  from {
+    transform: translate(-0.6px, 0) rotate(-0.6deg);
+  }
+  to {
+    transform: translate(0.6px, 0.4px) rotate(0.6deg);
+  }
+}
+.bi-steam {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: bi-steam 4.8s ease-out var(--delay) infinite;
+}
+@keyframes bi-steam {
+  0% {
+    transform: translateY(20%) scale(0.7, 0.4);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(-30%) scale(1.25, 1.15);
+    opacity: 0;
+  }
+}
+
+/* the pancake goes up, turns over, and lands in the pan again: every 4 seconds */
+.bi-chef {
+  animation: bi-chef 4s ease-in-out infinite;
+}
+@keyframes bi-chef {
+  0%,
+  8%,
+  60%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  14% {
+    transform: translateY(1.5%) rotate(1.5deg);
+  }
+  20% {
+    transform: translateY(-1.5%) rotate(-2.5deg);
+  }
+  50% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+}
+.bi-pan {
+  animation: bi-pan 4s ease-in-out infinite;
+}
+@keyframes bi-pan {
+  0%,
+  8%,
+  66%,
+  100% {
+    transform: rotate(0deg);
+  }
+  15% {
+    transform: rotate(9deg);
+  }
+  20% {
+    transform: rotate(-13deg);
+  }
+  34% {
+    transform: rotate(-3deg);
+  }
+  57% {
+    transform: rotate(-1deg);
+  }
+  61% {
+    transform: rotate(4deg);
+  }
+}
+.bi-pancake {
+  animation: bi-pancake 4s linear infinite;
+}
+@keyframes bi-pancake {
+  0%,
+  9% {
+    transform: translateY(0) rotate(0deg);
+  }
+  15% {
+    transform: translateY(40%) rotate(4deg);
+  }
+  19% {
+    transform: translateY(-90%) rotate(-12deg);
+    animation-timing-function: cubic-bezier(0.2, 0.55, 0.5, 1);
+  }
+  38% {
+    transform: translateY(var(--up)) rotate(-270deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.45);
+  }
+  58% {
+    transform: translateY(0) rotate(-540deg);
+  }
+  61% {
+    transform: translateY(24%) rotate(-540deg);
+  }
+  66%,
+  100% {
+    transform: translateY(0) rotate(-540deg);
+  }
+}
+
+/* everybody at the counter shifts a little on their stool, and their tails swing */
+.bi-sits {
+  position: absolute;
+  animation: bi-sits var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bi-sits {
+  from {
+    transform: rotate(calc(var(--turn) * -1)) scaleX(1);
+  }
+  to {
+    transform: rotate(var(--turn)) scaleX(1);
+  }
+}
+.bi-front {
+  opacity: 0;
+}
+.bi-tail {
+  animation: bi-tail var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bi-tail {
+  from {
+    transform: rotate(calc(var(--turn) * -0.5));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+/* ---------- Diner: the jukebox ---------- */
+/* the light in its tubes goes from one colour to the next */
+.bi-hue {
+  opacity: 0;
+  animation: bi-hue 18s ease-in-out var(--delay) infinite;
+}
+@keyframes bi-hue {
+  0%,
+  8% {
+    opacity: 0;
+  }
+  25%,
+  42% {
+    opacity: 1;
+  }
+  58%,
+  100% {
+    opacity: 0;
+  }
+}
+.bi-record {
+  animation: bi-record 9s linear infinite;
+}
+@keyframes bi-record {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* a bubble goes up the side, and round to the top */
+.bi-rises {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  animation: bi-rises var(--d) linear var(--delay) infinite;
+}
+.bi-rises > i {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    #fff 0 18%,
+    rgb(255 255 255 / 0.34) 34%,
+    rgb(255 255 255 / 0.62) 92%
+  );
+}
+@keyframes bi-rises {
+  0% {
+    transform: translateY(var(--low)) rotate(0deg);
+    opacity: 0.95;
+  }
+  42% {
+    transform: translateY(0) rotate(0deg);
+  }
+  90% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(0) rotate(calc(var(--round) * -1));
+    opacity: 0;
+  }
+}
+
+/* ---------- Diner: the win ---------- */
+.bi-beams {
+  opacity: 0;
+  animation: bi-beams 4s linear both;
+}
+@keyframes bi-beams {
+  0% {
+    transform: rotate(0deg) scale(0.3);
+    opacity: 0;
+  }
+  12% {
+    transform: rotate(8deg) scale(1);
+    opacity: 1;
+  }
+  76% {
+    transform: rotate(52deg) scale(1);
+    opacity: 1;
+  }
+  96%,
+  100% {
+    transform: rotate(68deg) scale(1);
+    opacity: 0;
+  }
+}
+.bi-note {
+  opacity: 0;
+  animation: bi-note var(--d) ease-out var(--t) both;
+}
+@keyframes bi-note {
+  0% {
+    transform: translate(0, 0) rotate(calc(var(--a) * -1)) scale(0.2);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--a)) scale(1.15);
+    opacity: 0;
+  }
+}
+.bi-blink {
+  opacity: 0;
+  animation: bi-blink 0.5s ease-in-out 0.1s 7 both;
+}
+@keyframes bi-blink {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+/* a record comes out of the middle of the jukebox, spinning, and grows as it gets near */
+.bi-flies {
+  opacity: 0;
+  animation: bi-flies var(--d) cubic-bezier(0.3, 0.1, 0.7, 0.9) var(--t) both;
+}
+@keyframes bi-flies {
+  0% {
+    transform: translate(0, 0) scale(0.25) rotate(var(--a)) scaleY(1) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  96% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.8) rotate(var(--a)) scaleY(var(--flat))
+      rotate(var(--spin));
+    opacity: 0;
+  }
+}
+.bi-tossed {
+  opacity: 0;
+  animation: bi-tossed 1.9s linear var(--t) both;
+}
+@keyframes bi-tossed {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  5% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(calc(var(--dx) * 0.5), var(--up)) rotate(calc(var(--turn) * 0.45));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  97% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--down)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+/* everybody spins round on their stool twice, stays facing us for a while, and turns back: the
+   two pictures of each take turns, the one that shows as wide as it would be from the front */
+.bi-sits:has(~ .bi-behind > .bg-win) .bi-back {
+  animation: bi-back 4s linear var(--late) both;
+}
+.bi-sits:has(~ .bi-behind > .bg-win) .bi-front {
+  animation: bi-front 4s linear var(--late) both;
+}
+.bi-tail:has(~ .bi-behind > .bg-win) {
+  animation: bi-tucked 4s steps(1) both;
+}
+@keyframes bi-back {
+  0%,
+  4% {
+    transform: scaleX(1);
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  9% {
+    transform: scaleX(0.04);
+    opacity: 1;
+    animation-timing-function: step-start;
+  }
+  9.1%,
+  17% {
+    transform: scaleX(0.04);
+    opacity: 0;
+    animation-timing-function: step-end;
+  }
+  17.1% {
+    transform: scaleX(0.04);
+    opacity: 1;
+    animation-timing-function: linear;
+  }
+  21% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  25% {
+    transform: scaleX(0.04);
+    opacity: 1;
+    animation-timing-function: step-start;
+  }
+  25.1%,
+  76% {
+    transform: scaleX(0.04);
+    opacity: 0;
+    animation-timing-function: step-end;
+  }
+  76.1% {
+    transform: scaleX(0.04);
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  83%,
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+@keyframes bi-front {
+  0%,
+  9% {
+    transform: translateY(0) scaleX(0.04);
+    opacity: 0;
+    animation-timing-function: step-end;
+  }
+  9.1% {
+    transform: translateY(0) scaleX(0.04);
+    opacity: 1;
+  }
+  13% {
+    transform: translateY(0) scaleX(1);
+    opacity: 1;
+  }
+  17% {
+    transform: translateY(0) scaleX(0.04);
+    opacity: 1;
+    animation-timing-function: step-start;
+  }
+  17.1%,
+  25% {
+    transform: translateY(0) scaleX(0.04);
+    opacity: 0;
+    animation-timing-function: step-end;
+  }
+  25.1% {
+    transform: translateY(0) scaleX(0.04);
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  31% {
+    transform: translateY(0) scaleX(1);
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  36%,
+  46%,
+  56%,
+  66% {
+    transform: translateY(-4%) scaleX(1);
+    animation-timing-function: ease-in;
+  }
+  41%,
+  51%,
+  61%,
+  70% {
+    transform: translateY(0) scaleX(1);
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  76% {
+    transform: translateY(0) scaleX(0.04);
+    opacity: 1;
+    animation-timing-function: step-start;
+  }
+  76.1%,
+  100% {
+    transform: translateY(0) scaleX(0.04);
+    opacity: 0;
+  }
+}
+@keyframes bi-tucked {
+  0% {
+    opacity: 1;
+  }
+  8% {
+    opacity: 0;
+  }
+  84%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ---------- Drive-In: the night ---------- */
+.bi-twinkle {
+  animation: bi-twinkle var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bi-twinkle {
+  from {
+    transform: scale(0.35) rotate(0deg);
+    opacity: 0.25;
+  }
+  to {
+    transform: scale(1) rotate(30deg);
+    opacity: 0.95;
+  }
+}
+.bi-falls {
+  height: 2px;
+  border-radius: 1px;
+  opacity: 0;
+  background: linear-gradient(90deg, #fff, rgb(200 216 255 / 0));
+  animation: bi-falls 17s linear -9s infinite;
+}
+@keyframes bi-falls {
+  0%,
+  92% {
+    transform: translate(0, 0) rotate(-26deg);
+    opacity: 0;
+  }
+  93% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(-26deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- Drive-In: the film ---------- */
+.bi-film {
+  overflow: hidden;
+}
+.bi-film > *,
+.bi-shot > * {
+  position: absolute;
+}
+/* its three shots take turns, 8 seconds each */
+.bi-shot {
+  opacity: 0;
+  animation: bi-shot 24s step-end var(--delay) infinite;
+}
+.bi-shot:first-child {
+  opacity: 1;
+}
+@keyframes bi-shot {
+  0% {
+    opacity: 1;
+  }
+  33.33%,
+  100% {
+    opacity: 0;
+  }
+}
+.bi-frames {
+  background: #fff;
+  opacity: 0;
+  animation: bi-frames 1.7s step-end infinite;
+}
+@keyframes bi-frames {
+  0%,
+  22%,
+  51%,
+  76% {
+    opacity: 0;
+  }
+  11%,
+  60% {
+    opacity: 0.07;
+  }
+  35%,
+  88% {
+    opacity: 0.12;
+  }
+}
+.bi-scratch {
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 100%;
+  background: rgb(255 255 255 / 0.5);
+  opacity: 0;
+  animation: bi-scratch 7s step-end infinite;
+}
+@keyframes bi-scratch {
+  0%,
+  46%,
+  84% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  81% {
+    opacity: 0.8;
+  }
+}
+.bi-turnsup {
+  animation: bi-turnsup 8s ease-in-out infinite;
+}
+@keyframes bi-turnsup {
+  0%,
+  100% {
+    transform: translateY(6%) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-5%) rotate(4deg);
+  }
+}
+/* the moon shuts its eyes for a moment as the rocket goes by */
+.bi-wink {
+  animation: bi-wink 8s ease-in-out infinite;
+}
+@keyframes bi-wink {
+  0%,
+  42% {
+    transform: translateX(-2%) scaleY(1);
+  }
+  46%,
+  52% {
+    transform: translateX(2%) scaleY(0.12);
+  }
+  56%,
+  100% {
+    transform: translateX(4%) scaleY(1);
+  }
+}
+.bi-flyby {
+  animation: bi-flyby 8s linear infinite;
+}
+@keyframes bi-flyby {
+  0% {
+    transform: translate(calc(var(--u) * -30), calc(var(--u) * 22)) rotate(-12deg);
+  }
+  30% {
+    transform: translate(calc(var(--u) * 36), calc(var(--u) * 2)) rotate(-6deg);
+  }
+  60% {
+    transform: translate(calc(var(--u) * 98), calc(var(--u) * 6)) rotate(8deg);
+  }
+  100% {
+    transform: translate(calc(var(--u) * 200), calc(var(--u) * -26)) rotate(-22deg);
+  }
+}
+/* slow, high hops, as there's so little to pull the mouse down */
+.bi-hops {
+  animation: bi-hops 8s linear infinite;
+}
+@keyframes bi-hops {
+  0% {
+    transform: translate(calc(var(--u) * -18), 0) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  14% {
+    transform: translate(calc(var(--u) * 4), calc(var(--u) * -30)) rotate(8deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  28% {
+    transform: translate(calc(var(--u) * 26), 0) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  44% {
+    transform: translate(calc(var(--u) * 50), calc(var(--u) * -38)) rotate(-8deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  60% {
+    transform: translate(calc(var(--u) * 74), 0) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  72% {
+    transform: translate(calc(var(--u) * 90), calc(var(--u) * -18)) rotate(6deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  84%,
+  100% {
+    transform: translate(calc(var(--u) * 104), 0) rotate(0deg);
+  }
+}
+.bi-titled {
+  animation: bi-titled 1s ease-in-out infinite alternate;
+}
+@keyframes bi-titled {
+  from {
+    transform: translateY(4%) rotate(-5deg);
+  }
+  to {
+    transform: translateY(-6%) rotate(5deg);
+  }
+}
+/* the film's light in the air round the screen, and on the ground */
+.bi-spill {
+  position: absolute;
+  background: radial-gradient(
+    closest-side,
+    rgb(190 208 255 / 0.42),
+    rgb(160 184 255 / 0.14) 55%,
+    transparent
+  );
+  animation: bi-spill 5s step-end infinite;
+}
+@keyframes bi-spill {
+  0%,
+  44% {
+    opacity: 1;
+  }
+  13%,
+  71% {
+    opacity: 0.72;
+  }
+  28%,
+  85% {
+    opacity: 0.88;
+  }
+  57% {
+    opacity: 0.6;
+  }
+}
+
+/* ---------- Drive-In: the cars ---------- */
+/* what's behind a car's back window */
+.bi-inside,
+.bi-glass {
+  position: absolute;
+  overflow: hidden;
+}
+.bi-inside {
+  border-radius: 34% 34% 6% 6% / 60% 60% 10% 10%;
+}
+.bi-inside > * {
+  width: 100vw;
+  height: 100vh;
+}
+.bi-inside > * > *,
+.bi-glass > * {
+  position: absolute;
+}
+.bi-looks {
+  animation: bi-looks var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bi-looks {
+  from {
+    transform: translateY(0) rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: translateY(1.5%) rotate(var(--turn));
+  }
+}
+.bi-dim {
+  left: 0;
+  right: 0;
+  background: linear-gradient(rgb(13 18 48 / 0), rgb(13 18 48 / 0.3) 45%, rgb(9 12 34 / 0.54));
+}
+.bi-firefly {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #fff9c9,
+    rgb(230 255 122 / 0.85) 30%,
+    rgb(190 240 90 / 0.22) 62%,
+    transparent
+  );
+  opacity: 0;
+  animation: bi-firefly var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes bi-firefly {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0.2;
+  }
+  70% {
+    opacity: 1;
+  }
+}
+
+/* ---------- Drive-In: in our car ---------- */
+.bi-tunes {
+  animation: bi-tunes 16s ease-in-out infinite;
+}
+@keyframes bi-tunes {
+  0%,
+  22%,
+  100% {
+    transform: translateX(0);
+  }
+  30%,
+  54% {
+    transform: translateX(calc(var(--x) * 0.62));
+  }
+  62%,
+  80% {
+    transform: translateX(var(--x));
+  }
+}
+.bi-pop {
+  opacity: 0;
+  animation: bi-pop 5s linear infinite;
+}
+@keyframes bi-pop {
+  0% {
+    transform: translate(0, 60%) rotate(0deg);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  8% {
+    transform: translate(calc(var(--dx) * 0.5), var(--dy)) rotate(160deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  16% {
+    transform: translate(var(--dx), 60%) rotate(300deg);
+    opacity: 1;
+  }
+  16.1%,
+  100% {
+    transform: translate(var(--dx), 60%) rotate(300deg);
+    opacity: 0;
+  }
+}
+.bi-sound {
+  opacity: 0;
+  animation: bi-sound 3s ease-out var(--delay) infinite;
+}
+@keyframes bi-sound {
+  0% {
+    transform: scale(0.45);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+.bi-dice {
+  animation: bi-dice 3.4s ease-in-out infinite alternate;
+}
+@keyframes bi-dice {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+.bi-kid {
+  animation: bi-kid var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bi-kid {
+  from {
+    transform: translateY(3%) rotate(-4deg);
+  }
+  to {
+    transform: translateY(-3%) rotate(4deg);
+  }
+}
+
+/* ---------- Drive-In: the win ---------- */
+/* the cars flash their lights */
+.bi-flash {
+  opacity: 0;
+  animation: bi-flash 0.65s ease-in-out var(--t) 5 both;
+}
+@keyframes bi-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  60% {
+    opacity: 1;
+  }
+}
+/* the rocket: its way (bi-way) is worked out in js/backgrounds-roadside.js */
+.bi-way {
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  animation: bi-way var(--d) cubic-bezier(0.4, 0.1, 0.75, 0.75) var(--t) both;
+}
+.bi-fades {
+  opacity: 0;
+  animation: bi-fades 0.9s linear 0.2s both;
+}
+@keyframes bi-fades {
+  0%,
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* a star that the rocket leaves behind */
+.bi-left {
+  opacity: 0;
+  animation: bi-left 1.7s ease-out var(--t) both;
+}
+@keyframes bi-left {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(0.2);
+    opacity: 0;
+  }
+  18% {
+    transform: translateY(0) rotate(calc(var(--a) * 0.3)) scale(1);
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--dy)) rotate(var(--a)) scale(0.25);
+    opacity: 0;
+  }
+}
+.bi-bursts {
+  opacity: 0;
+  animation: bi-bursts 1.7s linear var(--t) both;
+}
+@keyframes bi-bursts {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  5% {
+    opacity: 1;
+  }
+  42% {
+    transform: translate(calc(var(--dx) * 0.45), var(--up)) rotate(calc(var(--turn) * 0.45));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--down)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+/* everybody jumps up and down, also the two in the mirror */
+.bi-lot:has(~ .bi-over > .bg-win) .bi-looks {
+  animation: bi-jumps 0.4s ease-out var(--late) 9 alternate;
+}
+.bi-over:has(> .bg-win) ~ .bi-glass .bi-kid {
+  animation: bi-jumps 0.36s ease-out 10 alternate;
+}
+@keyframes bi-jumps {
+  from {
+    transform: translateY(0) rotate(calc(var(--turn, 3deg) * -1));
+  }
+  to {
+    transform: translateY(-11%) rotate(var(--turn, 3deg));
+  }
+}
+
+/* ---------- the game in front of them ---------- */
+/* both are full of things, right behind the letters: the veil behind the crossword is firmer, and its
+   empty squares have an edge (as in the rooms in css/backgrounds-rooms.css), and so has the shuffle button */
+:root:is([data-theme='diner'], [data-theme='drive-in']) {
+  --veil: 68%;
+}
+:root[data-theme='diner'] {
+  --way-cell: #35797f;
+  --way-edge: rgba(190, 240, 232, 0.3);
+}
+:root[data-theme='drive-in'] {
+  --way-cell: #35427a;
+  --way-edge: rgba(180, 200, 255, 0.28);
+}
+:root:is([data-theme='diner'], [data-theme='drive-in']) .cell:not(.void):not(.filled):not(.hinted) {
+  background: var(--way-cell);
+  box-shadow:
+    inset 0 0 0 1px var(--way-edge),
+    0 2px 4px rgba(0, 0, 0, 0.35);
+}
+:root:is([data-theme='diner'], [data-theme='drive-in']) #btn-shuffle {
+  box-shadow:
+    inset 0 0 0 1px var(--way-edge),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}

@@ -1,0 +1,248 @@
+/* Background of Bakery (built by js/backgrounds-bakery.js). Same rule as
+   css/backgrounds.css: only transform and opacity animate. */
+
+.bi-kside,
+.bi-kround,
+.bi-kround > *,
+.bi-kupright > *,
+.bi-kfaces > *,
+.bi-ksways > * {
+  position: absolute;
+}
+/* the side of a cake that turns: a strip slides past behind its shape */
+.bi-kside {
+  overflow: hidden;
+  border-radius: 0 0 4px 4px;
+}
+.bi-kside > * {
+  position: absolute;
+}
+.bi-kturns {
+  will-change: transform;
+  animation: bi-kturns var(--d) linear infinite;
+}
+@keyframes bi-kturns {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+/* ---------- the big cake ---------- */
+/* the mouse goes round it, and stays upright */
+.bi-kround {
+  width: 0;
+  height: 0;
+  transform: rotate(var(--rest));
+  animation: bi-kround var(--d) linear var(--delay) infinite;
+}
+@keyframes bi-kround {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+.bi-kupright {
+  width: 0;
+  height: 0;
+  transform: rotate(var(--rest));
+  animation: bi-kupright var(--d) linear var(--delay) infinite;
+}
+@keyframes bi-kupright {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+/* (it looks the way it's going: to the right along the top, to the left along the bottom) */
+.bi-kfaces {
+  width: 0;
+  height: 0;
+  animation: bi-kfaces var(--d) step-end var(--delay) infinite;
+}
+@keyframes bi-kfaces {
+  0%,
+  75% {
+    transform: scaleX(1);
+  }
+  25% {
+    transform: scaleX(-1);
+  }
+}
+.bi-kpipes {
+  transform-origin: 50% 92%;
+  animation: bi-kpipes 0.92s ease-in-out infinite alternate;
+}
+@keyframes bi-kpipes {
+  from {
+    transform: translateY(0) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-3%) rotate(5deg);
+  }
+}
+/* a white rosette comes as the mouse goes by, and is gone again when it comes back with pink */
+.bi-kpiped {
+  opacity: 0;
+  animation: bi-kpiped var(--d) linear var(--delay) infinite;
+}
+.bi-kmade {
+  opacity: 1;
+}
+@keyframes bi-kpiped {
+  0% {
+    transform: scale(0) rotate(-120deg);
+    opacity: 1;
+  }
+  0.8% {
+    transform: scale(1.12) rotate(6deg);
+    opacity: 1;
+  }
+  1.2% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  51%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+.bi-kshade {
+  opacity: 0;
+  animation: bi-kshade 0.4s linear 0.35s both;
+}
+@keyframes bi-kshade {
+  to {
+    opacity: 1;
+  }
+}
+/* a layer drops, squashes as it lands, and springs back */
+.bi-kdrops {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: bi-kdrops 0.75s linear var(--t) both;
+}
+@keyframes bi-kdrops {
+  0% {
+    transform: translateY(var(--from)) scale(0.96, 1.06);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  48% {
+    transform: translateY(0) scale(0.98, 1.04);
+    animation-timing-function: ease-out;
+  }
+  60% {
+    transform: translateY(0) scale(1.09, 0.8);
+    animation-timing-function: ease-in-out;
+  }
+  78% {
+    transform: translateY(0) scale(0.97, 1.06);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+    opacity: 1;
+  }
+}
+/* the tower sways, its top the most */
+.bi-ksways {
+  animation: bi-ksways 4s linear both;
+}
+@keyframes bi-ksways {
+  0% {
+    transform: translateX(0) rotate(0deg);
+    animation-timing-function: ease-in-out;
+  }
+  22% {
+    transform: translateX(calc(var(--sway) * -0.5)) rotate(calc(var(--tilt) * -0.5));
+    animation-timing-function: ease-in-out;
+  }
+  38% {
+    transform: translateX(calc(var(--sway) * 0.8)) rotate(calc(var(--tilt) * 0.8));
+    animation-timing-function: ease-in-out;
+  }
+  54% {
+    transform: translateX(calc(var(--sway) * -1.1)) rotate(calc(var(--tilt) * -1.1));
+    animation-timing-function: ease-in-out;
+  }
+  70% {
+    transform: translateX(calc(var(--sway) * 1.25)) rotate(calc(var(--tilt) * 1.25));
+    animation-timing-function: ease-in-out;
+  }
+  86% {
+    transform: translateX(calc(var(--sway) * -0.8)) rotate(calc(var(--tilt) * -0.8));
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: translateX(calc(var(--sway) * 0.4)) rotate(calc(var(--tilt) * 0.4));
+  }
+}
+.bi-ksprinkle {
+  border-radius: 99px;
+  opacity: 0;
+  animation: bi-ksprinkle var(--d) linear var(--t) both;
+}
+@keyframes bi-ksprinkle {
+  0% {
+    transform: translate(0, 0) rotate(var(--a));
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  96% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--a) + var(--spin)));
+    opacity: 0;
+  }
+}
+.bi-kpops {
+  opacity: 0;
+  animation: bi-kpops 1.4s linear var(--t) both;
+}
+@keyframes bi-kpops {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  6% {
+    opacity: 1;
+  }
+  42% {
+    transform: translate(calc(var(--dx) * 0.45), var(--up)) rotate(calc(var(--turn) * 0.45));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--down)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+/* ---------- the game in front of it ---------- */
+/* cakes right behind the letters: the empty squares are nearly white, with an edge */
+:root[data-theme='bakery'] {
+  --veil: 70%;
+}
+:root[data-theme='bakery'] .cell:not(.void):not(.filled):not(.hinted) {
+  background: #fffefa;
+  box-shadow:
+    inset 0 0 0 1px rgba(120, 60, 80, 0.18),
+    0 2px 4px rgba(90, 60, 60, 0.3);
+}

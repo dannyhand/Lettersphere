@@ -78,6 +78,10 @@ import { SHIP_DESIGNS, SHIP_WINS, SHIP_SEEDS } from './backgrounds-ship.js';
 import { LAVA_DESIGNS, LAVA_WINS, LAVA_SEEDS } from './backgrounds-lava.js';
 import { MARDI_DESIGNS, MARDI_WINS, MARDI_SEEDS } from './backgrounds-mardi-gras.js';
 import { KAYAK_DESIGNS, KAYAK_WINS, KAYAK_SEEDS } from './backgrounds-kayak.js';
+import { ROADSIDE_DESIGNS, ROADSIDE_WINS, ROADSIDE_SEEDS } from './backgrounds-roadside.js';
+import { BALLOON_DESIGNS, BALLOON_WINS, BALLOON_SEEDS } from './backgrounds-balloons.js';
+import { POPUP_DESIGNS, POPUP_WINS, POPUP_SEEDS } from './backgrounds-popup.js';
+import { BAKERY_DESIGNS, BAKERY_WINS, BAKERY_SEEDS } from './backgrounds-bakery.js';
 import { NIGHT_DESIGNS, NIGHT_WINS } from './backgrounds-night-walk.js';
 import { STATION_DESIGNS, STATION_WINS } from './backgrounds-station.js';
 import { RAIN_DESIGNS, RAIN_WINS } from './backgrounds-after-rain.js';
@@ -112,6 +116,10 @@ const DESIGNS = {
   ...LAVA_DESIGNS,
   ...MARDI_DESIGNS,
   ...KAYAK_DESIGNS,
+  ...ROADSIDE_DESIGNS,
+  ...BALLOON_DESIGNS,
+  ...POPUP_DESIGNS,
+  ...BAKERY_DESIGNS,
   ...NIGHT_DESIGNS,
   ...STATION_DESIGNS,
   ...RAIN_DESIGNS,
@@ -140,6 +148,10 @@ const SEEDS = {
   ...LAVA_SEEDS,
   ...MARDI_SEEDS,
   ...KAYAK_SEEDS,
+  ...ROADSIDE_SEEDS,
+  ...BALLOON_SEEDS,
+  ...POPUP_SEEDS,
+  ...BAKERY_SEEDS,
 };
 
 // ---------------- win effects ----------------
@@ -191,6 +203,10 @@ const WINS = {
   ...LAVA_WINS,
   ...MARDI_WINS,
   ...KAYAK_WINS,
+  ...ROADSIDE_WINS,
+  ...BALLOON_WINS,
+  ...POPUP_WINS,
+  ...BAKERY_WINS,
   ...NIGHT_WINS,
   ...STATION_WINS,
   ...RAIN_WINS,
@@ -407,6 +423,11 @@ const PIXEL_DESIGNS = new Set([
   'lava-lamp',
   'mardi-gras',
   'kayak',
+  'diner',
+  'drive-in',
+  'bakery',
+  'popup',
+  'balloons',
   'night-walk',
   'seaside-station',
   'after-the-rain',
