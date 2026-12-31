@@ -130,6 +130,12 @@ change, or a new one is added.
 - **The glow behind the menu's logo and name** is one rule for all themes (`.logo::before` in
   `css/backgrounds.css`). A new theme with a lot going on right there goes in the list below it
   that makes the glow stronger; don't give a theme a patch of its own.
+- **What takes turns in a scene** (Pop-Up Book's three lands) is only on the page (`display`)
+  while it can be seen: hidden with `opacity`, all of it still costs a phone its layers. Do that with
+  a timer. While anything listens for `animationiteration`, the browser wakes the page for every
+  animation that begins again. `tools/claude/busy.py --seconds 30` shows it.
+- **An element that's only there to move what's in it** is as big as that, not `inset: 0`: each
+  one that covers the window is a layer as big as the window (Diner's guests were).
 - **Something round behind the letter wheel** (Diner's record, Bakery's cake) asks
   `letterSpot(W, H)` in `js/bg-kit.js` where the wheel is.
 - **Painting on canvases** for a background goes in `js/painting.js`, which runs

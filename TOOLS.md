@@ -683,6 +683,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | A new theme, or its colours | `readable.py` for it, `busy.py --unseen`, and `counts.mjs --fix` |
 | How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
 | A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `wins.py --end`, `wins.py --start`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
+| A background's code, but not how it looks | `same-scene.mjs` |
 | The code that all the wins share (`js/backgrounds.js`) | `wins.py`: every theme's win should be the same as on main |
 | The swipe's line, trails or light (`js/trails.js`, Neon Everywhere), or a new theme's | `swipes.py` |
 | A pet: its drawing, moves, clothes or tricks | `check-pets.mjs`, `pets.py` (and look at the pictures), `fits.py --only pet`, `situations.py pets`; `counts.mjs --fix` for a new one |
@@ -923,6 +924,7 @@ that it can't run by itself; the top of the file says what was wrong each time.
 python3 tools/claude/busy.py --themes all               by itself, in play, and in the win
 python3 tools/claude/busy.py --themes sage --who        and which of its animations it is
 python3 tools/claude/busy.py --themes sage --unseen     what glows where nobody can see it
+python3 tools/claude/busy.py --themes popup --seconds 30    when the page wakes up, second by second
 ```
 
 Three counts of four seconds each, which don't depend on how fast the computer is:
@@ -940,6 +942,22 @@ played, and why. The top of the file says what was wrong each time. Usually it's
 glow that lies just outside the window, and whether there is one depends on the
 window's size (`--sizes`). `--unseen` looks for those at seven sizes, in about 15
 seconds a theme: run it for a new theme.
+
+`--seconds` is for a scene in which a script does something now and then (Pop-Up Book's
+page turns every 13 seconds): it should be 0 in all the other seconds.
+
+### same-scene.mjs: is a scene still the same after its code was rearranged?
+
+```
+node tools/claude/same-scene.mjs roadside               js/backgrounds-roadside.js, against the last commit
+node tools/claude/same-scene.mjs bakery popup --against main
+```
+
+Makes the HTML of each scene and win in the file at eight sizes, here and as the file was
+there, and compares them letter for letter, without a browser and in a second or two. For moving
+code about, such as giving a part of a scene a function of its own that the Gallery can use
+too. Where they differ it shows the first place; then look with `pictures.py --against`. It
+also names broken values (`NaN`).
 
 ### painted.mjs: what the scenes in pixel art cost, and how they look
 

@@ -6,6 +6,7 @@ same on a slow computer and on a busy one.
     python3 tools/claude/busy.py --themes sage --who         and which of its animations it is
     python3 tools/claude/busy.py --themes sage --sizes 411x860,1280x800
     python3 tools/claude/busy.py --themes all --unseen       only what fades where nobody can see it (quicker)
+    python3 tools/claude/busy.py --themes popup --seconds 30 when the page wakes up while nobody plays, second by second
 
 Each is for four seconds:
   - by itself: the frames that the page makes while nobody plays. Nearly every theme has 0, as the browser
@@ -28,6 +29,9 @@ What was wrong with the layers when there was one:
   - something other than transform or opacity that's animated (bg-ring grows a circle's radius): it's
     painted again in every frame. gallery.py repaints finds those.
   - steps written in different kinds of movement: keyframes.py finds those.
+What woke the page a few times in every second, with nothing left to it: a script that listens for
+"animationiteration" (one is enough, anywhere). The browser then wakes the page each time that any animation
+there begins again. Use a timer (turnPages in js/backgrounds-popup.js).
   - many pieces that start and end at moments of their own: put them on quarters of a second.
 Needs what lib.py needs (Chromium only).
 """
@@ -118,6 +122,20 @@ async def unseen(theme, sizes):
     print(f'{theme:16s}{"; ".join(found) or "-"}', flush=True)
 
 
+async def waking(theme, size, seconds):
+    """How often the page works out its styles in each second while nobody plays: 0 is a page that sleeps."""
+    async with lib.browser(size=size) as (page, _):
+        await lib.open_game(page, lib.save(theme, level=300), 'play', 3000)
+        cdp = await page.context.new_cdp_session(page)
+        events = await lib.traced(cdp, 'devtools.timeline', lambda: page.wait_for_timeout(seconds * 1000))
+    start = min(e['ts'] for e in events if e.get('ts'))
+    each = [0] * (seconds + 1)
+    for e in events:
+        if e.get('name') == 'UpdateLayoutTree' and (at := int((e['ts'] - start) / 1e6)) <= seconds:
+            each[at] += 1
+    print(f'{theme:16s}{size[0]}x{size[1]}  ' + ' '.join(map(str, each[:seconds])), flush=True)
+
+
 async def busy(theme, size, who):
     """How busy a theme keeps the browser in a window of this size, and (who) with what."""
     alone, names, left = await count(theme, size, 'by itself')
@@ -146,6 +164,9 @@ async def main(a):
     for theme in themes:
         if a.unseen:
             await unseen(theme, sizes)
+        elif a.seconds:
+            for size in sizes:
+                await waking(theme, size, a.seconds)
         else:
             for size in sizes:
                 await busy(theme, size, a.who)
@@ -155,5 +176,6 @@ options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.
 options.add_argument('--themes', required=True, help='ids, or light, semi-dark, dark, special, all')
 options.add_argument('--who', action='store_true', help='count again without each of its animations')
 options.add_argument('--unseen', action='store_true', help='only look for pieces that fade outside the window')
+options.add_argument('--seconds', type=int, help='only how often the page wakes up in each of so many seconds')
 options.add_argument('--sizes', help=f'windows, in CSS pixels (411x860; with --unseen {SIZES})')
 asyncio.run(main(options.parse_args()))

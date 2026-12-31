@@ -807,16 +807,19 @@ function turnPages(box) {
       if (on && it.classList.contains('bi-paway')) it.style.setProperty('--since', `${fx(now)}s`);
       it.classList.toggle('bi-paway', !on);
     });
-  /** The page has been turned: which land is it now? */
-  const turned = () => {
+  let timer;
+  /** Which land is it now? Then wait until the page is turned again. (A timer: with something that listens for "animationiteration", the browser wakes the page for every piece that moves.) */
+  const look = () => {
     const now = (sheet.getAnimations()[0]?.currentTime ?? 0) / 1000;
-    const n = Math.floor((now + FIRST) / TURN + 0.01) % LANDS.length;
+    const turns = (now + FIRST) / TURN + 0.002; // (a moment early counts)
+    const n = Math.floor(turns) % LANDS.length;
     only(lands, [n], now);
     only(prints, [n, (n + 1) % LANDS.length], now);
+    timer = setTimeout(look, (1 - (turns % 1)) * TURN * 1000);
   };
-  sheet.addEventListener('animationiteration', turned);
+  look();
   // (what stops it)
-  return () => sheet.removeEventListener('animationiteration', turned);
+  return () => clearTimeout(timer);
 }
 
 /** Pop-Up Book. */
