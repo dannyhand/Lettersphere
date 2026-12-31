@@ -175,9 +175,19 @@ function drawScene(r, W, H) {
       if (what === 'branch') art += put(branchCoral(r, s, colour, size < 0.15 ? 1.15 : 1), x, y, 1);
       else if (what === 'table') art += put(tableCoral(r, s, colour), x, y, 1);
       else if (what === 'sponge') {
-        const tubes = put(sponge(r, more, s, colour), x, y, 1);
-        if (ci === 1) nearer += tubes;
-        else art += tubes;
+        const tubes = sponge(r, more, s, colour);
+        const [sw, sh] = [s * more * 0.6, s * 1.3]; // (how much room they take)
+        if (ci === 1)
+          nearer += sprite(
+            'reef-shape',
+            x - sw / 2,
+            y - s * 1.2,
+            sw,
+            sh,
+            `${fx(-sw / 2)} ${fx(-s * 1.2)} ${fx(sw)} ${fx(sh)}`,
+            tubes
+          );
+        else art += put(tubes, x, y, 1);
       } else if (what === 'brain') art += put(brainCoral(r, s, s * 0.52, colour), x, y, 1);
       // a sea fan goes with the pieces that move with the water, put on the page later
       else if (what === 'fan') sway.push([x, y + s * 0.03, s * 1.9, s, seaFan(r, s, colour), more, 2.4]);
@@ -424,7 +434,7 @@ function drawScene(r, W, H) {
       }
     );
   });
-  h += strip(W, H, nearer, base - M * 0.36, base + M * 0.04);
+  h += nearer;
   // a crab on the sand, out sideways and back
   {
     const cw = M * 0.055;
@@ -1552,12 +1562,6 @@ function lumps(pts) {
   const last = pts[pts.length - 1];
   return `${d}L${fx(last[0])} ${fx(last[1])}`;
 }
-/** An SVG in the scene's own pixels, but only its part from `top` down to `bottom`: the phone needn't keep a picture of the rest. */
-const strip = (W, H, inner, top, bottom = H) => {
-  const y = Math.max(0, Math.floor(top));
-  const h = Math.ceil(bottom) - y;
-  return `<svg style="position:absolute;left:0;top:${y}px;width:100%;height:${h}px" viewBox="0 ${y} ${fx(W)} ${h}" preserveAspectRatio="none">${inner}</svg>`;
-};
 
 /** The box one thing comes in. */
 const box = (w, h, inside, cls = '') =>

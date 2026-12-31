@@ -1230,9 +1230,19 @@ function reef(r) {
       if (what === 'branch') art += put(branchCoral(r, s, colour, size < 0.15 ? 1.15 : 1), x, y, 1);
       else if (what === 'table') art += put(tableCoral(r, s, colour), x, y, 1);
       else if (what === 'sponge') {
-        const tubes = put(sponge(r, more, s, colour), x, y, 1);
-        if (ci === 1) nearer += tubes;
-        else art += tubes;
+        const tubes = sponge(r, more, s, colour);
+        const [sw, sh] = [s * more * 0.6, s * 1.3]; // (how much room they take)
+        if (ci === 1)
+          nearer += sprite(
+            'bg-shape',
+            x - sw / 2,
+            y - s * 1.2,
+            sw,
+            sh,
+            `${fx(-sw / 2)} ${fx(-s * 1.2)} ${fx(sw)} ${fx(sh)}`,
+            tubes
+          );
+        else art += put(tubes, x, y, 1);
       } else if (what === 'brain') art += put(brainCoral(r, s, s * 0.52, colour), x, y, 1);
       // a sea fan goes with the pieces that move with the water, put on the page later
       else if (what === 'fan') sway.push([x, y + s * 0.03, s * 1.9, s, seaFan(r, s, colour), more, 2.4]);
@@ -1479,7 +1489,7 @@ function reef(r) {
       }
     );
   });
-  h += strip(nearer, base - M * 0.36, base + M * 0.04);
+  h += nearer;
   // a crab on the sand, out sideways and back
   {
     const cw = M * 0.055;
