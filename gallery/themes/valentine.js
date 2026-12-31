@@ -52,7 +52,7 @@ function drawScene(r, W, H) {
   let h = defs(PAINT());
 
   // ---- what keeps still: the sky, the hills with a town, and the river
-  let far = `<path d="M0 0H${fx(W)}V${fx(line + 2)}H0Z" style="fill:url(#valentine-sky)"/>`;
+  let far = `<path d="M0 0H${fx(W)}V${fx(line + 2)}H0Z" style="fill:url(#valentine-dusk)"/>`;
   let stars = '';
   for (let i = 0; i < 46; i++) stars += ring(r() * W, H * 0.3 * r() ** 1.3, between(r, 0.5, 1.4));
   far += `<path d="${stars}" ${ink('#ffe9dc', 0.7)}/>`;
@@ -544,7 +544,7 @@ const turned = (inner) => `<g transform="scale(-1 1)">${inner}</g>`;
 
 /** A place that things turn about, (x, y) px from the corner of what it's in: an element with no size, and `inside` in it. */
 const joint = (cls, x, y, inside, vars = {}) =>
-  el(`valentine-piece${cls && ` ${cls}`}`, { left: `${fx(x)}px`, top: `${fx(y)}px`, ...vars }, inside);
+  el(`valentine-part${cls && ` ${cls}`}`, { left: `${fx(x)}px`, top: `${fx(y)}px`, ...vars }, inside);
 
 /**
  * A picture that turns about a point: `inner` is drawn about (0, 0), which goes at (x, y) in px, at q px
@@ -553,7 +553,7 @@ const joint = (cls, x, y, inside, vars = {}) =>
  */
 const piece = (cls, x, y, q, [l, u, r, d], inner, vars = {}) =>
   sprite(
-    `valentine-piece${cls && ` ${cls}`}`,
+    `valentine-part${cls && ` ${cls}`}`,
     x - l * q,
     y - u * q,
     (l + r) * q,
@@ -789,7 +789,7 @@ function garland([x0, y0], [x1, y1], sag, n, q, colours, delay) {
 
 /** The colours and lights that the pictures share. */
 const PAINT = () =>
-  lin('valentine-sky', [
+  lin('valentine-dusk', [
     [0, '#2f1249'],
     [0.2, '#5d1d61'],
     [0.42, '#a83068'],
@@ -846,7 +846,7 @@ function cloud(r, x, y, q, shape, c, light) {
   }
   const fill = shape === 'heart' ? heart(0, -2, 98) : '';
   const box = shape === 'heart' ? [128, 112, 128, 128] : [132, 66, 132, 46];
-  return piece('valentine-cloud', x, y, q / 100, box, `<path d="${low}${fill}" ${ink(light)}/><path d="${top}${fill}" ${ink(c)}/>`, { '--dx': `${fx(q * between(r, 0.12, 0.2) * (r() < 0.5 ? -1 : 1))}px`, '--d': `${fx(between(r, 26, 40))}s`, '--delay': `${fx(-r() * 40)}s` }); // prettier-ignore
+  return piece('valentine-puff', x, y, q / 100, box, `<path d="${low}${fill}" ${ink(light)}/><path d="${top}${fill}" ${ink(c)}/>`, { '--dx': `${fx(q * between(r, 0.12, 0.2) * (r() < 0.5 ? -1 : 1))}px`, '--d': `${fx(between(r, 26, 40))}s`, '--delay': `${fx(-r() * 40)}s` }); // prettier-ignore
 }
 
 /** The town on the far bank: little houses with lights on, about the line y. s: how wide a house is. */
@@ -1082,7 +1082,7 @@ function skyHeart(r, x, y, q, from, s) {
     const [xs, ys] = [0, 1].map((k) => two.map((star) => star[k]));
     const [x0, y0] = [Math.min(...xs) - 20, Math.min(...ys) - 20];
     const [w, h] = [Math.max(...xs) + 20 - x0, Math.max(...ys) + 20 - y0];
-    inner += sprite('valentine-piece valentine-dust', x0, y0, w, h, `${fx(x0)} ${fx(y0)} ${fx(w)} ${fx(h)}`, two.map(([x1, y1, k]) => put(STAR, x1, y1, k)).join(''), when(i + 1)); // prettier-ignore
+    inner += sprite('valentine-part valentine-dust', x0, y0, w, h, `${fx(x0)} ${fx(y0)} ${fx(w)} ${fx(h)}`, two.map(([x1, y1, k]) => put(STAR, x1, y1, k)).join(''), when(i + 1)); // prettier-ignore
   }
   const arrow = piece('valentine-arrow', 0, 0, s, [64, 12, 6, 12], ARROW, {
     '--u': `${fx(q)}px`,
@@ -1300,7 +1300,7 @@ const lit = (w, h, inside, cls) => box(w, h, defs(PAINT()) + inside, cls);
 /** The evening sky in a box of `w` x `h` px, and the river in front of it from `y` down. */
 const evening = (w, h, y) =>
   screen(
-    `<path d="M0 0H${fx(w)}V${fx(Math.min(h, y + 1))}H0Z" style="fill:url(#valentine-sky)"/>` +
+    `<path d="M0 0H${fx(w)}V${fx(Math.min(h, y + 1))}H0Z" style="fill:url(#valentine-dusk)"/>` +
       (y < h ? `<path d="M0 ${fx(y)}H${fx(w)}V${fx(h)}H0Z" style="fill:url(#valentine-river)"/>` : '')
   );
 

@@ -421,6 +421,28 @@ export default {
   'Peacock feather': 'Lông công',
   Berries: 'Quả mọng',
 
+  // emerald-jig
+  'Line dance': 'Nhảy theo hàng',
+  'Fox with a fiddle': 'Cáo chơi vĩ cầm',
+  Goose: 'Ngỗng',
+  'Rainbow slide': 'Cầu trượt cầu vồng',
+  'Pot of gold': 'Hũ vàng',
+  'Hare with a tin whistle': 'Thỏ rừng thổi sáo',
+  'Red setter': 'Chó săn lông đỏ',
+  'Green coast': 'Bờ biển xanh',
+  'Hedgehog with a concertina': 'Nhím chơi đàn xếp',
+  Puffin: 'Hải âu cổ rụt',
+  'Badger with a drum': 'Lửng đánh trống',
+  Goat: 'Dê',
+  Gosling: 'Ngỗng con',
+  Lamb: 'Cừu non',
+  'Fox cub': 'Cáo con',
+  'Standing stone': 'Cột đá cổ',
+  'Round tower': 'Tháp tròn',
+  'Gorse in flower': 'Bụi kim tước nở hoa',
+  Shamrock: 'Cỏ ba lá',
+  'Four-leaf clover': 'Cỏ bốn lá',
+
   // fairground
   'Ferris wheel': 'Vòng đu quay',
   Carousel: 'Đu quay ngựa gỗ',

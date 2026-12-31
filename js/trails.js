@@ -383,6 +383,23 @@ const FAMILIES = {
     move: [piece('minnow', 'twinkle', 1, [4, 5.6], [620, 900], 0, { along: true, s: [0.8, 1] })],
     step: 7.4,
   },
+  // the jig: shamrocks that flutter down, and glints of gold
+  shamrocks: {
+    colours: ['#5fdc7c', '#35b85a', '#8df0a0'],
+    pick: [
+      piece('shamrock', 'burst', 4, [4.6, 6.8], [700, 1050], [8, 14], { spin: [60, 260], s: [0.4, 1] }),
+      piece('spark', 'twinkle', 1, [5, 7], [450, 650], 0, { spin: [45, 90] }),
+    ],
+    move: [
+      piece('shamrock', 'down', 1, [3.6, 5.2], [800, 1150], [6, 11], {
+        spread: 3,
+        sway: [1.5, 4],
+        spin: [60, 200],
+        s: [0.7, 1],
+      }),
+    ],
+    step: 7,
+  },
   // clockwork: little cogs
   gears: {
     colours: ['#e8be68', '#c99245', '#f4d894', ACCENT2],
@@ -590,6 +607,7 @@ const THEMES = {
   prism: ['crystals', ['#e5484d', '#f59e0b', '#22a559', '#2b82d9', '#7c4ddb']],
   'winter-lights': 'snow',
   'mardi-gras': 'beads',
+  'emerald-jig': 'shamrocks',
   bluegrass: ['notes', ['#d23a2c', '#a9651f', '#2f6a72']],
   valentine: 'hearts',
   // (High contrast, Monochrome, Color-safe, Night Red: 'sparkles', in their own colours)
@@ -774,6 +792,30 @@ const SHAPES = {
     c.quadraticCurveTo(0.05, 0.95, 0.97, 0.97);
     c.closePath();
     c.fill();
+  },
+  // a shamrock: three hearts round the middle, and a stem
+  shamrock(c, colour) {
+    c.translate(0.5, 0.5);
+    c.strokeStyle = colour;
+    c.lineWidth = 0.075;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.quadraticCurveTo(0.02, 0.25, 0.14, 0.44);
+    c.stroke();
+    c.fillStyle = colour;
+    for (const turn of [0, -1.95, 1.95]) {
+      c.save();
+      c.rotate(turn);
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.bezierCurveTo(-0.05, -0.12, -0.26, -0.15, -0.27, -0.32);
+      c.bezierCurveTo(-0.27, -0.47, -0.09, -0.5, 0, -0.38);
+      c.bezierCurveTo(0.09, -0.5, 0.27, -0.47, 0.27, -0.32);
+      c.bezierCurveTo(0.26, -0.15, 0.05, -0.12, 0, 0);
+      c.fill();
+      c.restore();
+    }
   },
   // a petal: round at one end, pointed at the other, paler toward the point
   petal(c) {

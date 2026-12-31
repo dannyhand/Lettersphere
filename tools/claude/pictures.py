@@ -5,6 +5,7 @@ of what looks wrong: errors, sideways scrolling, text cut off or running off the
     python3 tools/claude/pictures.py --themes reef,swamp              being played, on a phone and wide
     python3 tools/claude/pictures.py --themes semi-dark --sizes 256x560,740x360 --lang es
     python3 tools/claude/pictures.py --themes mint --screens all      every screen (see SCREENS)
+    python3 tools/claude/pictures.py --themes mint --screens half     a puzzle half done: words, hints and empty squares
     python3 tools/claude/pictures.py --themes mint --screens won      the Level Complete card
     python3 tools/claude/pictures.py --themes mint --screens winning  the same, while the win plays behind it
     python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
@@ -162,7 +163,7 @@ async def half_done(page, number):
     for _ in range(2):
         await page.click('#btn-hint')
         await page.wait_for_timeout(500)
-    await page.wait_for_timeout(3500)  # (till the message about the hint has gone)
+    await page.wait_for_timeout(6000)  # (till the message about the hint has gone)
 
 
 async def part(page, selector):
@@ -207,9 +208,9 @@ async def take(a, out, root=lib.REPO, more=''):
                     changes.update(changed)
                     data = lib.save(theme, a.lang, perks=perks, settings={'reduceMotion': a.still}, **player)
                     ends = screen in ('won', 'winning')
-                    if ends:
+                    if ends or screen == 'half':
                         data['scores'].pop(str(data['currentLevel']), None)  # (as a first win)
-                    shown = 'play' if ends or screen in ('swiping', 'midway', 'clue', 'clue-marked', 'clue-marked-one', 'definition', 'report', 'report-clue') else screen
+                    shown = 'play' if ends or screen in ('half', 'swiping', 'midway', 'clue', 'clue-marked', 'clue-marked-one', 'definition', 'report', 'report-clue') else screen
                     shown = {'pet': 'pets', 'feedback': 'options'}.get(shown, shown)
                     await lib.open_game(page, data, shown, 100 if css else a.wait)
                     if css:
@@ -221,7 +222,7 @@ async def take(a, out, root=lib.REPO, more=''):
                         await lib.open_pet(page, player['pets'][0])
                     if ends:
                         await finish(page, data['currentLevel'], screen == 'winning')
-                    if screen == 'midway':
+                    if screen in ('half', 'midway'):
                         await half_done(page, data['currentLevel'])
                     if screen in ('swiping', 'midway'):
                         await start_swipe(page)
@@ -278,7 +279,7 @@ async def main(a):
 options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 options.add_argument('--themes', default='midnight', help='ids, or light, semi-dark, dark, special, all')
 options.add_argument('--sizes', default='412x883,1280x800', help=f'windows, in CSS pixels, or any of: {" ".join(lib.SIZES)} all')
-options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} pet swiping midway clue clue-marked clue-marked-one definition report report-clue feedback won winning, or all')
+options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} pet half swiping midway clue clue-marked clue-marked-one definition report report-clue feedback won winning, or all')
 options.add_argument('--lang', default='en-US', help='the tag of one of the game\'s languages (js/i18n/)')
 options.add_argument('--level', type=int, help='the level being played (188, or that player\'s)')
 options.add_argument('--player', default='late', choices=PLAYERS, help='new, early (some way in) or late (has everything)')

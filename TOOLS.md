@@ -671,8 +671,8 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
   (`phones`, `sideways`, `folding`, `tablets`, `square`, `wide`) or `all` (26).
 - They need Playwright, Pillow and numpy (see [Setup](#setup)), and
   `playwright install firefox webkit` to try the other browsers.
-  (If WebKit closes every page right away, as it may in a cloud workspace, start the tool with
-  `GALLIUM_DRIVER=softpipe` in front: its graphics driver asks for more than that processor has.)
+  If webkit says "Page crashed" for every page, the computer's processor is the reason: put
+  `GALLIUM_OVERRIDE_CPU_CAPS=avx` before the command.
 
 **What to run before a pull request**
 
@@ -709,6 +709,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 ```
 python3 tools/claude/pictures.py --themes reef,swamp                        being played
 python3 tools/claude/pictures.py --themes mint --screens all --lang es --sizes 256x560
+python3 tools/claude/pictures.py --themes mint --screens half               a puzzle half done: words, hints and empty squares
 python3 tools/claude/pictures.py --themes mint --screens won                the Level Complete card
 python3 tools/claude/pictures.py --themes mint --screens winning            the same, while the win plays behind it
 python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
@@ -1385,7 +1386,14 @@ python3 tools/claude/both.py --dry     only says what it would do
 Where both branches added lines to a list (`js/themes.js`, `js/trails.js`, `sw.js`, the
 languages), it keeps both; where only numbers are different, it takes the other branch's.
 It leaves the rest for you, and names the theme codes that are used twice. Then run
-`counts.mjs --fix`, Prettier and the checks.
+`counts.mjs --fix`, Prettier, `clashes.py` (two themes made at the same time may have
+picked the same letter for their classes, and git merges that without a word) and the checks.
+
+### knot-ring.mjs: the gold braid round Emerald Jig's wheel
+
+`node tools/claude/knot-ring.mjs` prints it as CSS, for `css/themes-special.css`: two strands
+that go over and under each other all the way round. `--svg` gives the picture itself;
+`--crossings`, `--deep` and `--thick` change it, for another theme.
 
 ### unused.py: what a change left behind
 

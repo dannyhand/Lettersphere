@@ -174,7 +174,7 @@ const lit = (w, h, inside, cls) => box(w, h, defs(PAINT()) + inside, cls);
 /** The evening sky in a box of `w` x `h` px, and the river in front of it from `y` down. */
 const evening = (w, h, y) =>
   screen(
-    `<path d="M0 0H${fx(w)}V${fx(Math.min(h, y + 1))}H0Z" style="fill:url(#bp-sky)"/>` +
+    `<path d="M0 0H${fx(w)}V${fx(Math.min(h, y + 1))}H0Z" style="fill:url(#bp-dusk)"/>` +
       (y < h ? `<path d="M0 ${fx(y)}H${fx(w)}V${fx(h)}H0Z" style="fill:url(#bp-river)"/>` : '')
   );
 @@css

@@ -47,12 +47,12 @@
 
 /* a piece that turns about a point (its own transform-origin says which), or a
    place, with no size, that several of them turn about together */
-.valentine-piece {
+.valentine-part {
   position: absolute;
   transform-origin: 0 0;
 }
 
-.valentine-piece > svg {
+.valentine-part > svg {
   display: block;
 }
 
@@ -63,11 +63,11 @@
   display: contents;
 }
 
-.valentine-cloud {
+.valentine-puff {
   will-change: transform;
-  animation: valentine-cloud var(--d) ease-in-out var(--delay) infinite alternate;
+  animation: valentine-puff var(--d) ease-in-out var(--delay) infinite alternate;
 }
-@keyframes valentine-cloud {
+@keyframes valentine-puff {
   to {
     transform: translateX(var(--dx));
   }

@@ -4,11 +4,11 @@
 
 /* a piece that turns about a point (its own transform-origin says which), or a
    place, with no size, that several of them turn about together */
-.bp-piece {
+.bp-part {
   position: absolute;
   transform-origin: 0 0;
 }
-.bp-piece > svg {
+.bp-part > svg {
   display: block;
 }
 
@@ -20,11 +20,11 @@
 }
 
 /* ---------- the evening ---------- */
-.bp-cloud {
+.bp-puff {
   will-change: transform;
-  animation: bp-cloud var(--d) ease-in-out var(--delay) infinite alternate;
+  animation: bp-puff var(--d) ease-in-out var(--delay) infinite alternate;
 }
-@keyframes bp-cloud {
+@keyframes bp-puff {
   to {
     transform: translateX(var(--dx));
   }
