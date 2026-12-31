@@ -416,6 +416,8 @@ goes away.
 - Words can be read in every theme: quiet ones, links and what's switched off get
   a colour worked out from the theme's own (`textColours` in `js/themes.js`), and
   those right on a background get a soft veil behind them (`css/backgrounds.css`).
+- On the menu, the logo and the game's name stand in a soft glow of the theme's own colour,
+  and the logo and the buttons have a thin outline, so that no scene hides them.
 - Layout fits every screen: phones from 280 px wide, landscape, tablets,
   desktops, foldables, split screen.
 - Text keeps the game's sizes whatever the phone's text size setting (Android

@@ -77,6 +77,11 @@
   --radius: 3px;
   --shadow-sm: inset 0 0 0 2px var(--rt-line), inset 4px 4px 0 var(--rt-hi), inset -4px -4px 0 var(--rt-lo);
   --shadow: var(--shadow-sm);
+  --btn-edge: transparent; /* (those lines are enough) */
+}
+/* (and no soft glow behind the logo, among all these hard edges) */
+:root:is([data-theme='castle'], [data-theme='treasure']) body.bg-on .logo::before {
+  display: none;
 }
 :root[data-theme='castle'] {
   --rt-line: #12161d; /* the dark line round every stone */

@@ -847,27 +847,6 @@
     inset 0 0 0 1px var(--deck-edge),
     0 2px 6px rgba(0, 0, 0, 0.35);
 }
-/* the game's name in the menu: on a soft patch of the theme's own colour, for there are ropes, a sail
-   or the bars of a window behind it */
-:root:is([data-theme='starboard'], [data-theme='portbound'], [data-theme='chart-table']) body.bg-on .logo h1 {
-  position: relative;
-}
-:root:is([data-theme='starboard'], [data-theme='portbound'], [data-theme='chart-table'])
-  body.bg-on
-  .logo
-  h1::before {
-  content: '';
-  position: absolute;
-  top: -0.7em;
-  bottom: -0.7em;
-  left: 50%;
-  width: min(9em, 100%);
-  transform: translateX(-50%);
-  z-index: -1;
-  pointer-events: none;
-  --v: color-mix(in srgb, var(--bg) 80%, transparent);
-  background: radial-gradient(closest-side, var(--v), var(--v) 45%, transparent);
-}
 /* While a win plays, the Level Complete card is see-through: its stars get some of the theme's own
    colour to stand on, or they'd be lost in front of a compass of stars and a ship with white sails. */
 :root:is([data-theme='portbound'], [data-theme='chart-table']) #win-overlay.see-through .win-card {

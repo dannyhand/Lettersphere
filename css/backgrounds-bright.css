@@ -1261,28 +1261,7 @@
     inset 0 0 0 1.5px rgba(122, 74, 40, 0.2),
     0 2px 4px rgba(74, 34, 26, 0.18);
 }
-/* the game's name in the menu: on a soft patch of the theme's own colour, as
-   there can be a stamp, a dinosaur or a row of piano hammers behind it */
-:root:is([data-theme='airmail'], [data-theme='prehistoric'], [data-theme='sonata']) body.bg-on .logo h1 {
-  position: relative;
-}
-:root:is([data-theme='airmail'], [data-theme='prehistoric'], [data-theme='sonata'])
-  body.bg-on
-  .logo
-  h1::before {
-  content: '';
-  position: absolute;
-  top: -0.7em;
-  bottom: -0.7em;
-  left: 50%;
-  width: min(9em, 100%);
-  transform: translateX(-50%);
-  z-index: -1;
-  pointer-events: none;
-  --v: color-mix(in srgb, var(--bg) 82%, transparent);
-  background: radial-gradient(closest-side, var(--v), var(--v) 50%, transparent);
-}
-/* ...and with Neon Everywhere, the light round that name and the level's title
+/* With Neon Everywhere, the light round the game's name and the level's title
    starts with a thin white edge in two of them: it's nearly as dark as the
    letters, which would run into it. Airmail's is its red, as its blue looks like
    a smudge on brown paper. */

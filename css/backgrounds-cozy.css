@@ -1470,8 +1470,8 @@
 /* ---------- the game in front of them ---------- */
 /* Burrow and Shortwave are full of things, right behind the letters: the
    crossword's empty squares have an edge there, and so do the menu's buttons and
-   the shuffle button, and the game's name gets a veil of its own (as the rooms in
-   css/backgrounds-rooms.css do). Needlework's cloth is bare in the middle. */
+   the shuffle button (as in the rooms in css/backgrounds-rooms.css). Needlework's
+   cloth is bare in the middle. */
 :root[data-theme='burrow'],
 :root[data-theme='shortwave'] {
   --veil: 70%;
@@ -1503,20 +1503,4 @@
   box-shadow:
     inset 0 0 0 1px var(--cozy-edge),
     0 2px 6px rgba(0, 0, 0, 0.35);
-}
-:root:is([data-theme='burrow'], [data-theme='shortwave']) body.bg-on .logo h1 {
-  position: relative;
-}
-:root:is([data-theme='burrow'], [data-theme='shortwave']) body.bg-on .logo h1::before {
-  content: '';
-  position: absolute;
-  top: -0.7em;
-  bottom: -0.7em;
-  left: 50%;
-  width: min(9em, 100%);
-  transform: translateX(-50%);
-  z-index: -1;
-  pointer-events: none;
-  --v: color-mix(in srgb, var(--bg) 82%, transparent);
-  background: radial-gradient(closest-side, var(--v), var(--v) 45%, transparent);
 }
