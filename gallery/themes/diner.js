@@ -1608,7 +1608,7 @@ function jukeboxPlays(r, { cx, cy, q, H }) {
   let h = '';
   /** A picture that covers the jukebox. */
   const over = (cls, art, vars) => sprite(cls, bx, by, bw, bh, [bx, by, bw, bh].map(fx).join(' '), art, vars);
-  h += over('', jukebox({ cx, cy, q, H }) + put(CREST, cx, cy - q * 1.25, q / 165));
+  h += over('diner-stays', jukebox({ cx, cy, q, H }) + put(CREST, cx, cy - q * 1.25, q / 165));
   h += over(
     'diner-hue',
     hoop(cx, cy, q * TUBE[0], q * TUBE[1], H + 20, 'url(#diner-tube2)') +

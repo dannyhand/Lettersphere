@@ -132,7 +132,7 @@ function drawScene(r, W, H) {
   h += pipedRing(p);
   h += '<div class="bakery-kfront bakery-full"></div>';
   // ---- the awning over it all
-  h += strip(W, H, awning(p), 0, awn * 2.2);
+  h += stays(strip(W, H, awning(p), 0, awn * 2.2));
   return h;
 }
 

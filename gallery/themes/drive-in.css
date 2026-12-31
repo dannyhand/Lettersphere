@@ -326,6 +326,11 @@
   position: absolute;
 }
 
+.drive-in-looks,
+.drive-in-kid {
+  will-change: transform; /* (they get another animation in the win) */
+}
+
 .drive-in-looks {
   animation: drive-in-looks var(--d) ease-in-out var(--delay) infinite alternate;
 }
@@ -336,6 +341,12 @@
   to {
     transform: translateY(1.5%) rotate(var(--turn));
   }
+}
+
+.drive-in-lot,
+.drive-in-lot > *,
+.drive-in-dim {
+  will-change: transform; /* (the win puts lights behind and among them) */
 }
 
 .drive-in-dim {
@@ -373,6 +384,11 @@
   70% {
     opacity: 1;
   }
+}
+
+/* a post of the windshield ends at the dashboard */
+.drive-in .drive-in-post > svg {
+  overflow: hidden;
 }
 
 .drive-in-tunes {

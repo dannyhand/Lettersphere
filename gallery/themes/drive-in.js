@@ -184,7 +184,7 @@ function drawScene(r, W, H) {
     ? [W * 0.5, face + (strip1 - face) * 0.5, M * 0.0024]
     : [W * 0.5, H - (H - sy) * 0.16, M * 0.0015];
   on += put(RADIO, ...radio);
-  h += stays(strip(W, H, car + on, 0, H));
+  h += stays(strip(W, H, car + on, p.hood, H)) + p.frame;
   h += sprite(
     'drive-in-tunes',
     radio[0] - 54 * radio[2],
@@ -346,8 +346,8 @@ function drawWin(r, W, H) {
     was = turn;
     way += `${i * 2}%{transform:translate(${fx(a)}px,${fx(b)}px) rotate(${fx(turn)}deg) scale(${(size / 100).toFixed(3)})}`;
   }
-  for (let i = 0; i < 26; i++) {
-    const t = 0.05 + (i / 26) * 0.86;
+  for (let i = 0; i < 24; i++) {
+    const t = 0.05 + (i / 24) * 0.86;
     const [a, b, size] = at(t);
     const s = Math.max(M * 0.04, size * between(r, 0.16, 0.34));
     over += sprite(
@@ -1496,25 +1496,23 @@ function ourCar(p) {
   );
   // the windshield's frame
   const post = M * (wide ? 0.06 : 0.05);
-  h += area(`M0 0H${W}V${fx(M * 0.035)}Q${fx(W / 2)} ${fx(M * 0.065)} 0 ${fx(M * 0.035)}Z`, '#0c0e20');
-  h += [1, -1]
-    .map((s) => {
-      // (one side of it)
-      const at = (x) => fx(s > 0 ? x : W - x);
-      return (
-        area(
-          `M${at(0)} 0H${at(post * 0.4)}Q${at(post * 0.5)} ${fx(dash * 0.5)} ${at(post * 1.5)} ${fx(dash + 14)}H${at(0)}Z`,
-          '#0c0e20'
-        ) +
-        line(
-          `M${at(post * 0.42)} 0Q${at(post * 0.52)} ${fx(dash * 0.5)} ${at(post * 1.52)} ${fx(dash + 14)}`,
-          '#8b99c4',
-          M * 0.005,
-          0.8
-        )
-      );
-    })
-    .join('');
+  const bar = area(`M0 0H${W}V${fx(M * 0.035)}Q${fx(W / 2)} ${fx(M * 0.065)} 0 ${fx(M * 0.035)}Z`, '#0c0e20');
+  const posts = [1, -1].map((s) => {
+    // (one side of it)
+    const at = (x) => fx(s > 0 ? x : W - x);
+    return (
+      area(
+        `M${at(0)} 0H${at(post * 0.4)}Q${at(post * 0.5)} ${fx(dash * 0.5)} ${at(post * 1.5)} ${fx(dash + 14)}H${at(0)}Z`,
+        '#0c0e20'
+      ) +
+      line(
+        `M${at(post * 0.42)} 0Q${at(post * 0.52)} ${fx(dash * 0.5)} ${at(post * 1.52)} ${fx(dash + 14)}`,
+        '#8b99c4',
+        M * 0.005,
+        0.8
+      )
+    );
+  });
   // the dashboard: its padded top, and painted metal with a strip of chrome
   h +=
     area(`M0 ${fx(dash)}Q${fx(W / 2)} ${fx(dash - M * 0.035)} ${W} ${fx(dash)}V${H}H0Z`, '#1a0d1c') +
@@ -1541,6 +1539,19 @@ function ourCar(p) {
   );
   p.face = face;
   p.strip1 = strip1;
+  // (the frame comes in three narrow pieces: as one, it'd be a layer as big as the window, nearly all of it empty)
+  const side = post * 1.62;
+  p.frame = [
+    [bar, 0, W, M * 0.052],
+    [posts[0], 0, side, dash],
+    [posts[1], W - side, side, dash],
+  ]
+    // (one of the pieces: what's in it, how far across, how wide, how tall)
+    .map(([art, x, w, h1]) =>
+      stays(sprite('drive-in-post', x, 0, w, h1, [x, 0, w, h1].map(fx).join(' '), art))
+    )
+    .join('');
+  p.hood = dash - rise * 1.75;
   return h;
 }
 
@@ -1600,7 +1611,7 @@ function mirrorSwings(x, y, k) {
 /** The popcorn that goes up all over the car in the win, from its box at (x, y). */
 function popcornFlies(r, [x, y, k], W, H) {
   let pop = '';
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 12; i++) {
     const s = 14 * k * between(r, 0.85, 1.3);
     pop += sprite(
       'drive-in-bursts',

@@ -287,6 +287,11 @@
   }
 }
 
+.diner-front,
+.diner-back {
+  will-change: transform;
+}
+
 .diner-front {
   opacity: 0;
 }
@@ -489,7 +494,9 @@
 }
 
 .diner-tail:has(~ .diner-behind > .diner-win) {
-  animation: diner-tucked 4s steps(1) both;
+  animation:
+    diner-tail var(--d) ease-in-out var(--delay) infinite alternate,
+    diner-tucked 4s steps(1) both;
 }
 @keyframes diner-tucked {
   0% {
@@ -502,6 +509,11 @@
   100% {
     opacity: 1;
   }
+}
+
+/* a post of the windshield ends at the dashboard */
+.diner .diner-post > svg {
+  overflow: hidden;
 }
 
 /* ---------- the win ---------- */

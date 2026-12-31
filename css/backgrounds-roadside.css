@@ -219,6 +219,10 @@
     transform: rotate(var(--turn)) scaleX(1);
   }
 }
+.bi-front,
+.bi-back {
+  will-change: transform;
+}
 .bi-front {
   opacity: 0;
 }
@@ -409,7 +413,9 @@
   animation: bi-front 4s linear var(--late) both;
 }
 .bi-tail:has(~ .bi-behind > .bg-win) {
-  animation: bi-tucked 4s steps(1) both;
+  animation:
+    bi-tail var(--d) ease-in-out var(--delay) infinite alternate,
+    bi-tucked 4s steps(1) both;
 }
 @keyframes bi-back {
   0%,
@@ -779,6 +785,11 @@
 .bi-glass > * {
   position: absolute;
 }
+
+.bi-looks,
+.bi-kid {
+  will-change: transform; /* (they get another animation in the win) */
+}
 .bi-looks {
   animation: bi-looks var(--d) ease-in-out var(--delay) infinite alternate;
 }
@@ -789,6 +800,11 @@
   to {
     transform: translateY(1.5%) rotate(var(--turn));
   }
+}
+.bi-lot,
+.bi-lot > *,
+.bi-dim {
+  will-change: transform; /* (the win puts lights behind and among them) */
 }
 .bi-dim {
   left: 0;
@@ -827,6 +843,10 @@
 }
 
 /* ---------- Drive-In: in our car ---------- */
+/* a post of the windshield ends at the dashboard */
+#bg .bi-post > svg {
+  overflow: hidden;
+}
 .bi-tunes {
   animation: bi-tunes 16s ease-in-out infinite;
 }

@@ -724,7 +724,7 @@ function bakery(r) {
   h += pipedRing(p);
   h += '<div class="bi-kfront bg-full"></div>';
   // ---- the awning over it all
-  h += strip(awning(p), 0, awn * 2.2);
+  h += stays(strip(awning(p), 0, awn * 2.2));
   return h;
 }
 
