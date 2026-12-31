@@ -1200,6 +1200,19 @@ the file. To see it in its scene next, without touching the repo, unpack a copy
 (`mkdir /tmp/idea && git archive HEAD | tar x -C /tmp/idea`), put the drawing in that one, and use
 `pictures.py --copy /tmp/idea`. Several copies make several ideas, for `show.py --numbers`.
 
+### squares.mjs: a crossword of chocolates, candy hearts or love letters
+
+```
+node tools/claude/squares.mjs                                  what there is
+node tools/claude/squares.mjs candy-hearts --theme blossom     its styles for a theme
+python3 tools/claude/pictures.py --themes blossom --css "hearts=$(node tools/claude/squares.mjs candy-hearts --theme blossom)"
+```
+
+Prints the styles for squares that are things, to go in `css/themes-special.css`: an empty one, found ones in
+a few kinds, one with a hint's letter, and what they do when a word is found. The `chocolates` are Valentine's
+Day's. The `candy-hearts` and the `love-letters` were ideas for that theme too, and are here for another one. (The
+Gallery has the candy hearts on Valentine's Day's page, spelling LETTERSPHERE.)
+
 ### present.py: what to send someone who wants to see it
 
 ```

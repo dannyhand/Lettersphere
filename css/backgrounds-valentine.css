@@ -1,0 +1,531 @@
+/* Background of Valentine's Day (built by js/backgrounds-valentine.js). Same rule as
+   css/backgrounds.css: only transform and opacity animate. How the theme draws the
+   squares and the wheel: css/themes-special.css. */
+
+/* a piece that turns about a point (its own transform-origin says which), or a
+   place, with no size, that several of them turn about together */
+.bi-piece {
+  position: absolute;
+  transform-origin: 0 0;
+}
+.bi-piece > svg {
+  display: block;
+}
+
+/* Where the win puts what isn't on top of everything (js/backgrounds.js, `into`).
+   It has no box of its own: one as big as the screen would cost a phone a
+   picture that size. */
+.bi-river {
+  display: contents;
+}
+
+/* ---------- the evening ---------- */
+.bi-cloud {
+  will-change: transform;
+  animation: bi-cloud var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bi-cloud {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+.bi-balloon {
+  will-change: transform;
+  animation: bi-balloon 9s ease-in-out infinite alternate;
+}
+@keyframes bi-balloon {
+  from {
+    transform: translate(calc(var(--u) * -5), calc(var(--u) * 5)) rotate(-1.6deg);
+  }
+  to {
+    transform: translate(calc(var(--u) * 5), calc(var(--u) * -7)) rotate(1.6deg);
+  }
+}
+/* the sun on the water: two pictures that take turns */
+.bi-glitter {
+  will-change: opacity;
+  animation: bi-glitter 6s ease-in-out var(--delay) infinite;
+}
+@keyframes bi-glitter {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+/* paper hearts on a string */
+.bi-swag {
+  transform-origin: 50% 0;
+  transform: skewX(-2deg);
+  will-change: transform;
+  animation: bi-swag 4.4s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bi-swag {
+  from {
+    transform: skewX(-2deg);
+  }
+  to {
+    transform: skewX(2deg);
+  }
+}
+.bi-light {
+  will-change: opacity;
+  animation: bi-light 5s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bi-light {
+  to {
+    opacity: 0.62;
+  }
+}
+.bi-petals {
+  transform: translate3d(
+    calc(var(--drift) * var(--rest)),
+    calc(var(--from) + (var(--to) - var(--from)) * var(--rest)),
+    0
+  );
+  will-change: transform;
+  animation: bi-petals var(--d) linear var(--delay) infinite;
+}
+@keyframes bi-petals {
+  from {
+    transform: translate3d(0, var(--from), 0) rotate(0);
+  }
+  to {
+    transform: translate3d(var(--drift), var(--to), 0) rotate(var(--turn));
+  }
+}
+
+/* ---------- the cats ---------- */
+.bi-tail {
+  will-change: transform;
+  animation: bi-tail 3.2s ease-in-out infinite alternate;
+}
+@keyframes bi-tail {
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+/* one lays its head on the other's for a while */
+.bi-nuzzle {
+  will-change: transform;
+  animation: bi-nuzzle 11s ease-in-out var(--delay) infinite;
+}
+@keyframes bi-nuzzle {
+  0%,
+  44%,
+  100% {
+    transform: rotate(0);
+  }
+  54%,
+  86% {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+}
+
+/* ---------- on the water ---------- */
+.bi-drift {
+  transform: translateX(var(--rest));
+  will-change: transform;
+  animation: bi-drift var(--d) linear var(--delay) infinite;
+}
+@keyframes bi-drift {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+.bi-bob {
+  will-change: transform;
+  animation: bi-bob 4s ease-in-out infinite alternate;
+}
+@keyframes bi-bob {
+  from {
+    transform: translateY(-2%) rotate(-2deg);
+  }
+  to {
+    transform: translateY(2%) rotate(2deg);
+  }
+}
+/* the swans part a little, and meet again */
+.bi-swan {
+  will-change: transform;
+  animation: bi-swan 14s ease-in-out infinite;
+}
+@keyframes bi-swan {
+  0%,
+  46%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  72%,
+  80% {
+    transform: translateX(var(--part)) rotate(var(--turn));
+  }
+}
+/* (and then a heart goes up) */
+.bi-kiss {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bi-kiss 14s ease-out infinite;
+}
+@keyframes bi-kiss {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.3);
+  }
+  3% {
+    opacity: 1;
+    transform: translateY(calc(var(--up) * 0.2)) scale(1);
+  }
+  11% {
+    opacity: 1;
+  }
+  18%,
+  100% {
+    opacity: 0;
+    transform: translateY(var(--up)) scale(1.25);
+  }
+}
+
+/* ---------- the win ---------- */
+/* the owl: he flies in, takes aim, lets go, is glad, and flies off */
+.bi-cupid {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bi-cupid 4s both;
+}
+@keyframes bi-cupid {
+  0% {
+    opacity: 1;
+    transform: translate(var(--in-x), var(--in-y)) rotate(16deg);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  17% {
+    transform: translate(0, 0) rotate(0);
+    animation-timing-function: ease-in-out;
+  }
+  24% {
+    transform: translate(calc(var(--u) * -5), 0) rotate(-3deg);
+    animation-timing-function: ease-out;
+  }
+  /* (the bow kicks back) */
+  27% {
+    transform: translate(calc(var(--u) * -13), 0) rotate(-8deg);
+    animation-timing-function: ease-in-out;
+  }
+  36% {
+    transform: translate(0, 0) rotate(0);
+    animation-timing-function: ease-in-out;
+  }
+  62% {
+    transform: translate(0, calc(var(--u) * 4)) rotate(4deg);
+    animation-timing-function: ease-in-out;
+  }
+  78% {
+    opacity: 1;
+    transform: translate(0, calc(var(--u) * 8)) rotate(-4deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6);
+  }
+  95.9% {
+    opacity: 1;
+  }
+  96%,
+  100% {
+    opacity: 0;
+    transform: translate(var(--out-x), var(--out-y)) rotate(10deg);
+  }
+}
+.bi-hover {
+  will-change: transform;
+  animation: bi-hover 0.25s ease-in-out 16 alternate;
+}
+@keyframes bi-hover {
+  from {
+    transform: translateY(-2px);
+  }
+  to {
+    transform: translateY(3px);
+  }
+}
+.bi-wing {
+  will-change: transform;
+  animation: bi-wing 0.25s ease-in-out 16 alternate;
+}
+@keyframes bi-wing {
+  from {
+    transform: rotate(calc(var(--turn) * -0.7));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+/* his bow drawn, then let go; and his eyes, shut with joy when the heart is there */
+.bi-aim,
+.bi-eyes {
+  will-change: opacity;
+}
+.bi-loose,
+.bi-glad {
+  opacity: 0;
+  will-change: opacity;
+}
+.bi-aim {
+  animation: bi-until 1s steps(1) both;
+}
+.bi-loose {
+  animation: bi-from 1s steps(1) both;
+}
+.bi-eyes {
+  animation: bi-until 2.25s steps(1) both;
+}
+.bi-glad {
+  animation: bi-from 2.25s steps(1) both;
+}
+@keyframes bi-until {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes bi-from {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The arrow: from the bow to the heart's dip, round the heart (its outline in twenty steps: `outline` in the
+   js), and into its middle. --u: half the heart's width. */
+.bi-arrow {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bi-arrow 4s linear both;
+}
+@keyframes bi-arrow {
+  0%,
+  24.9% {
+    opacity: 0;
+    transform: translate(var(--from-x), var(--from-y)) rotate(var(--aim));
+  }
+  25% {
+    opacity: 1;
+    transform: translate(var(--from-x), var(--from-y)) rotate(var(--aim));
+  }
+  30% {
+    transform: translate(calc(var(--u) * 0), calc(var(--u) * -0.54)) rotate(-67deg);
+  }
+  31.38% {
+    transform: translate(calc(var(--u) * 0.18), calc(var(--u) * -0.795)) rotate(-38deg);
+  }
+  32.75% {
+    transform: translate(calc(var(--u) * 0.472), calc(var(--u) * -0.899)) rotate(-2deg);
+  }
+  34.12% {
+    transform: translate(calc(var(--u) * 0.77), calc(var(--u) * -0.814)) rotate(35deg);
+  }
+  35.5% {
+    transform: translate(calc(var(--u) * 0.96), calc(var(--u) * -0.568)) rotate(69deg);
+  }
+  36.88% {
+    transform: translate(calc(var(--u) * 0.995), calc(var(--u) * -0.257)) rotate(97deg);
+  }
+  38.25% {
+    transform: translate(calc(var(--u) * 0.895), calc(var(--u) * 0.04)) rotate(119deg);
+  }
+  39.62% {
+    transform: translate(calc(var(--u) * 0.71), calc(var(--u) * 0.295)) rotate(131deg);
+  }
+  41% {
+    transform: translate(calc(var(--u) * 0.486), calc(var(--u) * 0.518)) rotate(138deg);
+  }
+  42.38% {
+    transform: translate(calc(var(--u) * 0.246), calc(var(--u) * 0.722)) rotate(141deg);
+  }
+  43.75% {
+    transform: translate(calc(var(--u) * 0), calc(var(--u) * 0.92)) rotate(180deg);
+  }
+  45.12% {
+    transform: translate(calc(var(--u) * -0.246), calc(var(--u) * 0.722)) rotate(219deg);
+  }
+  46.5% {
+    transform: translate(calc(var(--u) * -0.486), calc(var(--u) * 0.518)) rotate(222deg);
+  }
+  47.88% {
+    transform: translate(calc(var(--u) * -0.71), calc(var(--u) * 0.295)) rotate(229deg);
+  }
+  49.25% {
+    transform: translate(calc(var(--u) * -0.895), calc(var(--u) * 0.04)) rotate(241deg);
+  }
+  50.62% {
+    transform: translate(calc(var(--u) * -0.995), calc(var(--u) * -0.257)) rotate(263deg);
+  }
+  52% {
+    transform: translate(calc(var(--u) * -0.96), calc(var(--u) * -0.568)) rotate(291deg);
+  }
+  53.38% {
+    transform: translate(calc(var(--u) * -0.77), calc(var(--u) * -0.814)) rotate(325deg);
+  }
+  54.75% {
+    transform: translate(calc(var(--u) * -0.472), calc(var(--u) * -0.899)) rotate(362deg);
+  }
+  56.12% {
+    transform: translate(calc(var(--u) * -0.18), calc(var(--u) * -0.795)) rotate(398deg);
+  }
+  57.5% {
+    transform: translate(calc(var(--u) * 0), calc(var(--u) * -0.54)) rotate(427deg);
+  }
+  61% {
+    opacity: 1;
+    transform: translate(0, calc(var(--u) * 0.05)) rotate(450deg);
+  }
+  61.1%,
+  100% {
+    opacity: 0;
+    transform: translate(0, calc(var(--u) * 0.05)) rotate(450deg);
+  }
+}
+
+/* the heart in the sky: it beats twice when the arrow has hit it, and fades away */
+.bi-sky-heart {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bi-sky-heart 4s ease-in-out both;
+}
+@keyframes bi-sky-heart {
+  0%,
+  61% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  65% {
+    transform: scale(1.09);
+  }
+  70% {
+    transform: scale(0.99);
+  }
+  75% {
+    transform: scale(1.07);
+  }
+  81% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  95%,
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+.bi-star {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bi-star 0.75s ease-out var(--t) both;
+}
+@keyframes bi-star {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-40deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.7) rotate(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+/* (the little ones between them) */
+.bi-dust {
+  opacity: 0;
+  will-change: opacity;
+  animation: bi-from 0.5s ease-out var(--t) both;
+}
+.bi-blush {
+  opacity: 0;
+  will-change: opacity;
+  animation: bi-blush 1.5s ease-out 2.375s both;
+}
+@keyframes bi-blush {
+  from {
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+.bi-burst {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bi-burst 1.25s cubic-bezier(0.1, 0.7, 0.4, 1) 2.375s both;
+}
+@keyframes bi-burst {
+  from {
+    opacity: 1;
+    transform: scale(0.08) rotate(-30deg);
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.1) rotate(0);
+  }
+}
+/* lanterns off the river, and little hearts from the cats and the swans */
+.bi-lantern {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bi-lantern var(--d) ease-in-out var(--t) both;
+}
+@keyframes bi-lantern {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0) scale(0.4);
+  }
+  14% {
+    opacity: 1;
+  }
+  40% {
+    transform: translate(calc(var(--dx) * 0.8), calc(var(--up) * 0.34)) rotate(var(--turn)) scale(1);
+  }
+  72% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--up)) rotate(calc(var(--turn) * -1)) scale(0.86);
+  }
+}
+.bi-rise {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bi-rise 1.25s ease-out var(--t) both;
+}
+@keyframes bi-rise {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0) scale(0.2);
+  }
+  20% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--up)) rotate(var(--turn)) scale(1.15);
+  }
+}

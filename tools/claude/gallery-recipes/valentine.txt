@@ -1,0 +1,390 @@
+@@about
+A river at sundown on Valentine's Day: two cats on an old bridge hung with paper hearts, two swans whose necks make a heart, two otters asleep on the water, paw in paw, a balloon with two mice in its basket, lamps, and roses on the banks. It's all SVG, moved by CSS.
+@@one cupid
+@@call cupid(240)
+@@win A barn owl dressed as Cupid flies in and shoots an arrow. It flies all the way round a big heart, with stars coming out behind it; the heart beats, and paper lanterns rise off the river.
+@@things
+/** Cupid, a barn owl, `size` px across, in the air with his bow drawn. (`shoot` makes him let go.) */
+export const cupid = (size) => box(size, size, joint('valentine-owl', size * 0.46, size * 0.57, flyingOwl(size / 165)));
+/** He lets go his arrow, and is glad for four seconds: place is the element he was put in. */
+export function shoot(place) {
+  const him = place.querySelector('.valentine-owl');
+  if (!him || him.classList.contains('valentine-shooting') || still()) return;
+  const size = him.parentElement.clientWidth;
+  const q = size / 165;
+  const [x, y] = [parseFloat(him.style.left), parseFloat(him.style.top)];
+  const r = seeded(Math.random() * 1e9);
+  const shot = document.createElement('div');
+  shot.className = 'bg-win valentine-shot';
+  let hearts = piece('valentine-loosed', x + 62 * q, y - 2 * q, q * 0.9, [64, 12, 6, 12], ARROW, { '--far': `${fx(size * 0.6)}px` });
+  for (let i = 0; i < 9; i++) hearts += rising(r, x + between(r, -40, 40) * q, y - 50 * q, between(r, 11, 20) * q, 0.75 + i * 0.25, size * between(r, 0.2, 0.34));
+  shot.innerHTML = hearts;
+  him.classList.add('valentine-shooting');
+  him.parentElement.append(shot);
+  setTimeout(() => {
+    // (over: he draws his bow again)
+    him.classList.remove('valentine-shooting');
+    shot.remove();
+  }, WIN_MS);
+}
+
+/** A heart of stars in the evening sky, filling a box of `w` x `h` px, beating slowly. (`drawAgain` has the arrow draw it.) */
+export function starHeart(w, h) {
+  const q = Math.min(w * 0.4, h * 0.44);
+  return lit(w, h, evening(w, h, h) + skyHeart(seeded(5), w / 2, h * 0.5, q, [-w * 0.6, -q * 1.1], q / 150), 'valentine-cut valentine-shining');
+}
+/** The arrow draws the heart of stars once more: place is the element it was put in. */
+export function drawAgain(place) {
+  const sky = place.querySelector('.valentine-shining');
+  if (!sky || still()) return;
+  sky.classList.remove('valentine-shining');
+  setTimeout(() => sky.classList.add('valentine-shining'), WIN_MS);
+}
+
+/** The old bridge at sundown with the two cats on it, filling a box of `w` x `h` px. */
+export function catsOnBridge(w, h) {
+  const t = Math.min(h * 0.09, w * 0.07);
+  const [y, water] = [h * 0.58, h * 0.9];
+  const r = seeded(3);
+  const { art, top } = bridge(r, w, y, t, water, w / 2, Math.min(w * 0.34, h * 0.6));
+  const n = Math.max(3, Math.round(w / (t * 9)));
+  let swags = '';
+  for (let i = 0; i < n; i++) {
+    const [x0, x1] = [(w * i) / n, (w * (i + 1)) / n];
+    swags += garland([x0, top(x0) + t * 0.2], [x1, top(x1) + t * 0.2], t * 0.42, 5, t * 0.17, [CREAM, '#ff7f9c', RED], -i * 1.3);
+  }
+  const sun = `<circle cx="${fx(w / 2)}" cy="${fx(h * 0.5)}" r="${fx(h * 0.62)}" style="fill:url(#bi-sun)"/><path d="${ring(w / 2, h * 0.5, h * 0.17)}" ${ink('#fff0c6')}/>`;
+  return lit(w, h, evening(w, h, h * 0.68) + screen(sun + land([[0, h * 0.6], [w * 0.25, h * 0.55], [w * 0.5, h * 0.64], [w * 0.75, h * 0.56], [w, h * 0.6]], w, h * 0.68, '#b83f6e')) + screen(art) + swags + theCats(w / 2, y - t * 0.1, h / 225), 'valentine-cut'); // prettier-ignore
+}
+
+/** The two cats, seen from behind, `size` px across, their tails a heart. */
+export const cats = (size) => box(size, size, theCats(size / 2, size * 0.58, size / 166));
+
+/** Two swans that meet, on the river, filling a box of `w` x `h` px. */
+export const swans = (w, h) => {
+  const q = Math.min(w / 380, h / 270);
+  return lit(w, h, evening(w, h, h * 0.42) + theSwans(w / 2, h / 2 + 62 * q, q), 'valentine-cut');
+};
+
+/** Two otters asleep on the river, holding paws, filling a box of `w` x `h` px. */
+export const sleepingOtters = (w, h) => {
+  const q = Math.min(w / 290, h / 150);
+  return lit(w, h, evening(w, h, 0) + piece('bi-bob', w / 2 - 8 * q, h / 2, q, [126, 62, 142, 62], otters()), 'valentine-cut');
+};
+
+/** A hot air balloon in the shape of a heart, with two mice in its basket, `size` px tall. */
+export const heartBalloon = (size) => box(size, size, piece('bi-balloon', size / 2, size * 0.97, size / 232, [90, 218, 90, 4], balloon(), { '--u': `${fx(size / 232)}px` }));
+
+/** One of the mice, `size` px across. kind: 0 or 1. */
+export const littleMouse = (size, kind = 0) => box(size, size, screen(put(kind ? mouse('#8d6a7c', '#ef4468') : mouse('#cdb7c4', '#ffc978'), size / 2, size * 0.93, size / 39)));
+
+/** A heart-shaped box of chocolates in paper cups, `size` px across. (`offer` makes them hop.) */
+export function chocolateBox(size) {
+  const q = size * 0.485;
+  const [x, y] = [size / 2, size / 2];
+  let inside = '';
+  // where each one lies, in parts of the box's half width
+  const spots = [[-0.65, -0.45], [-0.23, -0.47], [0.23, -0.47], [0.65, -0.45], [-0.61, -0.04], [-0.205, -0.06], [0.205, -0.06], [0.61, -0.04], [-0.205, 0.35], [0.205, 0.35]]; // prettier-ignore
+  for (const [i, [u, v]] of spots.entries()) inside += piece('valentine-hop', x + u * q, y + v * q, (q * 0.395) / 40, [20, 20, 20, 20], `<g transform="translate(-20 -20)">${CUP}${CHOCOLATES[['milk', 'berry', 'white', 'dark', 'foil'][(i * 3 + (i > 7)) % 5]]}</g>`, { '--delay': `${fx(i * 0.125)}s` });
+  const tray = `<path d="${heart(x, y + q * 0.03, q)}" ${ink('#7a0f2c')}/><path d="${heart(x, y, q)}" ${ink('#c0203f')}/><path d="${heart(x, y, q * 0.955)}" ${pen('#ffd27a', q * 0.022)}/><path d="${heart(x, y, q * 0.9)}" ${ink('#6d1230')}/>`;
+  return box(size, size, screen(tray) + inside);
+}
+/** The chocolates hop up, one after another: place is the element the box was put in. */
+export function offer(place) {
+  const them = place.firstElementChild;
+  if (!them || them.classList.contains('valentine-offered') || still()) return;
+  them.classList.add('valentine-offered');
+  setTimeout(() => them.classList.remove('valentine-offered'), 2500);
+}
+
+/** A chocolate in its paper cup, `size` px across. kind: 'milk', 'berry', 'white', 'dark', 'foil' (in gold), or 'none' (only the cup). */
+export const chocolate = (size, kind = 'milk') => box(size, size, `<svg viewBox="-1.500 -1.500 43 43">${CUP}${CHOCOLATES[kind] ?? ''}</svg>`);
+
+/** A round doily of paper lace, `size` px across: something to put a plate on, or a wheel of letters. */
+export const doily = (size) => box(size, size, `<svg viewBox="-110 -110 220 220">${lace()}</svg>`);
+
+/** Cupid's arrow, `size` px long. */
+export const arrow = (size) => box(size, size, `<svg viewBox="-66 -37 78 78"><g transform="rotate(-24 -28 0)">${ARROW}</g></svg>`);
+
+/** A paper lantern, lit, `size` px across, floating. */
+export const paperLantern = (size) => lit(size, size, piece('valentine-float', size / 2, size / 2, size / 66, [33, 33, 33, 33], LANTERN));
+
+/** Lanterns over the river, filling a box of `w` x `h` px. */
+export function lanterns(w, h) {
+  const r = seeded(8);
+  let all = '';
+  const n = Math.max(7, Math.round((w * h) / 9000));
+  for (let i = 0; i < n; i++) {
+    const near = i / n;
+    all += piece('valentine-float', w * (((i * 0.618 + 0.1) % 1) * 0.9 + 0.05), h * (0.1 + 0.8 * ((i * 0.382 + 0.2) % 1)), Math.min(w, h) * (0.0024 + near * 0.0036), [44, 44, 44, 44], LANTERN, { 'animation-delay': `${fx(-r() * 5)}s` });
+  }
+  return lit(w, h, evening(w, h, h * 0.78) + all, 'valentine-cut');
+}
+
+/** A lamp with a heart of glass, `size` px tall, lit. */
+export const heartLamp = (size) => {
+  const h = size * 0.8;
+  return lit(size, size, lampLight(size / 2, size * 0.98, h, 0) + screen(lamp(size / 2, size * 0.98, h)));
+};
+
+/** A rose from above, `size` px across, in the colour c. */
+export const oneRose = (size, c = RED) => box(size, size, screen(rose(size / 2, size / 2, size * 0.47, c, 8)));
+
+/** Roses all over, filling a box of `w` x `h` px. */
+export function roses(w, h) {
+  const r = seeded(21);
+  const s = Math.min(w, h);
+  return box(w, h, screen(`<path d="M0 0H${fx(w)}V${fx(h)}H0Z" ${ink('#1f2f3a')}/>${roseBush(r, w / 2, h / 2, w * 1.5, h * 1.5, Math.round((w * h) / (s * s * 0.022)), s * 0.1)}`), 'valentine-cut');
+}
+
+/** Paper hearts on strings across the evening, filling a box of `w` x `h` px. */
+export function paperHearts(w, h) {
+  let all = '';
+  const rows = Math.max(1, Math.round((h / w) * 2.4));
+  for (let k = 0; k < rows; k++) all += garland([-w * 0.02, h * ((k + 0.12) / rows)], [w * 1.02, h * ((k + 0.2) / rows)], (h / rows) * 0.42, 9, Math.min(w * 0.042, (h / rows) * 0.16), [ROSE, CREAM, RED, BLUSH, GOLD], -k * 1.7);
+  return lit(w, h, evening(w, h, h) + all, 'valentine-cut');
+}
+
+/** A cloud in the shape of a heart, lit from below, `size` px across. */
+export const heartCloud = (size) => box(size, size, cloud(seeded(4), size / 2, size * 0.48, size * 0.37, 'heart', '#d5587f', '#ff9d96'));
+
+/** Rose petals coming down through the evening, filling a box of `w` x `h` px. */
+export const petals = (w, h) => lit(w, h, evening(w, h, h) + [3, 8, 14].map((seed) => petalFall(seeded(seed), w, h, Math.max(w, h))).join(''), 'valentine-cut');
+@@drawn
+// The paper cup that a chocolate lies in, in a 40 x 40 box: its scalloped edge is dots along a line, and its folds are dashes across one.
+const CUP = `<rect x="2.200" y="2.200" width="35.600" height="35.600" rx="10.500" pathLength="32" style="fill:#ffd3d3;stroke:#ffd3d3;stroke-width:3.8;stroke-linecap:round;stroke-dasharray:.01 .99"/><rect x="3.400" y="3.400" width="33.200" height="33.200" rx="9.400" pathLength="32" style="fill:none;stroke:#d98a9f;stroke-width:4.6;stroke-dasharray:.27 .73;stroke-dashoffset:-.36"/><rect x="5.600" y="5.600" width="28.800" height="28.800" rx="8" ${ink('#a34a6e')}/><rect x="7" y="7" width="26" height="26" rx="7" pathLength="32" style="fill:none;stroke:#7c2f55;stroke-opacity:.8;stroke-width:3.4;stroke-dasharray:.24 .76;stroke-dashoffset:-.36"/><rect x="8.600" y="8.600" width="22.800" height="22.800" rx="6" ${ink('#8a3a62')}/><path d="M8.600 15V14Q8.600 8.600 14.600 8.600H25.400Q31.400 8.600 31.400 14V15Q31 10.800 25.400 10.800H14.600Q9 10.800 8.600 15Z" ${ink('#5e1f45', 0.75)}/>`;
+/** A chocolate in a 40 x 40 box: c its colour, d its sides, l its shine, and what's on it. */
+const sweet = (c, d, l, on) => `<rect x="3.200" y="3" width="33.600" height="33.600" rx="8.600" ${ink(d)}/><rect x="5.200" y="3.800" width="29.600" height="29.600" rx="7.600" ${ink(c)}/>${on}<path d="M7.600 12Q7.800 6.700 13 6.300" ${pen(l, 1.7)}/>`;
+const CHOCOLATES = {
+  milk: sweet('#8a4a2b', '#532513', '#d59a70', `<path d="M6 13.500L14 5.500M6 20.500L21 5.500M34 19.500L20.500 32.500M34 27L28.500 32.500" ${pen('#f6dfc0', 1.7, 0.9)}/>`),
+  berry: sweet('#d63662', '#a11f49', '#ffc0cc', `<path d="M7 9.500q2.500-2.600 5.200 0t5.200 0 5.200 0 5.200 0 5.200 0M7 29.500q2.500-2.600 5.200 0t5.200 0 5.200 0 5.200 0 5.200 0" ${pen('#ffe3e3', 1.6, 0.8)}/>`),
+  white: sweet('#fff0dc', '#d9b592', '#ffffff', `<path d="${heart(20, 18.6, 7)}" ${ink('#f0567e')}/>`),
+  dark: sweet('#4d2320', '#260d10', '#a3695a', `<path d="M10 8h.01M15 6h.01M28.500 7h.01M32.500 12h.01M31.500 27h.01M27.500 31h.01M11 31h.01M7.200 25h.01M22.500 5.600h.01M18 31.800h.01M33 20h.01M7 17h.01M20 18h.01M16 14h.01M25 15h.01M24 23h.01M15 23h.01" ${pen('#ffc978', 1.8)}/>`),
+  foil: `<rect x="4" y="4" width="32" height="32" rx="8" style="fill:#ffc95e;stroke:#d08a2c;stroke-width:2.4"/><rect x="4" y="4" width="32" height="32" rx="8" pathLength="20" style="fill:none;stroke:#ffe9a8;stroke-width:2.4;stroke-dasharray:.4 .6"/><path d="M7 11L15 7L12 14ZM33 27L25 32L29 24ZM30 7L34 15L27 12ZM8 25L12 32L6 30ZM18 16L24 14L21 21Z" ${ink('#fff0b8', 0.9)}/><path d="M15 7L20 11L12 14ZM29 24L33 18L33 27ZM27 12L22 6L30 7ZM12 32L18 30L8 25ZM21 21L24 14L27 22Z" ${ink('#e9a63c', 0.7)}/>`,
+};
+/** Paper lace about (0, 0), 218 across, with 28 scallops and a heart cut out of each. */
+function lace() {
+  let holes = '';
+  for (let i = 0; i < 28; i++) holes += `<path d="${heart(0, -100.5, 4.6)}" transform="rotate(${fx((i / 28) * 360 + 90)})" style="fill:#000"/><path d="${heart(0, -52, 6)}M0-40l3 6-3 6-3-6Z" transform="rotate(${fx((i / 14) * 360)})" style="fill:${i < 14 ? '#000' : 'none'}"/>`;
+  return `<mask id="bi-lace" maskUnits="userSpaceOnUse" x="-110" y="-110" width="220" height="220"><circle r="99" pathLength="28" style="fill:#fff;stroke:#fff;stroke-width:19.200;stroke-linecap:round;stroke-dasharray:.01 .99"/>${holes}</mask><path d="M-110-110H110V110H-110Z" style="fill:#fff3f0" mask="url(#bi-lace)"/><circle r="88" ${pen('#ffb7c6', 1.6)}/><circle r="68" ${pen('#ffb7c6', 1.2)}/><circle r="22" ${pen('#ffb7c6', 1.6)}/>`;
+}
+@@helpers
+/** A box with what its drawing is painted with: the sky, the river, the lamps' light. */
+const lit = (w, h, inside, cls) => box(w, h, defs(PAINT()) + inside, cls);
+/** The evening sky in a box of `w` x `h` px, and the river in front of it from `y` down. */
+const evening = (w, h, y) =>
+  screen(
+    `<path d="M0 0H${fx(w)}V${fx(Math.min(h, y + 1))}H0Z" style="fill:url(#bi-sky)"/>` +
+      (y < h ? `<path d="M0 ${fx(y)}H${fx(w)}V${fx(h)}H0Z" style="fill:url(#bi-river)"/>` : '')
+  );
+@@css
+.valentine-cut {
+  overflow: hidden;
+}
+/* Cupid by himself: he hovers with his bow drawn, until he's told to let go */
+.valentine-owl .bi-hover,
+.valentine-owl .bi-wing {
+  animation-duration: 0.5s;
+  animation-iteration-count: infinite;
+}
+.valentine-owl:not(.valentine-shooting) :is(.bi-aim, .bi-loose, .bi-eyes, .bi-glad) {
+  animation: none;
+}
+.valentine-shooting :is(.bi-aim, .bi-loose) {
+  animation-duration: 0.3s;
+}
+.valentine-shooting :is(.bi-eyes, .bi-glad) {
+  animation-duration: 0.9s;
+}
+.valentine-shot {
+  overflow: visible;
+}
+.valentine-loosed {
+  opacity: 0;
+  animation: valentine-loosed 0.9s cubic-bezier(0.1, 0.5, 0.5, 1) 0.3s;
+}
+@keyframes valentine-loosed {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(var(--far));
+  }
+}
+/* the heart of stars, when it's all there: it beats slowly */
+.valentine-shining :is(.bi-star, .bi-dust, .bi-arrow, .bi-burst, .bi-blush) {
+  animation: none;
+}
+.valentine-shining :is(.bi-star, .bi-dust) {
+  opacity: 1;
+}
+.valentine-shining .bi-blush {
+  opacity: 0.55;
+}
+.valentine-shining .bi-sky-heart {
+  opacity: 1;
+  animation: valentine-slow 2.8s ease-in-out infinite;
+}
+@keyframes valentine-slow {
+  0%,
+  44%,
+  100% {
+    transform: scale(1);
+  }
+  9% {
+    transform: scale(1.05);
+  }
+  18% {
+    transform: scale(1.005);
+  }
+  27% {
+    transform: scale(1.04);
+  }
+}
+/* chocolates that hop */
+.valentine-offered .valentine-hop {
+  animation: valentine-hop 0.75s cubic-bezier(0.3, 0.7, 0.3, 1) var(--delay);
+}
+@keyframes valentine-hop {
+  35% {
+    transform: translateY(-34%) rotate(-9deg) scale(1.16);
+  }
+  70% {
+    transform: translateY(0) rotate(0) scale(0.92);
+  }
+}
+/* a lantern in the air */
+.valentine-float {
+  will-change: transform;
+  animation: valentine-float 5s ease-in-out infinite alternate;
+}
+@keyframes valentine-float {
+  from {
+    transform: translateY(4%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-4%) rotate(3deg);
+  }
+}
+@@extras
+// Candy hearts with a letter stamped on each: they were an idea for this theme's squares, before the
+// chocolates. (tools/claude/squares.mjs in the game's repository makes the styles for squares like them.)
+
+/** Candy hearts that spell a word, filling a box of `w` x `h` px: LETTERSPHERE, or any word from those letters. (`stampAgain` makes them come one by one.) */
+export function candyWord(w, h, word = 'LETTERSPHERE') {
+  // as many rows as make them biggest, with as many in each as fit
+  let best = { q: 0 };
+  for (let rows = 1; rows <= word.length; rows++) {
+    const each = Math.ceil(word.length / rows);
+    const q = Math.min((w * 0.95) / each, (h * 0.93) / rows) / 42;
+    if (q > best.q) best = { q, each, rows };
+  }
+  const { q, each, rows } = best;
+  let hearts = '';
+  for (const [i, letter] of [...word].entries()) {
+    const row = Math.floor(i / each);
+    const here = Math.min(each, word.length - row * each); // (how many are in this row)
+    const x = w / 2 + ((i % each) - (here - 1) / 2) * 42 * q;
+    const y = h / 2 + (row - (rows - 1) / 2) * 42 * q;
+    hearts += piece('', x, y, q, [21, 21, 21, 22], HOLLOW) + piece('valentine-candy', x, y, q, [21, 21, 21, 22], candyHeart(CANDY[i % CANDY.length], letter), { '--delay': `${fx(i * 0.19)}s` });
+  }
+  return box(w, h, hearts, 'valentine-word');
+}
+/** The hearts of a word come again, one after another, each with two beats: place is the element it was put in. */
+export function stampAgain(place) {
+  const word = place.querySelector('.valentine-word');
+  if (!word || word.classList.contains('valentine-stamping') || still()) return;
+  word.classList.add('valentine-stamping');
+  setTimeout(() => word.classList.remove('valentine-stamping'), WIN_MS);
+}
+/** One candy heart, `size` px across. c: which of its six colours (0 to 5); letter: one of LETTERSPHERE's, or none. */
+export const candy = (size, c = 0, letter = '') => box(size, size, `<svg viewBox="-21.500 -21.500 43 43.500">${candyHeart(CANDY[c], letter)}</svg>`);
+
+// How they're drawn.
+
+/** A plump heart as path data, with room for a letter: its middle at (0, y), `q` from there to its sides. */
+const plump = (q, y = 0) => {
+  /** A point of it. */
+  const p = (u, v) => `${fx(u * q)} ${fx(y + v * q)}`;
+  return `M${p(0, 0.94)}C${p(-0.42, 0.78)} ${p(-1, 0.3)} ${p(-1, -0.3)}C${p(-1, -0.72)} ${p(-0.74, -0.93)} ${p(-0.48, -0.93)}C${p(-0.26, -0.93)} ${p(-0.08, -0.84)} ${p(0, -0.7)}C${p(0.08, -0.84)} ${p(0.26, -0.93)} ${p(0.48, -0.93)}C${p(0.74, -0.93)} ${p(1, -0.72)} ${p(1, -0.3)}C${p(1, 0.3)} ${p(0.42, 0.78)} ${p(0, 0.94)}Z`;
+};
+// the candy's colours: its face, its side, and the light along its edge
+const CANDY = [
+  ['#ffb9cb', '#e88aa5', '#ffd9e2'],
+  ['#fff0ae', '#e3c464', '#fffbe0'],
+  ['#c3f0d6', '#83c9a4', '#e8fff2'],
+  ['#e0cdfb', '#b397dd', '#f5ecff'],
+  ['#fffaf4', '#e2c9c4', '#ffffff'],
+  ['#ffd0a6', '#e79f68', '#ffecd9'],
+];
+/** A candy heart about (0, 0), 40 across, with a letter stamped on it. */
+const candyHeart = ([c, d, l], letter) =>
+  `<path d="${plump(20.4, 1.2)}" ${ink('#2a0c28', 0.3)}/><path d="${plump(20, 0.4)}" ${ink(d)}/><path d="${plump(20, -1.2)}" ${ink(c)}/><path d="${plump(17.4, -1.4)}" ${pen(l, 1.3)}/><path d="M-11 7h.01M11 5h.01M7-14.500h.01M-7.500-15.200h.01M14.500-8h.01M-15-6h.01M5 11h.01" ${pen(d, 1.1)}/>` +
+  (letter ? `<g transform="translate(.4 -2.600) scale(.78)"><path d="${LETTERS[letter]}" transform="translate(0 1)" ${pen(l, 4.6)}/><path d="${LETTERS[letter]}" ${pen('#b3123f', 4.6)}/></g>` : '');
+// where one will be: its outline
+const HOLLOW = `<path d="${plump(19, -0.4)}" ${ink('#ffffff', 0.12)}/><path d="${plump(18.9, -0.4)}" ${pen('#ffdbe2', 1.5, 0.7)}/>`;
+@@extrascss
+/* candy hearts, coming one by one, with two beats */
+.valentine-stamping .valentine-candy {
+  animation: valentine-beat 0.8s ease var(--delay) both;
+}
+@keyframes valentine-beat {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  8% {
+    opacity: 1;
+    transform: scale(0.8);
+  }
+  28% {
+    transform: scale(1.24);
+  }
+  44% {
+    transform: scale(0.96);
+  }
+  62% {
+    transform: scale(1.14);
+  }
+  80% {
+    transform: scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@@use
+bg-kit.js LETTERS
+@@paper linear-gradient(#6d2465, #3f1549)
+@@items
+{ id: 'bridge', name: { en: 'Cats on the bridge', es: 'Gatos en el puente' }, fills: true, wide: true, draw: (w, h) => catsOnBridge(w, h) },
+{ id: 'cupid', name: { en: 'Cupid', es: 'Cupido' }, draw: (s) => cupid(s), win: shoot },
+{ id: 'balloon', name: { en: 'Heart balloon', es: 'Globo de corazón' }, draw: (s) => heartBalloon(s) },
+{ id: 'swans', name: { en: 'Swans', es: 'Cisnes' }, fills: true, wide: true, draw: (w, h) => swans(w, h) },
+{ id: 'chocolates', name: { en: 'Box of chocolates', es: 'Caja de bombones' }, draw: (s) => chocolateBox(s), win: offer },
+{ id: 'cats', name: { en: 'Two cats', es: 'Dos gatos' }, draw: (s) => cats(s) },
+{ id: 'otters', name: { en: 'Sleeping otters', es: 'Nutrias dormidas' }, fills: true, wide: true, draw: (w, h) => sleepingOtters(w, h) },
+{ id: 'stars', name: { en: 'Heart of stars', es: 'Corazón de estrellas' }, fills: true, draw: (w, h) => starHeart(w, h), win: drawAgain },
+{ id: 'rose', name: { en: 'Rose', es: 'Rosa' }, draw: (s) => oneRose(s) },
+{ id: 'milk', name: { en: 'Milk chocolate', es: 'Bombón de leche' }, draw: (s) => chocolate(s, 'milk') },
+{ id: 'berry', name: { en: 'Strawberry chocolate', es: 'Bombón de fresa' }, draw: (s) => chocolate(s, 'berry') },
+{ id: 'garland', name: { en: 'Paper hearts', es: 'Corazones de papel' }, fills: true, wide: true, draw: (w, h) => paperHearts(w, h) },
+{ id: 'white', name: { en: 'White chocolate', es: 'Bombón blanco' }, draw: (s) => chocolate(s, 'white') },
+{ id: 'dark', name: { en: 'Dark chocolate', es: 'Bombón oscuro' }, draw: (s) => chocolate(s, 'dark') },
+{ id: 'foil', name: { en: 'Chocolate in gold foil', es: 'Bombón en papel dorado' }, draw: (s) => chocolate(s, 'foil') },
+{ id: 'lanterns', name: { en: 'Lanterns over the river', es: 'Farolillos sobre el río' }, fills: true, wide: true, draw: (w, h) => lanterns(w, h) },
+{ id: 'lamp', name: { en: 'Heart lamp', es: 'Farola de corazón' }, draw: (s) => heartLamp(s) },
+{ id: 'mouse', name: { en: 'Mouse', es: 'Ratón' }, draw: (s) => littleMouse(s) },
+{ id: 'roses', name: { en: 'Roses', es: 'Rosas' }, fills: true, draw: (w, h) => roses(w, h) },
+{ id: 'doily', name: { en: 'Paper lace', es: 'Encaje de papel' }, draw: (s) => doily(s) },
+{ id: 'arrow', name: { en: 'Cupid’s arrow', es: 'Flecha de Cupido' }, draw: (s) => arrow(s) },
+{ id: 'cloud', name: { en: 'Heart cloud', es: 'Nube de corazón' }, draw: (s) => heartCloud(s) },
+{ id: 'petals', name: { en: 'Rose petals', es: 'Pétalos de rosa' }, fills: true, draw: (w, h) => petals(w, h) },
+// (the extras: they aren't in the scene)
+{ id: 'candy-hearts', name: { en: 'Candy hearts', es: 'Corazones de caramelo' }, fills: true, wide: true, draw: (w, h) => candyWord(w, h), win: stampAgain },

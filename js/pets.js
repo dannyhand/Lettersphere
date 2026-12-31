@@ -121,8 +121,8 @@ export const PETS = {
   ],
   // the water's edge: a river, a beach, a harbor and a lake; and the deck of a ship
   otter: ['blossom', 'seaside', 'lighthouse', 'campfire', 'starboard', 'portbound', 'kayak'],
-  // sweet smells, for once
-  skunk: ['lilac', 'lavender', 'citrus'],
+  // sweet smells, for once (and roses)
+  skunk: ['lilac', 'lavender', 'citrus', 'valentine'],
   // the farm (and somebody's picnic)
   goat: ['sunflower', 'meadow', 'picnic'],
 };

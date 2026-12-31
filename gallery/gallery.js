@@ -119,6 +119,7 @@ const READY = [
   'prism',
   'winter-lights',
   'mardi-gras',
+  'valentine',
   'night-red',
   'castle',
   'treasure',
@@ -127,7 +128,7 @@ const READY = [
 ];
 
 /** Those of them that have no cards. */
-const WITHOUT_CARDS = ['codebreaker'];
+const WITHOUT_CARDS = ['codebreaker', 'valentine'];
 /** Themes that have nothing but cards here: the game shows them without a scene, to keep it clear. */
 const ONLY_CARDS = ['contrast', 'mono', 'color-safe'];
 /** Has the Gallery a page for this theme? */

@@ -1309,6 +1309,24 @@ export const THEMES = [
     wheelBg: '#291257',
     scheme: 'dark',
   }),
+  // A river at sundown on the fourteenth of February: the squares are paper cups that
+  // words fill with chocolates, and the wheel lies on a lace doily.
+  theme('valentine', "Valentine's Day", 'special', {
+    premium: true,
+    bg: '#47163f',
+    surface: '#5e1f50',
+    surface2: '#7d2f64',
+    text: '#fff4f1',
+    muted: '#f0b9c6',
+    accent: '#ff7f9c',
+    accentText: '#3d0b26',
+    accent2: '#ffc978',
+    cellEmpty: '#7a2f5c',
+    cellFilled: '#8a4a2b',
+    cellText: '#fff6ea',
+    wheelBg: '#561a49',
+    scheme: 'dark',
+  }),
 ];
 
 /**
@@ -1429,6 +1447,7 @@ const THEME_CODES = {
   kayak: '90',
   'seaside-station': '91',
   'after-the-rain': '92',
+  valentine: '98',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {
