@@ -227,7 +227,7 @@ way round, there's a switch in Options.
 
 ## Themes, tokens and perks
 
-**97 themes** (`js/themes.js`), all original designs. All but three have their
+**99 themes** (`js/themes.js`), all original designs. All but three have their
 own animated background and a win effect that plays for 4 seconds when a level
 is finished. They're drawn with CSS and inline SVG (Castle's and Treasure's are
 small 3D scenes in big pixels, and Night Walk, Seaside Station and After the
@@ -241,15 +241,16 @@ or the device's own setting) holds every background still.
 | Light     | 27     | 6    | 21                    |
 | Semi-dark | 27     | 6    | 21                    |
 | Dark      | 27     | 6    | 21                    |
-| Special   | 16     | 7    | 9                     |
-| **All**   | **97** | **25** | **72**              |
+| Special   | 18     | 7    | 11                    |
+| **All**   | **99** | **25** | **74**              |
 
 The Special themes also change how the squares and the wheel are drawn
 (`css/themes-special.css`, `css/themes-retro.css`). Free: High contrast,
 Monochrome, Color-safe (blue and orange with patterns, for colour-blind
 players), Night Red, Castle, Treasure (both like an old computer game) and Neon. Token:
-three more Neons, Newspaper, Blueprint, Prism, Winter Lights, Mardi Gras and Bluegrass.
-New players start on Midnight. A locked theme can be tried before it's unlocked.
+three more Neons, Newspaper, Blueprint, Prism, Winter Lights, Mardi Gras, Emerald Jig,
+Bluegrass and Valentine's Day. New players start on Midnight. A locked theme can be tried
+before it's unlocked.
 
 **Special tokens** (`js/unlocks.js`): **149** in all, one for completing each of
 these numbers of levels (`TOKEN_LEVELS`): 3, then every 5 up to 80, every 10 up
@@ -274,7 +275,7 @@ through Reset and are in backups.
 | Golden Letters    | 1      | Gold letters on the wheel, in Art Deco lettering. |
 | Neon Everywhere   | 2      | The Neon themes' glow on any theme, in that theme's own colours. |
 
-72 themes + 18 for the perks = **90 tokens**, so earning all 149 leaves 59 spare
+74 themes + 18 for the perks = **92 tokens**, so earning all 149 leaves 57 spare
 for now.
 
 Under Theme Shuffle, Light, Semi-dark, Dark, Neon and Special choose which
@@ -377,7 +378,7 @@ All of this is optional: the game plays the same with no connection.
   characters at most, with the same word filter as in the game).
 - **IDs stay private:** the server stores only a keyed hash (HMAC-SHA256) of
   each ID and never sends one back.
-- Each score also carries the theme in use, as a two-digit code. It's never
+- Each score also carries the theme in use, as a number. It's never
   shown with the score; Global Stats counts it for Theme Stats.
 
 **Server checks.** The game is open source, so a score could be sent by hand.
@@ -544,7 +545,7 @@ js/
   progress.js           what spans levels: free hints and rockets, words found, stats, backups
   scores.js             this device's scores, per level
   storage.js            localStorage wrapper
-  themes.js             the 97 themes
+  themes.js             the 99 themes
   unlocks.js            tokens and perks
   shuffle.js            the Theme Shuffle perk
   achievements.js       the 42 achievements

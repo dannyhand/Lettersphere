@@ -672,6 +672,8 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
   (`phones`, `sideways`, `folding`, `tablets`, `square`, `wide`) or `all` (26).
 - They need Playwright, Pillow and numpy (see [Setup](#setup)), and
   `playwright install firefox webkit` to try the other browsers.
+  If webkit says "Page crashed" for every page, the computer's processor is the reason: put
+  `GALLIUM_OVERRIDE_CPU_CAPS=avx` before the command.
 
 **What to run before a pull request**
 
@@ -709,6 +711,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 ```
 python3 tools/claude/pictures.py --themes reef,swamp                        being played
 python3 tools/claude/pictures.py --themes mint --screens all --lang es --sizes 256x560
+python3 tools/claude/pictures.py --themes mint --screens half               a puzzle half done: words, hints and empty squares
 python3 tools/claude/pictures.py --themes mint --screens won                the Level Complete card
 python3 tools/claude/pictures.py --themes mint --screens winning            the same, while the win plays behind it
 python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
@@ -872,6 +875,7 @@ python3 tools/claude/server.py requests                odd requests: no crash, a
 python3 tools/claude/server.py devices                 the game with it: the boards, and one cloud save on three devices
 python3 tools/claude/server.py moderation              the moderation page
 python3 tools/claude/server.py tokens                  new token levels, on the beta first: does Global Stats count by them?
+python3 tools/claude/server.py codes                   the themes' codes (after adding a theme): has each its own, and does Theme Stats count it?
 ```
 
 Starts PHP's own web server with an empty database in a folder that's thrown
@@ -1222,6 +1226,19 @@ the file. To see it in its scene next, without touching the repo, unpack a copy
 (`mkdir /tmp/idea && git archive HEAD | tar x -C /tmp/idea`), put the drawing in that one, and use
 `pictures.py --copy /tmp/idea`. Several copies make several ideas, for `show.py --numbers`.
 
+### squares.mjs: a crossword of chocolates, candy hearts or love letters
+
+```
+node tools/claude/squares.mjs                                  what there is
+node tools/claude/squares.mjs candy-hearts --theme blossom     its styles for a theme
+python3 tools/claude/pictures.py --themes blossom --css "hearts=$(node tools/claude/squares.mjs candy-hearts --theme blossom)"
+```
+
+Prints the styles for squares that are things, to go in `css/themes-special.css`: an empty one, found ones in
+a few kinds, one with a hint's letter, and what they do when a word is found. The `chocolates` are Valentine's
+Day's. The `candy-hearts` and the `love-letters` were ideas for that theme too, and are here for another one. (The
+Gallery has the candy hearts on Valentine's Day's page, spelling LETTERSPHERE.)
+
 ### present.py: what to send someone who wants to see it
 
 ```
@@ -1393,7 +1410,14 @@ python3 tools/claude/both.py --dry     only says what it would do
 Where both branches added lines to a list (`js/themes.js`, `js/trails.js`, `sw.js`, the
 languages), it keeps both; where only numbers are different, it takes the other branch's.
 It leaves the rest for you, and names the theme codes that are used twice. Then run
-`counts.mjs --fix`, Prettier and the checks.
+`counts.mjs --fix`, Prettier, `clashes.py` (two themes made at the same time may have
+picked the same letter for their classes, and git merges that without a word) and the checks.
+
+### knot-ring.mjs: the gold braid round Emerald Jig's wheel
+
+`node tools/claude/knot-ring.mjs` prints it as CSS, for `css/themes-special.css`: two strands
+that go over and under each other all the way round. `--svg` gives the picture itself;
+`--crossings`, `--deep` and `--thick` change it, for another theme.
 
 ### unused.py: what a change left behind
 

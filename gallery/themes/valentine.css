@@ -1,0 +1,756 @@
+/*! Valentine's Day, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for valentine.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.valentine {
+  position: relative;
+}
+.valentine-scene,
+.valentine-cut {
+  overflow: hidden; /* (cut off at its edges) */
+  container-type: size; /* (cqmin, cqw and cqh below: hundredths of its size) */
+}
+.valentine-scene {
+  background: #47163f;
+}
+.valentine > * {
+  position: absolute;
+}
+.valentine svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* a still part that's in a layer of its own: `stays` in valentine.js */
+.valentine-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.valentine svg.valentine-stays {
+  overflow: clip visible;
+}
+
+.valentine-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* a piece that turns about a point (its own transform-origin says which), or a
+   place, with no size, that several of them turn about together */
+.valentine-part {
+  position: absolute;
+  transform-origin: 0 0;
+}
+
+.valentine-part > svg {
+  display: block;
+}
+
+/* Where the win puts what isn't on top of everything (js/backgrounds.js, `into`).
+   It has no box of its own: one as big as the screen would cost a phone a
+   picture that size. */
+.valentine-river {
+  display: contents;
+}
+
+.valentine-puff {
+  will-change: transform;
+  animation: valentine-puff var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes valentine-puff {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+.valentine-balloon {
+  will-change: transform;
+  animation: valentine-balloon 9s ease-in-out infinite alternate;
+}
+@keyframes valentine-balloon {
+  from {
+    transform: translate(calc(var(--u) * -5), calc(var(--u) * 5)) rotate(-1.6deg);
+  }
+  to {
+    transform: translate(calc(var(--u) * 5), calc(var(--u) * -7)) rotate(1.6deg);
+  }
+}
+
+/* the sun on the water: two pictures that take turns */
+.valentine-glitter {
+  will-change: opacity;
+  animation: valentine-glitter 6s ease-in-out var(--delay) infinite;
+}
+@keyframes valentine-glitter {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* paper hearts on a string */
+.valentine-swag {
+  transform-origin: 50% 0;
+  transform: skewX(-2deg);
+  will-change: transform;
+  animation: valentine-swag 4.4s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes valentine-swag {
+  from {
+    transform: skewX(-2deg);
+  }
+  to {
+    transform: skewX(2deg);
+  }
+}
+
+.valentine-light {
+  will-change: opacity;
+  animation: valentine-light 5s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes valentine-light {
+  to {
+    opacity: 0.62;
+  }
+}
+
+.valentine-petals {
+  transform: translate3d(
+    calc(var(--drift) * var(--rest)),
+    calc(var(--from) + (var(--to) - var(--from)) * var(--rest)),
+    0
+  );
+  will-change: transform;
+  animation: valentine-petals var(--d) linear var(--delay) infinite;
+}
+@keyframes valentine-petals {
+  from {
+    transform: translate3d(0, var(--from), 0) rotate(0);
+  }
+  to {
+    transform: translate3d(var(--drift), var(--to), 0) rotate(var(--turn));
+  }
+}
+
+.valentine-catstail {
+  will-change: transform;
+  animation: valentine-catstail 3.2s ease-in-out infinite alternate;
+}
+@keyframes valentine-catstail {
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+/* one lays its head on the other's for a while */
+.valentine-nuzzle {
+  will-change: transform;
+  animation: valentine-nuzzle 11s ease-in-out var(--delay) infinite;
+}
+@keyframes valentine-nuzzle {
+  0%,
+  44%,
+  100% {
+    transform: rotate(0);
+  }
+  54%,
+  86% {
+    transform: rotate(calc(var(--turn) * -1));
+  }
+}
+
+.valentine-drift {
+  transform: translateX(var(--rest));
+  will-change: transform;
+  animation: valentine-drift var(--d) linear var(--delay) infinite;
+}
+@keyframes valentine-drift {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+
+.valentine-bob {
+  will-change: transform;
+  animation: valentine-bob 4s ease-in-out infinite alternate;
+}
+@keyframes valentine-bob {
+  from {
+    transform: translateY(-2%) rotate(-2deg);
+  }
+  to {
+    transform: translateY(2%) rotate(2deg);
+  }
+}
+
+/* the swans part a little, and meet again */
+.valentine-swan {
+  will-change: transform;
+  animation: valentine-swan 14s ease-in-out infinite;
+}
+@keyframes valentine-swan {
+  0%,
+  46%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  72%,
+  80% {
+    transform: translateX(var(--part)) rotate(var(--turn));
+  }
+}
+
+/* (and then a heart goes up) */
+.valentine-kiss {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: valentine-kiss 14s ease-out infinite;
+}
+@keyframes valentine-kiss {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.3);
+  }
+  3% {
+    opacity: 1;
+    transform: translateY(calc(var(--up) * 0.2)) scale(1);
+  }
+  11% {
+    opacity: 1;
+  }
+  18%,
+  100% {
+    opacity: 0;
+    transform: translateY(var(--up)) scale(1.25);
+  }
+}
+
+.valentine-hover {
+  will-change: transform;
+  animation: valentine-hover 0.25s ease-in-out 16 alternate;
+}
+@keyframes valentine-hover {
+  from {
+    transform: translateY(-2px);
+  }
+  to {
+    transform: translateY(3px);
+  }
+}
+
+.valentine-wing {
+  will-change: transform;
+  animation: valentine-wing 0.25s ease-in-out 16 alternate;
+}
+@keyframes valentine-wing {
+  from {
+    transform: rotate(calc(var(--turn) * -0.7));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+/* his bow drawn, then let go; and his eyes, shut with joy when the heart is there */
+.valentine-aim,
+.valentine-eyes {
+  will-change: opacity;
+}
+
+.valentine-loose,
+.valentine-glad {
+  opacity: 0;
+  will-change: opacity;
+}
+
+.valentine-aim {
+  animation: valentine-until 1s steps(1) both;
+}
+@keyframes valentine-until {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.valentine-loose {
+  animation: valentine-from 1s steps(1) both;
+}
+@keyframes valentine-from {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.valentine-eyes {
+  animation: valentine-until 2.25s steps(1) both;
+}
+
+.valentine-glad {
+  animation: valentine-from 2.25s steps(1) both;
+}
+
+/* The arrow: from the bow to the heart's dip, round the heart (its outline in twenty steps: `outline` in the
+   js), and into its middle. --u: half the heart's width. */
+.valentine-arrow {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: valentine-arrow 4s linear both;
+}
+@keyframes valentine-arrow {
+  0%,
+  24.9% {
+    opacity: 0;
+    transform: translate(var(--from-x), var(--from-y)) rotate(var(--aim));
+  }
+  25% {
+    opacity: 1;
+    transform: translate(var(--from-x), var(--from-y)) rotate(var(--aim));
+  }
+  30% {
+    transform: translate(calc(var(--u) * 0), calc(var(--u) * -0.54)) rotate(-67deg);
+  }
+  31.38% {
+    transform: translate(calc(var(--u) * 0.18), calc(var(--u) * -0.795)) rotate(-38deg);
+  }
+  32.75% {
+    transform: translate(calc(var(--u) * 0.472), calc(var(--u) * -0.899)) rotate(-2deg);
+  }
+  34.12% {
+    transform: translate(calc(var(--u) * 0.77), calc(var(--u) * -0.814)) rotate(35deg);
+  }
+  35.5% {
+    transform: translate(calc(var(--u) * 0.96), calc(var(--u) * -0.568)) rotate(69deg);
+  }
+  36.88% {
+    transform: translate(calc(var(--u) * 0.995), calc(var(--u) * -0.257)) rotate(97deg);
+  }
+  38.25% {
+    transform: translate(calc(var(--u) * 0.895), calc(var(--u) * 0.04)) rotate(119deg);
+  }
+  39.62% {
+    transform: translate(calc(var(--u) * 0.71), calc(var(--u) * 0.295)) rotate(131deg);
+  }
+  41% {
+    transform: translate(calc(var(--u) * 0.486), calc(var(--u) * 0.518)) rotate(138deg);
+  }
+  42.38% {
+    transform: translate(calc(var(--u) * 0.246), calc(var(--u) * 0.722)) rotate(141deg);
+  }
+  43.75% {
+    transform: translate(calc(var(--u) * 0), calc(var(--u) * 0.92)) rotate(180deg);
+  }
+  45.12% {
+    transform: translate(calc(var(--u) * -0.246), calc(var(--u) * 0.722)) rotate(219deg);
+  }
+  46.5% {
+    transform: translate(calc(var(--u) * -0.486), calc(var(--u) * 0.518)) rotate(222deg);
+  }
+  47.88% {
+    transform: translate(calc(var(--u) * -0.71), calc(var(--u) * 0.295)) rotate(229deg);
+  }
+  49.25% {
+    transform: translate(calc(var(--u) * -0.895), calc(var(--u) * 0.04)) rotate(241deg);
+  }
+  50.62% {
+    transform: translate(calc(var(--u) * -0.995), calc(var(--u) * -0.257)) rotate(263deg);
+  }
+  52% {
+    transform: translate(calc(var(--u) * -0.96), calc(var(--u) * -0.568)) rotate(291deg);
+  }
+  53.38% {
+    transform: translate(calc(var(--u) * -0.77), calc(var(--u) * -0.814)) rotate(325deg);
+  }
+  54.75% {
+    transform: translate(calc(var(--u) * -0.472), calc(var(--u) * -0.899)) rotate(362deg);
+  }
+  56.12% {
+    transform: translate(calc(var(--u) * -0.18), calc(var(--u) * -0.795)) rotate(398deg);
+  }
+  57.5% {
+    transform: translate(calc(var(--u) * 0), calc(var(--u) * -0.54)) rotate(427deg);
+  }
+  61% {
+    opacity: 1;
+    transform: translate(0, calc(var(--u) * 0.05)) rotate(450deg);
+  }
+  61.1%,
+  100% {
+    opacity: 0;
+    transform: translate(0, calc(var(--u) * 0.05)) rotate(450deg);
+  }
+}
+
+/* the heart in the sky: it beats twice when the arrow has hit it, and fades away */
+.valentine-sky-heart {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: valentine-sky-heart 4s ease-in-out both;
+}
+@keyframes valentine-sky-heart {
+  0%,
+  61% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  65% {
+    transform: scale(1.09);
+  }
+  70% {
+    transform: scale(0.99);
+  }
+  75% {
+    transform: scale(1.07);
+  }
+  81% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  95%,
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+.valentine-star {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: valentine-star 0.75s ease-out var(--t) both;
+}
+@keyframes valentine-star {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-40deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.7) rotate(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+/* (the little ones between them) */
+.valentine-dust {
+  opacity: 0;
+  will-change: opacity;
+  animation: valentine-from 0.5s ease-out var(--t) both;
+}
+
+.valentine-blush {
+  opacity: 0;
+  will-change: opacity;
+  animation: valentine-blush 1.5s ease-out 2.375s both;
+}
+@keyframes valentine-blush {
+  from {
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+
+.valentine-burst {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: valentine-burst 1.25s cubic-bezier(0.1, 0.7, 0.4, 1) 2.375s both;
+}
+@keyframes valentine-burst {
+  from {
+    opacity: 1;
+    transform: scale(0.08) rotate(-30deg);
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.1) rotate(0);
+  }
+}
+
+.valentine-rise {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: valentine-rise 1.25s ease-out var(--t) both;
+}
+@keyframes valentine-rise {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0) scale(0.2);
+  }
+  20% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--up)) rotate(var(--turn)) scale(1.15);
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.valentine-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: valentine-win 4s ease-in-out both;
+}
+@keyframes valentine-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.valentine-win > * {
+  position: absolute;
+}
+
+/* the owl: he flies in, takes aim, lets go, is glad, and flies off */
+.valentine-cupid {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: valentine-cupid 4s both;
+}
+@keyframes valentine-cupid {
+  0% {
+    opacity: 1;
+    transform: translate(var(--in-x), var(--in-y)) rotate(16deg);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  17% {
+    transform: translate(0, 0) rotate(0);
+    animation-timing-function: ease-in-out;
+  }
+  24% {
+    transform: translate(calc(var(--u) * -5), 0) rotate(-3deg);
+    animation-timing-function: ease-out;
+  }
+  /* (the bow kicks back) */
+  27% {
+    transform: translate(calc(var(--u) * -13), 0) rotate(-8deg);
+    animation-timing-function: ease-in-out;
+  }
+  36% {
+    transform: translate(0, 0) rotate(0);
+    animation-timing-function: ease-in-out;
+  }
+  55% {
+    transform: translate(0, calc(var(--u) * 4)) rotate(4deg);
+    animation-timing-function: ease-in-out;
+  }
+  68% {
+    opacity: 1;
+    transform: translate(0, calc(var(--u) * 8)) rotate(-4deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  87.9% {
+    opacity: 1;
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: translate(var(--out-x), var(--out-y)) rotate(10deg);
+  }
+}
+
+/* lanterns off the river, and little hearts from the cats and the swans */
+.valentine-lantern {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: valentine-lantern var(--d) ease-in-out var(--t) both;
+}
+@keyframes valentine-lantern {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0) scale(0.4);
+  }
+  14% {
+    opacity: 1;
+  }
+  40% {
+    transform: translate(calc(var(--dx) * 0.8), calc(var(--up) * 0.34)) rotate(var(--turn)) scale(1);
+  }
+  72% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--up)) rotate(calc(var(--turn) * -1)) scale(0.86);
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+.valentine-cut {
+  overflow: hidden;
+}
+/* Cupid by himself: he hovers with his bow drawn, until he's told to let go */
+.valentine-owl .valentine-hover,
+.valentine-owl .valentine-wing {
+  animation-duration: 0.5s;
+  animation-iteration-count: infinite;
+}
+.valentine-owl:not(.valentine-shooting)
+  :is(.valentine-aim, .valentine-loose, .valentine-eyes, .valentine-glad) {
+  animation: none;
+}
+.valentine-shooting :is(.valentine-aim, .valentine-loose) {
+  animation-duration: 0.3s;
+}
+.valentine-shooting :is(.valentine-eyes, .valentine-glad) {
+  animation-duration: 0.9s;
+}
+.valentine-shot {
+  overflow: visible;
+}
+.valentine-loosed {
+  opacity: 0;
+  animation: valentine-loosed 0.9s cubic-bezier(0.1, 0.5, 0.5, 1) 0.3s;
+}
+@keyframes valentine-loosed {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(var(--far));
+  }
+}
+/* the heart of stars, when it's all there: it beats slowly */
+.valentine-shining
+  :is(.valentine-star, .valentine-dust, .valentine-arrow, .valentine-burst, .valentine-blush) {
+  animation: none;
+}
+.valentine-shining :is(.valentine-star, .valentine-dust) {
+  opacity: 1;
+}
+.valentine-shining .valentine-blush {
+  opacity: 0.55;
+}
+.valentine-shining .valentine-sky-heart {
+  opacity: 1;
+  animation: valentine-slow 2.8s ease-in-out infinite;
+}
+@keyframes valentine-slow {
+  0%,
+  44%,
+  100% {
+    transform: scale(1);
+  }
+  9% {
+    transform: scale(1.05);
+  }
+  18% {
+    transform: scale(1.005);
+  }
+  27% {
+    transform: scale(1.04);
+  }
+}
+/* chocolates that hop */
+.valentine-offered .valentine-hop {
+  animation: valentine-hop 0.75s cubic-bezier(0.3, 0.7, 0.3, 1) var(--delay);
+}
+@keyframes valentine-hop {
+  35% {
+    transform: translateY(-34%) rotate(-9deg) scale(1.16);
+  }
+  70% {
+    transform: translateY(0) rotate(0) scale(0.92);
+  }
+}
+/* a lantern in the air */
+.valentine-float {
+  will-change: transform;
+  animation: valentine-float 5s ease-in-out infinite alternate;
+}
+@keyframes valentine-float {
+  from {
+    transform: translateY(4%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-4%) rotate(3deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .valentine * {
+    animation: none !important;
+  }
+}
+.reduce-motion .valentine * {
+  animation: none !important;
+}
+
+/* ---------- extras: things that aren't in the scene (see the end of valentine.js) ---------- */
+/* candy hearts, coming one by one, with two beats */
+.valentine-stamping .valentine-candy {
+  animation: valentine-beat 0.8s ease var(--delay) both;
+}
+@keyframes valentine-beat {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  8% {
+    opacity: 1;
+    transform: scale(0.8);
+  }
+  28% {
+    transform: scale(1.24);
+  }
+  44% {
+    transform: scale(0.96);
+  }
+  62% {
+    transform: scale(1.14);
+  }
+  80% {
+    transform: scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

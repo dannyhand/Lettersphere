@@ -420,6 +420,23 @@ const FAMILIES = {
     ],
     step: 8,
   },
+  // the jig: shamrocks that flutter down, and glints of gold
+  shamrocks: {
+    colours: ['#5fdc7c', '#35b85a', '#8df0a0'],
+    pick: [
+      piece('shamrock', 'burst', 4, [4.6, 6.8], [700, 1050], [8, 14], { spin: [60, 260], s: [0.4, 1] }),
+      piece('spark', 'twinkle', 1, [5, 7], [450, 650], 0, { spin: [45, 90] }),
+    ],
+    move: [
+      piece('shamrock', 'down', 1, [3.6, 5.2], [800, 1150], [6, 11], {
+        spread: 3,
+        sway: [1.5, 4],
+        spin: [60, 200],
+        s: [0.7, 1],
+      }),
+    ],
+    step: 7,
+  },
   // clockwork: little cogs
   gears: {
     colours: ['#e8be68', '#c99245', '#f4d894', ACCENT2],
@@ -489,6 +506,33 @@ const FAMILIES = {
     move: [piece('bead', 'down', 1, [3.5, 3.5], [900, 900], 0, { along: true, s: [1, 1] })],
     step: 4.9,
     strung: true,
+  },
+  // Valentine's Day: hearts float up off the swipe, and rose petals come down from each letter
+  hearts: {
+    colours: ['#ff5c80', '#ffb3c4', '#fff1e6', '#ffc978'],
+    pick: [
+      piece('heart', 'up', 4, [2.6, 4.4], [800, 1200], [8, 15], {
+        spread: 9,
+        sway: [1, 3],
+        spin: [0, 30],
+        s: [0.5, 1],
+      }),
+      piece('petal', 'down', 3, [2.4, 3.6], [900, 1300], [7, 13], {
+        spread: 9,
+        sway: [2, 5],
+        spin: [100, 280],
+        s: [0.6, 1],
+      }),
+    ],
+    move: [
+      piece('heart', 'up', 1, [2.2, 3.4], [700, 1000], [5, 9], {
+        spread: 3,
+        sway: [0.6, 2],
+        spin: [0, 26],
+        s: [0.6, 1],
+      }),
+    ],
+    step: 6,
   },
   // the radio: a wave from each letter, and dots and dashes along the swipe
   signals: {
@@ -605,7 +649,9 @@ const THEMES = {
   prism: ['crystals', ['#e5484d', '#f59e0b', '#22a559', '#2b82d9', '#7c4ddb']],
   'winter-lights': 'snow',
   'mardi-gras': 'beads',
+  'emerald-jig': 'shamrocks',
   bluegrass: ['notes', ['#d23a2c', '#a9651f', '#2f6a72']],
+  valentine: 'hearts',
   // (High contrast, Monochrome, Color-safe, Night Red: 'sparkles', in their own colours)
 };
 
@@ -789,6 +835,30 @@ const SHAPES = {
     c.closePath();
     c.fill();
   },
+  // a shamrock: three hearts round the middle, and a stem
+  shamrock(c, colour) {
+    c.translate(0.5, 0.5);
+    c.strokeStyle = colour;
+    c.lineWidth = 0.075;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.quadraticCurveTo(0.02, 0.25, 0.14, 0.44);
+    c.stroke();
+    c.fillStyle = colour;
+    for (const turn of [0, -1.95, 1.95]) {
+      c.save();
+      c.rotate(turn);
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.bezierCurveTo(-0.05, -0.12, -0.26, -0.15, -0.27, -0.32);
+      c.bezierCurveTo(-0.27, -0.47, -0.09, -0.5, 0, -0.38);
+      c.bezierCurveTo(0.09, -0.5, 0.27, -0.47, 0.27, -0.32);
+      c.bezierCurveTo(0.26, -0.15, 0.05, -0.12, 0, 0);
+      c.fill();
+      c.restore();
+    }
+  },
   // a petal: round at one end, pointed at the other, paler toward the point
   petal(c) {
     c.beginPath();
@@ -801,6 +871,22 @@ const SHAPES = {
     g.addColorStop(0, 'rgba(255,255,255,0.42)');
     g.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = g;
+    c.fill();
+  },
+  // a heart, with a glint
+  heart(c) {
+    c.beginPath();
+    c.moveTo(0.5, 0.95);
+    c.bezierCurveTo(0.25, 0.75, 0, 0.56, 0, 0.32);
+    c.bezierCurveTo(0, 0.14, 0.13, 0.04, 0.25, 0.04);
+    c.bezierCurveTo(0.37, 0.04, 0.46, 0.11, 0.5, 0.22);
+    c.bezierCurveTo(0.54, 0.11, 0.63, 0.04, 0.75, 0.04);
+    c.bezierCurveTo(0.87, 0.04, 1, 0.14, 1, 0.32);
+    c.bezierCurveTo(1, 0.56, 0.75, 0.75, 0.5, 0.95);
+    c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.6)';
+    c.beginPath();
+    c.ellipse(0.24, 0.24, 0.07, 0.11, 0.6, 0, TAU);
     c.fill();
   },
   // confetti: a strip

@@ -649,8 +649,9 @@ function textOf(top) {
 
 // ---------------- the .js ----------------
 
-const [, title, , colours] = read('js', 'themes.js').match(
-  new RegExp(`theme\\('${id}', '([^']+)', '([^']+)', \\{([\\s\\S]*?)\\n  \\}\\)`)
+// (a name with an apostrophe is in double quotes)
+const [, , title, , colours] = read('js', 'themes.js').match(
+  new RegExp(`theme\\('${id}', (['"])(.+?)\\1, '([^']+)', \\{([\\s\\S]*?)\\n  \\}\\)`)
 );
 const colour = Object.fromEntries([...colours.matchAll(/(\w+): '([^']+)'/g)].map((m) => [m[1], m[2]]));
 // the game's CSS variables for the theme's colours

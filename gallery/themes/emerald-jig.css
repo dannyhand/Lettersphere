@@ -1,0 +1,483 @@
+/*! Emerald Jig, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for emerald-jig.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.emerald-jig {
+  position: relative;
+}
+.emerald-jig-scene,
+.emerald-jig-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.emerald-jig-scene {
+  background: #0f3b2a;
+}
+.emerald-jig > * {
+  position: absolute;
+}
+.emerald-jig svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* a still part that's in a layer of its own: `stays` in emerald-jig.js */
+.emerald-jig-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.emerald-jig svg.emerald-jig-stays {
+  overflow: clip visible;
+}
+
+.emerald-jig-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.emerald-jig-glow {
+  inset: 0;
+}
+
+/* a piece that turns about a point (its own transform-origin says which), or a
+   place, with no size, that several of them stand in together */
+.emerald-jig-piece {
+  position: absolute;
+  transform-origin: 0 0;
+}
+
+.emerald-jig-piece > svg {
+  display: block;
+}
+
+/* Where the win puts what isn't on top of everything (js/backgrounds.js, `into`).
+   They have no box of their own: one as big as the screen would cost a phone a
+   picture that size. */
+.emerald-jig-sky,
+.emerald-jig-slide,
+.emerald-jig-pot {
+  display: contents;
+}
+
+.emerald-jig-cloud {
+  will-change: transform;
+  animation: emerald-jig-cloud var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes emerald-jig-cloud {
+  from {
+    transform: translateX(calc(var(--dx) * -1));
+  }
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+.emerald-jig-smoke {
+  opacity: 0;
+  animation: emerald-jig-smoke 9s linear var(--delay) infinite;
+}
+@keyframes emerald-jig-smoke {
+  0% {
+    transform: translate(0, 0) scale(0.35);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.9);
+    opacity: 0;
+  }
+}
+
+.emerald-jig-glint {
+  opacity: 0;
+  animation: emerald-jig-glint 3.3s ease-in-out var(--delay) infinite;
+}
+@keyframes emerald-jig-glint {
+  0%,
+  30%,
+  100% {
+    transform: scale(0.2) rotate(0);
+    opacity: 0;
+  }
+  15% {
+    transform: scale(1) rotate(35deg);
+    opacity: 1;
+  }
+}
+
+.emerald-jig-sway {
+  will-change: transform;
+  animation: emerald-jig-sway 2.8s ease-in-out infinite alternate;
+}
+@keyframes emerald-jig-sway {
+  from {
+    transform: skewX(-3deg);
+  }
+  to {
+    transform: skewX(3deg);
+  }
+}
+
+.emerald-jig-leaf {
+  will-change: transform;
+  animation: emerald-jig-leaf 5s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes emerald-jig-leaf {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+/* four pictures of all their legs, one at a time (without animations, the first) */
+.emerald-jig-step {
+  animation: emerald-jig-step 1.2s steps(1) var(--delay) infinite;
+}
+@keyframes emerald-jig-step {
+  0% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.emerald-jig-step + .emerald-jig-step {
+  opacity: 0;
+}
+
+.emerald-jig-bounce {
+  will-change: transform;
+  animation: emerald-jig-bounce 0.3s ease-in-out infinite;
+}
+@keyframes emerald-jig-bounce {
+  50% {
+    transform: translateY(calc(var(--u) * -2.6));
+  }
+}
+
+.emerald-jig-nod {
+  will-change: transform;
+  animation: emerald-jig-nod 0.6s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes emerald-jig-nod {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+
+.emerald-jig-flop {
+  will-change: transform;
+  animation: emerald-jig-flop 0.6s ease-in-out -0.3s infinite alternate;
+}
+@keyframes emerald-jig-flop {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+/* the fox's forearm, about his elbow, and the bow the other way about his hand: so it keeps its
+   slant, and goes along its own length */
+.emerald-jig-bowing,
+.emerald-jig-bow {
+  will-change: transform;
+  animation: emerald-jig-bowing 0.3s ease-in-out infinite alternate;
+}
+@keyframes emerald-jig-bowing {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+
+.emerald-jig-bow {
+  animation-direction: alternate-reverse;
+}
+
+/* the concertina: its folds, and the two hands that pull them */
+.emerald-jig-bellows {
+  will-change: transform;
+  animation: emerald-jig-bellows 0.6s ease-in-out infinite alternate;
+}
+@keyframes emerald-jig-bellows {
+  from {
+    transform: scaleX(0.84);
+  }
+  to {
+    transform: scaleX(1.32);
+  }
+}
+
+.emerald-jig-pull {
+  will-change: transform;
+  animation: emerald-jig-pull 0.6s ease-in-out infinite alternate;
+}
+@keyframes emerald-jig-pull {
+  from {
+    transform: translateX(calc(var(--u) * var(--way) * -2.4));
+  }
+  to {
+    transform: translateX(calc(var(--u) * var(--way) * 4.8));
+  }
+}
+
+.emerald-jig-beat {
+  will-change: transform;
+  animation: emerald-jig-beat 0.15s ease-in-out infinite alternate;
+}
+@keyframes emerald-jig-beat {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+
+/* What it puts between the scene's own parts hides and shows by itself, and doesn't
+   fade in and out as a whole (.emerald-jig-win in css/backgrounds.css): to do that a phone
+   would need a picture as big as the screen for each. */
+:is(.emerald-jig-sky, .emerald-jig-slide, .emerald-jig-pot) > .emerald-jig-win {
+  animation: none;
+  contain: none;
+}
+
+/* the dancers leap, all at once and with the same faces */
+.emerald-jig-line {
+  will-change: transform;
+}
+
+.emerald-jig-sky:not(:empty) ~ .emerald-jig-line {
+  animation: emerald-jig-leap 0.75s cubic-bezier(0.3, 0, 0.6, 1) 0.375s 4;
+}
+@keyframes emerald-jig-leap {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(calc(var(--u) * -30));
+  }
+}
+
+/* somebody on the rainbow: they turn about the middle of the bow */
+.emerald-jig-slides {
+  opacity: 0;
+  animation: emerald-jig-slides 1.125s cubic-bezier(0.5, 0.04, 0.86, 0.6) var(--t);
+}
+@keyframes emerald-jig-slides {
+  0% {
+    transform: rotate(-2deg);
+    opacity: 0;
+  }
+  5%,
+  98% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(91deg);
+    opacity: 0;
+  }
+}
+
+/* and out of the gold it looks */
+.emerald-jig-peek {
+  opacity: 0;
+  animation: emerald-jig-peek var(--d) ease-out var(--t);
+}
+@keyframes emerald-jig-peek {
+  0% {
+    transform: translateY(100%) rotate(0);
+    opacity: 1;
+  }
+  22% {
+    transform: translateY(-14%) rotate(-5deg);
+  }
+  34% {
+    transform: translateY(0) rotate(0);
+  }
+  60% {
+    transform: translateY(0) rotate(6deg);
+  }
+  86% {
+    transform: translateY(0) rotate(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100%) rotate(0);
+    opacity: 1;
+  }
+}
+
+/* coins (and clover) up in the air and down again */
+.emerald-jig-coin {
+  opacity: 0;
+  animation: emerald-jig-coin var(--d) linear var(--t);
+}
+@keyframes emerald-jig-coin {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.65, 0.6, 1);
+  }
+  42% {
+    transform: translate(calc(var(--x) * 0.5), var(--up)) rotate(calc(var(--turn) * 0.45));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.75, 0.5);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--down)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+.emerald-jig-note {
+  opacity: 0;
+  animation: emerald-jig-note 1.25s ease-out var(--t);
+}
+@keyframes emerald-jig-note {
+  0% {
+    transform: translate(0, 0) scale(0.5) rotate(-12deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), -11cqh) scale(1.1) rotate(14deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.emerald-jig-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: emerald-jig-win 4s ease-in-out both;
+}
+@keyframes emerald-jig-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.emerald-jig-win > * {
+  position: absolute;
+}
+
+.emerald-jig-second {
+  opacity: 0;
+  animation: emerald-jig-second 4s linear;
+}
+@keyframes emerald-jig-second {
+  0%,
+  97% {
+    opacity: 0;
+  }
+  22%,
+  80% {
+    opacity: 1;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+.emerald-jig-cut {
+  overflow: hidden;
+}
+.emerald-jig-free {
+  overflow: visible;
+}
+/* (coins and notes may fly out of the box, and each comes and goes by itself) */
+.emerald-jig-extra {
+  overflow: visible;
+  contain: none;
+  animation: none;
+}
+/* somebody (or a clover) that rocks from side to side */
+.emerald-jig-rock {
+  position: absolute;
+  transform-origin: 50% 92%;
+  will-change: transform;
+  animation: emerald-jig-rock 1.6s ease-in-out infinite alternate;
+}
+.emerald-jig-rock > svg {
+  display: block;
+}
+@keyframes emerald-jig-rock {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+/* a coin that turns */
+.emerald-jig-turning {
+  position: absolute;
+  will-change: transform;
+  animation: emerald-jig-turning 5s ease-in-out infinite;
+}
+.emerald-jig-turning > svg {
+  display: block;
+}
+@keyframes emerald-jig-turning {
+  0%,
+  30% {
+    transform: rotateY(0);
+  }
+  50%,
+  80% {
+    transform: rotateY(180deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .emerald-jig * {
+    animation: none !important;
+  }
+  .emerald-jig .emerald-jig-step + .emerald-jig-step {
+    opacity: 0;
+  }
+}
+.reduce-motion .emerald-jig * {
+  animation: none !important;
+}
+.reduce-motion .emerald-jig .emerald-jig-step + .emerald-jig-step {
+  opacity: 0;
+}

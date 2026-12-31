@@ -1412,7 +1412,9 @@ export default {
   'theme.prism': 'Prisma',
   'theme.winter-lights': 'Ilaw sa Taglamig',
   'theme.mardi-gras': 'Mardi Gras',
+  'theme.emerald-jig': 'Emerald Jig',
   'theme.bluegrass': 'Bluegrass',
+  'theme.valentine': 'Araw ng mga Puso',
   // ---- Perks ----
   'perk.themeShuffle': 'Halo-halong Tema',
   'perk.themeShuffle.about':

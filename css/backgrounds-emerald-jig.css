@@ -1,0 +1,333 @@
+/* Background of Emerald Jig (built by js/backgrounds-emerald-jig.js). Same rule as
+   css/backgrounds.css: only transform and opacity animate. How the theme draws
+   the squares and the wheel: css/themes-special.css. */
+
+/* a piece that turns about a point (its own transform-origin says which), or a
+   place, with no size, that several of them stand in together */
+.bp-piece {
+  position: absolute;
+  transform-origin: 0 0;
+}
+.bp-piece > svg {
+  display: block;
+}
+
+/* Where the win puts what isn't on top of everything (js/backgrounds.js, `into`).
+   They have no box of their own: one as big as the screen would cost a phone a
+   picture that size. */
+.bp-sky,
+.bp-slide,
+.bp-pot {
+  display: contents;
+}
+
+/* ---------- the sky, the smoke and the gold ---------- */
+.bp-cloud {
+  will-change: transform;
+  animation: bp-cloud var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bp-cloud {
+  from {
+    transform: translateX(calc(var(--dx) * -1));
+  }
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+.bp-smoke {
+  opacity: 0;
+  animation: bp-smoke 9s linear var(--delay) infinite;
+}
+@keyframes bp-smoke {
+  0% {
+    transform: translate(0, 0) scale(0.35);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.9);
+    opacity: 0;
+  }
+}
+.bp-glint {
+  opacity: 0;
+  animation: bp-glint 3.3s ease-in-out var(--delay) infinite;
+}
+@keyframes bp-glint {
+  0%,
+  30%,
+  100% {
+    transform: scale(0.2) rotate(0);
+    opacity: 0;
+  }
+  15% {
+    transform: scale(1) rotate(35deg);
+    opacity: 1;
+  }
+}
+.bp-sway {
+  will-change: transform;
+  animation: bp-sway 2.8s ease-in-out infinite alternate;
+}
+@keyframes bp-sway {
+  from {
+    transform: skewX(-3deg);
+  }
+  to {
+    transform: skewX(3deg);
+  }
+}
+.bp-leaf {
+  will-change: transform;
+  animation: bp-leaf 5s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bp-leaf {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+/* ---------- the dancers: 100 beats a minute ---------- */
+/* four pictures of all their legs, one at a time (without animations, the first) */
+.bp-step {
+  animation: bp-step 1.2s steps(1) var(--delay) infinite;
+}
+.bp-step + .bp-step {
+  opacity: 0;
+}
+@keyframes bp-step {
+  0% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    opacity: 0;
+  }
+}
+.bp-bounce {
+  will-change: transform;
+  animation: bp-bounce 0.3s ease-in-out infinite;
+}
+@keyframes bp-bounce {
+  50% {
+    transform: translateY(calc(var(--u) * -2.6));
+  }
+}
+
+/* ---------- the band, on the same beat ---------- */
+.bp-nod {
+  will-change: transform;
+  animation: bp-nod 0.6s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes bp-nod {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+.bp-flop {
+  will-change: transform;
+  animation: bp-flop 0.6s ease-in-out -0.3s infinite alternate;
+}
+@keyframes bp-flop {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+/* the fox's forearm, about his elbow, and the bow the other way about his hand: so it keeps its
+   slant, and goes along its own length */
+.bp-bowing,
+.bp-bow {
+  will-change: transform;
+  animation: bp-bowing 0.3s ease-in-out infinite alternate;
+}
+.bp-bow {
+  animation-direction: alternate-reverse;
+}
+@keyframes bp-bowing {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+/* the concertina: its folds, and the two hands that pull them */
+.bp-bellows {
+  will-change: transform;
+  animation: bp-bellows 0.6s ease-in-out infinite alternate;
+}
+@keyframes bp-bellows {
+  from {
+    transform: scaleX(0.84);
+  }
+  to {
+    transform: scaleX(1.32);
+  }
+}
+.bp-pull {
+  will-change: transform;
+  animation: bp-pull 0.6s ease-in-out infinite alternate;
+}
+@keyframes bp-pull {
+  from {
+    transform: translateX(calc(var(--u) * var(--way) * -2.4));
+  }
+  to {
+    transform: translateX(calc(var(--u) * var(--way) * 4.8));
+  }
+}
+.bp-beat {
+  will-change: transform;
+  animation: bp-beat 0.15s ease-in-out infinite alternate;
+}
+@keyframes bp-beat {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+
+/* ---------- the win ---------- */
+/* What it puts between the scene's own parts hides and shows by itself, and doesn't
+   fade in and out as a whole (.bg-win in css/backgrounds.css): to do that a phone
+   would need a picture as big as the screen for each. */
+:is(.bp-sky, .bp-slide, .bp-pot) > .bg-win {
+  animation: none;
+  contain: none;
+}
+.bp-second {
+  opacity: 0;
+  animation: bp-second 4s linear;
+}
+@keyframes bp-second {
+  0%,
+  97% {
+    opacity: 0;
+  }
+  22%,
+  80% {
+    opacity: 1;
+  }
+}
+/* the dancers leap, all at once and with the same faces */
+.bp-line {
+  will-change: transform;
+}
+.bp-sky:not(:empty) ~ .bp-line {
+  animation: bp-leap 0.75s cubic-bezier(0.3, 0, 0.6, 1) 0.375s 4;
+}
+@keyframes bp-leap {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(calc(var(--u) * -30));
+  }
+}
+/* somebody on the rainbow: they turn about the middle of the bow */
+.bp-slides {
+  opacity: 0;
+  animation: bp-slides 1.125s cubic-bezier(0.5, 0.04, 0.86, 0.6) var(--t);
+}
+@keyframes bp-slides {
+  0% {
+    transform: rotate(-2deg);
+    opacity: 0;
+  }
+  5%,
+  98% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(91deg);
+    opacity: 0;
+  }
+}
+/* and out of the gold it looks */
+.bp-peek {
+  opacity: 0;
+  animation: bp-peek var(--d) ease-out var(--t);
+}
+@keyframes bp-peek {
+  0% {
+    transform: translateY(100%) rotate(0);
+    opacity: 1;
+  }
+  22% {
+    transform: translateY(-14%) rotate(-5deg);
+  }
+  34% {
+    transform: translateY(0) rotate(0);
+  }
+  60% {
+    transform: translateY(0) rotate(6deg);
+  }
+  86% {
+    transform: translateY(0) rotate(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100%) rotate(0);
+    opacity: 1;
+  }
+}
+/* coins (and clover) up in the air and down again */
+.bp-coin {
+  opacity: 0;
+  animation: bp-coin var(--d) linear var(--t);
+}
+@keyframes bp-coin {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.65, 0.6, 1);
+  }
+  42% {
+    transform: translate(calc(var(--x) * 0.5), var(--up)) rotate(calc(var(--turn) * 0.45));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.75, 0.5);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--down)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+.bp-note {
+  opacity: 0;
+  animation: bp-note 1.25s ease-out var(--t);
+}
+@keyframes bp-note {
+  0% {
+    transform: translate(0, 0) scale(0.5) rotate(-12deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), -11vh) scale(1.1) rotate(14deg);
+    opacity: 0;
+  }
+}
+
+/* (without animations: the dancers' first step, and no other) */
+:root.reduce-motion #bg .bp-step + .bp-step {
+  opacity: 0;
+}

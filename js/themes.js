@@ -1379,6 +1379,23 @@ export const THEMES = [
     wheelBg: '#291257',
     scheme: 'dark',
   }),
+  // For St. Patrick's Day: a green coast after a shower, with a rainbow and animals that dance. Clover grows on
+  // the squares, words turn to green, ivory and orange enamel in gold, and a gold braid
+  // goes round the wheel.
+  theme('emerald-jig', 'Emerald Jig', 'special', {
+    premium: true,
+    bg: '#0f3b2a',
+    surface: '#17523a',
+    surface2: '#226b4c',
+    text: '#f7fff2',
+    muted: '#acd6ba',
+    accent: '#ffcf4a',
+    accentText: '#1d3416',
+    accent2: '#ff9d4a',
+    cellEmpty: '#1f6145',
+    wheelBg: '#12452f',
+    scheme: 'dark',
+  }),
   // A country evening: an opossum, a raccoon, a skunk and an armadillo play on an open-air
   // stage. Every word found is a patch of cloth, and the wheel is the head of a banjo.
   theme('bluegrass', 'Bluegrass', 'special', {
@@ -1396,13 +1413,31 @@ export const THEMES = [
     wheelLetter: '#40230f',
     scheme: 'dark',
   }),
+  // A river at sundown on the fourteenth of February: the squares are paper cups that
+  // words fill with chocolates, and the wheel lies on a lace doily.
+  theme('valentine', "Valentine's Day", 'special', {
+    premium: true,
+    bg: '#47163f',
+    surface: '#5e1f50',
+    surface2: '#7d2f64',
+    text: '#fff4f1',
+    muted: '#f0b9c6',
+    accent: '#ff7f9c',
+    accentText: '#3d0b26',
+    accent2: '#ffc978',
+    cellEmpty: '#7a2f5c',
+    cellFilled: '#8a4a2b',
+    cellText: '#fff6ea',
+    wheelBg: '#561a49',
+    scheme: 'dark',
+  }),
 ];
 
 /**
  * The themes that Atmospheric Solitaire has no deck for yet, so there are no cards of them in gallery/cards/:
  * the Gallery and the menu's small card (js/menu-card.js) don't ask for those.
  */
-export const WITHOUT_CARDS = ['diner', 'drive-in', 'balloons', 'popup', 'bakery', 'bluegrass', 'codebreaker'];
+export const WITHOUT_CARDS = ['diner', 'drive-in', 'balloons', 'popup', 'bakery', 'bluegrass', 'emerald-jig', 'valentine', 'codebreaker'];
 
 /**
  * Themes that aren't in the game: only the Gallery has them, under Extras
@@ -1427,8 +1462,9 @@ export const EXTRAS = [
 /** The themes unlocked with theme tokens (see js/unlocks.js). */
 export const PREMIUM = THEMES.filter((t) => t.premium).map((t) => t.id);
 
-// Two-digit code for each theme, sent with leaderboard scores (not shown
-// anywhere; might be useful later). Fixed numbers: never reuse or change one.
+// A code for each theme, sent with leaderboard scores and counted in Theme Stats
+// (js/app.js). Two digits, and three from '100' on: the server takes nothing else
+// (api/leaderboard.php). Fixed numbers: never reuse or change one.
 const THEME_CODES = {
   daylight: '01',
   mint: '02',
@@ -1528,13 +1564,15 @@ const THEME_CODES = {
   popup: '96',
   bakery: '97',
   bluegrass: '93',
+  'emerald-jig': '99',
+  valentine: '100',
 };
-/** The theme with this two-digit code (null if none has it). */
+/** The theme with this code (null if none has it). */
 export function themeByCode(code) {
   const id = Object.keys(THEME_CODES).find((k) => THEME_CODES[k] === code);
   return id ? THEMES.find((t) => t.id === id) || null : null;
 }
-/** The theme's two-digit code ('00' if it has none). */
+/** The theme's code ('00' if it has none). */
 export function themeCode(id) {
   return THEME_CODES[getTheme(id).id] ?? '00';
 }
