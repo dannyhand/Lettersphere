@@ -234,7 +234,7 @@
     transform: translateY(calc(var(--u) * -30));
   }
 }
-/* a lamb on the rainbow: it turns about the middle of the bow */
+/* somebody on the rainbow: they turn about the middle of the bow */
 .bi-slides {
   opacity: 0;
   animation: bi-slides 1.125s cubic-bezier(0.5, 0.04, 0.86, 0.6) var(--t);

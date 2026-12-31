@@ -147,7 +147,7 @@ async def play_half(page, level):
     for _ in range(2):
         await page.click('#btn-hint')
         await page.wait_for_timeout(300)
-    await page.wait_for_timeout(3500)  # (what it said about the hints is gone)
+    await page.wait_for_timeout(6000)  # (what it said about the hints is gone)
 
 
 async def start_swipe(page):

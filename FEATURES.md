@@ -180,9 +180,10 @@ goes away.
   animals, and a pelican king on his float; win: he flies up and shakes beads and coins out of his bill, and the
   band plays: `js/backgrounds-mardi-gras.js`), St. Patrick's Day (clover on the empty
   squares, words in green, ivory and orange enamel with gold frames and shamrocks that
-  come up on them, a gold braid round the wheel, and a green coast with a rainbow, sheep
-  that dance in a line and four musicians on a wall; win: lambs slide down the rainbow
-  into the pot of gold: `js/backgrounds-st-patricks.js`).
+  come up on them, a gold braid round the wheel, and a green coast with a rainbow, five
+  animals that dance in a line and four who play for them on a wall; win: a gosling, a
+  lamb and a fox cub slide down the rainbow into the pot of gold:
+  `js/backgrounds-st-patricks.js`).
 - Castle and Treasure (free) look like an old computer game: 3D scenes in big
   pixels (a castle by day with a windmill, sheep, ducks and waving flags; a dragon
   asleep on its gold, and a mouse that runs off with a coin now and then), with

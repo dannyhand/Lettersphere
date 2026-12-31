@@ -1309,7 +1309,7 @@ export const THEMES = [
     wheelBg: '#291257',
     scheme: 'dark',
   }),
-  // A green coast after a shower, with a rainbow and sheep that dance. Clover grows on
+  // A green coast after a shower, with a rainbow and animals that dance. Clover grows on
   // the squares, words turn to green, ivory and orange enamel in gold, and a gold braid
   // goes round the wheel.
   theme('st-patricks', "St. Patrick's Day", 'special', {
