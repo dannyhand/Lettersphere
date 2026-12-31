@@ -109,7 +109,7 @@ function tent(w, h, c) {
 // stick out from that), with its chin at about (0, 0).
 const DARK = '#3a2430'; // the colour of their eyes and most of their noses
 /** Half of something, and its mirror image: an ear, a cheek or a paw on each side. */
-const both = (half) => `${half}<g transform="scale(-1 1)">${half}</g>`;
+export const both = (half) => `${half}<g transform="scale(-1 1)">${half}</g>`;
 /** Two eyes with a glint in each, at the height `y` and `x` out from the middle. q: how big. */
 const eyes = (x, y, q = 0.62) =>
   area(oval(-x, y, q, q * 1.15) + oval(x, y, q, q * 1.15), DARK) +
@@ -150,7 +150,7 @@ const WOOL = [
   .map(([x, y]) => oval(x, y, 1.9, 1.8))
   .join('');
 
-const HEADS = {
+export const HEADS = {
   lion:
     area(MANE + oval(0, -3.7, 4.4, 4.3), '#b9662c') +
     both(area(oval(-2.9, -6.6, 1.15, 1.1), '#f3bd5f')) +
@@ -307,7 +307,7 @@ const HEADS = {
   giraffe: '', // (its head isn't in the car: see TALL)
 };
 // What each of them wears, and the colour of their paws.
-const CLOTHES = {
+export const CLOTHES = {
   lion: ['#5aa9d6', '#f3bd5f'],
   cat: ['#ab93e8', '#f0a04d'],
   mouse: ['#ec6a5e', '#b9bdcd'],
@@ -327,7 +327,7 @@ const CLOTHES = {
   giraffe: ['#ab93e8', '#f6cb63'],
 };
 /** One of the animals at the fair (a name in HEADS), head and shoulders, its neck at (0, 0). */
-const guest = (who) => area('M-5.5 6Q-5.5 0 0 0Q5.5 0 5.5 6Z', CLOTHES[who][0]) + HEADS[who];
+export const guest = (who) => area('M-5.5 6Q-5.5 0 0 0Q5.5 0 5.5 6Z', CLOTHES[who][0]) + HEADS[who];
 
 // Who's in each of the big wheel's cars, one or two together. Some of them don't get on as well
 // anywhere else.

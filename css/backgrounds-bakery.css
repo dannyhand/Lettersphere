@@ -1,0 +1,500 @@
+/* Background of Bakery (built by js/backgrounds-bakery.js). Same rule as
+   css/backgrounds.css: only transform and opacity animate. */
+
+.bi-kround,
+.bi-kround > *,
+.bi-kupright > *,
+.bi-kfaces > *,
+.bi-ksways > * {
+  position: absolute;
+}
+.bi-kcake,
+.bi-kcake > * {
+  position: absolute;
+}
+.bi-kcake {
+  width: 0;
+  height: 0;
+}
+/* What goes round on a cake: --k is how many px there are to one of its units, --turn how long once round
+   takes. The slices of its side go an eighth of the way, and the things on its rim a sixth; then each is where
+   the next one began, and they start again (js/backgrounds-bakery.js). A slice gets narrower toward the
+   sides, and leans the way the cake's foot curves there. The steps are worked out from a rim that's 36 units
+   across from the middle and 8.5 toward us (the things on it: 25.5 and 5.8). */
+.bi-kgoes {
+  will-change: transform;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-direction: var(--way);
+}
+.bi-kslice0 {
+  transform: translate(calc(var(--k) * -33.26), calc(var(--k) * 0)) skewY(89deg) scaleX(0.004);
+  animation-name: bi-kslice0;
+  animation-duration: calc(var(--turn) / 8);
+}
+@keyframes bi-kslice0 {
+  0% {
+    transform: translate(calc(var(--k) * -33.26), calc(var(--k) * 0)) skewY(89deg) scaleX(0.004);
+  }
+  16.667% {
+    transform: translate(calc(var(--k) * -32.975), calc(var(--k) * 1.025)) skewY(60.857deg) scaleX(0.131);
+  }
+  33.333% {
+    transform: translate(calc(var(--k) * -32.126), calc(var(--k) * 2.032)) skewY(41.386deg) scaleX(0.259);
+  }
+  50% {
+    transform: translate(calc(var(--k) * -30.728), calc(var(--k) * 3.005)) skewY(29.684deg) scaleX(0.383);
+  }
+  66.667% {
+    transform: translate(calc(var(--k) * -28.804), calc(var(--k) * 3.926)) skewY(22.242deg) scaleX(0.5);
+  }
+  83.333% {
+    transform: translate(calc(var(--k) * -26.387), calc(var(--k) * 4.781)) skewY(17.103deg) scaleX(0.609);
+  }
+  100% {
+    transform: translate(calc(var(--k) * -23.518), calc(var(--k) * 5.553)) skewY(13.285deg) scaleX(0.707);
+  }
+}
+.bi-kslice1 {
+  transform: translate(calc(var(--k) * -23.518), calc(var(--k) * 5.553)) skewY(13.285deg) scaleX(0.707);
+  animation-name: bi-kslice1;
+  animation-duration: calc(var(--turn) / 8);
+}
+@keyframes bi-kslice1 {
+  0% {
+    transform: translate(calc(var(--k) * -23.518), calc(var(--k) * 5.553)) skewY(13.285deg) scaleX(0.707);
+  }
+  16.667% {
+    transform: translate(calc(var(--k) * -20.247), calc(var(--k) * 6.23)) skewY(10.269deg) scaleX(0.793);
+  }
+  33.333% {
+    transform: translate(calc(var(--k) * -16.63), calc(var(--k) * 6.801)) skewY(7.763deg) scaleX(0.866);
+  }
+  50% {
+    transform: translate(calc(var(--k) * -12.728), calc(var(--k) * 7.255)) skewY(5.586deg) scaleX(0.924);
+  }
+  66.667% {
+    transform: translate(calc(var(--k) * -8.608), calc(var(--k) * 7.585)) skewY(3.62deg) scaleX(0.966);
+  }
+  83.333% {
+    transform: translate(calc(var(--k) * -4.341), calc(var(--k) * 7.786)) skewY(1.78deg) scaleX(0.991);
+  }
+  100% {
+    transform: translate(calc(var(--k) * 0), calc(var(--k) * 7.853)) skewY(0deg) scaleX(1);
+  }
+}
+.bi-kslice2 {
+  transform: translate(calc(var(--k) * 0), calc(var(--k) * 7.853)) skewY(0deg) scaleX(1);
+  animation-name: bi-kslice2;
+  animation-duration: calc(var(--turn) / 8);
+}
+@keyframes bi-kslice2 {
+  0% {
+    transform: translate(calc(var(--k) * 0), calc(var(--k) * 7.853)) skewY(0deg) scaleX(1);
+  }
+  16.667% {
+    transform: translate(calc(var(--k) * 4.341), calc(var(--k) * 7.786)) skewY(-1.78deg) scaleX(0.991);
+  }
+  33.333% {
+    transform: translate(calc(var(--k) * 8.608), calc(var(--k) * 7.585)) skewY(-3.62deg) scaleX(0.966);
+  }
+  50% {
+    transform: translate(calc(var(--k) * 12.728), calc(var(--k) * 7.255)) skewY(-5.586deg) scaleX(0.924);
+  }
+  66.667% {
+    transform: translate(calc(var(--k) * 16.63), calc(var(--k) * 6.801)) skewY(-7.763deg) scaleX(0.866);
+  }
+  83.333% {
+    transform: translate(calc(var(--k) * 20.247), calc(var(--k) * 6.23)) skewY(-10.269deg) scaleX(0.793);
+  }
+  100% {
+    transform: translate(calc(var(--k) * 23.518), calc(var(--k) * 5.553)) skewY(-13.285deg) scaleX(0.707);
+  }
+}
+.bi-kslice3 {
+  transform: translate(calc(var(--k) * 23.518), calc(var(--k) * 5.553)) skewY(-13.285deg) scaleX(0.707);
+  animation-name: bi-kslice3;
+  animation-duration: calc(var(--turn) / 8);
+}
+@keyframes bi-kslice3 {
+  0% {
+    transform: translate(calc(var(--k) * 23.518), calc(var(--k) * 5.553)) skewY(-13.285deg) scaleX(0.707);
+  }
+  16.667% {
+    transform: translate(calc(var(--k) * 26.387), calc(var(--k) * 4.781)) skewY(-17.103deg) scaleX(0.609);
+  }
+  33.333% {
+    transform: translate(calc(var(--k) * 28.804), calc(var(--k) * 3.926)) skewY(-22.242deg) scaleX(0.5);
+  }
+  50% {
+    transform: translate(calc(var(--k) * 30.728), calc(var(--k) * 3.005)) skewY(-29.684deg) scaleX(0.383);
+  }
+  66.667% {
+    transform: translate(calc(var(--k) * 32.126), calc(var(--k) * 2.032)) skewY(-41.386deg) scaleX(0.259);
+  }
+  83.333% {
+    transform: translate(calc(var(--k) * 32.975), calc(var(--k) * 1.025)) skewY(-60.857deg) scaleX(0.131);
+  }
+  100% {
+    transform: translate(calc(var(--k) * 33.26), calc(var(--k) * 0)) skewY(-89deg) scaleX(0.004);
+  }
+}
+/* (the first of them is the one in front) */
+.bi-krim {
+  transform-origin: 50% 88.2%;
+}
+.bi-kring0 {
+  transform: translate(calc(var(--k) * -12.75), calc(var(--k) * 5.023)) scale(0.991);
+  animation-name: bi-kring0;
+  animation-duration: calc(var(--turn) / 6);
+}
+@keyframes bi-kring0 {
+  0% {
+    transform: translate(calc(var(--k) * -12.75), calc(var(--k) * 5.023)) scale(0.991);
+  }
+  25% {
+    transform: translate(calc(var(--k) * -6.6), calc(var(--k) * 5.602)) scale(0.998);
+  }
+  50% {
+    transform: translate(calc(var(--k) * 0), calc(var(--k) * 5.8)) scale(1);
+  }
+  75% {
+    transform: translate(calc(var(--k) * 6.6), calc(var(--k) * 5.602)) scale(0.998);
+  }
+  100% {
+    transform: translate(calc(var(--k) * 12.75), calc(var(--k) * 5.023)) scale(0.991);
+  }
+}
+.bi-kring1 {
+  transform: translate(calc(var(--k) * 12.75), calc(var(--k) * 5.023)) scale(0.991);
+  animation-name: bi-kring1;
+  animation-duration: calc(var(--turn) / 6);
+}
+@keyframes bi-kring1 {
+  0% {
+    transform: translate(calc(var(--k) * 12.75), calc(var(--k) * 5.023)) scale(0.991);
+  }
+  25% {
+    transform: translate(calc(var(--k) * 18.031), calc(var(--k) * 4.101)) scale(0.979);
+  }
+  50% {
+    transform: translate(calc(var(--k) * 22.084), calc(var(--k) * 2.9)) scale(0.965);
+  }
+  75% {
+    transform: translate(calc(var(--k) * 24.631), calc(var(--k) * 1.501)) scale(0.948);
+  }
+  100% {
+    transform: translate(calc(var(--k) * 25.5), calc(var(--k) * 0)) scale(0.93);
+  }
+}
+.bi-kring2 {
+  transform: translate(calc(var(--k) * 25.5), calc(var(--k) * 0)) scale(0.93);
+  animation-name: bi-kring2;
+  animation-duration: calc(var(--turn) / 6);
+}
+@keyframes bi-kring2 {
+  0% {
+    transform: translate(calc(var(--k) * 25.5), calc(var(--k) * 0)) scale(0.93);
+  }
+  25% {
+    transform: translate(calc(var(--k) * 24.631), calc(var(--k) * -1.501)) scale(0.912);
+  }
+  50% {
+    transform: translate(calc(var(--k) * 22.084), calc(var(--k) * -2.9)) scale(0.895);
+  }
+  75% {
+    transform: translate(calc(var(--k) * 18.031), calc(var(--k) * -4.101)) scale(0.881);
+  }
+  100% {
+    transform: translate(calc(var(--k) * 12.75), calc(var(--k) * -5.023)) scale(0.869);
+  }
+}
+.bi-kring3 {
+  transform: translate(calc(var(--k) * 12.75), calc(var(--k) * -5.023)) scale(0.869);
+  animation-name: bi-kring3;
+  animation-duration: calc(var(--turn) / 6);
+}
+@keyframes bi-kring3 {
+  0% {
+    transform: translate(calc(var(--k) * 12.75), calc(var(--k) * -5.023)) scale(0.869);
+  }
+  25% {
+    transform: translate(calc(var(--k) * 6.6), calc(var(--k) * -5.602)) scale(0.862);
+  }
+  50% {
+    transform: translate(calc(var(--k) * 0), calc(var(--k) * -5.8)) scale(0.86);
+  }
+  75% {
+    transform: translate(calc(var(--k) * -6.6), calc(var(--k) * -5.602)) scale(0.862);
+  }
+  100% {
+    transform: translate(calc(var(--k) * -12.75), calc(var(--k) * -5.023)) scale(0.869);
+  }
+}
+.bi-kring4 {
+  transform: translate(calc(var(--k) * -12.75), calc(var(--k) * -5.023)) scale(0.869);
+  animation-name: bi-kring4;
+  animation-duration: calc(var(--turn) / 6);
+}
+@keyframes bi-kring4 {
+  0% {
+    transform: translate(calc(var(--k) * -12.75), calc(var(--k) * -5.023)) scale(0.869);
+  }
+  25% {
+    transform: translate(calc(var(--k) * -18.031), calc(var(--k) * -4.101)) scale(0.881);
+  }
+  50% {
+    transform: translate(calc(var(--k) * -22.084), calc(var(--k) * -2.9)) scale(0.895);
+  }
+  75% {
+    transform: translate(calc(var(--k) * -24.631), calc(var(--k) * -1.501)) scale(0.912);
+  }
+  100% {
+    transform: translate(calc(var(--k) * -25.5), calc(var(--k) * 0)) scale(0.93);
+  }
+}
+.bi-kring5 {
+  transform: translate(calc(var(--k) * -25.5), calc(var(--k) * 0)) scale(0.93);
+  animation-name: bi-kring5;
+  animation-duration: calc(var(--turn) / 6);
+}
+@keyframes bi-kring5 {
+  0% {
+    transform: translate(calc(var(--k) * -25.5), calc(var(--k) * 0)) scale(0.93);
+  }
+  25% {
+    transform: translate(calc(var(--k) * -24.631), calc(var(--k) * 1.501)) scale(0.948);
+  }
+  50% {
+    transform: translate(calc(var(--k) * -22.084), calc(var(--k) * 2.9)) scale(0.965);
+  }
+  75% {
+    transform: translate(calc(var(--k) * -18.031), calc(var(--k) * 4.101)) scale(0.979);
+  }
+  100% {
+    transform: translate(calc(var(--k) * -12.75), calc(var(--k) * 5.023)) scale(0.991);
+  }
+}
+/* what's on a stick in its middle turns with it, and is only a line for a moment when it's seen from the side */
+.bi-kspins {
+  animation: bi-kspins calc(var(--turn) / 2) cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+}
+/* (a cake that stands still: the browser can put it in one picture with the shelves) */
+.bi-kstill > * {
+  animation: none;
+  will-change: auto;
+}
+@keyframes bi-kspins {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(-1);
+  }
+}
+
+/* ---------- the big cake ---------- */
+/* the mouse goes round it, and stays upright */
+.bi-kround {
+  width: 0;
+  height: 0;
+  transform: rotate(var(--rest));
+  animation: bi-kround var(--d) linear var(--delay) infinite;
+}
+@keyframes bi-kround {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+.bi-kupright {
+  width: 0;
+  height: 0;
+  transform: rotate(var(--rest));
+  animation: bi-kupright var(--d) linear var(--delay) infinite;
+}
+@keyframes bi-kupright {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+/* (it looks the way it's going: to the right along the top, to the left along the bottom) */
+.bi-kfaces {
+  width: 0;
+  height: 0;
+  animation: bi-kfaces var(--d) step-end var(--delay) infinite;
+}
+@keyframes bi-kfaces {
+  0%,
+  75% {
+    transform: scaleX(1);
+  }
+  25% {
+    transform: scaleX(-1);
+  }
+}
+.bi-kpipes {
+  transform-origin: 50% 92%;
+  animation: bi-kpipes 0.92s ease-in-out infinite alternate;
+}
+@keyframes bi-kpipes {
+  from {
+    transform: translateY(0) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-3%) rotate(5deg);
+  }
+}
+/* a white rosette comes as the mouse goes by, and is gone again when it comes back with pink */
+/* a rosette swells out of the nozzle, and fades when the mouse comes round again (pipe in js/backgrounds-bakery.js says when) */
+.bi-kpiped {
+  opacity: 0;
+  transform: scale(0) rotate(-120deg);
+  will-change: transform;
+  transition:
+    opacity 0.5s linear,
+    transform 0s 0.5s;
+}
+.bi-kpiped.bi-kmade {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+  transition:
+    opacity 0s,
+    transform 0.5s cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+
+/* ---------- the win ---------- */
+.bi-kshade {
+  opacity: 0;
+  animation: bi-kshade 0.4s linear 0.35s both;
+}
+@keyframes bi-kshade {
+  to {
+    opacity: 1;
+  }
+}
+/* a layer drops, squashes as it lands, and springs back */
+.bi-kdrops {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: bi-kdrops 0.75s linear var(--t) both;
+}
+@keyframes bi-kdrops {
+  0% {
+    transform: translateY(var(--from)) scale(0.96, 1.06);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  48% {
+    transform: translateY(0) scale(0.98, 1.04);
+    animation-timing-function: ease-out;
+  }
+  60% {
+    transform: translateY(0) scale(1.09, 0.8);
+    animation-timing-function: ease-in-out;
+  }
+  78% {
+    transform: translateY(0) scale(0.97, 1.06);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+    opacity: 1;
+  }
+}
+/* the tower sways, its top the most */
+.bi-ksways {
+  animation: bi-ksways 4s linear both;
+}
+@keyframes bi-ksways {
+  0% {
+    transform: translateX(0) rotate(0deg);
+    animation-timing-function: ease-in-out;
+  }
+  22% {
+    transform: translateX(calc(var(--sway) * -0.5)) rotate(calc(var(--tilt) * -0.5));
+    animation-timing-function: ease-in-out;
+  }
+  38% {
+    transform: translateX(calc(var(--sway) * 0.8)) rotate(calc(var(--tilt) * 0.8));
+    animation-timing-function: ease-in-out;
+  }
+  54% {
+    transform: translateX(calc(var(--sway) * -1.1)) rotate(calc(var(--tilt) * -1.1));
+    animation-timing-function: ease-in-out;
+  }
+  70% {
+    transform: translateX(calc(var(--sway) * 1.25)) rotate(calc(var(--tilt) * 1.25));
+    animation-timing-function: ease-in-out;
+  }
+  86% {
+    transform: translateX(calc(var(--sway) * -0.8)) rotate(calc(var(--tilt) * -0.8));
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: translateX(calc(var(--sway) * 0.4)) rotate(calc(var(--tilt) * 0.4));
+  }
+}
+.bi-ksprinkle {
+  border-radius: 99px;
+  opacity: 0;
+  animation: bi-ksprinkle var(--d) linear var(--t) both;
+}
+@keyframes bi-ksprinkle {
+  0% {
+    transform: translate(0, 0) rotate(var(--a));
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  96% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--a) + var(--spin)));
+    opacity: 0;
+  }
+}
+.bi-kpops {
+  opacity: 0;
+  animation: bi-kpops 1.4s linear var(--t) both;
+}
+@keyframes bi-kpops {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  6% {
+    opacity: 1;
+  }
+  42% {
+    transform: translate(calc(var(--dx) * 0.45), var(--up)) rotate(calc(var(--turn) * 0.45));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--down)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+/* ---------- the game in front of it ---------- */
+/* cakes right behind the letters: the empty squares are nearly white, with an edge */
+:root[data-theme='bakery'] {
+  --veil: 70%;
+}
+:root[data-theme='bakery'] .cell:not(.void):not(.filled):not(.hinted) {
+  background: #fffefa;
+  box-shadow:
+    inset 0 0 0 1px rgba(120, 60, 80, 0.18),
+    0 2px 4px rgba(90, 60, 60, 0.3);
+}

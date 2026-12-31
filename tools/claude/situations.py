@@ -708,6 +708,13 @@ async def card(o, check):
         check('it sways', await page.evaluate(sways) == 1)
         await pick(page, 'Midnight')
         check('another theme: another card', (seen := await page.evaluate(whose)) == 'midnight', seen)
+        # (one that Atmospheric Solitaire has no deck for yet, if there is any)
+        bare = await page.evaluate("import('/js/themes.js').then(({ THEMES, WITHOUT_CARDS }) => THEMES.find((t) => WITHOUT_CARDS.includes(t.id))?.name)")
+        if bare:
+            await pick(page, bare)
+            check('a theme that has no deck: no card, and none is asked for', not await shown(page, 'menu-card') and not problems, problems)
+            await pick(page, 'Midnight')
+            check('...and the last one is back after it', await shown(page, 'menu-card') and await page.evaluate(whose) == 'midnight')
         lost = lambda route: route.abort()  # noqa: E731
         await page.context.route('**/gallery/cards/**', lost)
         await pick(page, 'Daylight')

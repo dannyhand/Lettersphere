@@ -1,0 +1,203 @@
+@@about
+A baker's window under a striped awning. Cakes turn on their stands among loaves, macarons and jars of sweets, the bread steams, and on the table in front a mouse walks round a big pink cake and pipes a ring of rosettes on it.
+@@one turningCakeOf
+@@call turningCakeOf(320, 'strawberry')
+@@win Layer after layer drops onto the big cake and makes a tall, wobbly tower with a cherry on top, while sprinkles rain down.
+@@rename
+box block
+CREAM MILK backgrounds-fair.js
+oval ring bg-kit.js
+@@things
+/** A cake turning on its stand, `size` px across: 'strawberry', 'pistachio', 'chocolate' or 'lemon'. */
+export function turningCakeOf(size, kind = 'strawberry') {
+  const [still, moving] = turningCake(kind, size / 2, size * 0.955, size / 104, 14);
+  return painted(size, size, screen(still) + moving);
+}
+
+/** The big cake, `size` px across, with the mouse going round it and piping its rosettes. */
+export function pipedCake(size) {
+  const q = size * 0.31;
+  const [cx, cy, R] = [size / 2, size * 0.47, q * 1.24];
+  return painted(size, size, screen(bigCake({ cx, cy, R, M: size })) + pipedRing({ cx, cy, q, wide: false }), 'bakery-cut bakery-piping');
+}
+
+/** The baker, `size` px tall, piping. */
+export const bakerMouse = (size) => painted(size, size, sprite('bi-kpipes', 0, 0, size, size, '-18 -43 47 47', PIPER));
+
+/** The striped awning, in a box of `w` x `h` px, with a letter on each scallop. */
+export const shopAwning = (w, h) => painted(w, h, screen(block(0, 0, w, h, 'url(#bi-kwall)') + awning({ W: w, H: h, M: Math.min(w, h) * 2, awn: h * 0.62 })), 'bakery-cut');
+
+/** The tall cake of the win, `size` px tall, swaying. (`stackAgain` drops its layers again.) */
+export const tallCake = (size) =>
+  painted(size, size, `<div class="bakery-tower">${sprite('', size * 0.12, size * 0.9, size * 0.76, size * 0.1, '-100 -13 200 26', oval(0, 0, 98, '#a8506a', 11, 0.3))}${cakeTower(size / 2, size * 0.95, (size * 0.9) / 262, size)}</div>`, 'bakery-cut');
+
+/** The tall cake's layers drop again, in a rain of sprinkles: place is the element it was put in. */
+export function stackAgain(place) {
+  const tower = place.querySelector('.bakery-tower');
+  const size = place.querySelector('.bakery')?.clientWidth;
+  if (!tower || !size || place.querySelector('.bg-win') || still()) return;
+  // (taken out and put back, its animations begin again)
+  tower.replaceWith(tower.cloneNode(true));
+  party(place, sprinkles(size, size, 34));
+}
+
+/** A cupcake, `size` px tall. frost and cup: their colours. */
+export const cupcakeOf = (size, frost = '#ffd3de', cup = PISTACHIO) => onItsOwn(size, cupcake(frost, cup), [40, 52]);
+
+/** The stand with a pyramid of macarons, `size` px across. */
+export const macaronTower = (size) => onItsOwn(size, MACARON_TOWER, [88, 98]);
+
+/** A croissant, `size` px across, just out of the oven. */
+export const croissant = (size) => onItsOwn(size, CROISSANT, [68, 60], 0.78, steamOver(size));
+
+/** A round loaf, `size` px across, steaming. */
+export const loaf = (size) => onItsOwn(size, LOAF, [66, 62], 0.8, steamOver(size));
+
+/** A basket of long loaves, `size` px tall. */
+export const breadBasket = (size) => onItsOwn(size, BAGUETTES, [70, 96]);
+
+/** A glass jar of sweets, `size` px tall. colours: the sweets'. */
+export const sweetJar = (size, colours = [LEMON, BLUE, PISTACHIO, PINK]) => onItsOwn(size, jarOf(colours), [56, 76]);
+
+/** A shelf of the shop with sweet things on it, in a box of `w` x `h` px. */
+export function shopShelf(w, h) {
+  const M = Math.min(w, h) * 1.9;
+  const y = h * 0.86;
+  const k = (h * 0.72) / 100;
+  const n = Math.max(3, Math.floor(w / (86 * k)));
+  // (what stands on it, one thing after the other)
+  const goods = Array.from({ length: n }, (_, i) => [['jar1', 'macarons', 'cup2', 'baguettes', 'jar2', 'cup3', 'loaf'][i % 7], (i + 0.5) / n, 0, k]);
+  return painted(w, h, screen(shopWall({ W: w, H: h, M, wide: false, boards: [y], table: h, awn: 0 }, goods)), 'bakery-cut');
+}
+
+/** Rosettes of frosting, `size` px across, in three colours. */
+export const rosettes = (size) =>
+  painted(
+    size,
+    size,
+    screen(
+      [
+        [0.31, 0.33, ROSETTE('#ffc0d0', '#f58ca8', '#c94f76')],
+        [0.69, 0.4, ROSETTE('#ffffff', '#fff3e6', '#dcb9a4')],
+        [0.44, 0.71, ROSETTE('#eaf5d3', '#cfe3a8', '#8fb35f')],
+      ]
+        .map(([x, y, art]) => put(art, x * size, y * size, (size * 0.34) / 24))
+        .join('')
+    )
+  );
+@@helpers
+/** A box with the colours that shade the drawings in it. */
+const painted = (w, h, inside, cls) => box(w, h, defs(BAKERY_PAINT) + inside, cls);
+/** Something that doesn't move, drawn on (0, 0) and `wide` x `tall` units with some room, standing `foot` of the way down a box `size` px across, with `more` over it. */
+function onItsOwn(size, art, [wide, tall], foot = 0.94, more = '') {
+  const k = (size * 0.94) / Math.max(wide, tall);
+  return painted(size, size, screen(oval(size / 2, size * foot, wide * 0.4 * k, '#5a4a3a', 3.4 * k, 0.16) + put(art, size / 2, size * foot, k)) + more);
+}
+/** Wisps of steam over something `size` px across. */
+const steamOver = (size) =>
+  [0, 1]
+    // (one wisp)
+    .map((i) => sprite('bi-steam', size * 0.3, size * 0.02, size * 0.4, size * 0.4, '-14 -44 28 44', line('M-5 0Q-11-10-5-20T-5-40M6 0Q0-10 6-20T6-40', '#ffffff', 3, 0.95), { '--delay': `${-i * 2.4}s` })).join('');
+/** `n` sprinkles that rain over a box of `w` x `h` px. */
+function sprinkles(w, h, n) {
+  const r = seeded(Math.floor(Math.random() * 1e9));
+  const colours = [BERRY, LEMON, '#7fc7a0', BLUE, PINK, '#ffffff', '#f09a5a', '#a97fd6'];
+  let html = '';
+  for (let i = 0; i < n; i++) {
+    const q = Math.min(w, h) * between(r, 0.018, 0.026);
+    html += el('bi-ksprinkle', {
+      left: `${fx(w * r())}px`,
+      top: `${fx(-h * 0.1)}px`,
+      width: `${fx(q)}px`,
+      height: `${fx(q * 3.4)}px`,
+      background: colours[i % colours.length],
+      '--dx': `${fx(w * between(r, -0.12, 0.12))}px`,
+      '--dy': `${fx(h * 1.2)}px`,
+      '--a': deg(between(r, 0, 180)),
+      '--spin': deg(between(r, -520, 520)),
+      '--d': `${fx(between(r, 1.5, 2.1))}s`,
+      '--t': `${fx((i % 16) * 0.12)}s`,
+    });
+  }
+  return html;
+}
+/** For four seconds, put `html` in a layer over a thing. */
+function party(place, html) {
+  const spot = place.querySelector('.bakery');
+  if (!spot) return;
+  spot.insertAdjacentHTML('beforeend', `<div class="bg-win bakery-party">${html}</div>`);
+  setTimeout(() => spot.querySelector('.bg-win')?.remove(), WIN_MS + 100);
+}
+@@css
+/* by itself the big cake has no script to say when a rosette is piped: each has it in an animation that takes two rounds */
+.bakery-piping .bi-kpiped {
+  transition: none;
+  animation: bakery-piping var(--d) linear var(--delay) infinite;
+}
+@keyframes bakery-piping {
+  0% {
+    transform: scale(0) rotate(-120deg);
+    opacity: 1;
+  }
+  0.8% {
+    transform: scale(1.12) rotate(6deg);
+    opacity: 1;
+  }
+  1.2% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  51%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0;
+  }
+}
+.bakery-cut {
+  overflow: hidden;
+}
+.bakery-tower {
+  position: absolute;
+  inset: 0;
+}
+.bakery-tower > * {
+  position: absolute;
+}
+/* (what a tap starts doesn't fade in and out as a whole) */
+.bg-win.bakery-party {
+  animation: none;
+}
+/* here the tower goes on swaying */
+.bakery-tower .bi-ksways {
+  animation: bakery-leans 3.4s ease-in-out infinite alternate;
+}
+@keyframes bakery-leans {
+  from {
+    transform: translateX(calc(var(--sway) * -0.8)) rotate(calc(var(--tilt) * -0.8));
+  }
+  to {
+    transform: translateX(calc(var(--sway) * 0.8)) rotate(calc(var(--tilt) * 0.8));
+  }
+}
+@@paper linear-gradient(#f3f7e4, #dcebc8)
+@@items
+{ id: 'cake', name: { en: 'Strawberry cake', es: 'Pastel de fresa' }, draw: (s) => turningCakeOf(s, 'strawberry') },
+{ id: 'mouse', name: { en: 'Piping mouse', es: 'Ratón pastelero' }, draw: (s) => bakerMouse(s) },
+{ id: 'awning', name: { en: 'Awning', es: 'Toldo' }, fills: true, wide: true, draw: (w, h) => shopAwning(w, h) },
+{ id: 'piped', name: { en: 'The big cake', es: 'El gran pastel' }, draw: (s) => pipedCake(s) },
+{ id: 'tall', name: { en: 'Tall cake', es: 'Pastel alto' }, draw: (s) => tallCake(s), win: stackAgain },
+{ id: 'macarons', name: { en: 'Macarons', es: 'Macarons' }, draw: (s) => macaronTower(s) },
+{ id: 'lemon', name: { en: 'Lemon cake', es: 'Pastel de limón' }, draw: (s) => turningCakeOf(s, 'lemon') },
+{ id: 'croissant', name: { en: 'Croissant', es: 'Cruasán' }, draw: (s) => croissant(s) },
+{ id: 'shelf', name: { en: 'Shop shelf', es: 'Estante de la tienda' }, fills: true, wide: true, draw: (w, h) => shopShelf(w, h) },
+{ id: 'cupcake', name: { en: 'Cupcake', es: 'Cupcake' }, draw: (s) => cupcakeOf(s) },
+{ id: 'chocolate', name: { en: 'Chocolate cake', es: 'Pastel de chocolate' }, draw: (s) => turningCakeOf(s, 'chocolate') },
+{ id: 'pistachio', name: { en: 'Pistachio cake', es: 'Pastel de pistacho' }, draw: (s) => turningCakeOf(s, 'pistachio') },
+{ id: 'bread', name: { en: 'Bread basket', es: 'Cesta de pan' }, draw: (s) => breadBasket(s) },
+{ id: 'loaf', name: { en: 'Round loaf', es: 'Hogaza' }, draw: (s) => loaf(s) },
+{ id: 'jar', name: { en: 'Jar of sweets', es: 'Frasco de dulces' }, draw: (s) => sweetJar(s) },
+{ id: 'rosettes', name: { en: 'Rosettes', es: 'Rosetas' }, draw: (s) => rosettes(s) },

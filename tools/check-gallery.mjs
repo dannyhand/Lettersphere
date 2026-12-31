@@ -14,7 +14,7 @@
 //     the page they're put in, or another theme's art on the same page;
 //   - two drawings on one page don't use the same id="".
 //   - its cards (gallery/cards/<id>-cards.js) are there and work by themselves too, unless
-//     it's in WITHOUT_CARDS in gallery/gallery.js. (A theme in ONLY_CARDS there has just those and its picture.)
+//     it's in WITHOUT_CARDS in js/themes.js. (A theme in ONLY_CARDS there has just those and its picture.)
 // Exit code 1 if anything is wrong, so the release can run it.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -214,11 +214,14 @@ async function checkCards(id, seen, taken) {
   const name = `${id}-cards.js`;
   const file = path.join(CARDS, name);
   if (withoutCards.includes(id)) {
-    if (fs.existsSync(file)) bad(id, 'has cards, so it can go from WITHOUT_CARDS in gallery/gallery.js');
+    if (fs.existsSync(file)) bad(id, 'has cards, so it can go from WITHOUT_CARDS in js/themes.js');
     return 0;
   }
   if (!fs.existsSync(file)) {
-    bad(id, `no gallery/cards/${name}: make it (TOOLS.md), or add the theme to WITHOUT_CARDS`);
+    bad(
+      id,
+      `no gallery/cards/${name}: make it (TOOLS.md), or add the theme to WITHOUT_CARDS in js/themes.js`
+    );
     return 0;
   }
   const text = fs.readFileSync(file, 'utf8');
@@ -237,10 +240,16 @@ async function checkCards(id, seen, taken) {
 }
 
 const page = fs.readFileSync(path.join(ROOT, 'gallery', 'gallery.js'), 'utf8');
-const [ready, withoutCards, onlyCards] = ['READY', 'WITHOUT_CARDS', 'ONLY_CARDS'].map((name) =>
-  [...page.match(new RegExp(`const ${name} = \\[([^\\]]*)\\]`))[1].matchAll(/'([^']+)'/g)].map((m) => m[1])
-);
 const game = fs.readFileSync(path.join(ROOT, 'js', 'themes.js'), 'utf8');
+const [ready, withoutCards, onlyCards] = [
+  ['READY', page],
+  ['WITHOUT_CARDS', game],
+  ['ONLY_CARDS', page],
+]
+  // (one of the lists of ids, from the file that has it)
+  .map(([name, code]) =>
+    [...code.match(new RegExp(`const ${name} = \\[([^\\]]*)\\]`))[1].matchAll(/'([^']+)'/g)].map((m) => m[1])
+  );
 const known = new Set([...game.matchAll(/\btheme\(\s*'([^']+)'/g)].map((m) => m[1]));
 const inFolder = fs.readdirSync(THEMES).map((f) => f.replace(/\.\w+$/, ''));
 const ids =

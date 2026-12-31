@@ -383,6 +383,43 @@ const FAMILIES = {
     move: [piece('minnow', 'twinkle', 1, [4, 5.6], [620, 900], 0, { along: true, s: [0.8, 1] })],
     step: 7.4,
   },
+  // the drive-in: popcorn that pops out of each letter, and falls
+  popcorn: {
+    colours: ['#fff6dc', '#ffe9b0', '#fffaf0'],
+    pick: [piece('popcorn', 'burst', 6, [3.6, 5.6], [560, 900], [7, 15], { spin: [90, 300], s: [0.5, 1] })],
+    move: [
+      piece('popcorn', 'down', 1, [2.8, 4.2], [700, 1050], [6, 11], {
+        spread: 2.5,
+        sway: [1, 2.5],
+        spin: [90, 260],
+      }),
+    ],
+    step: 6.4,
+  },
+  // the bakery: sprinkles in all colours
+  sprinkles: {
+    colours: ['#d13a6c', '#f0a92e', '#4fa878', '#7f8fdc', '#f58ca8', '#a97fd6'],
+    pick: [piece('sprinkle', 'burst', 9, [2.6, 3.8], [520, 860], [6, 15], { spin: [60, 300], s: [0.7, 1] })],
+    move: [
+      piece('sprinkle', 'down', 1, [2.4, 3.4], [700, 1000], [5, 10], {
+        spread: 3,
+        sway: [0.6, 1.8],
+        spin: [60, 240],
+      }),
+    ],
+    step: 4.4,
+  },
+  // little balloons that rise, with their baskets
+  balloons: {
+    colours: ['#e8594c', '#f0a92e', '#2f93b5', '#7d6bc9', '#35a07f', '#ea6f92'],
+    pick: [
+      piece('balloon', 'up', 4, [5, 7.6], [1000, 1500], [9, 18], { spread: 8, sway: [1, 2.5], s: [0.5, 1] }),
+    ],
+    move: [
+      piece('balloon', 'up', 1, [3.8, 5.6], [950, 1350], [6, 12], { spread: 2, sway: [0.8, 2], s: [0.6, 1] }),
+    ],
+    step: 8,
+  },
   // the jig: shamrocks that flutter down, and glints of gold
   shamrocks: {
     colours: ['#5fdc7c', '#35b85a', '#8df0a0'],
@@ -541,6 +578,9 @@ const THEMES = {
   starboard: ['bubbles', ['#1f9dbd', '#5cc3d4', '#0c7793', '#d98a2b']], // (sea spray, with the sun in it)
   'seaside-station': ['petals', ['#e0638a', '#f19ab3', '#d2523f']], // (off the hedge, in the train's wind)
   'after-the-rain': ['ripples', ['#5560c4', '#3b86c8', '#8a5cc0']], // (drops in a puddle)
+  balloons: 'balloons',
+  popup: ['paper', ['#f2664b', '#f6b93b', '#2f9aa0', '#7ab55c', '#f49ab0']], // (cut from its pages)
+  bakery: 'sprinkles',
   // semi-dark
   dusk: 'stars',
   sage: ['petals', ['#b9adff', '#f6c26b', '#8fdcb4']], // (sage flowers and honey)
@@ -567,6 +607,7 @@ const THEMES = {
   shortwave: 'signals',
   'lava-lamp': 'wax',
   kayak: 'minnows',
+  diner: ['notes', ['#ff8573', '#ffd27a', '#8ff0dc', '#ff9ac0']], // (off the jukebox)
   portbound: ['glow', ['#ffd27a', '#ff9a68', '#7fe0b4', '#ff8478']], // (lanterns, and the harbor's lights)
   // dark
   midnight: 'stars',
@@ -595,6 +636,7 @@ const THEMES = {
   haunted: 'spooks',
   'night-walk': ['glow', ['#e8ffe0', '#6fe8c8', '#8fd8ff']], // (fireflies)
   'chart-table': ['ink', ['#ffd277', '#fff1cf', '#e9b45c', '#7fc3d8']], // (off the quill: its ink is gold)
+  'drive-in': 'popcorn',
   // special
   castle: ['pixels', ['#ffd84a', '#e0483a', '#5f9bea', '#ffffff']], // (its flags)
   treasure: ['pixels', ['#ffd84a', '#ffb52e', '#fff0a8']], // (coins)
@@ -892,6 +934,42 @@ const SHAPES = {
     c.bezierCurveTo(0.54, 0.24, 0.96, 0.27, 0.77, 0.63);
     c.bezierCurveTo(0.82, 0.42, 0.66, 0.35, 0.5, 0.32);
     c.fill();
+  },
+  // a sprinkle: a short bar, round at its ends, with light along it
+  sprinkle(c, colour) {
+    c.lineCap = 'round';
+    c.strokeStyle = colour;
+    c.lineWidth = 0.32;
+    c.beginPath();
+    c.moveTo(0.18, 0.5);
+    c.lineTo(0.82, 0.5);
+    c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,0.45)';
+    c.lineWidth = 0.09;
+    c.beginPath();
+    c.moveTo(0.2, 0.42);
+    c.lineTo(0.7, 0.42);
+    c.stroke();
+  },
+  // a hot-air balloon: its skin with a pale stripe, and the basket
+  balloon(c, colour) {
+    c.beginPath();
+    c.moveTo(0.42, 0.72);
+    c.bezierCurveTo(0.36, 0.58, 0.14, 0.52, 0.14, 0.34);
+    c.bezierCurveTo(0.14, 0.14, 0.3, 0.02, 0.5, 0.02);
+    c.bezierCurveTo(0.7, 0.02, 0.86, 0.14, 0.86, 0.34);
+    c.bezierCurveTo(0.86, 0.52, 0.64, 0.58, 0.58, 0.72);
+    c.closePath();
+    c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.55)';
+    c.beginPath();
+    c.moveTo(0.47, 0.72);
+    c.bezierCurveTo(0.34, 0.5, 0.36, 0.14, 0.5, 0.02);
+    c.bezierCurveTo(0.64, 0.14, 0.66, 0.5, 0.53, 0.72);
+    c.closePath();
+    c.fill();
+    c.fillStyle = colour;
+    c.fillRect(0.43, 0.82, 0.14, 0.14);
   },
   // three hieroglyphs: the sign for life
   ankh(c, colour) {

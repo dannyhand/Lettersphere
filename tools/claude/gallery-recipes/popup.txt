@@ -1,0 +1,282 @@
+@@about
+A pop-up book, open on a sunny desk. Every 13 seconds a page turns and another land folds up out of cut paper: a sea with a whale and sliding waves, a wood with a deer and a fox who peeps out of a toadstool house, and mountains with a castle and a dragon in love. A bookworm walks along the top.
+@@one paperWhale
+@@call paperWhale(320)
+@@win Page after page flies over, and out of the last one a giant paper tree unfolds, with the letters of LETTERSPHERE on its leaves, and paper birds fly out of it.
+@@rename
+box block
+CREAM MILK backgrounds-fair.js
+oval rounded bg-kit.js
+@@things
+/** Two pages of the book with a whole land on them, in a box of `w` x `h` px. which: 0 the sea, 1 the wood, 2 the mountains. (`foldAgain` folds it up again.) */
+export function pages(w, h, which = 0) {
+  const p = { W: w, H: h, wide: true, top: 0, fold: h * 0.62, lip: h, pw: w, x0: 0, x1: w, flare: 0, u: Math.min(w / 100, (h * 0.62) / 82) };
+  const land = LANDS[which];
+  const { u, fold } = p;
+  return painted(
+    w,
+    h,
+    `<svg class="popup-whole" viewBox="0 0 ${fx(w)} ${fx(h)}"><g transform="scale(${fx(u)})">${land.sky(w / u, fold / u)}${block(0, 0, w / u, fold / u, 'url(#bi-pupper)')}</g><g transform="translate(0 ${fx(fold)}) scale(${fx(u)} ${fx(u / 1.5)})">${land.floor(w / u, ((h - fold) / u) * 1.5)}</g>${block(0, fold, w, h - fold, 'url(#bi-pcrease)')}</svg>` +
+      `<div class="popup-stands">${standing(land, seeded(5), p, '0s', (j) => fx(0.06 * j))}</div>`,
+    'popup-cut'
+  );
+}
+
+/** The book's pieces fold flat and up again, one after the other: place is the element they were put in. */
+export const foldAgain = (place) => play(place, 'popup-stands', 2200);
+
+/** The whale, `size` px across, bobbing on a paper wave and blowing. */
+export const paperWhale = (size) =>
+  piece(size, [-40, -58, 92, 76], [
+    ['bi-pbob', [-36, -30, 84, 42], WHALE],
+    ['bi-pspout', [-20, -56, 24, 30], put(SPOUT, -7, -28, 1)],
+    ['', [-40, -6, 92, 24], put(waveRow(96, 24, '#3aa5b3', '#d3f1f1', 7), -42, 2, 1)],
+  ]);
+
+/** The sailing boat with its cat, `size` px across. */
+export const paperBoat = (size) =>
+  piece(size, [-31, -50, 64, 70], [
+    ['bi-prock', [-24, -48, 50, 58], SAILBOAT],
+    ['', [-31, -4, 64, 24], put(waveRow(72, 24, '#5cc3c6', '#f0fbf7', 7), -36, 5, 1)],
+  ]);
+
+/** The dragon in love, `size` px across, behind a hill. */
+export const paperDragon = (size) =>
+  piece(size, [-56, -58, 116, 84], [
+    ['', [-56, -58, 116, 84], put(DRAGON_WING, -12, -12, 1) + DRAGON_BACK],
+    ['bi-pdragon', [-52, -52, 66, 66], put(DRAGON_NECK, -26, 2, 1)],
+    // (its hearts, one after the other)
+    ...[0, 1, 2].map((i) => ['bi-pheart', [-4, -42, 12, 14], put(HEART, 2, -34, 1), { '--delay': `${-i * 1.4}s` }]),
+    ['', [-56, -10, 116, 36], put(hillRow(seeded(3), 120, 40, 5, '#a9d06c', '#f4f9d2'), -58, 7, 1)],
+  ]);
+
+/** The toadstool house, `size` px across, with the fox peeping out. */
+export const toadstoolHouse = (size) =>
+  piece(size, [-26, -45, 52, 52], [
+    ['', [-26, -45, 52, 52], COTTAGE],
+    ['bi-ppeek', [2, -14, 9, 9], put(HEADS.fox, 4.5, 8, 0.95)],
+  ]);
+
+/** The deer, `size` px across, nodding. */
+export const paperDeer = (size) =>
+  piece(size, [-24, -50, 58, 58], [
+    ['', [-24, -50, 58, 58], DEER_BODY],
+    ['bi-pnod', [2, -48, 32, 38], put(DEER_HEAD, 11, -20, 1)],
+  ]);
+
+/** The castle, `size` px tall, its flag flying. */
+export const paperCastle = (size) =>
+  piece(size, [-37, -72, 74, 76], [
+    ['', [-37, -72, 74, 76], TOWERS],
+    ['bi-pflag', [-2, -74, 14, 16], put(PENNON, 0, -60, 1)],
+  ]);
+
+/** The owl on its bough, `size` px across, blinking. */
+export const paperOwl = (size) =>
+  piece(size, [-27, -30, 50, 42], [
+    ['', [-27, -30, 50, 42], OWL],
+    ['bi-pblink', [-12, -20, 24, 14], OWL_EYES],
+  ]);
+
+/** The sun, `size` px across, its rays turning. */
+export const paperSun = (size) =>
+  piece(size, [-28, -28, 56, 56], [
+    ['bi-pwheel', [-28, -28, 56, 56], SUN_RAYS],
+    ['', [-28, -28, 56, 56], SUN_FACE],
+  ]);
+
+/** The sheep, `size` px across, grazing on its hill. */
+export const paperSheep = (size) =>
+  piece(size, [-18, -22, 38, 34], [
+    ['bi-pgraze', [-16, -18, 34, 24], SHEEP_CUT],
+    ['', [-18, -9, 38, 21], put(hillRow(seeded(2), 60, 30, 3, '#a9d06c', '#f4f9d2'), -30, 3, 1)],
+  ]);
+
+/** The bookworm, `size` px across, walking on the spot. */
+export const bookworm = (size) =>
+  piece(size, [-25, -36, 48, 48], [
+    ['bi-pinch', [-25, -28, 48, 30], WORM[0]],
+    ['bi-plook', [-25, -28, 48, 30], WORM[1]],
+  ]);
+
+/** The tree full of letters, `size` px tall. (`growAgain` has it grow again.) */
+export function letterTree(size) {
+  const k = (size * 0.97) / 240;
+  const at = [size / 2 - 104 * k, size * 0.015, 208 * k, 240 * k];
+  /** A part of the tree, which starts to grow after `t` seconds. */
+  const part = (cls, art, t) => sprite(cls, ...at, '-104 -234 208 240', art, { 'transform-origin': '50% 97.500%', '--t': `${t}s` });
+  return painted(
+    size,
+    size,
+    `<div class="popup-tree">${part('bi-pgrow', TRUNK, 0)}${crown(seeded(8))
+      .map((art, i) => part('bi-punfold', art, fx(0.3 + i * 0.16)))
+      .join('')}</div>`
+  );
+}
+
+/** The tree grows again, birds fly out of it and leaves come down: place is the element it was put in. */
+export function growAgain(place) {
+  const spot = place.querySelector('.popup');
+  const tree = place.querySelector('.popup-tree');
+  if (!tree || spot.querySelector('.bg-win') || still()) return;
+  // (taken out and put back, its animations begin again)
+  tree.replaceWith(tree.cloneNode(true));
+  const size = spot.clientWidth;
+  const r = seeded(Math.floor(Math.random() * 1e9));
+  let h = '';
+  for (let i = 0; i < 6; i++) {
+    const s = size * between(r, 0.16, 0.24);
+    const colours = [LEAFY[(i * 3 + 1) % LEAFY.length], LEAFY[(i * 5 + 2) % LEAFY.length]];
+    h += el(
+      'bi-pbird',
+      {
+        left: `${fx(size * between(r, 0.35, 0.65) - s / 2)}px`,
+        top: `${fx(size * between(r, 0.2, 0.5) - s / 2)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s)}px`,
+        '--dx': `${fx((i % 2 ? 1 : -1) * size * between(r, 0.45, 0.7))}px`,
+        '--dy': `${fx(-size * between(r, 0.05, 0.4))}px`,
+        '--flip': i % 2 ? 1 : -1,
+        '--t': `${fx(0.7 + i * 0.22)}s`,
+      },
+      `<svg class="popup-whole" viewBox="-30 -30 60 60">${PAPER_BIRD(...colours)}</svg><svg class="popup-whole bi-pwing" viewBox="-30 -30 60 60">${PAPER_WING(colours[1])}</svg>`
+    );
+  }
+  for (let i = 0; i < 12; i++) {
+    const s = size * between(r, 0.06, 0.1);
+    h += sprite('bi-pleaf', size * between(r, 0.15, 0.8), size * between(r, 0.1, 0.4), s, s, '-20 -20 40 40', cut('M0 17C-17 10-17-9 0-19C17-9 17 10 0 17Z', LEAFY[i % LEAFY.length], 1.6), {
+      '--dx': `${fx(size * between(r, -0.16, 0.16))}px`,
+      '--dy': `${fx(size * between(r, 0.35, 0.6))}px`,
+      '--a': deg(between(r, -260, 260)),
+      '--t': `${fx(0.6 + (i % 8) * 0.17)}s`,
+    });
+  }
+  spot.insertAdjacentHTML('beforeend', `<div class="bg-win popup-party">${h}</div>`);
+  setTimeout(() => spot.querySelector('.bg-win')?.remove(), WIN_MS + 100);
+}
+
+/** A paper bird, `size` px across, flapping. */
+export const paperBird = (size, colour = '#f2664b', wing = '#f6b93b') =>
+  painted(
+    size,
+    size,
+    `<div class="popup-flies"><svg class="popup-whole" viewBox="-32 -28 58 58">${PAPER_BIRD(colour, wing)}</svg><svg class="popup-whole popup-flaps" viewBox="-32 -28 58 58">${PAPER_WING(wing)}</svg></div>`
+  );
+@@helpers
+/** A box with the colours that shade the drawings in it. */
+const painted = (w, h, inside, cls) => box(w, h, defs(POPUP_PAINT) + inside, cls);
+/** One of the book's pieces in a box `size` px across. [a, b, c, d]: what of it is shown; parts: [class, its own box, drawing, CSS variables] each. */
+function piece(size, [a, b, c, d], parts) {
+  const k = (size * 0.94) / Math.max(c, d);
+  const [x, y] = [size / 2 - (a + c / 2) * k, size / 2 - (b + d / 2) * k];
+  return painted(
+    size,
+    size,
+    parts
+      // (one part)
+      .map(([cls, [e, f, g, h], art, more = {}]) => sprite(cls, x + e * k, y + f * k, g * k, h * k, `${e} ${f} ${g} ${h}`, art, { '--u': `${fx(k)}px`, ...more }))
+      .join('')
+  );
+}
+/** Have the stylesheet play something: mark the first `cls` in `place` for `ms`. */
+function play(place, cls, ms) {
+  const it = place.querySelector(`.${cls}`);
+  if (!it || 'playing' in it.dataset || still()) return;
+  it.dataset.playing = '';
+  setTimeout(() => delete it.dataset.playing, ms);
+}
+@@css
+.popup-cut {
+  overflow: hidden;
+}
+.popup-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.popup-stands,
+.popup-tree,
+.popup-flies {
+  position: absolute;
+  inset: 0;
+}
+.popup-stands > *,
+.popup-tree > * {
+  position: absolute;
+}
+/* here a land's pieces stay up: they fold flat and up again when the page is tapped */
+.popup-stands .bi-pup,
+.popup-stands .bi-pdown {
+  animation: none;
+}
+.popup-stands[data-playing] :is(.bi-pup, .bi-pdown) {
+  animation: popup-again 1.3s linear var(--delay) both;
+}
+@keyframes popup-again {
+  0% {
+    transform: scaleY(1);
+    animation-timing-function: ease-in;
+  }
+  30%,
+  42% {
+    transform: scaleY(0);
+    animation-timing-function: cubic-bezier(0.3, 0.5, 0.6, 1);
+  }
+  68% {
+    transform: scaleY(1.1);
+    animation-timing-function: ease-in-out;
+  }
+  85% {
+    transform: scaleY(0.95);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+/* (what a tap starts doesn't fade in and out as a whole) */
+.bg-win.popup-party {
+  animation: none;
+}
+/* the bird by itself */
+.popup-flies {
+  animation: popup-flies 1.8s ease-in-out infinite alternate;
+}
+@keyframes popup-flies {
+  from {
+    transform: translateY(5%) rotate(-4deg);
+  }
+  to {
+    transform: translateY(-5%) rotate(3deg);
+  }
+}
+.popup-flaps {
+  transform-origin: 48% 55%;
+  animation: popup-flaps 0.45s ease-in-out infinite alternate;
+}
+@keyframes popup-flaps {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(-0.6);
+  }
+}
+@@paper linear-gradient(#fdf0da, #f0d3a8)
+@@items
+{ id: 'sea', name: { en: 'The sea', es: 'El mar' }, fills: true, wide: true, draw: (w, h) => pages(w, h, 0), win: foldAgain },
+{ id: 'whale', name: { en: 'Whale', es: 'Ballena' }, draw: (s) => paperWhale(s) },
+{ id: 'dragon', name: { en: 'Dragon in love', es: 'Dragón enamorado' }, draw: (s) => paperDragon(s) },
+{ id: 'tree', name: { en: 'Letter tree', es: 'Árbol de letras' }, draw: (s) => letterTree(s), win: growAgain },
+{ id: 'house', name: { en: 'Toadstool house', es: 'Casa de hongo' }, draw: (s) => toadstoolHouse(s) },
+{ id: 'wood', name: { en: 'The wood', es: 'El bosque' }, fills: true, wide: true, draw: (w, h) => pages(w, h, 1), win: foldAgain },
+{ id: 'boat', name: { en: 'Sailing boat', es: 'Velero' }, draw: (s) => paperBoat(s) },
+{ id: 'deer', name: { en: 'Deer', es: 'Ciervo' }, draw: (s) => paperDeer(s) },
+{ id: 'worm', name: { en: 'Bookworm', es: 'Gusano de libro' }, draw: (s) => bookworm(s) },
+{ id: 'mountains', name: { en: 'The mountains', es: 'Las montañas' }, fills: true, wide: true, draw: (w, h) => pages(w, h, 2), win: foldAgain },
+{ id: 'castle', name: { en: 'Castle', es: 'Castillo' }, draw: (s) => paperCastle(s) },
+{ id: 'owl', name: { en: 'Owl', es: 'Búho' }, draw: (s) => paperOwl(s) },
+{ id: 'sheep', name: { en: 'Sheep', es: 'Oveja' }, draw: (s) => paperSheep(s) },
+{ id: 'sun', name: { en: 'Sun', es: 'Sol' }, draw: (s) => paperSun(s) },
+{ id: 'bird', name: { en: 'Paper bird', es: 'Pájaro de papel' }, draw: (s) => paperBird(s) },
