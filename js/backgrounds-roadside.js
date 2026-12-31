@@ -119,7 +119,8 @@ const CREAM = '#f6ead2';
  * seat for one more on the jukebox's other side.
  */
 function dinerPlan() {
-  const { W, H, M, wide } = view();
+  const { W, H, M } = view();
+  const wide = W >= H * 1.2; // (when letterSpot has the wheel, and so the jukebox, on the right)
   const [cx, cy, q] = letterSpot(W, H);
   const at = wide
     ? { pane: 0.115, sill: 0.4, back: 0.505, top: 0.565, edge: 0.605, seat: 0.67, foot: 0.8 }

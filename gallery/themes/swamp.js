@@ -154,6 +154,7 @@ function drawScene(r, W, H) {
     .reduce((best, p) => (p[1] < best[1] ? p : best))[0];
   layout.swamp = { pads: [] };
   pads.forEach((p, i) => {
+    // one pad, with its flower or the frog if it has one; where it is is kept for the win
     const { w } = p;
     const flat = 0.3 + p.t * 0.18;
     const flower = i % 3 === 1 || (i > 11 && r() < 0.4); // (so there are some far off and some near, always)
