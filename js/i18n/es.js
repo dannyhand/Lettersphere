@@ -1332,6 +1332,8 @@ export default {
   'theme.haunted': 'Embrujada',
   'theme.night-walk': 'Paseo nocturno',
   'theme.chart-table': 'Mesa de cartas',
+  'theme.seaside-station': 'Estación junto al mar',
+  'theme.after-the-rain': 'Después de la lluvia',
   'theme.dusk': 'Atardecer',
   'theme.sage': 'Salvia',
   'theme.clay': 'Arcilla',

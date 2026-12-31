@@ -12,54 +12,22 @@
 // front of the right things: mist, the deer, the car, the fireflies.
 //
 // This is done in a worker (js/painting.js), so nothing here may use the page.
-
-// ---------------- chance ----------------
-
-/** Random numbers from 0 to 1, always the same ones. (It has its own, as the woods were picked with these.) */
-function dice(seed) {
-  let n = seed;
-  /** The next one. */
-  return () => {
-    n = (n * 1664525 + 1013904223) >>> 0;
-    return n / 4294967296;
-  };
-}
-/** A number from 0 to 1 that belongs to the place (x, y), in whole numbers. s: another set of them. */
-export function chance(x, y, s = 0) {
-  let n = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s + 11, 2146249080);
-  n = Math.imul(n ^ (n >>> 13), 1274126177);
-  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
-}
-/** From 0 to 1, but gentle at both ends. */
-const eased = (t) => t * t * (3 - 2 * t);
-/** Soft noise from 0 to 1: hills and dips about 1 wide. across: after how many it comes round again. */
-export function noise(x, y, s = 0, across = 0) {
-  const X = Math.floor(x);
-  const Y = Math.floor(y);
-  const u = eased(x - X);
-  const v = eased(y - Y);
-  const [a, b] = across ? [X % across, (X + 1) % across] : [X, X + 1];
-  return (
-    (chance(a, Y, s) * (1 - u) + chance(b, Y, s) * u) * (1 - v) +
-    (chance(a, Y + 1, s) * (1 - u) + chance(b, Y + 1, s) * u) * v
-  );
-}
-/** The same with finer noise on top of it, for clouds, stains and the like. */
-const cloudy = (x, y, s) =>
-  noise(x, y, s) * 0.55 + noise(x * 2.1, y * 2.1, s + 1) * 0.3 + noise(x * 4.3, y * 4.3, s + 2) * 0.15;
+import {
+  chance,
+  clamp,
+  cloudy,
+  colours,
+  dice,
+  grain,
+  mix,
+  nearest,
+  noise,
+  packed,
+  shade,
+  steps,
+} from './pixel-paint.js';
 
 // ---------------- colours ----------------
-
-/** A number, kept between two others. */
-export const clamp = (v, low = 0, high = 1) => Math.max(low, Math.min(high, v));
-/** Colours as [red, green, blue], from "#0a1b2c #..." */
-const colours = (list) => list.split(' ').map((c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)));
-/** A colour between two: t of the way from a to b. */
-export const mix = (a, b, t) => [
-  a[0] + (b[0] - a[0]) * t,
-  a[1] + (b[1] - a[1]) * t,
-  a[2] + (b[2] - a[2]) * t,
-];
 
 // each from dark to light
 export const SKY = colours(
@@ -77,19 +45,6 @@ export const HAZY = colours('#14425a #194f66 #216375 #2f7f88');
 export const LIT = colours('#0f566a #1a7583 #3ba3a8 #97e2dc'); // ...these are the lamp's...
 export const BEAM = colours('#2a565f #5b9490 #a9d8c6 #f0fff0'); // ...and these the headlights'
 export const LAMPLIGHT = [242, 255, 246];
-
-// How much light a dot needs to go up a shade: in a fixed pattern of 4 by 4, so that shades run into
-// each other in dots.
-const PATTERN = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
-/** That much, for the dot (i, j): 0 to 1. */
-export const grain = (i, j) => PATTERN[(j & 3) * 4 + (i & 3)];
-/** One of a list of shades: v from 0 to 1. soft: how far they run into each other. */
-export function shade(list, v, i, j, soft = 1) {
-  const last = list.length - 1;
-  return list[clamp(Math.floor(clamp(v) * last + (grain(i, j) - 0.5) * soft * 0.8 + 0.5), 0, last)];
-}
-/** How strong something see-through is at a dot (a: 0 to 1): in seven even steps. */
-export const steps = (a, i, j) => Math.floor(clamp(a) * 7 + grain(i, j) * 0.8) / 7;
 
 // ---------------- the place ----------------
 
@@ -173,11 +128,6 @@ export const TO_US = 1;
 export const TO_RIGHT = 2;
 export const TO_LEFT = 3;
 export const UP = 4;
-/** How far off a dot is, as the map has it: 1 to 255, finer nearby. */
-const packed = (z) => clamp(Math.round(Math.sqrt(z / 110) * 255), 1, 255);
-/** And back: in metres. */
-export const unpacked = (n) => (n / 255) ** 2 * 110;
-
 /**
  * A sheet w by h dots, with four pictures on it (red, green, blue, and whether anything is there):
  *   now, off, beam    as it is, with the lamp off, and in a car's headlights
@@ -336,30 +286,6 @@ function guardRails() {
   return boxes;
 }
 
-/** The nearest of some boxes along a line from `o` in direction `d`: [how far, which face (0: x, 1: y, 2: z), the box], or null. */
-function nearest(o, d, boxes) {
-  let best = null;
-  for (const b of boxes) {
-    let into = 1e-3;
-    let out = 1e9;
-    let face = -1;
-    for (let k = 0; k < 3; k++) {
-      if (Math.abs(d[k]) < 1e-9) {
-        if (o[k] < b[k * 2] || o[k] > b[k * 2 + 1]) into = 2e9;
-        continue;
-      }
-      const a = (b[k * 2] - o[k]) / d[k];
-      const c = (b[k * 2 + 1] - o[k]) / d[k];
-      if (Math.min(a, c) > into) {
-        into = Math.min(a, c);
-        face = k;
-      }
-      out = Math.min(out, Math.max(a, c));
-    }
-    if (into <= out && face >= 0 && (!best || into < best[0])) best = [into, face, b];
-  }
-  return best;
-}
 const TO_MOON = [-0.62, 0.8, 0.62]; // (it's higher up than it looks, so the rails' shadows fall on the road)
 
 /** The street lamp's light on the ground at a point. */

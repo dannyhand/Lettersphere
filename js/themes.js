@@ -374,6 +374,35 @@ export const THEMES = [
     shadow: '40, 70, 90',
   }),
 
+  // the platform of a tiny station right beside the sea at midday, in pixel art (js/backgrounds-station.js)
+  theme('seaside-station', 'Seaside Station', 'light', {
+    premium: true,
+    bg: '#cdeaf5',
+    surface: '#fdfaf1',
+    surface2: '#e9ece4',
+    text: '#1f3a4d',
+    muted: '#557082',
+    accent: '#c23b2f',
+    accentText: '#ffffff',
+    accent2: '#e0a012',
+    cellEmpty: '#8cbfdd',
+    shadow: '30, 70, 100',
+  }),
+  // a country road just after a shower, its puddles full of sky, in pixel art (js/backgrounds-after-rain.js)
+  theme('after-the-rain', 'After the Rain', 'light', {
+    premium: true,
+    bg: '#e4ebf1',
+    surface: '#fcfcf8',
+    surface2: '#e8ecea',
+    text: '#2a3449',
+    muted: '#606c82',
+    accent: '#5560c4',
+    accentText: '#ffffff',
+    accent2: '#d97a1e',
+    cellEmpty: '#b0c2dc',
+    shadow: '50, 60, 90',
+  }),
+
   // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
   theme('dusk', 'Dusk', 'semi', {
     bg: '#3b4660',
@@ -1387,6 +1416,8 @@ const THEME_CODES = {
   starboard: '87',
   portbound: '88',
   'chart-table': '89',
+  'seaside-station': '90',
+  'after-the-rain': '91',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {

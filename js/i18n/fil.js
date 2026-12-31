@@ -1365,6 +1365,8 @@ export default {
   'theme.haunted': 'Minumulto',
   'theme.night-walk': 'Lakad sa Gabi',
   'theme.chart-table': 'Mesa ng Mapa',
+  'theme.seaside-station': 'Istasyon sa Dagat',
+  'theme.after-the-rain': 'Pagkatapos ng Ulan',
   'theme.dusk': 'Takipsilim',
   'theme.sage': 'Sage',
   'theme.clay': 'Luwad',

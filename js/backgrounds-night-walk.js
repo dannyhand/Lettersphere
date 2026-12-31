@@ -30,48 +30,12 @@ import {
   TO_RIGHT,
   TO_US,
   UP,
-  clamp,
   creekAt,
-  grain,
-  mix,
   nightView,
-  noise,
   onTheRoad,
   rise,
-  shade,
-  steps,
-  unpacked,
 } from './night-walk.js';
-
-/** Up from 0 to 1 between a and b, and down again between c and d (seconds). */
-const swell = (t, a, b, c, d) => clamp(Math.min((t - a) / (b - a), (d - t) / (d - c)));
-
-// ---------------- a picture that's being put together ----------------
-
-/**
- * A picture w by h dots: { dots: red, green, blue and 255 for each, w, h }, with
- *   put(i, j, z, colour, a)   a colour on a dot, unless something nearer than z metres is there (map: see
- *                             js/night-walk.js; none: nothing is). a: how strong (left out: all of it)
- *   show(ctx)                 onto the canvas
- */
-export function picture(w, h, map) {
-  const paper = new ImageData(w, h);
-  const dots = paper.data.fill(255);
-  return {
-    w,
-    h,
-    dots,
-    /** Paint a dot (see above). */
-    put(i, j, z, colour, a = 1) {
-      if (i < 0 || j < 0 || i >= w || j >= h || a <= 0) return;
-      const k = (j * w + i) * 4;
-      if (map?.[k] && unpacked(map[k]) < z) return;
-      for (let n = 0; n < 3; n++) dots[k + n] += (colour[n] - dots[k + n]) * a;
-    },
-    /** Put it on the canvas. */
-    show: (ctx) => ctx.putImageData(paper, 0, 0),
-  };
-}
+import { clamp, grain, mix, noise, picture, shade, steps, swell, unpacked } from './pixel-paint.js';
 
 // ---------------- the sky ----------------
 

@@ -1316,6 +1316,8 @@ export default {
   'theme.haunted': 'Haunted',
   'theme.night-walk': 'Night Walk',
   'theme.chart-table': 'Chart Table',
+  'theme.seaside-station': 'Seaside Station',
+  'theme.after-the-rain': 'After the Rain',
   'theme.dusk': 'Dusk',
   'theme.sage': 'Sage',
   'theme.clay': 'Clay',

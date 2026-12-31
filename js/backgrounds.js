@@ -76,6 +76,8 @@ import { SHIP_DESIGNS, SHIP_WINS, SHIP_SEEDS } from './backgrounds-ship.js';
 import { LAVA_DESIGNS, LAVA_WINS, LAVA_SEEDS } from './backgrounds-lava.js';
 import { MARDI_DESIGNS, MARDI_WINS, MARDI_SEEDS } from './backgrounds-mardi-gras.js';
 import { NIGHT_DESIGNS, NIGHT_WINS } from './backgrounds-night-walk.js';
+import { STATION_DESIGNS, STATION_WINS } from './backgrounds-station.js';
+import { RAIN_DESIGNS, RAIN_WINS } from './backgrounds-after-rain.js';
 
 const NONE = new Set(['contrast', 'mono']);
 
@@ -107,6 +109,8 @@ const DESIGNS = {
   ...LAVA_DESIGNS,
   ...MARDI_DESIGNS,
   ...NIGHT_DESIGNS,
+  ...STATION_DESIGNS,
+  ...RAIN_DESIGNS,
 };
 // theme id -> its seed: always the same, so a theme's layout never changes between visits.
 const SEEDS = {
@@ -182,6 +186,8 @@ const WINS = {
   ...LAVA_WINS,
   ...MARDI_WINS,
   ...NIGHT_WINS,
+  ...STATION_WINS,
+  ...RAIN_WINS,
 };
 
 // The win effect that's playing: { layers (its extra pieces), anims (the theme's
@@ -395,6 +401,8 @@ const PIXEL_DESIGNS = new Set([
   'lava-lamp',
   'mardi-gras',
   'night-walk',
+  'seaside-station',
+  'after-the-rain',
   'starboard',
   'portbound',
   'chart-table',
