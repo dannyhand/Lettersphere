@@ -71,7 +71,9 @@ first, then change the descriptions in the stores.
    only works in a build installed from Play, signed by Play) and try each
    product, a cancel, and **Restore purchases** after reinstalling.
 5. **Policy:** the Play build has no donation links (the workflow builds it
-   with `PLAY_STORE_BUILD` on). The store listing's "Contains in-app
+   with `PLAY_STORE_BUILD` on). Play doesn't allow a page that leads to them
+   either, so it has no links to GitHub or dannyhand.us, and opens the privacy
+   policy without them (`privacy/?store`). The store listing's "Contains in-app
    purchases" tag comes from the products. Update the Data safety form:
    purchase history is handled by Google, not collected by the game.
 

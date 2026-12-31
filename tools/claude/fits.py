@@ -7,6 +7,7 @@ a name of twelve W's.
     python3 tools/claude/fits.py                                       Midnight, at eight sizes
     python3 tools/claude/fits.py --themes castle,newspaper --sizes 256x560
     python3 tools/claude/fits.py --only options --lang es
+    python3 tools/claude/fits.py --app play --lang en-US               the app from Google Play
 
 A line for each page where something doesn't fit, and a picture of it (--out). Look at the picture
 before changing anything: a thing can be over another one on purpose. It takes about half a minute
@@ -14,6 +15,7 @@ for each size and language. Needs what lib.py needs.
 """
 import argparse, asyncio, json
 import lib
+import situations
 
 SIZES = '256x560,360x640,412x883,568x320,740x360,883x412,820x1180,1280x800'
 LEVEL = 1288
@@ -200,7 +202,9 @@ async def tour(page, look):
 async def main(a):
     """The tour, in each theme, language and size."""
     total = 0
-    async with lib.browser(a.engine, app=a.app) as (page, problems):
+    async with lib.browser(a.engine, app='android' if a.app == 'play' else a.app) as (page, problems):
+        if a.app == 'play':
+            await situations.from_google_play(page)
         for theme in a.themes.split(','):
             for lang in a.lang.split(','):
                 for width, height in lib.sizes(a.sizes):
@@ -234,6 +238,6 @@ if __name__ == '__main__':
     p.add_argument('--lang', default=','.join(lib.LANGUAGES))
     p.add_argument('--only', help='only the pages with this in their name')
     p.add_argument('--engine', default='chromium', choices=['chromium', 'firefox', 'webkit'])
-    p.add_argument('--app', choices=['android', 'desktop'], help='the game as it is in that app')
+    p.add_argument('--app', choices=['android', 'play', 'desktop'], help='the game as it is in that app (play: the one from Google Play)')
     p.add_argument('--out', type=lib.folder, default='/tmp/lettersphere-fits', help='folder for the pictures')
     asyncio.run(main(p.parse_args()))

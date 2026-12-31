@@ -347,6 +347,7 @@ export default {
   'options.motionSystem': "On in your device's accessibility settings",
   'options.motionNote': 'The background stays still; no win effects',
   'options.version': 'Lettersphere v{v}',
+  'options.versionBy': 'Lettersphere v{v} by\u00a0Danny\u00a0Hand',
   'options.exportShare': 'Export / share backup',
   'options.debugOn': 'Debug mode on: 1000 tokens',
   'options.debugOff': 'Debug mode off',

@@ -407,7 +407,9 @@ goes away.
   Written offline, it's sent later; what's typed isn't lost when the card is closed
   (`js/feedback.js`).
 - Support links: PayPal, Cash App, Ko-fi, GitHub Sponsors (not in the store
-  apps). Privacy page (`privacy/`).
+  apps). Links to GitHub and dannyhand.us at the bottom of Options; the store apps
+  say "by Danny Hand" there instead, as both pages have donation links. Privacy page
+  (`privacy/`; without those two links when a store app opens it: `?store`).
 - How to play page (`how-to-play/`, website only): rules, tips and questions
   in plain HTML, for new players and search engines; linked from the Options
   footer and in the sitemap.

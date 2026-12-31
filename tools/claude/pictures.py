@@ -50,6 +50,7 @@ import argparse, asyncio, base64, itertools, mimetypes, pathlib, re
 import numpy as np
 from PIL import Image
 import lib
+import situations
 
 SCREENS = 'menu play levels scores daily-scores stats sky pets global achievements dictionary themes options name'.split()
 
@@ -182,7 +183,9 @@ async def take(a, out, root=lib.REPO, more=''):
         player.update(pets=pets, out=pets[:3])
         perks += [perk for perk in ['secondPet', 'thirdPet'][: len(pets[:3]) - 1] if perk not in perks]
     changes = {}
-    async with lib.browser(a.engine, scale=a.scale, root=root, changes=changes) as (page, problems):
+    async with lib.browser(a.engine, scale=a.scale, root=root, changes=changes, app='android' if a.app == 'play' else a.app) as (page, problems):
+        if a.app == 'play':
+            await situations.from_google_play(page)
         for theme in await lib.theme_ids(page, a.themes):
             for w, h in lib.sizes(a.sizes):
                 await page.set_viewport_size(dict(width=w, height=h))
@@ -279,6 +282,7 @@ options.add_argument('--against', metavar='REF', help='also as it is on this bra
 options.add_argument('--click', action='append', default=[], metavar='SELECTOR', help='tap this first (can be repeated)')
 options.add_argument('--crop', metavar='SELECTOR', help='only this part of the page')
 options.add_argument('--engine', default='chromium', help='chromium, firefox or webkit')
+options.add_argument('--app', choices=['android', 'play', 'desktop'], help='the game as it is in that app (play: the one from Google Play)')
 options.add_argument('--scale', type=float, default=1, help='pixels to a CSS pixel in the pictures')
 options.add_argument('--wait', type=int, default=1800, help='ms from opening to the picture')
 options.add_argument('--columns', type=int, default=7, help='pictures in a row of the sheet')

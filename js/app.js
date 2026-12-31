@@ -3307,8 +3307,8 @@ function renderThemes() {
  * The Options screen: every switch set from its setting (each switch's change
  * handler, further down, saves it), the parts that only some devices or
  * versions of the game have (vibration, the reminder, checking for updates),
- * the version, cloud save, and the share button where the browser can share
- * files.
+ * the version and the links under it, cloud save, and the share button where the
+ * browser can share files.
  */
 function renderOptions() {
   $('opt-vibration-row').hidden = !Native.canVibrate;
@@ -3336,12 +3336,20 @@ function renderOptions() {
   $('opt-reminder').checked = Reminder.on;
   $('opt-reminder-time-row').hidden = !Reminder.on;
   $('opt-reminder-time').value = Reminder.time;
-  $('version-label').textContent = tr('options.version', { v: CONFIG.VERSION });
+  // Google Play allows no link that leads to a donation button, not even by way of another
+  // page. GitHub and dannyhand.us have some, so the store apps say who made the game instead.
+  const inStore = Purchases.sells;
+  $('version-label').textContent = tr(inStore ? 'options.versionBy' : 'options.version', {
+    v: CONFIG.VERSION,
+  });
+  $('github-link').hidden = inStore;
+  $('site-link').hidden = inStore;
   $('player-id').value = ''; // hidden until tapped (so it doesn't show on a stream)
   renderCloud();
   renderOfflineDictionary();
   hideCloudCode(); // until tapped, like the player ID (so it doesn't show on a stream)
-  if (Native.isApp) $('privacy-link').href = CONFIG.PRIVACY_URL; // opens in the browser
+  // (it opens in the browser; "?store" leaves the same two links out there: privacy/index.html)
+  if (Native.isApp) $('privacy-link').href = CONFIG.PRIVACY_URL + (inStore ? '?store' : '');
   // The How to play page is for the website (and search engines); the app has Help.
   if (Native.isApp) $('how-to-play-link').hidden = true;
   renderUnlock();
