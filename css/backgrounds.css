@@ -632,7 +632,8 @@ body.bg-on .logo::before {
   [data-theme='blanket-fort'],
   [data-theme='haunted'],
   [data-theme='chart-table'],
-  [data-theme='mardi-gras']
+  [data-theme='mardi-gras'],
+  [data-theme='bluegrass']
 ) {
   --glow: 80%;
 }

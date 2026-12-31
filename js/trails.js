@@ -563,6 +563,7 @@ const THEMES = {
   prism: ['crystals', ['#e5484d', '#f59e0b', '#22a559', '#2b82d9', '#7c4ddb']],
   'winter-lights': 'snow',
   'mardi-gras': 'beads',
+  bluegrass: ['notes', ['#d23a2c', '#a9651f', '#2f6a72']],
   // (High contrast, Monochrome, Color-safe, Night Red: 'sparkles', in their own colours)
 };
 
