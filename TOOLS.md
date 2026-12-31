@@ -707,6 +707,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 ```
 python3 tools/claude/pictures.py --themes reef,swamp                        being played
 python3 tools/claude/pictures.py --themes mint --screens all --lang es --sizes 256x560
+python3 tools/claude/pictures.py --themes mint --screens half               a puzzle half done: words, hints and empty squares
 python3 tools/claude/pictures.py --themes mint --screens won                the Level Complete card
 python3 tools/claude/pictures.py --themes mint --screens winning            the same, while the win plays behind it
 python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
@@ -1370,6 +1371,12 @@ Where both branches added lines to a list (`js/themes.js`, `js/trails.js`, `sw.j
 languages), it keeps both; where only numbers are different, it takes the other branch's.
 It leaves the rest for you, and names the theme codes that are used twice. Then run
 `counts.mjs --fix`, Prettier and the checks.
+
+### knot-ring.mjs: the gold braid round St. Patrick's Day's wheel
+
+`node tools/claude/knot-ring.mjs` prints it as CSS, for `css/themes-special.css`: two strands
+that go over and under each other all the way round. `--svg` gives the picture itself;
+`--crossings`, `--deep` and `--thick` change it, for another theme.
 
 ### unused.py: what a change left behind
 

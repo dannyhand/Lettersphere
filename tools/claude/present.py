@@ -7,7 +7,7 @@
     python3 tools/claude/present.py otter,skunk,goat --on blossom,lavender,meadow
                                                                several, each on a theme of its own
 
-For a theme: "Pharaoh - phone.jpg" (the menu, a puzzle, and the win behind the Level Complete card),
+For a theme: "Pharaoh - phone.jpg" (the menu, a puzzle half done, and the win behind the Level Complete card),
 "Pharaoh - computer.jpg" (its scene and its win) and "Pharaoh - win.mp4". For pets: "Goat - phone.jpg" (the
 menu, a puzzle and its own page) and "Goat - tricks.mp4" (all of them in one video). They go in --out. It
 takes a few minutes, most of them for the video. (show.py puts any other pictures on a sheet like these.)
@@ -20,9 +20,10 @@ HERE = pathlib.Path(__file__).parent
 
 
 def called(kind, id):
-    """The English name of a theme or a pet."""
+    """The English name of a theme or a pet, fit for a file's name (St. Patrick's Day: St Patricks Day)."""
     words = (lib.REPO / 'js/i18n/en-US.js').read_text()
-    return re.search(rf"'{kind}\.{re.escape(id)}': '([^']+)'", words)[1]
+    name = re.search(rf"'{kind}\.{re.escape(id)}': (['\"])(.+?)\1,", words)[2]
+    return re.sub(r'[^\w -]', '', name)
 
 
 def run(tool, *options):
@@ -39,10 +40,10 @@ def a_theme(id, a, folder):
     """A theme's two pictures and its win."""
     name = called('theme', id)
     shoot = ['pictures.py', '--themes', id, '--scale', '2', '--out', folder]
-    run(*shoot, '--screens', 'menu,play,winning', '--sizes', '412x883')
+    run(*shoot, '--screens', 'menu,half,winning', '--sizes', '412x883')
     run(*shoot, '--scene', '--sizes', '1280x800')
     run(*shoot, '--win', a.win, '--sizes', '1280x800')
-    run('show.py', a.out / f'{name} - phone.jpg', *(f'{folder}/{id}-{screen}-412x883.png' for screen in ('menu', 'play', 'winning')))
+    run('show.py', a.out / f'{name} - phone.jpg', *(f'{folder}/{id}-{screen}-412x883.png' for screen in ('menu', 'half', 'winning')))
     run('show.py', a.out / f'{name} - computer.jpg', *(f'{folder}/{id}-1280x800{win}.png' for win in ('', f'-win{a.win}')), '--rows')
     video = a.out / f'{name} - win.mp4'
     run('film.py', id, '--scale', '2', '--fps', '30', '--seconds', '7', '--slow', a.slow, '--out', video)

@@ -5,6 +5,7 @@ of what looks wrong: errors, sideways scrolling, text cut off or running off the
     python3 tools/claude/pictures.py --themes reef,swamp              being played, on a phone and wide
     python3 tools/claude/pictures.py --themes semi-dark --sizes 256x560,740x360 --lang es
     python3 tools/claude/pictures.py --themes mint --screens all      every screen (see SCREENS)
+    python3 tools/claude/pictures.py --themes mint --screens half     a puzzle half done: words, hints and empty squares
     python3 tools/claude/pictures.py --themes mint --screens won      the Level Complete card
     python3 tools/claude/pictures.py --themes mint --screens winning  the same, while the win plays behind it
     python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
@@ -137,6 +138,18 @@ async def finish(page, level, winning=False):
     await page.wait_for_timeout(1000 if winning else 5000)  # (5000: the win is over, the card solid)
 
 
+async def play_half(page, level):
+    """Find the first half of the level's words, and take two letters from hints: every kind of square at once."""
+    words = lib.level_words(level)
+    for word in words[: max(3, len(words) // 2)]:
+        await lib.typed(page, word)
+        await page.wait_for_timeout(400)
+    for _ in range(2):
+        await page.click('#btn-hint')
+        await page.wait_for_timeout(300)
+    await page.wait_for_timeout(3500)  # (what it said about the hints is gone)
+
+
 async def start_swipe(page):
     """A swipe under way, with the finger still on the wheel: to and fro between opposite letters, so
     that the line crosses itself, and then toward the last letter.
@@ -194,9 +207,9 @@ async def take(a, out, root=lib.REPO, more=''):
                     changes.update(changed)
                     data = lib.save(theme, a.lang, perks=perks, settings={'reduceMotion': a.still}, **player)
                     ends = screen in ('won', 'winning')
-                    if ends:
+                    if ends or screen == 'half':
                         data['scores'].pop(str(data['currentLevel']), None)  # (as a first win)
-                    shown = 'play' if ends or screen in ('swiping', 'clue', 'clue-marked', 'clue-marked-one', 'definition', 'report', 'report-clue') else screen
+                    shown = 'play' if ends or screen in ('half', 'swiping', 'clue', 'clue-marked', 'clue-marked-one', 'definition', 'report', 'report-clue') else screen
                     shown = {'pet': 'pets', 'feedback': 'options'}.get(shown, shown)
                     await lib.open_game(page, data, shown, 100 if css else a.wait)
                     if css:
@@ -208,6 +221,8 @@ async def take(a, out, root=lib.REPO, more=''):
                         await lib.open_pet(page, player['pets'][0])
                     if ends:
                         await finish(page, data['currentLevel'], screen == 'winning')
+                    if screen == 'half':
+                        await play_half(page, data['currentLevel'])
                     if screen == 'swiping':
                         await start_swipe(page)
                     if screen.startswith('clue'):
@@ -263,7 +278,7 @@ async def main(a):
 options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 options.add_argument('--themes', default='midnight', help='ids, or light, semi-dark, dark, special, all')
 options.add_argument('--sizes', default='412x883,1280x800', help=f'windows, in CSS pixels, or any of: {" ".join(lib.SIZES)} all')
-options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} pet swiping clue clue-marked clue-marked-one definition report report-clue feedback won winning, or all')
+options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} pet half swiping clue clue-marked clue-marked-one definition report report-clue feedback won winning, or all')
 options.add_argument('--lang', default='en-US', help='the tag of one of the game\'s languages (js/i18n/)')
 options.add_argument('--level', type=int, help='the level being played (188, or that player\'s)')
 options.add_argument('--player', default='late', choices=PLAYERS, help='new, early (some way in) or late (has everything)')

@@ -1309,6 +1309,23 @@ export const THEMES = [
     wheelBg: '#291257',
     scheme: 'dark',
   }),
+  // A green coast after a shower, with a rainbow and sheep that dance. Clover grows on
+  // the squares, words turn to green, ivory and orange enamel in gold, and a gold braid
+  // goes round the wheel.
+  theme('st-patricks', "St. Patrick's Day", 'special', {
+    premium: true,
+    bg: '#0f3b2a',
+    surface: '#17523a',
+    surface2: '#226b4c',
+    text: '#f7fff2',
+    muted: '#acd6ba',
+    accent: '#ffcf4a',
+    accentText: '#1d3416',
+    accent2: '#ff9d4a',
+    cellEmpty: '#1f6145',
+    wheelBg: '#12452f',
+    scheme: 'dark',
+  }),
 ];
 
 /**
@@ -1429,6 +1446,7 @@ const THEME_CODES = {
   kayak: '90',
   'seaside-station': '91',
   'after-the-rain': '92',
+  'st-patricks': '93',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {

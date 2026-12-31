@@ -94,7 +94,7 @@ goes away.
 
 ## Themes, tokens and perks
 
-- 91 themes: 24 light, 26 semi-dark, 26 dark and 15 special, with their own
+- 92 themes: 24 light, 26 semi-dark, 26 dark and 16 special, with their own
   animated backgrounds and win effects (`js/themes.js`, `js/backgrounds*.js`);
   High contrast, Monochrome and Color-safe have none, to keep the game clear.
   Most are moving scenes (Daylight: a raccoon and a skunk flying kites above the clouds;
@@ -178,7 +178,11 @@ goes away.
   village whose lights come on at a win), Mardi Gras (squares of coloured glass, beads
   round the wheel, and a night parade between wrought-iron balconies: a band of
   animals, and a pelican king on his float; win: he flies up and shakes beads and coins out of his bill, and the
-  band plays: `js/backgrounds-mardi-gras.js`).
+  band plays: `js/backgrounds-mardi-gras.js`), St. Patrick's Day (clover on the empty
+  squares, words in green, ivory and orange enamel with gold frames and shamrocks that
+  come up on them, a gold braid round the wheel, and a green coast with a rainbow, sheep
+  that dance in a line and four musicians on a wall; win: lambs slide down the rainbow
+  into the pot of gold: `js/backgrounds-st-patricks.js`).
 - Castle and Treasure (free) look like an old computer game: 3D scenes in big
   pixels (a castle by day with a windmill, sheep, ducks and waving flags; a dragon
   asleep on its gold, and a mouse that runs off with a coin now and then), with
@@ -193,7 +197,7 @@ goes away.
   while it plays do nothing) over a grid of everything in it. Each thing opens
   to fill the window, with arrows, swipes
   and arrow keys to the next one. Every theme that has a scene is there: 24 light,
-  26 semi-dark, 26 dark and 12 special (all but High contrast, Monochrome and
+  26 semi-dark, 26 dark and 13 special (all but High contrast, Monochrome and
   Color-safe, whose pages have only their cards). Under Extras, last, are themes that aren't in the game (`EXTRAS` in
   `js/themes.js`): Codebreaker, a cipher machine at work (win: its wheels stop at
   stars and tape flies out). Cosmos and Rainy Window also have their older scene there, as
@@ -228,7 +232,7 @@ goes away.
   GitHub APK keep the links. Not tried in a real store yet.
 - Special tokens: 149 earned at level milestones up to 2000, quickest up to
   level 80 (`TOKEN_LEVELS`).
-  66 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
+  67 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
 - Perks (`PERKS` in `js/unlocks.js`): Theme Shuffle (free, on by default: a new
   token theme every 2 levels and each day, with group filters: Light,
   Semi-dark, Dark, Neon, Special; the free Neon takes its turn in the Neon
@@ -240,7 +244,7 @@ goes away.
   much faster or slower; every fastest run's word times are kept, perk or
   not: `Pace` in `js/progress.js`), Second Pet and Third Pet (1 token each: one
   more pet out at once; Third Pet can't be unlocked before Second Pet), Swipe
-  Trails (a swipe leaves little pieces on the wheel that suit the theme: 32 looks shared by the 91 themes, such as
+  Trails (a swipe leaves little pieces on the wheel that suit the theme: 33 looks shared by the 92 themes, such as
   bubbles on the sea themes, embers on the fire ones, stars on the night
   skies, leaves, petals, snow, confetti, cogs, little envelopes, notes of
   music, stitches that lie along the swipe, beads threaded on it, hieroglyphs,
@@ -510,7 +514,8 @@ goes away.
 - The menu's playing card in the Google Play version: once Atmospheric Solitaire is on
   Google Play, it links to its page there (`CONFIG.GAMES_URL_STORE`).
 - One more theme Danny liked the idea of: Balloons (light).
-- Mardi Gras is February 9 in 2027: its theme could be an event's gift then.
+- Mardi Gras is February 9 in 2027, and St. Patrick's Day is March 17: their themes could
+  be an event's gift then.
 - Rare pets, a second one for each home (jellyfish, seal, raccoon, butterfly,
   crocodile, duck, camel, phoenix, spider, alien, black cat, peacock; none picked
   yet for the otter's, skunk's and goat's homes).
