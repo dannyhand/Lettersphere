@@ -423,7 +423,7 @@ function fennec(x, y, tall) {
       '--turn': '12deg',
       '--delay': '-5.5s',
     }) +
-    sprite('bg-shape', ...at, FENNEC)
+    stays(sprite('bg-shape', ...at, FENNEC))
   );
 }
 
@@ -630,6 +630,7 @@ function dunes(r) {
   front += `<path d="${stones}" style="fill:#a9693a"/><path d="${tops}" style="fill:#d99f68"/>`;
   const pear = M * (wide ? 0.13 : 0.15);
   const plants = [];
+  let near = ''; // (what's nearer than the tumbleweed's way: it goes by behind this)
   const DRY = [
     ['#d9bd6b', '#a98a45'],
     ['#c9b765', '#94803f'],
@@ -643,8 +644,9 @@ function dunes(r) {
   ]) {
     const [x, y, size] = [W * fxx, H - D * up, M * s];
     const inner = tuft(r, size, pick(r, DRY), 13);
-    front += `<path d="${oval(x + size * 0.2, y, size * 0.5, size * 0.07)}" style="fill:#8f5a30;fill-opacity:.3"/>`;
-    if (moves)
+    const shade = `<path d="${oval(x + size * 0.2, y, size * 0.5, size * 0.07)}" style="fill:#8f5a30;fill-opacity:.3"/>`;
+    if (moves) {
+      front += shade;
       plants.push(
         rocker(x, y, [size * 0.95, size * 1.05, size * 0.95, size * 0.06], inner, {
           turn: 3,
@@ -652,16 +654,13 @@ function dunes(r) {
           delay: r() * 4,
         })
       );
-    else front += `<g transform="translate(${fx(x)} ${fx(y)})">${inner}</g>`;
+    } else near += `${shade}<g transform="translate(${fx(x)} ${fx(y)})">${inner}</g>`;
   }
   const cactusAt = [W * (wide ? 0.24 : 0.2), H - D * (wide ? 0.05 : 0.03)];
-  front += `<path d="${oval(cactusAt[0] + pear * 0.2, cactusAt[1], pear * 0.42, pear * 0.05)}" style="fill:#8f5a30;fill-opacity:.3"/>${put(`<g transform="translate(-30 -51)">${PRICKLY_PEAR}</g>`, ...cactusAt, pear / 60)}`;
+  near += `<path d="${oval(cactusAt[0] + pear * 0.2, cactusAt[1], pear * 0.42, pear * 0.05)}" style="fill:#8f5a30;fill-opacity:.3"/>${put(`<g transform="translate(-30 -51)">${PRICKLY_PEAR}</g>`, ...cactusAt, pear / 60)}`;
   const top = Math.min(...peaks.filter(([, , row]) => row > 1).map(([, y]) => y), oasis.y - oasis.s);
   h += strip(front, top - 4) + crowns + plants.join('');
   plumes(2, 3);
-  const fox = [W * 0.86, H - D * (wide ? 0.05 : 0.035), M * (wide ? 0.21 : 0.23)];
-  h += fennec(...fox);
-
   // a tumbleweed bowling across the foreground now and then
   h += el(
     'bn-roll',
@@ -673,6 +672,11 @@ function dunes(r) {
     },
     `<div class="bn-spin" style="--sd:2.4s">${tumbleweed(r)}</div>`
   );
+  h += '<div class="bg-full bn-between"></div>'; // (the win's tumbleweeds go here)
+  // nearer than those: the cactus, some of the grass, and the fennec
+  h += stays(strip(near, cactusAt[1] - pear * 0.95));
+  const fox = [W * 0.86, H - D * (wide ? 0.05 : 0.035), M * (wide ? 0.21 : 0.23)];
+  h += fennec(...fox);
   // where the win's flowers don't come up, so that they hide nobody: [left, top, right, bottom]
   layout.dunes = {
     hz,
@@ -781,9 +785,10 @@ function dunesWin(r, W, H) {
       }
     );
   }
+  let weeds = '';
   for (let i = 0; i < 3; i++) {
     const s = M * between(r, 0.06, 0.09);
-    h += el(
+    weeds += el(
       'bx-gust',
       {
         top: `${fx(H * between(r, 0.6, 0.92) - s)}px`,
@@ -796,7 +801,7 @@ function dunesWin(r, W, H) {
       `<div class="bn-spin" style="--sd:${fx(between(r, 0.5, 0.8))}s">${tumbleweed(r)}</div>`
     );
   }
-  return h;
+  return [weeds, h]; // (the first behind the fennec: see SCENE_WINS)
 }
 
 // ======================================================================
@@ -6371,8 +6376,8 @@ export const SCENE_DESIGNS = {
 };
 
 export const SCENE_WINS = {
-  // a gust: sand streams across and tumbleweeds bowl through
-  dunes: { speed: 3, draw: dunesWin },
+  // a gust: sand streams across, and tumbleweeds bowl through behind the fennec
+  dunes: { speed: 3, into: ['.bn-between', null], draw: dunesWin },
   // a flurry of leaves blows across
   autumn: { speed: 3, into: '.bn-between', draw: autumnWin },
   // rings of light from the lamp and a glittering sea (the beam sweeps faster)

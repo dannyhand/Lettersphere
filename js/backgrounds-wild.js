@@ -1171,6 +1171,7 @@ function reef(r) {
   ];
   if (wide) crops.push({ x: W * 0.57, s: 0.56 });
   const sway = []; // [x, y, w, h, inner, seconds, degrees]
+  let nearer = ''; // (what stands in front of those: the tubes beside the anemone)
   const base = floor + M * 0.05;
   const ROCK = ['#4a5aa0', '#6f80c6', '#333f7c'];
   // What grows on each: [what, where (0 the screen's edge, 1 the inward end),
@@ -1199,6 +1200,7 @@ function reef(r) {
       ['brain', 0.54, 0.18, '#f2c14e', 0.26],
     ],
   ];
+  // each outcrop, and what grows on it
   crops.forEach((crop, ci) => {
     const rw = M * 0.64 * crop.s;
     const rh = M * 0.25 * crop.s;
@@ -1227,8 +1229,11 @@ function reef(r) {
         art += `<ellipse cx="${fx(x)}" cy="${fx(y + s * 0.015)}" rx="${fx(foot * 0.62)}" ry="${fx(foot * 0.1 + M * 0.004)}" style="fill:#27306b;fill-opacity:.5"/>`;
       if (what === 'branch') art += put(branchCoral(r, s, colour, size < 0.15 ? 1.15 : 1), x, y, 1);
       else if (what === 'table') art += put(tableCoral(r, s, colour), x, y, 1);
-      else if (what === 'sponge') art += put(sponge(r, more, s, colour), x, y, 1);
-      else if (what === 'brain') art += put(brainCoral(r, s, s * 0.52, colour), x, y, 1);
+      else if (what === 'sponge') {
+        const tubes = put(sponge(r, more, s, colour), x, y, 1);
+        if (ci === 1) nearer += tubes;
+        else art += tubes;
+      } else if (what === 'brain') art += put(brainCoral(r, s, s * 0.52, colour), x, y, 1);
       // a sea fan goes with the pieces that move with the water, put on the page later
       else if (what === 'fan') sway.push([x, y + s * 0.03, s * 1.9, s, seaFan(r, s, colour), more, 2.4]);
       else {
@@ -1474,6 +1479,7 @@ function reef(r) {
       }
     );
   });
+  h += strip(nearer, base - M * 0.36, base + M * 0.04);
   // a crab on the sand, out sideways and back
   {
     const cw = M * 0.055;

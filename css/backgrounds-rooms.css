@@ -466,11 +466,10 @@
     transform: translateY(-26%) rotate(-4deg);
   }
 }
-/* ...and so do the dice. The second time they spin, and the one with the three comes down on a six,
-   until the next time. (--m: which way one spins, 1 or -1; --high: how high it goes, in parts of its
+/* ...and so do the dice. The second time they spin, and both come down on a 20, until the next time. (--m: which way one spins, 1 or -1; --high: how high it goes, in parts of its
    own height) */
 .br-die {
-  transform-origin: 46% 58%;
+  transform-origin: 50% 50%;
 }
 .br-die > svg {
   position: absolute;
@@ -526,9 +525,9 @@
   }
 }
 .br-die:has(~ .bg-win) > svg + svg {
-  animation: br-six 4s steps(1) both;
+  animation: br-twenty 4s steps(1) both;
 }
-@keyframes br-six {
+@keyframes br-twenty {
   59% {
     opacity: 1;
   }
