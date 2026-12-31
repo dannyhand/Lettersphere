@@ -1137,7 +1137,7 @@ const SHEEP_CUT =
 // is narrow (`slim`), and things stand elsewhere, and smaller: nobody's face may be behind something else.
 /** Is a page of this width (in the units of the drawings) a phone's? */
 function slim(w) {
-  return w < 155;
+  return w < 163;
 }
 
 /** Rays from the middle of the fold, printed on the upper page: [colour, how strong]. */

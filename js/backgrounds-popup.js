@@ -337,7 +337,7 @@ const SHEEP_CUT =
 // a size (`k`; 1 without), and `foot`, how far to each side its shadow on the page goes. On a phone the page
 // is narrow (`slim`), and things stand elsewhere, and smaller: nobody's face may be behind something else.
 /** Is a page of this width (in the units of the drawings) a phone's? */
-const slim = (w) => w < 155;
+const slim = (w) => w < 163;
 /** Rays from the middle of the fold, printed on the upper page: [colour, how strong]. */
 const rayPrint = (w, h, colour, o, n = 22) => {
   let d = '';
