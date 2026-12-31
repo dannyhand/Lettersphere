@@ -378,7 +378,7 @@ All of this is optional: the game plays the same with no connection.
   characters at most, with the same word filter as in the game).
 - **IDs stay private:** the server stores only a keyed hash (HMAC-SHA256) of
   each ID and never sends one back.
-- Each score also carries the theme in use, as a two-digit code. It's never
+- Each score also carries the theme in use, as a number. It's never
   shown with the score; Global Stats counts it for Theme Stats.
 
 **Server checks.** The game is open source, so a score could be sent by hand.
