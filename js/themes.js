@@ -1464,7 +1464,7 @@ const THEME_CODES = {
   'seaside-station': '91',
   'after-the-rain': '92',
   bluegrass: '93',
-  'emerald-jig': '94',
+  'emerald-jig': '99',
 };
 /** The theme with this two-digit code (null if none has it). */
 export function themeByCode(code) {
