@@ -245,7 +245,12 @@ async def compare(a):
                     }""",
                     theme,
                 )
-                await page.wait_for_timeout(600)
+                # (one that a script paints comes when that's done, however busy the computer is, and then fades in)
+                await page.wait_for_function(
+                    "(theme) => { const it = document.querySelector(theme + '-view'); return !it || it.classList.contains(theme + '-on'); }",
+                    arg=theme,
+                )
+                await page.wait_for_timeout(900)
                 copy = await page.screenshot()
                 one, two = (np.asarray(Image.open(io.BytesIO(p)).convert('RGB')).astype(int) for p in (game, copy))
                 far = np.abs(one - two).max(axis=2)
