@@ -714,6 +714,7 @@ python3 tools/claude/pictures.py --themes mint --screens won                the 
 python3 tools/claude/pictures.py --themes mint --screens winning            the same, while the win plays behind it
 python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
                                                                             the wheel's line, the finger still on its way
+python3 tools/claude/pictures.py --themes mint --screens midway             a puzzle half done: words found, letters from hints, a word on its way
 python3 tools/claude/pictures.py --themes mint --screens clue               a clue (a tap on an empty square)
 python3 tools/claude/pictures.py --themes mint --screens definition,report,report-clue,feedback     a word's meaning, and the feedback card
 python3 tools/claude/pictures.py --themes neon --screens clue-marked --perks neonEverywhere
@@ -1372,7 +1373,8 @@ python3 tools/claude/both.py --dry     only says what it would do
 Where both branches added lines to a list (`js/themes.js`, `js/trails.js`, `sw.js`, the
 languages), it keeps both; where only numbers are different, it takes the other branch's.
 It leaves the rest for you, and names the theme codes that are used twice. Then run
-`counts.mjs --fix`, Prettier and the checks.
+`counts.mjs --fix`, Prettier, `clashes.py` (two themes made at the same time may have
+picked the same letter for their classes, and git merges that without a word) and the checks.
 
 ### knot-ring.mjs: the gold braid round Emerald Jig's wheel
 

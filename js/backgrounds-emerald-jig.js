@@ -4,7 +4,7 @@
 // badger play for them on a stone wall. Same rules as the other background files: only
 // transform and opacity animate, the layout comes from a seeded random generator so it
 // always looks the same, and what moves is kept small.
-// Styles: css/backgrounds-emerald-jig.css (classes start with bi-). How the theme
+// Styles: css/backgrounds-emerald-jig.css (classes start with bp-). How the theme
 // draws the squares and the wheel: css/themes-special.css.
 //
 // (A day out for all ages: nobody has a glass in their hand. And there are two
@@ -391,7 +391,7 @@ function headland(r, x, y, foot, M, haze) {
     face.push([x + M * (0.004 * i + between(r, -0.008, 0.008)), y + (high * i) / 7]);
   const down = face.map((p) => `L${p.map(fx).join(' ')}`).join('');
   const top = `M-4 ${fx(y - high * 0.16)}Q${fx(x * 0.45)} ${fx(y - high * 0.2)} ${fx(x)} ${fx(y)}`;
-  let h = `<path d="${top}${down}H-4Z" ${paint('bi-cliff')}/>`;
+  let h = `<path d="${top}${down}H-4Z" ${paint('bp-cliff')}/>`;
   let layers = '';
   for (let i = 1; i < 6; i++) {
     const [a, b] = face[i];
@@ -506,40 +506,40 @@ const cloud = (c, shade) => {
 
 /** The gradients the scene is painted with. */
 const PAINT = () =>
-  lin('bi-sea', [
+  lin('bp-sea', [
     [0, '#8fc7c4'],
     [1, '#2f7f8d'],
   ]) +
-  lin('bi-cliff', [
+  lin('bp-cliff', [
     [0, '#5d6f68'],
     [0.7, '#46605f'],
     [1, '#3b6a70'],
   ]) +
-  rad('bi-puff', [
+  rad('bp-puff', [
     [0, '#eef5ec', 0.75],
     [0.5, '#eef5ec', 0.4],
     [1, '#eef5ec', 0],
   ]) +
-  lin('bi-near', [
+  lin('bp-near', [
     [0, '#5cb44f'],
     [0.16, '#3f9a48'],
     [0.5, '#24703c'],
     [1, '#134a2c'],
   ]) +
-  lin('bi-lane', [
+  lin('bp-lane', [
     [0, '#e2c99a'],
     [1, '#a98a5e'],
   ]) +
-  lin('bi-deck', [
+  lin('bp-deck', [
     [0, '#e3b06e'],
     [1, '#b97f42'],
   ]) +
-  rad('bi-shade', [
+  rad('bp-shade', [
     [0, '#0a2a18', 0.6],
     [0.6, '#0a2a18', 0.3],
     [1, '#0a2a18', 0],
   ]) +
-  rad('bi-gleam', [
+  rad('bp-gleam', [
     [0, '#fff6c9', 0.95],
     [0.35, '#ffdf6b', 0.5],
     [1, '#ffd23f', 0],
@@ -547,7 +547,7 @@ const PAINT = () =>
 
 /** A place that things turn about, (x, y) px from the corner of what it's in: an element with no size, and `inside` in it. */
 const joint = (cls, x, y, inside, vars = {}) =>
-  el(`bi-piece${cls && ` ${cls}`}`, { left: `${fx(x)}px`, top: `${fx(y)}px`, ...vars }, inside);
+  el(`bp-piece${cls && ` ${cls}`}`, { left: `${fx(x)}px`, top: `${fx(y)}px`, ...vars }, inside);
 
 /**
  * A picture that turns about a point: `inner` is drawn about (0, 0), which goes at (x, y) in px, at q px
@@ -555,7 +555,7 @@ const joint = (cls, x, y, inside, vars = {}) =>
  * units).
  */
 const piece = (cls, x, y, q, [l, u, r, d], inner, vars = {}) =>
-  sprite(`bi-piece${cls && ` ${cls}`}`, x - l * q, y - u * q, (l + r) * q, (u + d) * q, `${-l} ${-u} ${l + r} ${u + d}`, inner, { 'transform-origin': `${fx(l * q)}px ${fx(u * q)}px`, ...vars }); // prettier-ignore
+  sprite(`bp-piece${cls && ` ${cls}`}`, x - l * q, y - u * q, (l + r) * q, (u + d) * q, `${-l} ${-u} ${l + r} ${u + d}`, inner, { 'transform-origin': `${fx(l * q)}px ${fx(u * q)}px`, ...vars }); // prettier-ignore
 
 /**
  * Dancers in a row: `who` says which (places in DANCERS), the middle of the row is at x and their toes are
@@ -571,7 +571,7 @@ function theLine(who, x, y, q, apart) {
   let h = '';
   for (const [k, step] of STEPS.entries())
     h += piece(
-      'bi-step',
+      'bp-step',
       0,
       0,
       q,
@@ -582,8 +582,8 @@ function theLine(who, x, y, q, apart) {
       }
     );
   const upper = row((i) => DANCERS[i][0]([EMERALD, ORANGE][i % 2]));
-  h += piece('bi-bounce', 0, 0, q, [half + 30, 122, half + 30, -16], upper);
-  return joint('bi-line', x, y, h, { '--u': `${fx(q)}px` });
+  h += piece('bp-bounce', 0, 0, q, [half + 30, 122, half + 30, -16], upper);
+  return joint('bp-line', x, y, h, { '--u': `${fx(q)}px` });
 }
 
 /** The four musicians, each sitting at (0, 0) at q px to a unit, with every part that moves apart. */
@@ -591,34 +591,34 @@ const MUSICIANS = {
   /** The fox, on the fiddle. */
   fox: (q) =>
     piece('', 0, 0, q, [58, 64, 48, 32], fox()) +
-    piece('bi-nod', 0, -50 * q, q, [26, 72, 56, 24], put(foxHead(), 0, 50, 1), { '--delay': '0s' }) +
+    piece('bp-nod', 0, -50 * q, q, [26, 72, 56, 24], put(foxHead(), 0, 50, 1), { '--delay': '0s' }) +
     piece('', 0, 0, q, [35, 52, -8, -31], FOX_ARM) +
     // (the forearm turns about the elbow, and the bow back again by as much about the hand, so it
     // only goes up and down)
     joint(
-      'bi-bowing',
+      'bp-bowing',
       -29 * q,
       -37 * q,
       piece('', 0, 0, q, [6, 6, 42, 16], FOREARM) +
-        piece('bi-bow', 39 * q, 10 * q, q, [8, 63, 31, 10], BOW_HAND)
+        piece('bp-bow', 39 * q, 10 * q, q, [8, 63, 31, 10], BOW_HAND)
     ),
   /** The hare, on a tin whistle. */
   hare: (q) =>
-    piece('bi-flop', 0, -86 * q, q, [26, 50, 38, 2], put(HARE_EARS, 0, 86, 1)) +
+    piece('bp-flop', 0, -86 * q, q, [26, 50, 38, 2], put(HARE_EARS, 0, 86, 1)) +
     piece('', 0, 0, q, [22, 55, 22, 32], hare()) +
-    piece('bi-nod', 0, -50 * q, q, [24, 46, 26, 30], put(hareHead(), 0, 50, 1), { '--delay': '-.45s' }),
+    piece('bp-nod', 0, -50 * q, q, [24, 46, 26, 30], put(hareHead(), 0, 50, 1), { '--delay': '-.45s' }),
   /** The hedgehog, on a concertina. */
   hedgehog: (q) =>
     piece('', 0, 0, q, [34, 92, 34, 26], hedgehog()) +
-    piece('bi-bellows', 0, -24 * q, q, [16, 12, 16, 12], put(BELLOWS, 0, 24, 1)) +
-    piece('bi-pull', 0, 0, q, [32, 40, -12, -8], pulling(-1), { '--way': '-1' }) +
-    piece('bi-pull', 0, 0, q, [-12, 40, 32, -8], pulling(1), { '--way': '1' }),
+    piece('bp-bellows', 0, -24 * q, q, [16, 12, 16, 12], put(BELLOWS, 0, 24, 1)) +
+    piece('bp-pull', 0, 0, q, [32, 40, -12, -8], pulling(-1), { '--way': '-1' }) +
+    piece('bp-pull', 0, 0, q, [-12, 40, 32, -8], pulling(1), { '--way': '1' }),
   /** The badger, on the bodhrán, a drum. */
   badger: (q) =>
     piece('', 0, 0, q, [28, 62, 40, 32], badger()) +
-    piece('bi-nod', 0, -56 * q, q, [27, 48, 27, 6], put(badgerHead(), 0, 56, 1), { '--delay': '-.6s' }) +
+    piece('bp-nod', 0, -56 * q, q, [27, 48, 27, 6], put(badgerHead(), 0, 56, 1), { '--delay': '-.6s' }) +
     piece('', 0, 0, q, [6, 58, 46, -6], DRUM) +
-    piece('bi-beat', -24 * q, -24 * q, q, [6, 26, 40, 6], put(BEATER, 24, 24, 1)) +
+    piece('bp-beat', -24 * q, -24 * q, q, [6, 26, 40, 6], put(BEATER, 24, 24, 1)) +
     piece('', 0, 0, q, [36, 55, -12, -16], BADGER_ARM),
 };
 /** One of them, by name, sitting at (x, y), at q px to a unit. */
@@ -627,8 +627,8 @@ const musician = (name, x, y, q) => joint('', x, y, MUSICIANS[name](q), { '--u':
 /** The boards they dance on, the middle of them at (x, y) and `half` px to each side, at q px to a unit, with a pole at each end up to `top`. */
 function stage(x, y, half, q, top) {
   const deep = 15 * q;
-  let h = `<path d="${oval(x, y + deep * 1.5, half * 1.08, deep * 0.9)}" ${paint('bi-shade')}/>`;
-  h += poly([[x - half * 0.95, y - deep * 0.75], [x + half * 0.95, y - deep * 0.75], [x + half, y + deep * 0.5], [x - half, y + deep * 0.5]], 'fill:url(#bi-deck)'); // prettier-ignore
+  let h = `<path d="${oval(x, y + deep * 1.5, half * 1.08, deep * 0.9)}" ${paint('bp-shade')}/>`;
+  h += poly([[x - half * 0.95, y - deep * 0.75], [x + half * 0.95, y - deep * 0.75], [x + half, y + deep * 0.5], [x - half, y + deep * 0.5]], 'fill:url(#bp-deck)'); // prettier-ignore
   h += `<path d="M${fx(x - half)} ${fx(y + deep * 0.5)}h${fx(half * 2)}v${fx(deep * 0.62)}h${fx(-half * 2)}Z" ${ink('#7d4f28')}/>`;
   let boards = '';
   for (let i = 1; i < 13; i++) {
@@ -643,11 +643,11 @@ function stage(x, y, half, q, top) {
 
 /** Glints on the gold of a pot whose foot is at (x, y), at q px to a unit. */
 const glints = (x, y, q) =>
-  [[-13, -50], [9, -57], [20, -45]].map(([a, b], i) => /* (one of them, each at a moment of its own) */ piece('bi-glint', x + a * q, y + b * q, q, [9, 9, 9, 9], `<path d="M0-9Q1-1 9 0Q1 1 0 9Q-1 1-9 0Q-1-1 0-9Z" ${ink('#fffbe0')}/>`, { '--delay': `${-i * 1.1}s` })).join(''); // prettier-ignore
+  [[-13, -50], [9, -57], [20, -45]].map(([a, b], i) => /* (one of them, each at a moment of its own) */ piece('bp-glint', x + a * q, y + b * q, q, [9, 9, 9, 9], `<path d="M0-9Q1-1 9 0Q1 1 0 9Q-1 1-9 0Q-1-1 0-9Z" ${ink('#fffbe0')}/>`, { '--delay': `${-i * 1.1}s` })).join(''); // prettier-ignore
 
 /** Smoke from the chimney of a cottage whose door is at (x, y), at q px to a unit; it goes `dx` px to the right and `up` px up. */
 const smoke = (x, y, q, dx, up) =>
-  [0, 1, 2].map((i) => /* (a puff: the next one three seconds later) */ piece('bi-smoke', x + 46.5 * q, y - 78 * q, q, [9, 9, 9, 9], `<circle r="9" ${paint('bi-puff')}/>`, { '--dx': `${fx(dx)}px`, '--dy': `${fx(-up)}px`, '--delay': `${-i * 3}s` })).join(''); // prettier-ignore
+  [0, 1, 2].map((i) => /* (a puff: the next one three seconds later) */ piece('bp-smoke', x + 46.5 * q, y - 78 * q, q, [9, 9, 9, 9], `<circle r="9" ${paint('bp-puff')}/>`, { '--dx': `${fx(dx)}px`, '--dy': `${fx(-up)}px`, '--delay': `${-i * 3}s` })).join(''); // prettier-ignore
 
 /** Emerald Jig: the scene (see the top of this file). */
 function emeraldJig(r) {
@@ -660,7 +660,7 @@ function emeraldJig(r) {
     });
 
   // the sea, the cliffs at its left and the mountains at its right
-  let far = `<path d="M0 ${fx(sea)}H${fx(W)}V${fx(sea + H * 0.14)}H0Z" ${paint('bi-sea')}/>`;
+  let far = `<path d="M0 ${fx(sea)}H${fx(W)}V${fx(sea + H * 0.14)}H0Z" ${paint('bp-sea')}/>`;
   let glitter = '';
   for (let i = 0; i < 26; i++)
     glitter += `M${fx(r() * W)} ${fx(sea + H * (0.006 + 0.07 * r()))}h${fx(M * between(r, 0.012, 0.045))}`;
@@ -680,10 +680,10 @@ function emeraldJig(r) {
     H * (wide ? 0.07 : 0.04) * Math.sin((x / W) * 2.6 - 0.75) ** 3 +
     H * 0.008 * Math.sin((x / W) * 11);
   const footA = H * (wide ? 0.78 : 0.62);
-  far += `<clipPath id="bi-hill"><path d="${hillShape(W, hillA, footA)}"/></clipPath>`;
+  far += `<clipPath id="bp-hill"><path d="${hillShape(W, hillA, footA)}"/></clipPath>`;
   const tx = W * (wide ? 0.62 : 0.6);
   far += put(TOWER, tx, hillA(tx) + H * 0.006, (H * (wide ? 0.15 : 0.1)) / 118);
-  far += `<g style="clip-path:url(#bi-hill)">${fields(r, W, hillA, footA, wide ? 9 : 5, wide ? 4 : 5, ['#4fa352', '#6bb757', '#3d8f4c', '#83c25d', '#57ab6a', '#a3c763'], Math.max(1.3, M * 0.0036))}</g>`;
+  far += `<g style="clip-path:url(#bp-hill)">${fields(r, W, hillA, footA, wide ? 9 : 5, wide ? 4 : 5, ['#4fa352', '#6bb757', '#3d8f4c', '#83c25d', '#57ab6a', '#a3c763'], Math.max(1.3, M * 0.0036))}</g>`;
   h += screen(far);
 
   // clouds that the shower left behind
@@ -699,7 +699,7 @@ function emeraldJig(r) {
         [0.93, 0.25, 0.26, 70],
       ]) {
     const q = (M * k) / 100;
-    h += piece('bi-cloud', W * u, H * v, q, [53, 38, 53, 17], cloud('#7fa9a8', '#4f7f86'), {
+    h += piece('bp-cloud', W * u, H * v, q, [53, 38, 53, 17], cloud('#7fa9a8', '#4f7f86'), {
       '--dx': `${fx(M * 0.09)}px`,
       '--d': `${d}s`,
       '--delay': `${-d * u}s`,
@@ -714,11 +714,11 @@ function emeraldJig(r) {
   const cy = foot - 44 * potQ;
   const R = wide ? cy - H * 0.075 : Math.min(px + w * 0.5 - W * 0.01, cy - H * 0.1);
   const cx = px + w * 0.5 - R;
-  h += '<div class="bi-sky"></div>'; // (the win's second rainbow)
-  h += stays(strip(rainbow('bi-bow', cx, cy, R, w, 0.76), cy - R - 2, cy + 1));
-  h += '<div class="bi-slide"></div>'; // (the win's sliders)
+  h += '<div class="bp-sky"></div>'; // (the win's second rainbow)
+  h += stays(strip(rainbow('bp-bow', cx, cy, R, w, 0.76), cy - R - 2, cy + 1));
+  h += '<div class="bp-slide"></div>'; // (the win's sliders)
   // a cloud at the top of it, that they come out of
-  h += piece('bi-cloud', cx + R * 0.05, cy - R + w * 0.42, (M * 0.3) / 100, [53, 38, 53, 17], cloud('#dfeee4', '#9cc3bd'), {
+  h += piece('bp-cloud', cx + R * 0.05, cy - R + w * 0.42, (M * 0.3) / 100, [53, 38, 53, 17], cloud('#dfeee4', '#9cc3bd'), {
     '--dx': `${fx(M * 0.012)}px`,
     '--d': '24s',
     '--delay': '-6s',
@@ -731,7 +731,7 @@ function emeraldJig(r) {
       ? H * (0.655 - 0.045 * Math.sin(t * 3.4 + 1.1) - 0.012 * Math.sin(t * 9))
       : H * (0.532 - 0.026 * Math.sin(t * 3.6 + 1.2) - 0.045 * Math.exp(-(((t - 0.19) / 0.24) ** 2)));
   };
-  let near = `<path d="${hillShape(W, hillB, H + 6)}" ${paint('bi-near')}/>`;
+  let near = `<path d="${hillShape(W, hillB, H + 6)}" ${paint('bp-near')}/>`;
   // the lane, from the cottage down to the wall
   const wallTop = H * (wide ? 0.915 : 0.9);
   const [hx, hq] = wide
@@ -753,10 +753,10 @@ function emeraldJig(r) {
       ring(x, y - q, q) + ring(x - q * 0.95, y + q * 0.45, q) + ring(x + q * 0.95, y + q * 0.45, q);
   }
   near += lots.map((d, i) => `<path d="${d}" ${ink(['#6cc95f', '#2f8f47', '#4db257'][i], 0.62)}/>`).join('');
-  near += `<path d="${lane(1.12)}" ${ink('#2a7a3f')}/><path d="${lane(1)}" ${paint('bi-lane')}/>`;
-  near += `<path d="${oval(hx, hy + 2, 74 * hq, 6 * hq)}" ${paint('bi-shade')}/>${put(cottage(), hx, hy, hq)}`;
+  near += `<path d="${lane(1.12)}" ${ink('#2a7a3f')}/><path d="${lane(1)}" ${paint('bp-lane')}/>`;
+  near += `<path d="${oval(hx, hy + 2, 74 * hq, 6 * hq)}" ${paint('bp-shade')}/>${put(cottage(), hx, hy, hq)}`;
   // the shade the pot stands in, and the light of its gold
-  near += `<path d="${oval(px, foot, 46 * potQ, 8 * potQ)}" ${paint('bi-shade')}/><circle cx="${fx(px)}" cy="${fx(cy)}" r="${fx(62 * potQ)}" ${paint('bi-gleam')}/>${put(heap(), px, foot, potQ)}`;
+  near += `<path d="${oval(px, foot, 46 * potQ, 8 * potQ)}" ${paint('bp-shade')}/><circle cx="${fx(px)}" cy="${fx(cy)}" r="${fx(62 * potQ)}" ${paint('bp-gleam')}/>${put(heap(), px, foot, potQ)}`;
   // the boards they dance on, between two poles with bunting
   const n = wide ? 5 : 4;
   const lq = wide
@@ -767,19 +767,19 @@ function emeraldJig(r) {
   const flagTop = ly - 138 * lq;
   near += stage(lx, ly, half, lq, flagTop);
   h += strip(near, Math.min(hillB(0), hy - 80 * hq, flagTop, cy - 62 * potQ) - 6);
-  h += '<div class="bi-pot"></div>'; // (the win's sliders again, who look out of the gold)
+  h += '<div class="bp-pot"></div>'; // (the win's sliders again, who look out of the gold)
   h += stays(piece('', px, foot, potQ, [42, 48, 42, 6], pot()));
   h += smoke(hx, hy, hq, M * 0.07, H * 0.09) + glints(px, foot, potQ);
 
-  h += piece('bi-sway', lx, flagTop, 1, [half, 2, half, 34 * lq], bunting(-half * 0.97, half * 0.97, 0, 15 * lq, wide ? 17 : 13, 11 * lq)); // prettier-ignore
+  h += piece('bp-sway', lx, flagTop, 1, [half, 2, half, 34 * lq], bunting(-half * 0.97, half * 0.97, 0, 15 * lq, wide ? 17 : 13, 11 * lq)); // prettier-ignore
   h += theLine(DANCERS.map((_, i) => i).slice(0, n), lx, ly, lq, 72);
 
   // the standing stone and a gorse bush, one at each side, and one clover with four leaves
   let by = '';
   const [sx, sy, sq] = wide ? [W * 0.252, H * 0.865, H * 0.0013] : [W * 0.058, H * 0.8, H * 0.00098];
-  by += `<path d="${oval(sx, sy + 1, 30 * sq, 5 * sq)}" ${paint('bi-shade')}/>${put(oghamStone(), sx, sy, sq)}`;
+  by += `<path d="${oval(sx, sy + 1, 30 * sq, 5 * sq)}" ${paint('bp-shade')}/>${put(oghamStone(), sx, sy, sq)}`;
   const [gx, gy, gq] = wide ? [W * 0.955, H * 0.79, M * 0.2] : [W * 0.955, H * 0.8, M * 0.26];
-  by += `<path d="${oval(gx, gy, gq * 0.5, gq * 0.08)}" ${paint('bi-shade')}/>${gorse(r, gx, gy, gq)}`;
+  by += `<path d="${oval(gx, gy, gq * 0.5, gq * 0.08)}" ${paint('bp-shade')}/>${gorse(r, gx, gy, gq)}`;
   const k = M * (wide ? 0.0011 : 0.0014);
   by += put(shamrock('#7fe08d', '#2c9450', 4), sx + 32 * sq, sy + 8 * sq, k);
   for (const [dx, dy, s] of [
@@ -802,7 +802,7 @@ function emeraldJig(r) {
     [0.012, 24, 1, 0],
     [0.988, -20, 1.1, -3],
   ])
-    h += piece('bi-leaf', W * x, H + M * 0.03, M * (wide ? 0.0032 : 0.0056) * s, [18, 34, 18, 0], `<g transform="translate(0 -15) rotate(${turn})">${shamrock('#2fa457', '#14643a')}</g>`, { '--delay': `${delay}s` }); // prettier-ignore
+    h += piece('bp-leaf', W * x, H + M * 0.03, M * (wide ? 0.0032 : 0.0056) * s, [18, 34, 18, 0], `<g transform="translate(0 -15) rotate(${turn})">${shamrock('#2fa457', '#14643a')}</g>`, { '--delay': `${delay}s` }); // prettier-ignore
 
   layout.emeraldJig = { M, wide, cx, cy, R, w, px, foot, potQ, seats: seats.map(([x]) => x), seat, q };
   return h;
@@ -818,19 +818,19 @@ const NOTES = [
 
 /** One of them floating up from (x, y), at q px to a unit, `t` seconds into the win. n: which kind. */
 const note = (r, x, y, q, n, t) =>
-  piece('bi-note', x, y, q * 1.3, [10, 16, 10, 6], NOTES[n % 2], { '--x': `${fx(between(r, -30, 30) * q)}px`, '--t': `${fx(t)}s` }); // prettier-ignore
+  piece('bp-note', x, y, q * 1.3, [10, 16, 10, 6], NOTES[n % 2], { '--x': `${fx(between(r, -30, 30) * q)}px`, '--t': `${fx(t)}s` }); // prettier-ignore
 
 /** Slider i on its way down the rainbow about (cx, cy), whose outer edge is at R and which is `w` wide, from `t` seconds into the win: 1.125 seconds later it's in the pot. */
 function sliding(i, cx, cy, R, w, t) {
   const [who, head, up] = SLIDERS[i];
   const mid = R - w * 0.42;
   const q = (w * 0.98) / 40;
-  return piece('bi-slides', cx, cy, q, [34, mid / q + 70, 36, -mid / q + 8], `<g transform="translate(0 ${fx(-mid / q)}) rotate(6)">${who}<g transform="translate(0 ${-up})">${head}</g></g>`, { '--t': `${t}s` }); // prettier-ignore
+  return piece('bp-slides', cx, cy, q, [34, mid / q + 70, 36, -mid / q + 8], `<g transform="translate(0 ${fx(-mid / q)}) rotate(6)">${who}<g transform="translate(0 ${-up})">${head}</g></g>`, { '--t': `${t}s` }); // prettier-ignore
 }
 /** Slider i looking out of the gold, a coin on its head, in a pot whose foot is at (x, y), at q px to a unit, from `t` seconds into the win. */
 function peeking(i, x, y, q, t) {
   const [, head, , coat] = SLIDERS[i];
-  return piece('bi-peek', x + [0, -20, 20][i] * q, y - [63, 49, 49][i] * q, q * 0.8, [25, 36, 25, 12], `<path d="M-13 12Q-14-2 0-2Q14-2 13 12Z" ${ink(coat)}/>${head}<g transform="translate(2 -28) rotate(${[8, -12, 14][i]})">${coin(0, 0, 1.2)}</g>`, { '--t': `${fx(t)}s`, '--d': `${fx(3.9 - t)}s` }); // prettier-ignore
+  return piece('bp-peek', x + [0, -20, 20][i] * q, y - [63, 49, 49][i] * q, q * 0.8, [25, 36, 25, 12], `<path d="M-13 12Q-14-2 0-2Q14-2 13 12Z" ${ink(coat)}/>${head}<g transform="translate(2 -28) rotate(${[8, -12, 14][i]})">${coin(0, 0, 1.2)}</g>`, { '--t': `${fx(t)}s`, '--d': `${fx(3.9 - t)}s` }); // prettier-ignore
 }
 /** Coins (and some clover) out of a pot, n of them from (x, y): `size` px to a unit, up to `far` px to each side (and `left` px that way), `high` px up and down, `t` seconds into the win. */
 function splash(r, n, x, y, size, far, left, high, t) {
@@ -839,7 +839,7 @@ function splash(r, n, x, y, size, far, left, high, t) {
     const green = k % 4 === 3;
     const dx = between(r, -1, 1) * far - left;
     const d = between(r, 1, 1.375);
-    h += piece('bi-coin', x, y, size * between(r, 0.8, 1.2), [12, 16, 12, 14], green ? shamrock('#6fe08a', '#1f8f4a') : FLYING, { '--x': `${fx(dx)}px`, '--up': `${fx(-high * between(r, 0.42, 1))}px`, '--down': `${fx(high * between(r, 0.3, 1))}px`, '--turn': deg(between(r, -500, 500)), '--t': `${fx(t + (k % 3) * 0.05)}s`, '--d': `${fx(d)}s` }); // prettier-ignore
+    h += piece('bp-coin', x, y, size * between(r, 0.8, 1.2), [12, 16, 12, 14], green ? shamrock('#6fe08a', '#1f8f4a') : FLYING, { '--x': `${fx(dx)}px`, '--up': `${fx(-high * between(r, 0.42, 1))}px`, '--down': `${fx(high * between(r, 0.3, 1))}px`, '--turn': deg(between(r, -500, 500)), '--t': `${fx(t + (k % 3) * 0.05)}s`, '--d': `${fx(d)}s` }); // prettier-ignore
   }
   return h;
 }
@@ -847,14 +847,14 @@ function splash(r, n, x, y, size, far, left, high, t) {
 /**
  * Emerald Jig's win: a second rainbow comes out, a gosling, a lamb and a fox cub slide down the first one
  * into the pot of gold, which splashes, and look out of it. (What the scene's own pieces do is in
- * css/backgrounds-emerald-jig.css, from .bi-sky:not(:empty) on.)
+ * css/backgrounds-emerald-jig.css, from .bp-sky:not(:empty) on.)
  */
 function emeraldJigWin(r, W, H) {
   const { M, wide, cx, cy, R, w, px, foot, potQ, seats, seat, q } = layout.emeraldJig;
   // the second rainbow, outside the first
   const out = R + w * 1.5;
   const [y0, high] = [Math.max(0, cy - out), Math.min(cy, out)];
-  const sky = sprite('bi-second', 0, y0, W, high, `0 ${fx(y0)} ${fx(W)} ${fx(high)}`, rainbow('bi-bow2', cx, cy, out, w * 0.7, 0.5, true)); // prettier-ignore
+  const sky = sprite('bp-second', 0, y0, W, high, `0 ${fx(y0)} ${fx(W)} ${fx(high)}`, rainbow('bp-bow2', cx, cy, out, w * 0.7, 0.5, true)); // prettier-ignore
   let [slide, peek, top] = ['', '', ''];
   for (const [i, t] of [0.375, 1, 1.625].entries()) {
     const lands = t + 1.125;
@@ -874,5 +874,5 @@ export const JIG_DESIGNS = { 'emerald-jig': emeraldJig };
 export const JIG_SEEDS = { 'emerald-jig': 317 };
 export const JIG_WINS = {
   // a gosling, a lamb and a fox cub slide down the rainbow into the pot of gold
-  'emerald-jig': { speed: 1.6, draw: emeraldJigWin, into: ['.bi-sky', '.bi-slide', '.bi-pot', null] },
+  'emerald-jig': { speed: 1.6, draw: emeraldJigWin, into: ['.bp-sky', '.bp-slide', '.bp-pot', null] },
 };

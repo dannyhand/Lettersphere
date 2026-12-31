@@ -1408,6 +1408,7 @@ export default {
   'theme.winter-lights': 'Ilaw sa Taglamig',
   'theme.mardi-gras': 'Mardi Gras',
   'theme.emerald-jig': 'Emerald Jig',
+  'theme.bluegrass': 'Bluegrass',
   // ---- Perks ----
   'perk.themeShuffle': 'Halo-halong Tema',
   'perk.themeShuffle.about':

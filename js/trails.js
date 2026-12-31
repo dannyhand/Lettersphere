@@ -581,6 +581,7 @@ const THEMES = {
   'winter-lights': 'snow',
   'mardi-gras': 'beads',
   'emerald-jig': 'shamrocks',
+  bluegrass: ['notes', ['#d23a2c', '#a9651f', '#2f6a72']],
   // (High contrast, Monochrome, Color-safe, Night Red: 'sparkles', in their own colours)
 };
 

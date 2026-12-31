@@ -10,6 +10,8 @@ of what looks wrong: errors, sideways scrolling, text cut off or running off the
     python3 tools/claude/pictures.py --themes mint --screens winning  the same, while the win plays behind it
     python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
                                             the wheel's line, with the finger still on its way
+    python3 tools/claude/pictures.py --themes mint --screens midway   a puzzle half done: words found, letters from
+                                            hints, and a finger on its way
     python3 tools/claude/pictures.py --themes mint --screens clue     a clue (a tap on an empty square)
     python3 tools/claude/pictures.py --themes neon --screens clue-marked --perks neonEverywhere
                                                                       the same, with a bulb and a rocket on the corners of its first
@@ -138,18 +140,6 @@ async def finish(page, level, winning=False):
     await page.wait_for_timeout(1000 if winning else 5000)  # (5000: the win is over, the card solid)
 
 
-async def play_half(page, level):
-    """Find the first half of the level's words, and take two letters from hints: every kind of square at once."""
-    words = lib.level_words(level)
-    for word in words[: max(3, len(words) // 2)]:
-        await lib.typed(page, word)
-        await page.wait_for_timeout(400)
-    for _ in range(2):
-        await page.click('#btn-hint')
-        await page.wait_for_timeout(300)
-    await page.wait_for_timeout(6000)  # (what it said about the hints is gone)
-
-
 async def start_swipe(page):
     """A swipe under way, with the finger still on the wheel: to and fro between opposite letters, so
     that the line crosses itself, and then toward the last letter.
@@ -163,6 +153,17 @@ async def start_swipe(page):
     for spot in (at[far], at[1], at[far + 1], halfway):
         await page.mouse.move(*spot, steps=8)
     await page.wait_for_timeout(700)
+
+
+async def half_done(page, number):
+    """Play the first of a level: over half of its words, and two hints."""
+    words = lib.level_words(number)
+    for word in words[: round(len(words) * 0.6)]:
+        await lib.typed(page, word)
+    for _ in range(2):
+        await page.click('#btn-hint')
+        await page.wait_for_timeout(500)
+    await page.wait_for_timeout(6000)  # (till the message about the hint has gone)
 
 
 async def part(page, selector):
@@ -209,7 +210,7 @@ async def take(a, out, root=lib.REPO, more=''):
                     ends = screen in ('won', 'winning')
                     if ends or screen == 'half':
                         data['scores'].pop(str(data['currentLevel']), None)  # (as a first win)
-                    shown = 'play' if ends or screen in ('half', 'swiping', 'clue', 'clue-marked', 'clue-marked-one', 'definition', 'report', 'report-clue') else screen
+                    shown = 'play' if ends or screen in ('half', 'swiping', 'midway', 'clue', 'clue-marked', 'clue-marked-one', 'definition', 'report', 'report-clue') else screen
                     shown = {'pet': 'pets', 'feedback': 'options'}.get(shown, shown)
                     await lib.open_game(page, data, shown, 100 if css else a.wait)
                     if css:
@@ -221,9 +222,9 @@ async def take(a, out, root=lib.REPO, more=''):
                         await lib.open_pet(page, player['pets'][0])
                     if ends:
                         await finish(page, data['currentLevel'], screen == 'winning')
-                    if screen == 'half':
-                        await play_half(page, data['currentLevel'])
-                    if screen == 'swiping':
+                    if screen in ('half', 'midway'):
+                        await half_done(page, data['currentLevel'])
+                    if screen in ('swiping', 'midway'):
                         await start_swipe(page)
                     if screen.startswith('clue'):
                         await lib.open_clue(page, 1 if screen == 'clue-marked-one' else 2, marked=screen != 'clue')
@@ -256,7 +257,7 @@ async def take(a, out, root=lib.REPO, more=''):
                             cut(files[-1], lib.part(a.part, (w, h)), a.scale)
                         if kind == 'win':
                             await page.wait_for_timeout(4300 - when)  # (to its end, before the next one)
-                    if screen == 'swiping':
+                    if screen in ('swiping', 'midway'):
                         await page.mouse.up()
     return files
 
@@ -278,7 +279,7 @@ async def main(a):
 options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 options.add_argument('--themes', default='midnight', help='ids, or light, semi-dark, dark, special, all')
 options.add_argument('--sizes', default='412x883,1280x800', help=f'windows, in CSS pixels, or any of: {" ".join(lib.SIZES)} all')
-options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} pet half swiping clue clue-marked clue-marked-one definition report report-clue feedback won winning, or all')
+options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} pet half swiping midway clue clue-marked clue-marked-one definition report report-clue feedback won winning, or all')
 options.add_argument('--lang', default='en-US', help='the tag of one of the game\'s languages (js/i18n/)')
 options.add_argument('--level', type=int, help='the level being played (188, or that player\'s)')
 options.add_argument('--player', default='late', choices=PLAYERS, help='new, early (some way in) or late (has everything)')

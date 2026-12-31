@@ -1332,6 +1332,7 @@ export default {
   'theme.winter-lights': 'Đèn mùa đông',
   'theme.mardi-gras': 'Mardi Gras',
   'theme.emerald-jig': 'Vũ điệu lục bảo',
+  'theme.bluegrass': 'Bluegrass',
   // ---- Perks ----
   'perk.themeShuffle': 'Chủ đề ngẫu nhiên',
   'perk.themeShuffle.about':

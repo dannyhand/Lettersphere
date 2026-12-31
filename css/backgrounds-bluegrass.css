@@ -1,0 +1,652 @@
+/* Background of Bluegrass (built by js/backgrounds-bluegrass.js). Same rule as
+   css/backgrounds.css: only transform and opacity animate. How the theme draws
+   the squares and the wheel: css/themes-special.css. */
+
+/* (the squares are solid boards and cloth, so the shade behind them needn't hide the band) */
+:root[data-theme='bluegrass'] {
+  --veil: 36%;
+}
+@media (min-aspect-ratio: 1/1) {
+  :root[data-theme='bluegrass'] {
+    --veil: 48%; /* (the crossword is right before two of them there) */
+  }
+}
+
+/* ---------- the band ---------- */
+/* They all keep to one beat (--b). A piece takes --n beats to move and come back, and its
+   player came in --at beats into the tune; --s: the px in one unit of the drawings. */
+.bi-band {
+  --b: 0.7s;
+  inset: 0;
+}
+.bi-who,
+.bi-who * {
+  position: absolute;
+}
+.bi-who,
+.bi-in,
+.bi-self,
+.bi-roll,
+.bi-show,
+.bi-front {
+  inset: 0;
+}
+.bi-who svg,
+.bi-roll svg {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bi-tail,
+.bi-head,
+.bi-pick,
+.bi-fret,
+.bi-bow,
+.bi-tap,
+.bi-rock {
+  will-change: transform;
+  animation: bi-nod calc(var(--b) * var(--n)) ease-in-out calc(var(--b) * var(--at) * -1) infinite;
+}
+@keyframes bi-nod {
+  0%,
+  100% {
+    transform: rotate(-2.6deg);
+  }
+  50% {
+    transform: rotate(2.6deg);
+  }
+}
+/* (what stands still has a layer of its own as well, as the win moves it, and puts its lights behind it) */
+.bi-still,
+.bi-who,
+.bi-in,
+.bi-self,
+.bi-roll {
+  will-change: transform;
+}
+/* the tails swing, the hands pick, the bow goes to and fro, and a foot taps */
+.bi-tail {
+  animation-name: bi-swing;
+}
+@keyframes bi-swing {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+.bi-pick {
+  animation-name: bi-pick;
+}
+@keyframes bi-pick {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+.bi-fret {
+  animation-name: bi-fret;
+}
+@keyframes bi-fret {
+  0%,
+  42% {
+    transform: translate(0, 0);
+  }
+  50%,
+  92% {
+    transform: translate(calc(var(--s) * 4.6), calc(var(--s) * -1.9)); /* (along the banjo's neck) */
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+.bi-bow {
+  animation-name: bi-bow;
+}
+@keyframes bi-bow {
+  0%,
+  100% {
+    transform: translate(calc(var(--s) * -9), calc(var(--s) * 4));
+  }
+  50% {
+    transform: translate(calc(var(--s) * 9), calc(var(--s) * -4));
+  }
+}
+.bi-tap {
+  animation-name: bi-tap;
+}
+@keyframes bi-tap {
+  0%,
+  45%,
+  100% {
+    transform: rotate(0);
+  }
+  70% {
+    transform: rotate(-9deg);
+  }
+}
+.bi-skunk .bi-tap {
+  animation-name: bi-tap-left;
+}
+@keyframes bi-tap-left {
+  0%,
+  45%,
+  100% {
+    transform: rotate(0);
+  }
+  70% {
+    transform: rotate(9deg);
+  }
+}
+.bi-rock {
+  animation-name: bi-rock;
+}
+@keyframes bi-rock {
+  0%,
+  100% {
+    transform: rotate(-1.3deg);
+  }
+  50% {
+    transform: rotate(1.3deg);
+  }
+}
+
+/* ---------- the lights over the stage ---------- */
+/* (two lots of bulbs, that take turns to be the brighter ones) */
+.bi-bulbs {
+  will-change: opacity;
+  animation: bi-bulbs 3.6s ease-in-out calc(var(--at) * -1.8s) infinite;
+}
+@keyframes bi-bulbs {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+/* ---------- fireflies ---------- */
+.bi-fly {
+  width: var(--q);
+  height: var(--q);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fdffb8, rgb(214 240 90 / 0.75) 40%, transparent);
+  will-change: transform, opacity;
+  animation: bi-fly var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes bi-fly {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.35;
+  }
+  60% {
+    opacity: 1;
+  }
+  80% {
+    transform: translate(var(--dx), var(--dy)) scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* ---------- the win ---------- */
+/* What only the win shows: the possum's tail as he hangs from it, the armadillo rolled up, and the
+   hat he tossed. (They're hidden without the win's animations too, which are over a tenth of a
+   second before the rest of it.) */
+.bi-grip,
+.bi-ball,
+.bi-under,
+.bi-toss {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.bi-ball {
+  position: absolute;
+}
+
+/* the raccoon and the skunk hop on the beat, one after the other */
+.bi-show:not(:empty) ~ .bi-band :is(.bi-raccoon, .bi-skunk) {
+  animation: bi-hop 0.5s ease-in-out 7;
+}
+.bi-show:not(:empty) ~ .bi-band .bi-skunk {
+  animation-delay: 0.25s;
+}
+@keyframes bi-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(var(--s) * -13));
+  }
+}
+/* he twirls */
+.bi-show:not(:empty) ~ .bi-band .bi-raccoon > .bi-in {
+  animation: bi-twirl 4s ease-in-out;
+}
+@keyframes bi-twirl {
+  0%,
+  34% {
+    transform: scaleX(1);
+  }
+  40.5% {
+    transform: scaleX(-1);
+  }
+  47% {
+    transform: scaleX(1);
+  }
+  53.5% {
+    transform: scaleX(-1);
+  }
+  60%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+/* and she flicks her tail, three times */
+.bi-show:not(:empty) ~ .bi-band .bi-skunk .bi-tail {
+  animation:
+    bi-swing calc(var(--b) * var(--n)) ease-in-out calc(var(--b) * var(--at) * -1) infinite,
+    bi-flick 4s ease-in-out;
+}
+@keyframes bi-flick {
+  0%,
+  6%,
+  25%,
+  43.75%,
+  64%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  28.75%,
+  47.5% {
+    transform: rotate(13deg);
+  }
+  14%,
+  32.75%,
+  51.5% {
+    transform: rotate(-12deg);
+  }
+}
+
+/* the possum swings up to the beam, hangs there by his tail (--sw: how far below it his hip is), and comes down again */
+.bi-show:not(:empty) ~ .bi-band .bi-possum {
+  animation: bi-hang 4s ease-in-out;
+}
+@keyframes bi-hang {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    animation-timing-function: ease-out;
+  }
+  6% {
+    transform: translate(0, calc(var(--s) * 10)) rotate(0);
+    animation-timing-function: cubic-bezier(0.3, 0.2, 0.4, 1);
+  }
+  24% {
+    transform: translate(var(--hx), var(--hy)) rotate(180deg);
+  }
+  32% {
+    transform: translate(calc(var(--hx) - var(--sw) * 0.24), var(--hy)) rotate(194deg);
+  }
+  42% {
+    transform: translate(calc(var(--hx) + var(--sw) * 0.22), var(--hy)) rotate(167deg);
+  }
+  52% {
+    transform: translate(calc(var(--hx) - var(--sw) * 0.2), var(--hy)) rotate(192deg);
+  }
+  62% {
+    transform: translate(calc(var(--hx) + var(--sw) * 0.16), var(--hy)) rotate(171deg);
+  }
+  71% {
+    transform: translate(var(--hx), var(--hy)) rotate(180deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.7);
+  }
+  88% {
+    transform: translate(0, 0) rotate(360deg);
+    animation-timing-function: ease-out;
+  }
+  92% {
+    transform: translate(0, calc(var(--s) * 9)) rotate(360deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(360deg);
+  }
+}
+.bi-show:not(:empty) ~ .bi-band .bi-grip,
+.bi-show:not(:empty) ~ .bi-wound {
+  animation: bi-grip 4s linear;
+}
+.bi-show:not(:empty) ~ .bi-band .bi-possum .bi-tail {
+  animation:
+    bi-swing calc(var(--b) * var(--n)) ease-in-out calc(var(--b) * var(--at) * -1) infinite,
+    bi-gone 4s linear;
+}
+@keyframes bi-grip {
+  0%,
+  17% {
+    opacity: 0;
+  }
+  21%,
+  72% {
+    opacity: 1;
+  }
+  76%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes bi-gone {
+  0%,
+  17% {
+    opacity: 1;
+  }
+  21%,
+  72% {
+    opacity: 0;
+  }
+  76%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* the armadillo rolls himself up, and off he goes: across the stage (--far), and back onto his crate */
+.bi-show:not(:empty) ~ .bi-band .bi-armadillo .bi-self {
+  animation: bi-self 4s ease-in-out;
+}
+@keyframes bi-self {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  4% {
+    transform: scale(1.06);
+  }
+  8% {
+    transform: scale(0.45);
+    opacity: 1;
+  }
+  8.5%,
+  80% {
+    transform: scale(0.45);
+    opacity: 0;
+  }
+  80.5% {
+    opacity: 1;
+  }
+  86% {
+    transform: scale(1.07);
+  }
+  91%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+/* (the shadows: the possum's is gone while he's up, and the armadillo's keeps to the floor) */
+.bi-shade {
+  will-change: opacity;
+}
+.bi-show:not(:empty) ~ .bi-shade {
+  animation: bi-lift 4s linear;
+}
+@keyframes bi-lift {
+  0%,
+  6%,
+  88%,
+  100% {
+    opacity: 1;
+  }
+  18%,
+  76% {
+    opacity: 0;
+  }
+}
+.bi-show:not(:empty) ~ .bi-under {
+  animation: bi-under 4s linear;
+}
+@keyframes bi-under {
+  0%,
+  10% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  20% {
+    transform: translateX(calc(var(--far) * 0.18));
+    opacity: 1;
+  }
+  23.5% {
+    transform: translateX(calc(var(--far) * 0.28));
+  }
+  27% {
+    transform: translateX(calc(var(--far) * 0.4));
+    animation-timing-function: ease-out;
+  }
+  45% {
+    transform: translateX(var(--far));
+    animation-timing-function: ease-in;
+  }
+  67% {
+    transform: translateX(calc(var(--far) * 0.2));
+    opacity: 1;
+  }
+  75%,
+  100% {
+    transform: translateX(calc(var(--far) * 0.05));
+    opacity: 0;
+  }
+}
+.bi-show:not(:empty) ~ .bi-roll {
+  animation: bi-roll 4s linear;
+}
+@keyframes bi-roll {
+  0%,
+  8% {
+    transform: translate(0, 0);
+    animation-timing-function: ease-out;
+  }
+  13% {
+    transform: translate(calc(var(--far) * 0.07), calc(var(--s) * -34));
+    animation-timing-function: ease-in;
+  }
+  20% {
+    transform: translate(calc(var(--far) * 0.18), calc(var(--s) * 108));
+    animation-timing-function: ease-out;
+  }
+  23.5% {
+    transform: translate(calc(var(--far) * 0.28), calc(var(--s) * 84));
+    animation-timing-function: ease-in;
+  }
+  27% {
+    transform: translate(calc(var(--far) * 0.4), calc(var(--s) * 108));
+    animation-timing-function: ease-out;
+  }
+  45% {
+    transform: translate(var(--far), calc(var(--s) * 108));
+    animation-timing-function: ease-in;
+  }
+  67% {
+    transform: translate(calc(var(--far) * 0.2), calc(var(--s) * 108));
+    animation-timing-function: ease-out;
+  }
+  75% {
+    transform: translate(calc(var(--far) * 0.05), calc(var(--s) * -38));
+    animation-timing-function: ease-in;
+  }
+  80%,
+  100% {
+    transform: translate(0, 0);
+  }
+}
+.bi-show:not(:empty) ~ .bi-roll > .bi-ball {
+  animation: bi-ball 4s linear;
+}
+@keyframes bi-ball {
+  0%,
+  8% {
+    transform: rotate(0);
+    opacity: 0;
+  }
+  8.5% {
+    opacity: 1;
+  }
+  27% {
+    transform: rotate(calc(var(--turns) * 0.4));
+    animation-timing-function: ease-out;
+  }
+  45% {
+    transform: rotate(var(--turns));
+    animation-timing-function: ease-in;
+  }
+  67% {
+    transform: rotate(calc(var(--turns) * 0.2));
+  }
+  80% {
+    transform: rotate(0);
+    opacity: 1;
+  }
+  80.5%,
+  100% {
+    transform: rotate(0);
+    opacity: 0;
+  }
+}
+/* his hat is up in the air the while */
+.bi-show:not(:empty) ~ .bi-toss {
+  animation: bi-toss 4s linear;
+}
+@keyframes bi-toss {
+  0%,
+  8% {
+    transform: translateY(0) rotate(0);
+    opacity: 0;
+    animation-timing-function: linear;
+  }
+  8.5% {
+    transform: translateY(0) rotate(0);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.15, 0.6, 0.4, 1);
+  }
+  45% {
+    transform: translateY(var(--up)) rotate(-540deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.85, 0.4);
+  }
+  82.5% {
+    transform: translateY(0) rotate(-1080deg);
+    opacity: 1;
+  }
+  83%,
+  100% {
+    transform: translateY(0) rotate(-1080deg);
+    opacity: 0;
+  }
+}
+/* and his bass spins on its peg till he's back (it leans 7 degrees) */
+.bi-show:not(:empty) ~ .bi-band .bi-armadillo .bi-bass {
+  animation: bi-spin 4s ease-in-out;
+}
+@keyframes bi-spin {
+  0%,
+  6% {
+    transform: rotate(7deg) scaleX(1) rotate(-7deg);
+  }
+  17%,
+  37%,
+  59% {
+    transform: rotate(7deg) scaleX(-1) rotate(-7deg);
+  }
+  27%,
+  47%,
+  73%,
+  100% {
+    transform: rotate(7deg) scaleX(1) rotate(-7deg);
+  }
+}
+
+/* the bulbs flash; notes, smoke from the bow, and daisies */
+.bi-flash {
+  opacity: 0;
+  animation: bi-flash 0.5s ease-in-out var(--delay) 7;
+}
+@keyframes bi-flash {
+  50% {
+    opacity: 1;
+  }
+}
+.bi-note,
+.bi-puff,
+.bi-daisy {
+  opacity: 0;
+}
+.bi-note {
+  animation: bi-note 1s ease-out var(--t);
+}
+@keyframes bi-note {
+  0% {
+    transform: translate(0, 0) rotate(0) scale(0.3);
+    opacity: 0;
+  }
+  15%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) rotate(var(--turn)) scale(1.1);
+    opacity: 0;
+  }
+}
+.bi-puff {
+  animation: bi-puff 1s ease-out var(--t);
+}
+@keyframes bi-puff {
+  0% {
+    transform: translate(0, 0) scale(0.25);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) scale(1.3);
+    opacity: 0;
+  }
+}
+.bi-daisy {
+  animation: bi-daisy var(--d) linear var(--t);
+}
+@keyframes bi-daisy {
+  0% {
+    transform: translate(0, 0) rotate(0) scale(0.3);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.6, 1);
+  }
+  5% {
+    opacity: 1;
+  }
+  38% {
+    transform: translate(calc(var(--dx) * 0.55), var(--up)) rotate(calc(var(--turn) * 0.5)) scale(1);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.8, 0.6);
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(1);
+    opacity: 1;
+  }
+}

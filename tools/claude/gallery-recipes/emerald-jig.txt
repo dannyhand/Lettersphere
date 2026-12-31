@@ -13,19 +13,19 @@ export function lineDance(w, h) {
     w,
     h,
     meadow(w, h, foot - 60 * q) +
-      '<div class="bi-sky"></div>' +
+      '<div class="bp-sky"></div>' +
       screen(stage(x, foot, half, q, top)) +
-      piece('bi-sway', x, top, 1, [half, 2, half, 34 * q], bunting(-half * 0.97, half * 0.97, 0, 15 * q, 17, 11 * q)) +
+      piece('bp-sway', x, top, 1, [half, 2, half, 34 * q], bunting(-half * 0.97, half * 0.97, 0, 15 * q, 17, 11 * q)) +
       theLine([0, 1, 2, 3, 4], x, foot, q, 72),
     'emerald-jig-cut'
   );
 }
 /** One of the dancers, `size` px tall: 'goose', 'setter', 'sheep', 'puffin' or 'goat'. (`leap` makes them jump.) */
 export const dancer = (size, who = 'goose') =>
-  box(size, size, '<div class="bi-sky"></div>' + theLine([['goose', 'setter', 'sheep', 'puffin', 'goat'].indexOf(who)], size / 2, size * 0.965, size / 126, 72), 'emerald-jig-free');
+  box(size, size, '<div class="bp-sky"></div>' + theLine([['goose', 'setter', 'sheep', 'puffin', 'goat'].indexOf(who)], size / 2, size * 0.965, size / 126, 72), 'emerald-jig-free');
 /** Dancers leap for three seconds: place is the element they were put in. */
 export function leap(place) {
-  const joy = place.querySelector('.bi-sky');
+  const joy = place.querySelector('.bp-sky');
   if (!joy || joy.firstChild || still()) return;
   joy.innerHTML = '<i></i>'; // (they jump while there's anything in it)
   setTimeout(() => (joy.innerHTML = ''), WIN_MS);
@@ -58,7 +58,7 @@ export function tune(place) {
 export function potOfGold(size) {
   const q = size / 84;
   const [x, foot] = [size / 2, size * 0.9];
-  return lit(size, size, screen(`<circle cx="${fx(x)}" cy="${fx(foot - 42 * q)}" r="${fx(42 * q)}" ${paint('bi-gleam')}/><path d="${oval(x, foot, 40 * q, 6 * q)}" ${paint('bi-shade')}/>${put(heap(), x, foot, q)}${put(pot(), x, foot, q)}`) + glints(x, foot, q), 'emerald-jig-free emerald-jig-cauldron');
+  return lit(size, size, screen(`<circle cx="${fx(x)}" cy="${fx(foot - 42 * q)}" r="${fx(42 * q)}" ${paint('bp-gleam')}/><path d="${oval(x, foot, 40 * q, 6 * q)}" ${paint('bp-shade')}/>${put(heap(), x, foot, q)}${put(pot(), x, foot, q)}`) + glints(x, foot, q), 'emerald-jig-free emerald-jig-cauldron');
 }
 /** Coins and clover fly out of a pot for two seconds: place is the element it was put in. */
 export function spill(place) {
@@ -76,11 +76,11 @@ export function rainbowSlide(w, h) {
     w,
     h,
     meadow(w, h, foot - 26 * q) +
-      screen(rainbow('bi-bow', cx, cy, R, thick, 0.8) + `<path d="M0 ${fx(cy - thick * 0.5)}Q${fx(cx * 0.6)} ${fx(cy - thick * 0.75)} ${fx(cx + R * 0.1)} ${fx(foot - 10 * q)}T${fx(w)} ${fx(h)}H0Z" ${paint('bi-near')}/>`) +
-      '<div class="bi-slide"></div>' +
-      piece('bi-cloud', cx + R * 0.02, cy - R + thick * 0.42, (thick * 2.4) / 100, [53, 38, 53, 17], cloud('#dfeee4', '#9cc3bd'), { '--dx': `${fx(thick * 0.1)}px`, '--d': '24s', '--delay': '-6s' }) +
+      screen(rainbow('bp-bow', cx, cy, R, thick, 0.8) + `<path d="M0 ${fx(cy - thick * 0.5)}Q${fx(cx * 0.6)} ${fx(cy - thick * 0.75)} ${fx(cx + R * 0.1)} ${fx(foot - 10 * q)}T${fx(w)} ${fx(h)}H0Z" ${paint('bp-near')}/>`) +
+      '<div class="bp-slide"></div>' +
+      piece('bp-cloud', cx + R * 0.02, cy - R + thick * 0.42, (thick * 2.4) / 100, [53, 38, 53, 17], cloud('#dfeee4', '#9cc3bd'), { '--dx': `${fx(thick * 0.1)}px`, '--d': '24s', '--delay': '-6s' }) +
       piece('', px, foot, q, [42, 72, 42, 6], heap()) +
-      '<div class="bi-pot"></div>' +
+      '<div class="bp-pot"></div>' +
       piece('', px, foot, q, [42, 48, 42, 6], pot()),
     'emerald-jig-cut emerald-jig-bend'
   );
@@ -106,8 +106,8 @@ export function ride(place) {
     out += peeking(i, px, foot, q, t + 1.375);
     coins += splash(r, 9, px, foot - 44 * q, R * 0.0034, R * 0.6, R * 0.2, R * 0.6, t + 1.075);
   }
-  add(it.querySelector('.bi-slide'), down);
-  add(it.querySelector('.bi-pot'), out);
+  add(it.querySelector('.bp-slide'), down);
+  add(it.querySelector('.bp-pot'), out);
   add(it, coins);
 }
 
@@ -124,10 +124,10 @@ export function coast(w, h) {
   const sea = h * 0.42;
   /** The edge of the hill in front. */
   const hill = (x) => h * (0.6 - 0.08 * Math.sin((x / w) * 2.6 - 0.6));
-  let art = `<path d="M0 ${fx(sea)}H${fx(w)}V${fx(h)}H0Z" ${paint('bi-sea')}/>`;
+  let art = `<path d="M0 ${fx(sea)}H${fx(w)}V${fx(h)}H0Z" ${paint('bp-sea')}/>`;
   for (const [u, up, haze] of [[0.62, 0.09, 0.62], [0.46, 0.14, 0.32], [0.28, 0.2, 0]]) // prettier-ignore
     art += headland(r, w * u, sea - h * up, sea + h * 0.02, M * 1.6, haze);
-  art += `<clipPath id="bi-hill"><path d="${hillShape(w, hill, h + 4)}"/></clipPath>${put(TOWER, w * 0.8, hill(w * 0.8) + h * 0.02, (h * 0.36) / 118)}<g style="clip-path:url(#bi-hill)">${fields(r, w, hill, h + 4, 5, 3, ['#4fa352', '#6bb757', '#3d8f4c', '#83c25d', '#57ab6a', '#a3c763'], Math.max(1.4, M * 0.009))}</g>`;
+  art += `<clipPath id="bp-hill"><path d="${hillShape(w, hill, h + 4)}"/></clipPath>${put(TOWER, w * 0.8, hill(w * 0.8) + h * 0.02, (h * 0.36) / 118)}<g style="clip-path:url(#bp-hill)">${fields(r, w, hill, h + 4, 5, 3, ['#4fa352', '#6bb757', '#3d8f4c', '#83c25d', '#57ab6a', '#a3c763'], Math.max(1.4, M * 0.009))}</g>`;
   return lit(w, h, el('bg-glow', { background: `linear-gradient(#1d3f4c, #6a9a90 26%, #e8d79a 42%)` }) + screen(art), 'emerald-jig-cut');
 }
 
@@ -135,23 +135,23 @@ export function coast(w, h) {
 export function home(size) {
   const q = size / 150;
   const [x, y] = [size / 2, size * 0.76];
-  return lit(size, size, screen(`<path d="${oval(x, y + 1, 72 * q, 7 * q)}" ${paint('bi-shade')}/>${put(cottage(), x, y, q)}`) + smoke(x, y, q, size * 0.1, size * 0.2), 'emerald-jig-free');
+  return lit(size, size, screen(`<path d="${oval(x, y + 1, 72 * q, 7 * q)}" ${paint('bp-shade')}/>${put(cottage(), x, y, q)}`) + smoke(x, y, q, size * 0.1, size * 0.2), 'emerald-jig-free');
 }
 
 /** The standing stone, `size` px tall: it says LETTERSPHERE, from its foot up. */
-export const oldStone = (size) => lit(size, size, screen(`<path d="${oval(size / 2, size * 0.95, size * 0.24, size * 0.035)}" ${paint('bi-shade')}/>${put(oghamStone(), size / 2, size * 0.95, size / 145)}`));
+export const oldStone = (size) => lit(size, size, screen(`<path d="${oval(size / 2, size * 0.95, size * 0.24, size * 0.035)}" ${paint('bp-shade')}/>${put(oghamStone(), size / 2, size * 0.95, size / 145)}`));
 
 /** The round tower, `size` px tall. */
-export const roundTower = (size) => lit(size, size, screen(`<path d="${oval(size / 2, size * 0.96, size * 0.18, size * 0.03)}" ${paint('bi-shade')}/>${put(TOWER, size / 2, size * 0.96, size / 130)}`));
+export const roundTower = (size) => lit(size, size, screen(`<path d="${oval(size / 2, size * 0.96, size * 0.18, size * 0.03)}" ${paint('bp-shade')}/>${put(TOWER, size / 2, size * 0.96, size / 130)}`));
 
 /** A gorse bush in flower, `size` px across. */
-export const bush = (size) => lit(size, size, screen(`<path d="${oval(size / 2, size * 0.8, size * 0.42, size * 0.06)}" ${paint('bi-shade')}/>${gorse(seeded(12), size / 2, size * 0.8, size * 0.86)}`));
+export const bush = (size) => lit(size, size, screen(`<path d="${oval(size / 2, size * 0.8, size * 0.42, size * 0.06)}" ${paint('bp-shade')}/>${gorse(seeded(12), size / 2, size * 0.8, size * 0.86)}`));
 
 /** Bunting in green, white and orange across a box of `w` x `h` px, swaying. */
 export function flags(w, h) {
   const q = Math.min(h * 0.2, w * 0.05);
   const n = Math.max(5, Math.round(w / (q * 1.6)));
-  const rows = [0.16, 0.56].map((u) => /* (a string of them, this far down the box) */ piece('bi-sway', w / 2, h * u, 1, [w / 2 + 8, 4, w / 2 + 8, h * 0.44], bunting(-w / 2 - 6, w / 2 + 6, 0, h * 0.09, n, q)));
+  const rows = [0.16, 0.56].map((u) => /* (a string of them, this far down the box) */ piece('bp-sway', w / 2, h * u, 1, [w / 2 + 8, 4, w / 2 + 8, h * 0.44], bunting(-w / 2 - 6, w / 2 + 6, 0, h * 0.09, n, q)));
   return box(w, h, rows.join(''), 'emerald-jig-cut');
 }
 
@@ -166,7 +166,7 @@ const lit = (w, h, inside, cls) => box(w, h, defs(PAINT()) + inside, cls);
 /** The sky after the shower in a box of `w` x `h` px, and grass from `y` down. */
 const meadow = (w, h, y) =>
   el('bg-glow', { background: `linear-gradient(#1d3f4c, #6a9a90 ${fx((y / h) * 70)}%, #e8d79a ${fx((y / h) * 100)}%)` }) +
-  screen(`<path d="M0 ${fx(y + h * 0.02)}Q${fx(w * 0.3)} ${fx(y - h * 0.05)} ${fx(w * 0.62)} ${fx(y + h * 0.01)}T${fx(w)} ${fx(y - h * 0.01)}V${fx(h)}H0Z" ${paint('bi-near')}/>`);
+  screen(`<path d="M0 ${fx(y + h * 0.02)}Q${fx(w * 0.3)} ${fx(y - h * 0.05)} ${fx(w * 0.62)} ${fx(y + h * 0.01)}T${fx(w)} ${fx(y - h * 0.01)}V${fx(h)}H0Z" ${paint('bp-near')}/>`);
 /** Put a win's pieces in `where` for four seconds, unless some are there already. */
 function add(where, pieces) {
   if (where.querySelector(':scope > .bg-win') || still()) return;
