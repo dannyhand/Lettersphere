@@ -336,6 +336,7 @@ export default {
   'options.motionSystem': 'Đang bật trong cài đặt trợ năng của thiết bị',
   'options.motionNote': 'Phông nền đứng yên; không có hiệu ứng thắng',
   'options.version': 'Lettersphere v{v}',
+  'options.versionBy': 'Lettersphere v{v} của\u00a0Danny\u00a0Hand',
   'options.exportShare': 'Xuất / chia sẻ bản sao lưu',
   'options.debugOn': 'Đã bật chế độ gỡ lỗi: 1000 xu',
   'options.debugOff': 'Đã tắt chế độ gỡ lỗi',

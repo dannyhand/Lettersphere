@@ -1373,6 +1373,10 @@ async def android(o, check):
         await page.clock.fast_forward(16000)
         await page.wait_for_timeout(300)
         check("one that's waiting for approval says so, then lets the player go on", waits and 'aiting' not in await text(page, 'shop-items'))
+        await go(page, 'options')
+        links = await page.evaluate("[...document.querySelectorAll('[data-screen=options] a')].filter((a) => a.getClientRects().length).map((a) => a.href)")
+        check('Options says who made it, with no link but the privacy policy', 'by Danny Hand' in (await text(page, 'version-label')).replace('\u00a0', ' ') and links == ['https://lettersphere.net/privacy/?store'], links)
+        await go(page, 'themes')
         await buy(0)
         check('Unlock Everything unlocks every theme', await lib.saved(page, 'storePack') is True and not await page.locator('.theme-swatch.locked').count())
         check('the store is told that each has arrived', (seen := await page.evaluate("__log.filter((x) => x[0] === 'finish').length")) == 3, seen)
@@ -1390,6 +1394,12 @@ async def android(o, check):
         await page.wait_for_timeout(2000)
         check('and has it then, with nothing of the level it was on', await lib.saved(page, 'currentLevel') == 30 and '1' not in (await lib.saved(page, 'progress') or {}))
         check('and what was bought', await lib.saved(page, 'storePack') is True)
+        # the privacy policy, as this app opens it, and as the others do
+        links = []
+        for address in ('privacy/index.html?store', 'privacy/index.html'):
+            await page.goto(SITE + address)
+            links.append(await page.evaluate("[...document.querySelectorAll('a')].map((a) => a.getAttribute('href')).filter((to) => !to.startsWith('mailto:'))"))
+        check('its privacy policy has no way to a donation button', links[0] == [] and len(links[1]) == 3, links)
         check('no errors', not problems, problems)
 
 

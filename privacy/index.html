@@ -204,11 +204,17 @@
       <h2>Other sites the game links to</h2>
       <p>These open only when you choose them, and their own privacy policies apply:</p>
       <ul>
-        <li><b>Check for updates</b> (Options) asks GitHub for the newest version number.</li>
+        <li>
+          <b>Check for updates</b> (Options) asks GitHub for the newest version number (the app from Google
+          Play asks Google Play).
+        </li>
         <li>Word definitions can open <b>Wiktionary</b>.</li>
-        <li>The donate buttons open <b>PayPal</b> or <b>Cash App</b>.</li>
+        <li>
+          The donate buttons open <b>PayPal</b>, <b>Cash App</b>, <b>Ko-fi</b> or <b>GitHub Sponsors</b> (the
+          app from Google Play has none).
+        </li>
         <li>The small playing card on the main menu opens <b>atmos.cards</b>, with our other games.</li>
-        <li>The GitHub and dannyhand.us links.</li>
+        <li>The GitHub and dannyhand.us links (not in the app from Google Play).</li>
       </ul>
 
       <h2>Where the data is kept</h2>
@@ -259,6 +265,14 @@
 
       <p class="muted small">Lettersphere is free software under the MIT License.</p>
     </main>
+    <script>
+      // Opened from the app from Google Play ("?store"): the names of other pages stay, but don't
+      // lead there. They have donation buttons, which Play allows no way to.
+      if (new URLSearchParams(location.search).has('store')) {
+        document.getElementById('back').remove();
+        for (const a of document.querySelectorAll('a[href^="http"]')) a.replaceWith(a.textContent.trim());
+      }
+    </script>
     <script type="module">
       // the page in the player's theme
       import { Settings } from '../js/storage.js';

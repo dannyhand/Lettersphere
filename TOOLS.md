@@ -727,7 +727,9 @@ python3 tools/claude/pictures.py --themes mint --screens menu --player new  as a
 
 Puts every picture on one `sheet.png`, and prints what looks wrong: errors,
 files that are missing, a page that isn't in the window, sideways scrolling, text
-cut off or running off the screen. `--engine firefox` or `webkit` tries another browser. `--against` takes
+cut off or running off the screen. `--engine firefox` or `webkit` tries another
+browser, and `--app android`, `play` (the one from Google Play, with its Shop) or
+`desktop` shows the game as it is in that app. `--against` takes
 the same pictures as things were on a branch, and says how much of each changed:
 0% shows that tidying up some code changed nothing to look at.
 
@@ -761,6 +763,7 @@ looks over a sketch for a theme that isn't there yet; try its colours with `--cs
 python3 tools/claude/fits.py                                       Midnight, at eight sizes
 python3 tools/claude/fits.py --themes castle,newspaper --sizes 256x560
 python3 tools/claude/fits.py --only options --lang es
+python3 tools/claude/fits.py --app play --lang en-US               the app from Google Play (or: android, desktop)
 ```
 
 Opens every page and pop-up, for a player with a long name and long numbers, and

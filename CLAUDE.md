@@ -182,6 +182,9 @@ change, or a new one is added.
   the first request and makes a copy of the database first. The cloud saves
   database (`cloud.sqlite`) has its own tables and version number, in
   `cloudDb()` in `api/cloud-saves.php`.
+- **A new link in the game** must not lead to a page with donation links in the Google Play
+  version (`Purchases.sells`): Play removes apps for that. GitHub and dannyhand.us have them, so
+  the bottom of Options and the privacy policy (`privacy/?store`) leave those out there.
 - **The feedback card's choices** ("Not a real word"...) are in three places: `REASONS`
   in `js/feedback.js`, `FEEDBACK_KINDS` in `api/leaderboard.php` (which turns away what it
   doesn't know) and `REASON` in `admin/index.html`. When more is sent with a message,

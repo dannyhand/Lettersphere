@@ -360,6 +360,7 @@ export default {
   'options.motionSystem': 'Naka-on sa accessibility settings ng device mo',
   'options.motionNote': 'Hindi gagalaw ang background; walang effect kapag nanalo',
   'options.version': 'Lettersphere v{v}',
+  'options.versionBy': 'Lettersphere v{v} ni\u00a0Danny\u00a0Hand',
   'options.exportShare': 'I-export / i-share ang backup',
   'options.debugOn': 'Naka-on ang debug mode: 1000 token',
   'options.debugOff': 'Naka-off ang debug mode',

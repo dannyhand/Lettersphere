@@ -344,6 +344,7 @@ export default {
   'options.motionSystem': 'Activado en los ajustes de accesibilidad de tu dispositivo',
   'options.motionNote': 'El fondo se queda quieto; sin efectos al ganar',
   'options.version': 'Lettersphere v{v}',
+  'options.versionBy': 'Lettersphere v{v} por\u00a0Danny\u00a0Hand',
   'options.exportShare': 'Exportar o compartir la copia',
   'options.debugOn': 'Modo de prueba activado: 1000 fichas',
   'options.debugOff': 'Modo de prueba desactivado',
