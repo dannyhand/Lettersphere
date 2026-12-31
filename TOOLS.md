@@ -671,6 +671,8 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
   (`phones`, `sideways`, `folding`, `tablets`, `square`, `wide`) or `all` (26).
 - They need Playwright, Pillow and numpy (see [Setup](#setup)), and
   `playwright install firefox webkit` to try the other browsers.
+  If webkit says "Page crashed" for every page, the computer's processor is the reason: put
+  `GALLIUM_OVERRIDE_CPU_CAPS=avx` before the command.
 
 **What to run before a pull request**
 
