@@ -560,31 +560,95 @@ body.bg-on .lvl-tile.locked {
 body.bg-on .screen[data-screen='menu']::before {
   display: none;
 }
-/* ...but in Clockwork the gears turn right behind the game's name there, so
-   the name gets a veil of its own: an oval that fades out at its edge (never
-   wider than the name's own box, so nothing is cut off on a narrow screen), in
-   the colour of the veil behind the crossword; and a dark edge on the letters,
-   unless Neon Everywhere is giving them its glow (css/style.css). */
-:root[data-theme='clockwork'] body.bg-on .logo h1 {
-  position: relative;
+/* ...but there can be anything behind the logo and the game's name: an envelope, a
+   turning gear, a shelf of books. So they stand in a soft glow in the theme's own
+   colour: a round one behind the logo and a wide one behind the name, which run into
+   each other and fade out before their edges. (It's never wider than the menu, so
+   nothing can be scrolled sideways.) --mark is the logo's size (css/pets.css). */
+body.bg-on .logo::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -48px;
+  left: 50%;
+  width: min(410px, 100% + 48px);
+  height: calc(var(--mark) + 142px);
+  transform: translateX(-50%);
+  pointer-events: none;
+  --glow-1: color-mix(in srgb, var(--glow-color) var(--glow), transparent);
+  --glow-2: color-mix(in srgb, var(--glow-1) 62%, transparent);
+  --glow-3: color-mix(in srgb, var(--glow-1) 20%, transparent);
+  background:
+    radial-gradient(
+      circle calc(var(--mark) / 2 + 48px) at 50% calc(var(--mark) / 2 + 48px),
+      var(--glow-1) 50%,
+      var(--glow-2) 68%,
+      var(--glow-3) 85%,
+      transparent
+    ),
+    radial-gradient(
+      50% 58px at 50% calc(var(--mark) + 84px),
+      var(--glow-1) 45%,
+      var(--glow-2) 65%,
+      var(--glow-3) 84%,
+      transparent
+    );
 }
+/* How strong it is. In a dark theme it's a little darker than the logo's circle, which
+   stands out from it that way; and faint, or it would be a smudge on an open sky. */
+:root {
+  --glow: 52%;
+  --glow-color: color-mix(in srgb, var(--bg) 90%, #000);
+}
+:root[data-scheme='light'] {
+  --glow: 66%;
+  --glow-color: color-mix(in srgb, var(--bg) 75%, #fff);
+}
+/* (where the scene is full of things right there) */
+:root:is(
+  [data-theme='picnic'],
+  [data-theme='origami'],
+  [data-theme='airmail'],
+  [data-theme='sonata'],
+  [data-theme='starboard'],
+  [data-theme='plumage'],
+  [data-theme='library'],
+  [data-theme='clockwork'],
+  [data-theme='tavern'],
+  [data-theme='theater'],
+  [data-theme='potion-shop'],
+  [data-theme='burrow'],
+  [data-theme='shortwave'],
+  [data-theme='lava-lamp'],
+  [data-theme='portbound'],
+  [data-theme='circuit'],
+  [data-theme='alleycat'],
+  [data-theme='glowshrooms'],
+  [data-theme='constellations'],
+  [data-theme='temple'],
+  [data-theme='museum'],
+  [data-theme='embroidery'],
+  [data-theme='pharaoh'],
+  [data-theme='blanket-fort'],
+  [data-theme='haunted'],
+  [data-theme='chart-table'],
+  [data-theme='mardi-gras']
+) {
+  --glow: 80%;
+}
+/* (and where there's little but sky) */
+:root:is([data-theme='seaside-station'], [data-theme='after-the-rain']) {
+  --glow: 54%;
+}
+:root[data-theme='kayak'] {
+  --glow: 42%;
+}
+/* Clockwork's gears turn right behind the name, so its letters have a dark edge too,
+   unless Neon Everywhere is giving them its glow (css/style.css). */
 :root[data-theme='clockwork'] body.bg-on:not(.neon-everywhere) .logo h1 {
   text-shadow:
     0 1px 2px rgba(6, 22, 20, 0.6),
     0 0 10px rgba(20, 42, 39, 0.9);
-}
-:root[data-theme='clockwork'] body.bg-on .logo h1::before {
-  content: '';
-  position: absolute;
-  top: -1em;
-  bottom: -1em;
-  left: 50%;
-  width: min(9.6em, 100%);
-  transform: translateX(-50%);
-  z-index: -1;
-  pointer-events: none;
-  --v: color-mix(in srgb, var(--veil-color) 82%, transparent);
-  background: radial-gradient(closest-side, var(--v), var(--v) 50%, transparent);
 }
 /* The name has a soft edge in every theme, dark (or pale, in a light one), as
    there's something of its own colour behind it on some screen or other: a

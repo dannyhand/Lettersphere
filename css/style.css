@@ -317,7 +317,8 @@ svg {
 }
 .logo-ring {
   fill: var(--wheel-bg);
-  stroke: none;
+  stroke: var(--btn-edge); /* (as the menu's buttons have) */
+  stroke-width: 1.05; /* 1 px, as the logo is 96 px of 100 units */
 }
 .logo-dot {
   fill: var(--accent);
@@ -364,6 +365,21 @@ svg {
   background: color-mix(in srgb, var(--accent) 20%, var(--surface));
   box-shadow:
     inset 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent),
+    var(--shadow-sm);
+}
+/* The menu's other buttons have a thin edge, and so has the logo's circle: they're nearly
+   the colour of some of the scenes behind them (paper, clouds, a dark room). It's between
+   the accent and the text's colour. Some themes have an edge of their own for the buttons
+   (--room-edge and the like, in css/backgrounds-*.css). */
+:root {
+  --btn-edge: color-mix(in srgb, color-mix(in srgb, var(--accent) 50%, var(--text)) 30%, transparent);
+}
+:root[data-scheme='light'] {
+  --btn-edge: color-mix(in srgb, color-mix(in srgb, var(--accent) 50%, var(--text)) 42%, transparent);
+}
+.menu-wrap .btn:not(.btn-primary, .btn-soft) {
+  box-shadow:
+    inset 0 0 0 1px var(--btn-edge),
     var(--shadow-sm);
 }
 /* On Lavender the accent is the colour of the field behind the menu, so a
@@ -2782,6 +2798,10 @@ body.big-letters .preview {
 [data-theme='contrast'] .chip,
 [data-theme='contrast'] .text-input {
   border: 2px solid #ffffff;
+}
+[data-theme='contrast'] .logo-ring {
+  stroke: #ffffff;
+  stroke-width: 2.1;
 }
 [data-theme='contrast'] .cell.filled {
   border: 2px solid #ffe600;

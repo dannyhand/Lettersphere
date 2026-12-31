@@ -643,25 +643,7 @@
   border-radius: 50%;
   background: #fff1d0;
 }
-/* The rose window is right behind the game's name on the menu, so the name
-   gets a veil of its own (as Clockwork's does: css/backgrounds.css). */
-:root[data-theme='temple'] body.bg-on .logo h1 {
-  position: relative;
-}
-:root[data-theme='temple'] body.bg-on .logo h1::before {
-  content: '';
-  position: absolute;
-  top: -0.8em;
-  bottom: -0.8em;
-  left: 50%;
-  width: min(9em, 100%);
-  transform: translateX(-50%);
-  z-index: -1;
-  pointer-events: none;
-  --v: color-mix(in srgb, #1a1735 88%, transparent);
-  background: radial-gradient(closest-side, var(--v), var(--v) 55%, transparent);
-}
-/* ...and behind the crossword, so its veil is firmer and its empty squares are lighter */
+/* The rose window is right behind the crossword, so its veil is firmer and its empty squares are lighter */
 :root[data-theme='temple'] {
   --veil: 74%;
 }

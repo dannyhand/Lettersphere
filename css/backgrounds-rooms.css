@@ -1278,9 +1278,8 @@
 /* rooms (and a street, and a lake) full of things, right behind the letters: the veil behind
    the crossword is firmer, its empty squares have an edge (Mardi Gras' are glass:
    css/themes-special.css), and so do the menu's buttons and the shuffle button
-   (they're nearly the room's own colour), and the game's name gets a veil of its
-   own (as Temple's does). Night Walk, whose woods are the colour of its squares,
-   has only the edges */
+   (they're nearly the room's own colour). Night Walk, whose woods are the colour of
+   its squares, has only the edges */
 :root[data-theme='tavern'],
 :root[data-theme='theater'],
 :root[data-theme='potion-shop'],
@@ -1379,58 +1378,6 @@
   --room-cell: #41699a;
   --room-edge: rgba(190, 220, 250, 0.32);
 }
-:root:is(
-    [data-theme='tavern'],
-    [data-theme='theater'],
-    [data-theme='potion-shop'],
-    [data-theme='museum'],
-    [data-theme='embroidery'],
-    [data-theme='pharaoh'],
-    [data-theme='blanket-fort'],
-    [data-theme='haunted'],
-    [data-theme='lava-lamp'],
-    [data-theme='mardi-gras'],
-    [data-theme='kayak']
-  )
-  body.bg-on
-  .logo
-  h1 {
-  position: relative;
-}
-:root:is(
-    [data-theme='tavern'],
-    [data-theme='theater'],
-    [data-theme='potion-shop'],
-    [data-theme='museum'],
-    [data-theme='embroidery'],
-    [data-theme='pharaoh'],
-    [data-theme='blanket-fort'],
-    [data-theme='haunted'],
-    [data-theme='lava-lamp'],
-    [data-theme='mardi-gras'],
-    [data-theme='kayak']
-  )
-  body.bg-on
-  .logo
-  h1::before {
-  content: '';
-  position: absolute;
-  top: -0.7em;
-  bottom: -0.7em;
-  left: 50%;
-  width: min(9em, 100%);
-  transform: translateX(-50%);
-  z-index: -1;
-  pointer-events: none;
-  --v: color-mix(in srgb, var(--bg) 80%, transparent);
-  background: radial-gradient(closest-side, var(--v), var(--v) 45%, transparent);
-}
-
-/* (Mardi Gras has bright windows behind both of its ends on a phone) */
-:root[data-theme='mardi-gras'] body.bg-on .logo h1::before {
-  width: min(11em, 100vw);
-  background: radial-gradient(closest-side, var(--v), var(--v) 66%, transparent);
-}
 
 /* With Neon Everywhere (css/style.css) the names on Museum, Embroidery and Blanket
    Fort glow in front of gold frames, flowers and a flashlight's beam. So the glow gets
@@ -1448,9 +1395,9 @@
     0 0 22px var(--dark),
     0 0 22px var(--dark); /* (twice, as one alone is faint round letters so thin) */
 }
-/* (so the oval behind the game's name can be fainter) */
-:root:is([data-theme='museum'], [data-theme='embroidery']) body.bg-on.neon-everywhere .logo h1::before {
-  --v: color-mix(in srgb, var(--bg) 55%, transparent);
+/* (so the glow behind the game's name can be fainter) */
+:root:is([data-theme='museum'], [data-theme='embroidery']) body.bg-on.neon-everywhere .logo::before {
+  --glow: 55%;
 }
 /* ...and Museum's light bulbs a deeper light: their own, over red, turns grey */
 :root[data-theme='museum'] body.neon-everywhere .cell.bulb:not(.filled):not(.hinted)::before {
