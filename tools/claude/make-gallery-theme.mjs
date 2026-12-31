@@ -43,6 +43,8 @@
 //                painting.js featherShape FEATHERS
 //   @@skip       names that aren't wanted, though the game's code uses them
 //   @@rename     a helper of the game's whose name is wanted for something else here: box block
+//                With a file after it, only what that file has by that name, for when two files have
+//                different things with one name: oval ring bg-kit.js
 //   @@scene      a drawScene written by hand (its comment, then the body in { }), and
 //   @@winner     a drawWin, for a theme whose own can't work by itself
 //   @@painted    for a theme that's painted by a script on a small canvas (Castle, or one in pixel art): SHOWS,
@@ -420,6 +422,26 @@ function sizeAskers() {
   return askers;
 }
 
+// (what two of the game's files call the same, and the recipe gives another name: 'file:name' -> that one)
+const apart = new Map();
+for (const line of (recipe.rename ?? '').split('\n').filter(Boolean)) {
+  const [old, name, file] = line.trim().split(/\s+/);
+  if (file) apart.set(`${file}:${old}`, name);
+}
+/** Code from one of the game's files, with the names it goes by here for what it has, or imports, under another one. */
+function settled(code, module) {
+  // [what it's called in that file, what it's called here]
+  const names = [...module.imports].map(([local, from]) => [
+    local,
+    apart.get(`${from.file}:${from.name}`) ?? from.name,
+  ]);
+  for (const name of module.tops.keys()) names.push([name, apart.get(`${module.file}:${name}`) ?? name]);
+  for (const [local, name] of names)
+    if (local !== name)
+      code = code.replace(new RegExp(`(?<![\\w.'"\`-])${local}\\b(?![\\w-]*['"\`:])`, 'g'), name);
+  return code;
+}
+
 /** The game's code, changed to stand by itself. */
 function change(code) {
   if (painted)
@@ -428,7 +450,8 @@ function change(code) {
       ''
     ); // (it's all in one file here)
   for (const line of (recipe.rename ?? '').split('\n').filter(Boolean)) {
-    const [old, name] = line.split(/\s+/);
+    const [old, name, file] = line.trim().split(/\s+/);
+    if (file) continue; // (see `apart`)
     code = code.replace(new RegExp(`(?<![\\w.'"-])${old}\\b(?=\\(| = \\()`, 'g'), name);
   }
   for (const name of sizeAskers())
@@ -466,7 +489,7 @@ function sized({ body, params }) {
     code
       .replace(/\n\s*const W = W;/, '')
       .replace(/\n\s*const H = H;/, '')
-      .replace(/const \{ W, H, ([^}]*\} = \w+;)/, 'const { $1') // (a plan's own copies of them)
+      .replace(/const \{\s*W,\s*H,\s*([^}]*\} = \w+;)/, 'const { $1') // (a plan's own copies of them)
   );
 }
 
@@ -548,7 +571,9 @@ for (const top of order)
   if (isHelper(top) && (!helpers.has(top.name) || top.file === 'bg-kit.js')) helpers.set(top.name, top);
 order = order.filter((top) => !isHelper(top) || helpers.get(top.name) === top);
 for (const top of order) {
-  const twins = order.filter((other) => other.name === top.name);
+  /** What it's called here. */
+  const nameOf = (one) => apart.get(`${one.file}:${one.name}`) ?? one.name;
+  const twins = order.filter((other) => nameOf(other) === nameOf(top));
   if (twins.length > 1 && twins[0] === top)
     notes.push(`"${top.name}" comes from ${twins.map((t) => t.file).join(' and ')}`);
 }
@@ -556,16 +581,42 @@ for (const top of order) {
 // A constant that calls a helper while the file is being read needs one that's there from the start: a
 // function declaration, not a const further down.
 const early = new Set();
-/** Note the names that are needed early, with what they need in their turn. */
-function needEarly(names) {
-  for (const name of names) {
-    const top = order.find((t) => t.name === name);
-    if (!top || early.has(name)) continue;
+/** Note the names that are needed early by something in `file`, with what they need in their turn. */
+function needEarly(names, file) {
+  for (const local of names) {
+    const name = load(file).imports.get(local)?.name ?? local; // (it may have another name there)
+    const tops = order.filter((t) => t.name === name);
+    if (!tops.length || early.has(name)) continue;
     early.add(name);
-    needEarly(uses(top.node));
+    tops.forEach((top) => needEarly(uses(top.node), top.file));
   }
 }
-order.filter((top) => !isFunction(top)).forEach((top) => needEarly(uses(top.node)));
+order.filter((top) => !isFunction(top)).forEach((top) => needEarly(uses(top.node), top.file));
+
+/** The files whose lists and drawings are needed, while the file is being read, by something in `file` that `node` is part of. */
+function filesNeeded(node, file, seen = new Set()) {
+  for (const local of uses(node)) {
+    const from = load(file).imports.get(local);
+    const top = order.find((t) => t.name === (from?.name ?? local) && t.file === (from?.file ?? file));
+    if (!top || seen.has(top)) continue;
+    seen.add(top);
+    filesNeeded(top.node, top.file, seen);
+  }
+  return new Set([...seen].filter((top) => !isFunction(top) && !isHelper(top)).map((top) => top.file));
+}
+// (one that's needed like that goes before the file that needs it)
+for (const file of [...new Set(order.map((top) => top.file))])
+  for (const top of order.filter((one) => one.file === file && !isFunction(one)))
+    for (const needed of filesNeeded(top.node, file)) {
+      const first = order.findIndex((one) => one.file === file);
+      if (needed === file || order.findIndex((one) => one.file === needed) < first) continue;
+      const theirs = order.filter((one) => one.file === needed);
+      order = order.filter((one) => one.file !== needed);
+      order.splice(first, 0, ...theirs);
+    }
+
+/** Is it a list of the helpers' (LETTERS) that a drawing is made with while the file is being read? It goes before the drawings. */
+const isEarlyList = (top) => isHelper(top) && !isFunction(top) && early.has(top.name);
 
 /** A statement of the game's, changed; `const f = (a) => b` as a function declaration where it's needed early. */
 function plain(top) {
@@ -588,11 +639,12 @@ const isPaint = (top) => top.name === 'PAINT' && top.node.declarations?.[0].init
 /** A statement as it goes in the file. */
 function textOf(top) {
   if (isPaint(top)) return gradientsUsed(top);
-  return measured(
+  const text = measured(
     HELPERS[top.name] && (isHelper(top) || (top.name === 'layout' && !isFunction(top)))
       ? helperText(top.name)
       : plain(top)
   );
+  return settled(text, load(top.file));
 }
 
 // ---------------- the .js ----------------
@@ -622,8 +674,10 @@ const VARIABLES = {
 const LICENSE = `/*! ${title}, a theme from Lettersphere (https://lettersphere.net)
  *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */`;
 
-const drawScene = `${change(scene.comment)}\nfunction drawScene(r, W, H) ${sized(scene)}`;
-const drawWin = winner && `${change(winner.comment)}\nfunction drawWin(r, W, H) ${sized(winner)}`;
+const drawScene = `${change(scene.comment)}\nfunction drawScene(r, W, H) ${settled(sized(scene), design.module)}`;
+const drawWin =
+  winner &&
+  `${change(winner.comment)}\nfunction drawWin(r, W, H) ${settled(sized(winner), (win ?? design).module)}`;
 // (does the win ask where things are in the scene? Then the scene keeps a note of it)
 const usesLayout = /\blayout\./.test(drawWin ?? '');
 const readLayout = usesLayout
@@ -787,10 +841,7 @@ ${recipe.things ?? ''}
 
 // ---------------- how they're drawn ----------------
 
-${order
-  .filter((top) => !isHelper(top))
-  .map(textOf)
-  .join('\n\n')}
+${[...order.filter(isEarlyList), ...order.filter((top) => !isHelper(top))].map(textOf).join('\n\n')}
 
 ${recipe.drawn ?? ''}
 
@@ -804,7 +855,10 @@ function own(html, n = ++drawings) {
   return html.replace(/( id="|url\\(#|href="#)([\\w-]+)/g, \`$1$2-\${n}\`);
 }
 
-${order.filter(isHelper).map(textOf).join('\n')}
+${order
+  .filter((top) => isHelper(top) && !isEarlyList(top))
+  .map(textOf)
+  .join('\n')}
 
 ${recipe.helpers ?? ''}
 

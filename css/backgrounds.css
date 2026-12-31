@@ -633,6 +633,11 @@ body.bg-on .logo::before {
   [data-theme='haunted'],
   [data-theme='chart-table'],
   [data-theme='mardi-gras'],
+  [data-theme='diner'],
+  [data-theme='drive-in'],
+  [data-theme='balloons'],
+  [data-theme='popup'],
+  [data-theme='bakery'],
   [data-theme='bluegrass']
 ) {
   --glow: 80%;

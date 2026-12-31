@@ -73,6 +73,40 @@ export default {
   'Beech leaf': 'Lá dẻ gai',
   Sunlight: 'Ánh nắng',
 
+  // bakery
+  'Strawberry cake': 'Bánh kem dâu',
+  'Piping mouse': 'Chuột bắt kem',
+  Awning: 'Mái hiên',
+  'The big cake': 'Chiếc bánh lớn',
+  'Tall cake': 'Bánh nhiều tầng',
+  Macarons: 'Bánh macaron',
+  'Lemon cake': 'Bánh kem chanh',
+  Croissant: 'Bánh sừng bò',
+  'Shop shelf': 'Kệ của tiệm',
+  Cupcake: 'Bánh cupcake',
+  'Chocolate cake': 'Bánh kem sô-cô-la',
+  'Pistachio cake': 'Bánh kem hạt dẻ cười',
+  'Bread basket': 'Giỏ bánh mì',
+  'Round loaf': 'Ổ bánh mì tròn',
+  'Jar of sweets': 'Hũ kẹo',
+  Rosettes: 'Bông kem',
+
+  // balloons
+  'Rainbow balloon': 'Khinh khí cầu cầu vồng',
+  'The valley': 'Thung lũng',
+  'Striped balloon': 'Khinh khí cầu sọc',
+  Burner: 'Đầu đốt',
+  Basket: 'Giỏ khinh khí cầu',
+  'Heart balloon': 'Khinh khí cầu trái tim',
+  'Balloon race': 'Đua khinh khí cầu',
+  'Starry balloon': 'Khinh khí cầu ngôi sao',
+  'Sun balloon': 'Khinh khí cầu mặt trời',
+  Birds: 'Đàn chim',
+  'Zigzag balloon': 'Khinh khí cầu zíc zắc',
+  'Green balloon': 'Khinh khí cầu xanh lá',
+  Sandbag: 'Bao cát',
+  'Orange balloon': 'Khinh khí cầu cam',
+
   // blanket-fort
   'Rabbit shadow': 'Bóng thỏ',
   'Dog shadow': 'Bóng chó',
@@ -357,6 +391,32 @@ export default {
   'Sea pens': 'Bút biển',
   Shipwreck: 'Xác tàu đắm',
   'Dumbo octopus': 'Bạch tuộc Dumbo',
+
+  // diner
+  Jukebox: 'Máy hát tự động',
+  'Pancake bear': 'Gấu làm bánh kếp',
+  'The road at sundown': 'Con đường lúc hoàng hôn',
+  'Cat on a stool': 'Mèo trên ghế đẩu',
+  Milkshake: 'Sữa lắc',
+  'Neon milkshake': 'Sữa lắc đèn neon',
+  'Pie case': 'Tủ bánh nướng',
+  'Fox on a stool': 'Cáo trên ghế đẩu',
+  'Drive-in sign': 'Biển hiệu rạp phim',
+  'Coffee machine': 'Máy pha cà phê',
+  Mixer: 'Máy đánh sữa',
+  Lamp: 'Đèn',
+  'Cups and sauce': 'Cốc và nước sốt',
+
+  // drive-in
+  'The cartoon': 'Phim hoạt hình',
+  'Open car': 'Xe mui trần',
+  'Back seat': 'Ghế sau',
+  Pickup: 'Xe bán tải',
+  'Winking moon': 'Mặt trăng nháy mắt',
+  'The diner at night': 'Quán ăn ban đêm',
+  'Steering wheel': 'Vô lăng',
+  Soda: 'Nước ngọt',
+  'Car radio': 'Radio trên xe',
 
   // dunes
   'Fennec fox': 'Cáo fennec',
@@ -982,6 +1042,17 @@ export default {
   'Sun of feathers': 'Mặt trời lông vũ',
   'Down feather': 'Lông tơ',
   'Small feather': 'Lông nhỏ',
+
+  // popup
+  'The sea': 'Biển cả',
+  Whale: 'Cá voi',
+  'Dragon in love': 'Rồng đang yêu',
+  'Letter tree': 'Cây chữ cái',
+  'Toadstool house': 'Nhà nấm',
+  'The wood': 'Khu rừng',
+  Bookworm: 'Mọt sách',
+  'The mountains': 'Dãy núi',
+  'Paper bird': 'Chim giấy',
 
   // porcelain
   Plate: 'Cái đĩa',

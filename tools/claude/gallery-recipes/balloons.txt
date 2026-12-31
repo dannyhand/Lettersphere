@@ -1,0 +1,231 @@
+@@about
+A balloon ride at sunrise, seen from the basket: our own burner roars now and then over our heads, seven balloons with animals in them drift by, and below lie patchwork fields, a river, woods and a village in the mist.
+@@one balloon
+@@call balloon(320, 1)
+@@win Our burner roars, every balloon lights up like a lantern, and dozens more rise from the fields, near and far.
+@@rename
+box block
+CREAM MILK backgrounds-fair.js
+oval ring bg-kit.js
+@@things
+/** A balloon with animals in its basket, `size` px tall, drifting. which: 0 to 7 (see FLYERS). (`lightUp` lights it from inside.) */
+export function balloon(size, which = 1) {
+  const u = (size * 0.9) / 162;
+  return painted(
+    size,
+    size,
+    el(
+      'bi-hfloats',
+      {
+        left: `${fx(size / 2 - 54 * u)}px`,
+        top: `${fx(size * 0.05)}px`,
+        width: `${fx(108 * u)}px`,
+        height: `${fx(162 * u)}px`,
+        'transform-origin': '50% 30%',
+        '--dy': `${fx(size * 0.02)}px`,
+        '--turn': deg(which % 2 ? 2.4 : -2.4),
+        '--d': `${4 + (which % 4) * 0.7}s`,
+        '--delay': `${-which}s`,
+        '--late': '0s',
+      },
+      sprite('', 0, 0, 108 * u, 162 * u, '-54 -114 108 162', flyer(which)) +
+        sprite('bi-hlit', 0, 0, 108 * u, 118 * u, '-54 -114 108 118', area(SKIN, 'url(#bi-hburn)'), { '--d': `${9 + which}s`, '--delay': `${-which * 2}s` })
+    )
+  );
+}
+
+/** The balloon lights up like a lantern: place is the element it was put in. */
+export const lightUp = (place) => party(place, '', 'bi-hover');
+
+/** The land at sunrise from high up, in a box of `w` x `h` px: fields, a river, woods and a village. */
+export function valley(w, h) {
+  const M = Math.min(w, h) * 1.15;
+  const hz = h * 0.3;
+  return painted(
+    w,
+    h,
+    screen(
+      block(0, 0, w, hz + 4, 'url(#bi-hsky)') +
+        oval(w * 0.5, hz - M * 0.06, M * 0.95, 'url(#bi-hdawn)', M * 0.62) +
+        oval(w * 0.5, hz - M * 0.06, M * 0.062, '#fffbe6') +
+        land(seeded(9), { W: w, H: h, M, wide: false, hz }) +
+        oval(w * 0.5, hz, w * 0.75, 'url(#bi-hdawn)', (h - hz) * 0.55, 0.6)
+    ),
+    'balloons-cut'
+  );
+}
+
+/** Our own burner, `size` px across, its flames low, and roaring every so often. (`roar` has it roar.) */
+export function burner(size) {
+  const k = size / 128;
+  const [x, y] = [size / 2, size * 0.62];
+  const jets = [-1, 1]
+    // (a flame over each nozzle)
+    .map((s) => sprite('bi-hjet', x + (s * 15 - 14) * k, y - 84 * k, 28 * k, 74 * k, '-14 -72 28 74', JET, { 'transform-origin': '50% 97%', '--delay': `${s * 0.07}s` }))
+    .join('');
+  return painted(size, size, jets + sprite('', x - 64 * k, y - 22 * k, 128 * k, 70 * k, '-64 -22 128 70', BURNER));
+}
+
+/** The burner roars, and sparks fly: place is the element it was put in. */
+export function roar(place) {
+  const size = place.querySelector('.balloons')?.clientWidth;
+  if (!size) return;
+  const r = seeded(Math.floor(Math.random() * 1e9));
+  const k = size / 128;
+  const [x, y] = [size / 2, size * 0.62];
+  let h = '';
+  for (const s of [-1, 1])
+    h += sprite('bi-hroar', x + (s * 15 - 20) * k, y - 94 * k, 40 * k, 84 * k, '-14 -72 28 74', JET, { 'transform-origin': '50% 97%', '--delay': `${s * 0.06}s` });
+  for (let i = 0; i < 16; i++) {
+    const q = size * between(r, 0.02, 0.04);
+    h += el('bi-hspark', {
+      left: `${fx(x + between(r, -0.13, 0.13) * size)}px`,
+      top: `${fx(y - between(r, 20, 60) * k)}px`,
+      width: `${fx(q)}px`,
+      height: `${fx(q)}px`,
+      '--dx': `${fx(between(r, -0.45, 0.45) * size)}px`,
+      '--dy': `${fx(size * between(r, 0.2, 0.5))}px`,
+      '--d': `${fx(between(r, 1.5, 2.2))}s`,
+      '--t': `${fx(0.05 + (i % 8) * 0.17)}s`,
+    });
+  }
+  party(place, h);
+}
+
+/** Balloons that rise one after the other, over and over, in a box of `w` x `h` px. */
+export function race(w, h) {
+  const r = seeded(6);
+  let html = screen(block(0, 0, w, h, 'url(#bi-hsky)'));
+  const n = Math.max(6, Math.round(w / 48));
+  for (let i = 0; i < n; i++) {
+    const u = (h * between(r, 0.24, 0.42)) / 162;
+    const secs = between(r, 9, 13);
+    html += el(
+      'balloons-climbs',
+      {
+        left: `${fx(((i * 0.618) % 1) * (w - 100 * u))}px`,
+        top: `${fx(h)}px`,
+        width: `${fx(108 * u)}px`,
+        height: `${fx(162 * u)}px`,
+        '--up': `${fx(-h - 170 * u)}px`,
+        '--dx': `${fx(between(r, -0.05, 0.05) * w)}px`,
+        '--d': `${fx(secs)}s`,
+        '--delay': `${fx(-secs * ((i + between(r, 0, 0.6)) / n))}s`,
+      },
+      `<svg class="balloons-whole" viewBox="-54 -114 108 162">${flyer(i)}</svg>`
+    );
+  }
+  return painted(w, h, html, 'balloons-cut');
+}
+
+/** The basket with a fox and a rabbit, `size` px across, close by, its sandbags swinging. */
+export function basket(size) {
+  const k = size / 40;
+  const [x, y] = [size / 2, size * 0.5];
+  const bag = size * 0.0075;
+  return painted(
+    size,
+    size,
+    screen(
+      line(`M${fx(x - 11 * k)} ${fx(y)}L${fx(x - 8 * k)} -9M${fx(x + 11 * k)} ${fx(y)}L${fx(x + 8 * k)} -9`, '#7a5a4a', size * 0.016) +
+        put(guest('fox'), x - 5.6 * k, y - 3.5 * k, 0.98 * k) +
+        put(guest('rabbit'), x + 5.6 * k, y - 3.5 * k, 0.98 * k) +
+        put(BASKET, x, y, k)
+    ) +
+      [-1, 1]
+        // (a sandbag at each side)
+        .map((s) => sprite('balloons-swings', x + s * 11.4 * k - 14 * bag, y + 3 * k - 9 * bag, 28 * bag, 46 * bag, '-14 -9 28 46', SANDBAG, { 'transform-origin': '50% 0', '--delay': `${s * 0.6}s` }))
+        .join(''),
+    'balloons-cut'
+  );
+}
+
+/** A flock of birds, `size` px across, gliding. */
+export const birds = (size) =>
+  painted(
+    size,
+    size,
+    sprite('balloons-glides', 0, 0, size, size, '-36 -34 72 72', line('M-26 4Q-20-6-14 2Q-8-6-2 4M2-10Q7-18 12-11Q17-18 22-9M10 14Q15 6 20 13Q25 6 30 15', '#6a5a7a', 2.4))
+  );
+
+/** A sandbag, `size` px tall, swinging. */
+export const sandbag = (size) =>
+  painted(size, size, sprite('balloons-swings', 0, 0, size, size, '-23 -9 46 46', SANDBAG, { 'transform-origin': '50% 0', '--delay': '0s' }));
+@@helpers
+/** A box with the colours that shade the drawings in it. */
+const painted = (w, h, inside, cls) => box(w, h, defs(BALLOON_PAINT) + inside, cls);
+/**
+ * For four seconds, put `html` in a layer over a thing. A balloon lights up by itself while there's such
+ * a layer after it, in a box called `within`.
+ */
+function party(place, html, within = 'bi-hover') {
+  const spot = place.querySelector('.balloons');
+  if (!spot || spot.querySelector('.bg-win') || still()) return;
+  spot.insertAdjacentHTML('beforeend', `<div class="${within} bg-full"><div class="bg-win balloons-party">${html}</div></div>`);
+  setTimeout(() => spot.querySelector(`.${within}`)?.remove(), WIN_MS + 100);
+}
+@@css
+.balloons-cut {
+  overflow: hidden;
+}
+.balloons-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* (what a tap starts doesn't fade in and out as a whole) */
+.bg-win.balloons-party {
+  animation: none;
+}
+/* a balloon that rises from below the box to above it */
+.balloons-climbs {
+  will-change: transform;
+  animation: balloons-climbs var(--d) linear var(--delay) infinite;
+}
+@keyframes balloons-climbs {
+  from {
+    transform: translate(0, 0) rotate(-3deg);
+  }
+  to {
+    transform: translate(var(--dx), var(--up)) rotate(3deg);
+  }
+}
+.balloons-swings {
+  animation: balloons-swings 3.2s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes balloons-swings {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+.balloons-glides {
+  animation: balloons-glides 5s ease-in-out infinite alternate;
+}
+@keyframes balloons-glides {
+  from {
+    transform: translate(-4%, 4%) rotate(-3deg);
+  }
+  to {
+    transform: translate(4%, -4%) rotate(3deg);
+  }
+}
+@@paper linear-gradient(#a9daf2, #ffe6cf)
+@@items
+{ id: 'rainbow', name: { en: 'Rainbow balloon', es: 'Globo arcoíris' }, draw: (s) => balloon(s, 1), win: lightUp },
+{ id: 'valley', name: { en: 'The valley', es: 'El valle' }, fills: true, wide: true, draw: (w, h) => valley(w, h) },
+{ id: 'stripes', name: { en: 'Striped balloon', es: 'Globo a rayas' }, draw: (s) => balloon(s, 0), win: lightUp },
+{ id: 'burner', name: { en: 'Burner', es: 'Quemador' }, draw: (s) => burner(s), win: roar },
+{ id: 'basket', name: { en: 'Basket', es: 'Canasta' }, draw: (s) => basket(s) },
+{ id: 'hearts', name: { en: 'Heart balloon', es: 'Globo de corazón' }, draw: (s) => balloon(s, 5), win: lightUp },
+{ id: 'race', name: { en: 'Balloon race', es: 'Carrera de globos' }, fills: true, wide: true, draw: (w, h) => race(w, h) },
+{ id: 'stars', name: { en: 'Starry balloon', es: 'Globo de estrellas' }, draw: (s) => balloon(s, 4), win: lightUp },
+{ id: 'sun', name: { en: 'Sun balloon', es: 'Globo del sol' }, draw: (s) => balloon(s, 2), win: lightUp },
+{ id: 'birds', name: { en: 'Birds', es: 'Pájaros' }, draw: (s) => birds(s) },
+{ id: 'zigzag', name: { en: 'Zigzag balloon', es: 'Globo en zigzag' }, draw: (s) => balloon(s, 3), win: lightUp },
+{ id: 'green', name: { en: 'Green balloon', es: 'Globo verde' }, draw: (s) => balloon(s, 6), win: lightUp },
+{ id: 'sandbag', name: { en: 'Sandbag', es: 'Saco de arena' }, draw: (s) => sandbag(s) },
+{ id: 'orange', name: { en: 'Orange balloon', es: 'Globo naranja' }, draw: (s) => balloon(s, 7), win: lightUp },

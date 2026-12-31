@@ -1,0 +1,228 @@
+@@about
+A booth's view of a roadside diner at sundown. A jukebox fills the foreground, its record turning and bubbles climbing its tubes. Animals sit on the stools with their milkshakes, the bear behind the counter tosses a pancake, pies go round in their case, neon hums on the window, and old cars pass the drive-in across the road.
+@@one jukeboxOf
+@@call jukeboxOf(320)
+@@win The jukebox bursts into light and throws out its records in a whirl of notes, everybody spins round on their stool, and the bear's pancakes fly.
+@@rename
+box block
+oval ring bg-kit.js
+CREAM MILK backgrounds-fair.js
+@@things
+/** The top of the jukebox, `size` px across, its record turning. (`throwRecords` has it throw a few.) */
+export function jukeboxOf(size) {
+  const q = size * 0.36;
+  return painted(size, size, jukeboxPlays(seeded(3), { cx: size / 2, cy: size * 0.51, q, H: size }), 'diner-cut');
+}
+
+/** Records fly out of the jukebox, with notes: place is the element it was put in. */
+export function throwRecords(place) {
+  const spot = place.querySelector('.diner');
+  if (!spot) return;
+  const size = spot.clientWidth;
+  const r = anyhow();
+  const q = size * 0.36;
+  const [cx, cy] = [size / 2, size * 0.51];
+  let h = sprite('bi-blink', cx - q * 1.32, cy - q * 1.32, q * 2.64, size, `${fx(cx - q * 1.32)} ${fx(cy - q * 1.32)} ${fx(q * 2.64)} ${fx(size)}`, hoop(cx, cy, q * TUBE[0], q * TUBE[1], size + 20, '#fffbe8'));
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + between(r, -0.3, 0.3);
+    const s = size * between(r, 0.3, 0.42);
+    h += sprite('bi-flies', cx - s / 2, cy - s / 2, s, s, '-100 -100 200 200', RECORD(PARTY[i % 5]) + SHEEN, {
+      '--dx': `${fx(Math.cos(a) * size)}px`,
+      '--dy': `${fx(Math.sin(a) * size)}px`,
+      '--a': deg(between(r, -38, 38)),
+      '--flat': fx(between(r, 0.4, 0.72)),
+      '--spin': deg(between(r, 500, 900) * (i % 2 ? 1 : -1)),
+      '--d': '1.7s',
+      '--t': `${fx(0.1 + i * 0.3)}s`,
+    });
+  }
+  for (let i = 0; i < 9; i++) {
+    const s = size * between(r, 0.1, 0.17);
+    h += sprite('bi-notefly', cx - s / 2 + between(r, -0.3, 0.3) * size, cy - s / 2, s, s, '-16 -18 32 32', area(NOTES[i % 2], PARTY[i % PARTY.length]), {
+      '--dx': `${fx(between(r, -0.3, 0.3) * size)}px`,
+      '--dy': `${fx(-between(r, 0.35, 0.6) * size)}px`,
+      '--a': deg(between(r, -28, 28)),
+      '--d': '1.9s',
+      '--t': `${fx(0.1 + i * 0.2)}s`,
+    });
+  }
+  party(place, h);
+}
+
+/** A record, `size` px across, turning. label: the colour of the middle. */
+export const record = (size, label = CHERRY) =>
+  painted(
+    size,
+    size,
+    sprite('bi-record', size * 0.04, size * 0.04, size * 0.92, size * 0.92, '-100 -100 200 200', RECORD(label)) +
+      sprite('', size * 0.04, size * 0.04, size * 0.92, size * 0.92, '-100 -100 200 200', SHEEN)
+  );
+
+/** The bear with his pan, `size` px across, tossing a pancake again and again. (`tossMore` has him toss a lot.) */
+export function pancakeBear(size) {
+  const s = size / 38;
+  return painted(size, size, bearCooks([size * 0.34, size * 0.58], s) + screen(counterTop(size, size * 0.58 + 13 * s, s)), 'diner-cut');
+}
+
+/** Pancakes fly out of the bear's pan: place is the element he was put in. */
+export function tossMore(place) {
+  const size = place.querySelector('.diner')?.clientWidth;
+  if (!size) return;
+  let h = '';
+  for (let i = 0; i < 7; i++) {
+    const w = (size / 38) * 10;
+    h += sprite('bi-tossed', size * 0.34 + (size / 38) * 15 - w / 2, size * 0.45, w, w * 0.34, '-5 -1.500 10 3.400', PANCAKE, {
+      '--dx': `${fx(size * [-0.6, 0.3, -0.3, 0.4, 0.1, -0.7, 0.2][i])}px`,
+      '--up': `${fx(-size * [0.4, 0.32, 0.44, 0.36, 0.42, 0.3, 0.38][i])}px`,
+      '--down': `${fx(size * 0.7)}px`,
+      '--turn': deg([-620, 540, -460, 700, 520, -560, 480][i]),
+      '--t': `${fx(0.1 + i * 0.22)}s`,
+    });
+  }
+  party(place, h);
+}
+
+/** A guest on a stool at the counter, `size` px tall: 'fox', 'rabbit', 'mouse', 'cat' or 'raccoon'. (`turnRound` spins them round.) */
+export function counterGuest(size, who = 'cat') {
+  const s = size / 43;
+  const [x, y] = [size / 2, size * 0.67];
+  return painted(size, size, screen(stool(x, y, size * 0.95, s)) + sitter(who, x, y - s * 1.6, s, 0, false));
+}
+
+/** The guest spins round, says hello, and turns back: place is the element they were put in. */
+export const turnRound = (place) => party(place, '', '.diner', 'bi-behind');
+
+/** A milkshake, `size` px tall. shake: its colour. */
+export const milkshake = (size, shake = '#f7a9bd') =>
+  painted(size, size, screen(put(SHAKE(shake), size * 0.48, size * 0.95, (size * 0.9) / 84)));
+
+/** Pies going round in their glass case, `size` px across. */
+export function pieCase(size) {
+  const [x, foot, k] = [size / 2, size * 0.86, (size * 0.94) / 132];
+  return painted(size, size, screen(put(PIE_CASE[0], x, foot, k)) + piesGoRound(x, foot, k));
+}
+
+/** The coffee machine, `size` px across, steaming. */
+export function coffeeMachine(size) {
+  const k = (size * 0.94) / 134;
+  const [x, foot] = [size / 2, size * 0.97];
+  return painted(size, size, screen(put(BREWER, x, foot, k)) + steam(x - 8 * k, foot - 142 * k, k, 0) + steam(x + 8 * k, foot - 142 * k, k, -2.4));
+}
+
+/** The mixer, `size` px tall, whirring. */
+export function shakeMixer(size) {
+  const [x, foot, k] = [size / 2, size * 0.96, (size * 0.92) / 98];
+  return painted(size, size, screen(put(MIXER, x, foot, k)) + sprite('bi-shakes', x - 22 * k, foot - 68 * k, 24 * k, 64 * k, '-22 -68 24 64', MIXER_CUP));
+}
+
+/** One of the window's neon signs, `size` px across: 'cup', 'shake' or 'star'. */
+export const neonLight = (size, name = 'cup') =>
+  painted(size, size, neonSign(name, size / 2, size * (name === 'star' ? 0.5 : 0.56), size / 68, 8, -3), 'diner-night');
+
+/** The drive-in's sign, `size` px tall, with bulbs that run along its arrow. */
+export function driveInSign(size) {
+  const [x, foot, k] = [size * 0.46, size * 0.98, (size * 0.95) / 184];
+  return painted(size, size, screen(put(DRIVE_SIGN, x, foot, k)) + bulbsRun(x, foot, k), 'diner-evening');
+}
+
+/** Old cars going by at sundown, in a box of `w` x `h` px. */
+export function sundownRoad(w, h) {
+  const k = Math.min(h / 150, w / 220);
+  const road = h * 0.6;
+  let html = screen(
+    block(0, 0, w, h, 'url(#bi-dusk)') +
+      oval(w * 0.7, road, h * 0.6, 'url(#bi-sunset)', h * 0.5) +
+      area(`M0 ${fx(road)}Q${fx(w * 0.2)} ${fx(road - h * 0.2)} ${fx(w * 0.42)} ${fx(road - h * 0.04)}T${fx(w)} ${fx(road - h * 0.1)}V${fx(road + 2)}H0Z`, '#54305f') +
+      block(0, road, w, h - road, '#2b2143') +
+      line(Array.from({ length: Math.ceil(w / (36 * k)) }, (_, i) => `M${fx(i * 36 * k)} ${fx(road + (h - road) * 0.42)}h${fx(18 * k)}`).join(''), '#ffd27a', 2, 0.7)
+  );
+  for (const [colours, y, secs, late, back] of [
+    [['#5fb7ae', '#2f7a78', '#f6ead2'], 0.34, 9, 2, 0],
+    [['#e6804f', '#a34a2e', '#fff3dc'], 0.92, 11, 7.5, 1],
+  ]) {
+    const wide = 190 * k;
+    html += sprite('bi-drives', back ? -wide : w, road + (h - road) * y - 50 * k, wide, 56 * k, '-125 -50 190 56', `${area('M-62-20L-125-34V-2Z', 'url(#bi-headlight)')}${roadCar(...colours)}`, {
+      '--dx': `${fx((w + wide) * (back ? 1 : -1))}px`,
+      '--flip': back ? -1 : 1,
+      '--d': `${secs}s`,
+      '--delay': `${-late}s`,
+    });
+  }
+  return painted(w, h, html, 'diner-cut');
+}
+
+/** A lamp over the counter, `size` px tall, swaying in its own light. */
+export const counterLamp = (size) =>
+  painted(size, size, lampSways(size / 2, size * 0.42, size / 90, 1), 'diner-cut');
+
+/** Cups, sauce and napkins, `size` px across. */
+export function counterThings(size) {
+  const [foot, k] = [size * 0.8, (size * 0.94) / 96];
+  return painted(
+    size,
+    size,
+    screen(
+      put(cups(4), size * 0.17, foot, k) +
+        put(NAPKINS, size * 0.47, foot, k) +
+        put(bottleOf('#d3323f', '#8f1f2e'), size * 0.72, foot, k) +
+        put(bottleOf('#f0b93f', '#b97f1e'), size * 0.91, foot, k)
+    )
+  );
+}
+@@helpers
+/** A box with the colours that shade the drawings in it. */
+const painted = (w, h, inside, cls) => box(w, h, defs(DINER_PAINT) + inside, cls);
+/** Random numbers that aren't the same ones every time. */
+const anyhow = () => seeded(Math.floor(Math.random() * 1e9));
+/** The edge of the counter, across a box `size` px wide, `y` px down. */
+const counterTop = (size, y, s) =>
+  block(0, y, size, s * 1.6, 'url(#bi-chrome)') + block(0, y + s * 1.6, size, size, '#0f363d') + block(0, y + s * 1.6, size, s * 0.9, '#7fc9b8', 0, 0.35);
+/** A wisp of steam that rises, 28 x 44 units with its corner at (x, y). */
+const steam = (x, y, k, late) =>
+  sprite('bi-steam', x - 14 * k, y, 28 * k, 44 * k, '-14 -44 28 44', line('M-3 0Q-9-10-3-20T-3-40', '#eaf7f5', 3.4, 0.75), { '--delay': `${late}s` });
+/**
+ * For four seconds, put `html` in a layer over a thing, or in the part of it that `part` names. A guest
+ * turns round by themselves while there's such a layer after them (in a box called `within`).
+ */
+function party(place, html = '', part = '.diner', within = '') {
+  const spot = place.querySelector(part);
+  if (!spot || spot.querySelector('.bg-win') || still()) return;
+  const layer = `<div class="bg-win diner-party">${html}</div>`;
+  spot.insertAdjacentHTML('beforeend', within ? `<div class="${within} bg-full">${layer}</div>` : layer);
+  setTimeout(() => (within ? spot.querySelector(`.${within}`) : spot.querySelector('.bg-win'))?.remove(), WIN_MS + 100);
+}
+@@css
+.diner-cut {
+  overflow: hidden;
+}
+/* the dark that neon needs, and a sky to stand against */
+.diner-night {
+  background: radial-gradient(#2b2a55, #15152f);
+  border-radius: 12%;
+}
+.diner-evening {
+  overflow: hidden;
+  background: linear-gradient(#4a3578, #cf5f80 60%, #ff9d6c);
+  border-radius: 12%;
+}
+/* (what a tap starts doesn't fade in and out as a whole) */
+.bg-win.diner-party {
+  animation: none;
+}
+@@paper linear-gradient(#2f7f86, #164a52)
+@@items
+{ id: 'jukebox', name: { en: 'Jukebox', es: 'Rocola' }, draw: (s) => jukeboxOf(s), win: throwRecords },
+{ id: 'bear', name: { en: 'Pancake bear', es: 'Oso de los panqueques' }, draw: (s) => pancakeBear(s), win: tossMore },
+{ id: 'road', name: { en: 'The road at sundown', es: 'La carretera al atardecer' }, fills: true, wide: true, draw: (w, h) => sundownRoad(w, h) },
+{ id: 'cat', name: { en: 'Cat on a stool', es: 'Gato en un taburete' }, draw: (s) => counterGuest(s, 'cat'), win: turnRound },
+{ id: 'milkshake', name: { en: 'Milkshake', es: 'Malteada' }, draw: (s) => milkshake(s) },
+{ id: 'pies', name: { en: 'Pie case', es: 'Vitrina de tartas' }, draw: (s) => pieCase(s) },
+{ id: 'neon', name: { en: 'Neon sign', es: 'Letrero de neón' }, draw: (s) => neonLight(s) },
+{ id: 'record', name: { en: 'Record', es: 'Disco' }, draw: (s) => record(s) },
+{ id: 'fox', name: { en: 'Fox on a stool', es: 'Zorro en un taburete' }, draw: (s) => counterGuest(s, 'fox'), win: turnRound },
+{ id: 'sign', name: { en: 'Drive-in sign', es: 'Letrero del autocine' }, draw: (s) => driveInSign(s) },
+{ id: 'coffee', name: { en: 'Coffee machine', es: 'Cafetera' }, draw: (s) => coffeeMachine(s) },
+{ id: 'mixer', name: { en: 'Mixer', es: 'Batidora' }, draw: (s) => shakeMixer(s) },
+{ id: 'neon-shake', name: { en: 'Neon milkshake', es: 'Malteada de neón' }, draw: (s) => neonLight(s, 'shake') },
+{ id: 'lamp', name: { en: 'Lamp', es: 'Lámpara' }, draw: (s) => counterLamp(s) },
+{ id: 'counter', name: { en: 'Cups and sauce', es: 'Tazas y salsas' }, draw: (s) => counterThings(s) },

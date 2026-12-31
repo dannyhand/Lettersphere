@@ -304,6 +304,43 @@ export function view() {
 }
 
 /**
+ * An arm or a leg as path data: a smooth curve from `a`, bent toward `b`, to `c`, `w0` thick where it starts
+ * and `w1` where it ends, with round ends.
+ */
+export function limb(a, b, c, w0, w1) {
+  const steps = 10;
+  const [left, right] = [[], []]; // (its two edges)
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const [x, y] = [0, 1].map((k) => (1 - t) ** 2 * a[k] + 2 * t * (1 - t) * b[k] + t * t * c[k]);
+    const [dx, dy] = [0, 1].map((k) => (1 - t) * (b[k] - a[k]) + t * (c[k] - b[k]));
+    const q = (w0 + (w1 - w0) * t) / 2 / Math.hypot(dx, dy);
+    left.push(`${fx(x - dy * q)} ${fx(y + dx * q)}`);
+    right.unshift(`${fx(x + dy * q)} ${fx(y - dx * q)}`);
+  }
+  return `M${left.join('L')}A${fx(w1 / 2)} ${fx(w1 / 2)} 0 0 0 ${right.join('L')}A${fx(w0 / 2)} ${fx(w0 / 2)} 0 0 0 ${left[0]}Z`;
+}
+
+/**
+ * Where the letter wheel is in a level, near enough (the game's --wheel says how big it is), for a scene
+ * that has something round it: [the middle of it, across and down, and half as wide as it is].
+ */
+export function letterSpot(W, H) {
+  /** `n`, but no less than `a` and no more than `b`. */
+  const clamp = (a, n, b) => Math.min(Math.max(a, n), b);
+  if (W < H * 1.2) {
+    const q = clamp(140, Math.min(W * 0.8, H * (H > 700 ? 0.38 : 0.36)), 380) / 2;
+    return [W / 2, H - (H > 700 ? 22 : 17) - q, q];
+  }
+  if (H <= 500) {
+    const q = clamp(130, Math.min(W * 0.46, H - 120), 460) / 2;
+    return [W - 14 - q, H - 19 - q, q];
+  }
+  const q = clamp(140, Math.min(W * 0.4, H - 190), 420) / 2;
+  return [(W + Math.min(W, 1280)) / 2 - q - 82, H / 2 + 66, q];
+}
+
+/**
  * An SVG drawn in screen pixels, like `screen`, but only the part between
  * `top` and `bottom` (px): a picture of the sea bed needn't be as big as the
  * whole screen, which the phone would have to keep in memory.
