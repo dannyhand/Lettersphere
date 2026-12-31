@@ -82,6 +82,7 @@ const READY = [
   'needlework',
   'shortwave',
   'lava-lamp',
+  'kayak',
   'portbound',
   'midnight',
   'graphite',
@@ -126,14 +127,7 @@ const READY = [
 ];
 
 /** Those of them that have no cards. */
-const WITHOUT_CARDS = [
-  'codebreaker',
-  'starboard',
-  'seaside-station',
-  'after-the-rain',
-  'portbound',
-  'chart-table',
-];
+const WITHOUT_CARDS = ['codebreaker', 'seaside-station', 'after-the-rain', 'kayak'];
 /** Themes that have nothing but cards here: the game shows them without a scene, to keep it clear. */
 const ONLY_CARDS = ['contrast', 'mono', 'color-safe'];
 /** Has the Gallery a page for this theme? */

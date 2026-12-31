@@ -1,0 +1,747 @@
+/*! Kayak, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for kayak.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.kayak {
+  position: relative;
+}
+.kayak-scene,
+.kayak-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.kayak-scene {
+  background: #1f3f68;
+}
+.kayak > * {
+  position: absolute;
+}
+.kayak svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* a still part that's in a layer of its own: `stays` in kayak.js */
+.kayak-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.kayak svg.kayak-stays {
+  overflow: clip visible;
+}
+
+.kayak-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.kayak-gfloat {
+  animation: kayak-gfloat var(--d) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes kayak-gfloat {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.kayak-lake,
+.kayak-sunrise {
+  left: 0;
+  width: 100%;
+}
+
+.kayak-sunrise {
+  top: 0;
+}
+
+.kayak .kayak-boat > *,
+.kayak .kayak-visit > * {
+  position: absolute;
+}
+
+/* the kayak rocks a little, and everything that's on it */
+.kayak-boat {
+  will-change: transform;
+  animation: kayak-boat 7s ease-in-out infinite alternate;
+}
+@keyframes kayak-boat {
+  from {
+    transform: translateY(-2px) rotate(-0.35deg);
+  }
+  to {
+    transform: translateY(3px) rotate(0.35deg);
+  }
+}
+
+.kayak-rod,
+.kayak-piece {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.kayak-piece {
+  left: 0;
+  transform-origin: 0 0;
+  transform: rotate(var(--rest));
+}
+
+.kayak-piece > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* light on the water comes and goes, and slides to and fro */
+.kayak-glints {
+  will-change: transform, opacity;
+  animation: kayak-glints var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes kayak-glints {
+  from {
+    transform: translateX(calc(var(--dx) * -1));
+    opacity: 0.2;
+  }
+  to {
+    transform: translateX(var(--dx));
+    opacity: 1;
+  }
+}
+
+/* the camp: light through the canvas, a flame, and smoke */
+.kayak-lit {
+  animation: kayak-lit 2.6s ease-in-out infinite alternate;
+}
+@keyframes kayak-lit {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+
+.kayak-flame {
+  transform-origin: 50% 92%;
+  animation: kayak-flame 0.55s ease-in-out infinite alternate;
+}
+@keyframes kayak-flame {
+  from {
+    transform: scale(1, 0.86) skewX(-3deg);
+  }
+  to {
+    transform: scale(0.92, 1.1) skewX(4deg);
+  }
+}
+
+.kayak-smoke {
+  opacity: 0;
+  animation: kayak-smoke 12s linear var(--delay) infinite;
+}
+@keyframes kayak-smoke {
+  0% {
+    transform: translate(0, 0) scale(0.3);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.9);
+    opacity: 0;
+  }
+}
+
+.kayak-cheer {
+  opacity: 0;
+}
+
+.kayak-geese {
+  animation: kayak-geese 74s linear -20s infinite;
+}
+@keyframes kayak-geese {
+  to {
+    transform: translate(var(--dx), -3cqh);
+  }
+}
+
+.kayak-mist {
+  position: absolute;
+  background: radial-gradient(
+    closest-side,
+    rgb(222 233 243 / 0.34),
+    rgb(222 233 243 / 0.14) 55%,
+    transparent
+  );
+  will-change: transform;
+  animation: kayak-mist var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes kayak-mist {
+  from {
+    transform: translateX(calc(var(--dx) * -1));
+  }
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+/* a fish passes below, and is gone again */
+.kayak-deep {
+  opacity: 0;
+  animation: kayak-deep var(--d) linear var(--delay) infinite;
+}
+@keyframes kayak-deep {
+  0% {
+    transform: translate(0, 0) rotate(var(--a));
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.75;
+  }
+  48% {
+    opacity: 0.75;
+  }
+  60%,
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--a));
+    opacity: 0;
+  }
+}
+
+.kayak-bob {
+  animation: kayak-bob 3.4s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes kayak-bob {
+  from {
+    transform: translateY(-3%) rotate(-1deg);
+  }
+  to {
+    transform: translateY(3%) rotate(1.2deg);
+  }
+}
+
+/* the float bobs, and now and then something nibbles at it */
+.kayak-float {
+  animation: kayak-float 14s ease-in-out infinite;
+}
+@keyframes kayak-float {
+  0%,
+  16%,
+  32%,
+  48%,
+  64%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  8%,
+  24%,
+  40%,
+  56% {
+    transform: translateY(6%) rotate(4deg);
+  }
+  70% {
+    transform: translateY(0) rotate(0deg);
+  }
+  71.5% {
+    transform: translateY(26%) rotate(8deg);
+  }
+  74% {
+    transform: translateY(-4%) rotate(-6deg);
+  }
+  76% {
+    transform: translateY(20%) rotate(6deg);
+  }
+  80% {
+    transform: translateY(-3%) rotate(-4deg);
+  }
+}
+
+.kayak-ring {
+  opacity: 0;
+  animation: kayak-ring 4.8s ease-out var(--delay) infinite;
+}
+@keyframes kayak-ring {
+  0% {
+    transform: scale(0.15);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* the dragonfly rests on the bow, and flies a round now and then */
+.kayak-visit {
+  position: absolute;
+  animation: kayak-visit 19s ease-in-out infinite;
+}
+@keyframes kayak-visit {
+  0%,
+  58%,
+  100% {
+    transform: translate(0, 0) rotate(8deg);
+  }
+  63% {
+    transform: translate(calc(var(--u) * -14), calc(var(--u) * -9)) rotate(-40deg);
+  }
+  70% {
+    transform: translate(calc(var(--u) * -24), calc(var(--u) * 5)) rotate(-110deg);
+  }
+  76% {
+    transform: translate(calc(var(--u) * -6), calc(var(--u) * -14)) rotate(60deg);
+  }
+  84% {
+    transform: translate(calc(var(--u) * 13), calc(var(--u) * -6)) rotate(110deg);
+  }
+  93% {
+    transform: translate(calc(var(--u) * 1), calc(var(--u) * -3)) rotate(20deg);
+  }
+}
+
+.kayak-wings {
+  animation: kayak-wings 0.16s linear infinite alternate;
+}
+@keyframes kayak-wings {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.62);
+  }
+}
+
+/* the rod is pulled down, piece by piece, and springs back at the end */
+.kayak-boat:has(> .kayak-win) .kayak-piece {
+  animation: kayak-pull 4s linear both;
+}
+@keyframes kayak-pull {
+  0% {
+    transform: rotate(var(--rest));
+  }
+  12.5%,
+  60% {
+    transform: rotate(var(--pull));
+  }
+  68% {
+    transform: rotate(calc(var(--pull) * 0.35 + var(--rest) * 0.4));
+  }
+  74% {
+    transform: rotate(calc(var(--pull) * 0.55 + var(--rest) * 0.3));
+  }
+  84%,
+  100% {
+    transform: rotate(var(--rest));
+  }
+}
+
+.kayak-boat:has(> .kayak-win) :is(.kayak-line, .kayak-float) {
+  animation: kayak-gone 4s linear both;
+}
+@keyframes kayak-gone {
+  0%,
+  88% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* the sky gets light, and the sun comes up over the hills */
+.kayak-day {
+  left: 0;
+  right: 0;
+  top: 0;
+  background: linear-gradient(
+    rgb(240 150 180 / 0),
+    rgb(246 160 176 / 0.42) 45%,
+    rgb(255 192 150 / 0.72) 78%,
+    rgb(255 226 168 / 0.92)
+  );
+}
+
+.kayak-sun {
+  animation: kayak-sun 2.2s cubic-bezier(0.2, 0.7, 0.3, 1) 0.2s both;
+}
+@keyframes kayak-sun {
+  from {
+    transform: translateY(var(--by));
+  }
+}
+
+.kayak-rays {
+  opacity: 0;
+  animation: kayak-rays 3.4s ease-in-out 0.6s both;
+}
+@keyframes kayak-rays {
+  0% {
+    transform: rotate(-8deg);
+    opacity: 0;
+  }
+  35%,
+  70% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: rotate(9deg);
+    opacity: 0;
+  }
+}
+
+.kayak-path {
+  opacity: 0;
+  animation: kayak-path 2.6s ease-in-out var(--t) both;
+}
+@keyframes kayak-path {
+  0% {
+    transform: translateY(-6%);
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.6;
+  }
+  66% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(6%);
+    opacity: 0;
+  }
+}
+
+/* The trout, down to the water and no further. How it moves (kayak-leap), and the line with it
+   (kayak-taut), is worked out in js/backgrounds-kayak.js. */
+.kayak-above {
+  left: 0;
+  right: 0;
+  top: 0;
+  overflow: hidden;
+}
+
+.kayak-leap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: kayak-leap 4s linear both;
+}
+
+.kayak-body,
+.kayak-tail {
+  position: absolute;
+}
+
+.kayak-tail {
+  transform-origin: 20% 50%;
+  animation: kayak-tail 0.17s ease-in-out infinite alternate;
+}
+@keyframes kayak-tail {
+  from {
+    transform: scaleX(1.02) rotate(-9deg);
+  }
+  to {
+    transform: scaleX(0.9) rotate(11deg);
+  }
+}
+
+.kayak-taut {
+  left: 0;
+  top: 0;
+  width: 100px;
+  background: #f2f8fd;
+  transform-origin: 0 50%;
+  animation: kayak-taut 4s linear both;
+}
+
+/* water in the air */
+.kayak-drop,
+.kayak-drip {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #bfe0f5 60%, #8fc0e4);
+  opacity: 0;
+}
+
+.kayak-drop {
+  animation: kayak-drop var(--d) linear var(--t) both;
+}
+@keyframes kayak-drop {
+  0% {
+    transform: translate(0, 0) scale(0.5);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  2% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(calc(var(--dx) * 0.5), var(--dy)) scale(1);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.5);
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), 0) scale(0.7);
+    opacity: 0;
+  }
+}
+
+.kayak-drip {
+  animation: kayak-drip 0.75s cubic-bezier(0.4, 0, 0.8, 0.5) var(--t) both;
+}
+@keyframes kayak-drip {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0;
+  }
+  4%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1);
+    opacity: 0;
+  }
+}
+
+.kayak-crown {
+  transform-origin: 50% 92%;
+  opacity: 0;
+  animation: kayak-crown 0.75s ease-out var(--t) both;
+}
+@keyframes kayak-crown {
+  0% {
+    transform: scale(0.5, 0.1);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  35% {
+    transform: scale(0.95, 1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.2, 0.1);
+    opacity: 0;
+  }
+}
+
+.kayak-rings {
+  opacity: 0;
+  animation: kayak-rings 1.5s ease-out var(--t) both;
+}
+@keyframes kayak-rings {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  5% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* a small one jumps */
+.kayak-hop {
+  opacity: 0;
+  animation: kayak-hop 0.8s linear var(--t) both;
+}
+@keyframes kayak-hop {
+  0% {
+    transform: translate(0, 0) rotate(var(--a));
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  25% {
+    transform: translate(calc(var(--dx) * 0.25), calc(var(--up) * 0.75)) rotate(calc(var(--a) * 0.55));
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.5), var(--up)) rotate(0deg);
+  }
+  75% {
+    transform: translate(calc(var(--dx) * 0.75), calc(var(--up) * 0.75)) rotate(calc(var(--a) * -0.55));
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), 0) rotate(calc(var(--a) * -1));
+    opacity: 0;
+  }
+}
+
+/* the bear jumps to its feet and cheers */
+.kayak-bear:has(~ .kayak-lake > .kayak-win) {
+  animation: kayak-sat 4s linear both;
+}
+@keyframes kayak-sat {
+  0%,
+  17% {
+    opacity: 1;
+  }
+  17.1%,
+  92% {
+    opacity: 0;
+  }
+  92.1%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.kayak-cheer:has(~ .kayak-lake > .kayak-win) {
+  animation:
+    kayak-up 4s linear both,
+    kayak-jump 0.34s ease-out 0.7s 9 alternate;
+}
+@keyframes kayak-up {
+  0%,
+  17% {
+    opacity: 0;
+  }
+  17.1%,
+  92% {
+    opacity: 1;
+  }
+  92.1%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kayak-jump {
+  from {
+    transform: translateY(0) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-16%) rotate(3deg);
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.kayak-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: kayak-win 4s ease-in-out both;
+}
+@keyframes kayak-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.kayak-win > * {
+  position: absolute;
+}
+
+.kayak-over {
+  left: 0;
+  width: 100%;
+}
+
+.kayak .kayak-over > * {
+  position: absolute;
+}
+
+/* ---------- one thing by itself ---------- */
+.kayak-cut {
+  overflow: hidden;
+}
+.kayak-reel,
+.kayak-camped {
+  overflow: visible;
+}
+.kayak-tilted {
+  position: absolute;
+  inset: 0;
+  transform: rotate(24deg);
+}
+.kayak-tilted > * {
+  position: absolute;
+}
+.kayak-leaping {
+  animation: kayak-leaping 1.5s linear both;
+}
+@keyframes kayak-leaping {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    animation-timing-function: ease-in;
+  }
+  15% {
+    transform: translateY(6%) rotate(-24deg);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  50% {
+    transform: translateY(-26%) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  82% {
+    transform: translateY(5%) rotate(26deg);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+.kayak-glad .kayak-bear {
+  animation: kayak-sat 4s linear both;
+}
+.kayak-glad .kayak-cheer {
+  animation:
+    kayak-up 4s linear both,
+    kayak-jump 0.34s ease-out 0.7s 9 alternate;
+}
+.kayak-tugged .kayak-piece {
+  animation: kayak-pull 4s linear both;
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .kayak * {
+    animation: none !important;
+  }
+  .kayak .kayak-deep {
+    transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest))) rotate(var(--a));
+    opacity: 0.6;
+  }
+  .kayak .kayak-ring {
+    opacity: 0.4;
+  }
+}
+.reduce-motion .kayak * {
+  animation: none !important;
+}
+.reduce-motion .kayak .kayak-deep {
+  transform: translate(calc(var(--dx) * var(--rest)), calc(var(--dy) * var(--rest))) rotate(var(--a));
+  opacity: 0.6;
+}
+.reduce-motion .kayak .kayak-ring {
+  opacity: 0.4;
+}

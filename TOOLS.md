@@ -678,6 +678,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 |---|---|
 | Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in each language (`--lang es`, `fil`, `vi`), and look at the pictures; and `fits.py` |
 | Text that's new or in another place, or a colour that text is in | `readable.py --themes all --only` that page (all the pages take two hours) |
+| A merge with another new theme in it | `both.py`, then `counts.mjs --fix` and the row for a new theme |
 | A new theme, or its colours | `readable.py` for it, `busy.py --unseen`, and `counts.mjs --fix` |
 | How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
 | A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `wins.py --end`, `wins.py --start`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
@@ -1339,6 +1340,19 @@ node tools/claude/counts.mjs --fix     and puts the right numbers there
 many themes there are, what they cost, how many tokens that leaves, and how many
 pets and tricks. Every new theme or pet changes them. Run it after adding a theme,
 a perk or a pet, or merging one.
+
+### both.py: the conflicts when two themes were built at once
+
+```
+git merge origin/main
+python3 tools/claude/both.py           settles the plain ones, and lists the rest
+python3 tools/claude/both.py --dry     only says what it would do
+```
+
+Where both branches added lines to a list (`js/themes.js`, `js/trails.js`, `sw.js`, the
+languages), it keeps both; where only numbers are different, it takes the other branch's.
+It leaves the rest for you, and names the theme codes that are used twice. Then run
+`counts.mjs --fix`, Prettier and the checks.
 
 ### unused.py: what a change left behind
 

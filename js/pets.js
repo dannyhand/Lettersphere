@@ -120,7 +120,7 @@ export const PETS = {
     'mardi-gras',
   ],
   // the water's edge: a river, a beach, a harbor and a lake; and the deck of a ship
-  otter: ['blossom', 'seaside', 'lighthouse', 'campfire', 'starboard', 'portbound'],
+  otter: ['blossom', 'seaside', 'lighthouse', 'campfire', 'starboard', 'portbound', 'kayak'],
   // sweet smells, for once
   skunk: ['lilac', 'lavender', 'citrus'],
   // the farm (and somebody's picnic)

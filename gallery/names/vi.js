@@ -552,6 +552,17 @@ export default {
   'Rocking chair': 'Ghế bập bênh',
   Lantern: 'Đèn lồng',
 
+  // kayak
+  'Rainbow trout': 'Cá hồi vân',
+  Kayak: 'Thuyền kayak',
+  'Bear at its camp': 'Gấu bên lửa trại',
+  'Tent on the sand bar': 'Lều trên bãi cát',
+  'Loon and chick': 'Chim lặn và chim con',
+  'Fishing rod': 'Cần câu',
+  'Fish deep down': 'Cá dưới nước sâu',
+  Float: 'Phao câu',
+  Dragonfly: 'Chuồn chuồn',
+
   // lagoon
   'Palm tree': 'Cây cọ',
   Fish: 'Cá',

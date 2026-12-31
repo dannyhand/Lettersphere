@@ -1,0 +1,221 @@
+@@about
+A lake at first light, from the seat of a wooden kayak: its deck of cedar strips runs ahead to the bow, a rod leans out over deep blue water, loons swim by, and on a sand bar a bear sits by its fire and tent. The kayak is worked out in metres and seen from the seat, so it looks right at any size. It's all SVG and CSS.
+@@one trout
+@@call trout(260)
+@@win A trout takes the bait and leaps on the line, small ones jump all over the lake, and the sun comes up over the hills while the bear cheers.
+@@things
+/** A rainbow trout, `size` px long, its tail beating. (`leapUp` makes it leap.) */
+export const trout = (size) =>
+  painted(
+    size,
+    size,
+    el('kayak-fish', { inset: '0' }, sprite('bj-tail', 0, size * 0.25, size, size * 0.5, '-104 -52 208 104', TROUT_TAIL) + sprite('bj-body', 0, size * 0.25, size, size * 0.5, '-104 -52 208 104', TROUT))
+  );
+/** Make a trout leap: place is the element it was put in. */
+export const leapUp = (place) => playOnce(place, '.kayak-fish', 'kayak-leaping', 1500);
+
+/** A loon on the water with its chick on its back, `size` px across. */
+export const loonAndChick = (size) =>
+  painted(
+    size,
+    size,
+    sprite(
+      'bj-bob',
+      0,
+      0,
+      size,
+      size,
+      '-66 -76 132 132',
+      `<g transform="translate(0 4) scale(1 -.6)" style="opacity:.3">${loon(1)}</g>${loon(1)}<path d="M-58 4Q0 9 40 3M-44 9Q0 14 30 9" style="stroke:#a9c8de;stroke-opacity:.6;stroke-width:1.5;stroke-linecap:round"/>`
+    )
+  );
+
+/** The kayak from its seat, with the paddle under its cords, across a box of `w` x `h` px. */
+export function bow(w, h) {
+  const p = seat(w, h * 2.35); // (a scene that has its bow at the top of this box)
+  return painted(
+    w,
+    h,
+    screen(
+      `<rect width="${fx(w)}" height="${fx(h)}" style="fill:url(#bj-lake)"/><g transform="translate(0 ${fx(h * 0.09 - p.tipY)})">${deckOf(seeded(5), p)}</g>`
+    ),
+    'kayak-cut'
+  );
+}
+
+/** The bear at its camp, with a mug, by the fire, `size` px across. (`cheerUp` gets it on its feet.) */
+export function bear(size) {
+  const k = size / 92;
+  /** A part of it: `w` x `h` units, its foot at (x, 72). */
+  const part = (cls, x, w, h, box, art) => sprite(cls, (x - w / 2) * k, (72 - h + 6) * k, w * k, h * k, box, art);
+  return painted(
+    size,
+    size,
+    screen(oval(46 * k, 73 * k, 42 * k, 'url(#bj-sand)', 8 * k) + oval(68 * k, 70 * k, 26 * k, 'url(#bj-firelight)', 14 * k) + put(LOGS, 70 * k, 72 * k, k * 0.82)) +
+      part('bj-flame', 70, 27, 36, '-16 -36 32 42', FLAME) +
+      part('bj-bear', 32, 56, 60, '-28 -54 56 60', BEAR_SITS) +
+      part('bj-cheer', 32, 56, 60, '-28 -54 56 60', BEAR_CHEERS),
+    'kayak-camped'
+  );
+}
+/** Get a bear on its feet to cheer: place is the element it was put in. */
+export const cheerUp = (place) => playOnce(place, '.kayak-camped', 'kayak-glad', 4000);
+
+/** The fishing rod with its reel, `size` px tall. (`tug` pulls at it.) */
+export const fishingRod = (size) =>
+  painted(size, size, rodOf({ x: size * 0.62, y: size * 0.92, long: size * 0.88, lean: 0, bend: -16, pull: -74, w: size * 0.0115 }), 'kayak-reel');
+/** Give a rod's line a tug: place is the element it was put in. */
+export const tug = (place) => playOnce(place, '.kayak-reel', 'kayak-tugged', 4000);
+
+/** The camp on the sand bar with the wood behind it, across a box of `w` x `h` px. */
+export function camp(w, h) {
+  const r = seeded(9);
+  const M = Math.min(w, h);
+  const y = h * 0.62;
+  const k = (M * 0.62) / 128;
+  const trees =
+    area(wood(r, -20, w + 20, () => y, () => M * 0.36, M * 0.06), '#3f5e7c') +
+    area(wood(r, -20, w + 20, () => y + 2, () => M * 0.5, M * 0.11), '#1f3c55') +
+    area(wood(r, -20, w + 20, () => y + 4, () => M * 0.24, M * 0.2), '#16304a');
+  const at = [w * 0.6, h * 0.82];
+  const fire = [w * 0.6 - 92 * k, h * 0.87];
+  return painted(
+    w,
+    h,
+    screen(
+      `<rect width="${fx(w)}" height="${fx(h)}" style="fill:url(#bj-sky)"/>` +
+        trees +
+        land([[0, y + 5], [w * 0.3, y - 2], [w * 0.7, y + 4], [w, y]], w, h, 'url(#bj-sand)') +
+        oval(at[0], at[1], 110 * k, 'url(#bj-firelight)', 26 * k) +
+        put(TENT, ...at, k) +
+        put(LOGS, ...fire, k)
+    ) +
+      sprite('bj-lit', at[0] - 80 * k, at[1] - 90 * k, 150 * k, 110 * k, '-80 -90 150 110', oval(-6, -30, 70, 'url(#bj-firelight)', 56)) +
+      sprite('bj-flame', fire[0] - 16 * k, fire[1] - 36 * k, 32 * k, 42 * k, '-16 -36 32 42', FLAME),
+    'kayak-cut'
+  );
+}
+
+/** Fish that pass by, deep down, across a box of `w` x `h` px. */
+export function deepDown(w, h) {
+  const m = Math.min(w, h);
+  const r = seeded(3);
+  let fish = '';
+  for (let i = 0; i < 5; i++) {
+    const s = m * between(r, 0.3, 0.52);
+    const flip = i % 2;
+    const secs = between(r, 17, 26);
+    const y = h * (0.16 + i * 0.17);
+    fish += sprite('bj-deep', flip ? w : -s, y - s * 0.24, s, s * 0.48, '-56 -27 112 54', DEEP_FISH, {
+      '--dx': `${fx((w + s) * (flip ? -1 : 1))}px`,
+      '--dy': `${fx(h * between(r, -0.08, 0.08))}px`,
+      '--a': deg(flip ? 180 : 0),
+      '--rest': fx(0.25 + i * 0.12),
+      '--d': `${fx(secs)}s`,
+      '--delay': `${fx(-secs * (0.1 + i * 0.19))}s`,
+    });
+  }
+  let light = '';
+  for (let i = 0; i < 26; i++) {
+    const [x, y, s] = [r() * w, r() * h, m * between(r, 0.08, 0.2)];
+    light += `M${fx(x)} ${fx(y)}q${fx(s * 0.4)} ${fx(-s * 0.16)} ${fx(s)} ${fx(-s * 0.04)}q${fx(-s * 0.5)} ${fx(-s * 0.02)} ${fx(-s)} ${fx(s * 0.04)}Z`;
+  }
+  return painted(
+    w,
+    h,
+    screen(`<rect width="${fx(w)}" height="${fx(h)}" style="fill:#1d467a"/><rect width="${fx(w)}" height="${fx(h)}" style="fill:url(#bj-lake);fill-opacity:.7"/>`) +
+      fish +
+      el('bj-glints', { inset: '0', '--dx': `${fx(m * 0.03)}px`, '--d': '5s', '--delay': '0s' }, screen(area(light, '#8fb9dc', 0.6))),
+    'kayak-cut'
+  );
+}
+
+/** The float on the water, `size` px across: something nibbles at it now and then. */
+export const nibbled = (size) =>
+  painted(
+    size,
+    size,
+    // (rings that spread from it, one after the other)
+    [0, 2.4].map((late) => sprite('bj-ring', size * 0.1, size * 0.44, size * 0.8, size * 0.24, '-40 -12 80 24', '<ellipse rx="38" ry="10.6" style="stroke:#bcd6e8;stroke-width:1.2"/>', { '--delay': `${-late}s` })).join('') +
+      sprite('bj-float', size * 0.26, size * 0.12, size * 0.48, size * 0.68, '-12 -22 24 34', `<g transform="scale(1 -.5)" style="opacity:.35">${FLOAT}</g>${FLOAT}`)
+  );
+
+/** A dragonfly, seen from above, `size` px across. */
+export const dragonfly = (size) =>
+  painted(
+    size,
+    size,
+    `<div class="kayak-tilted">${sprite('', size * 0.08, size * 0.16, size * 0.84, size * 0.6, '-32 -16 64 46', DRAGONFLY)}${sprite('bj-wings', size * 0.08, size * 0.16, size * 0.84, size * 0.6, '-32 -16 64 46', WINGS)}</div>`
+  );
+@@helpers
+/** A box with the colors that the drawings in it are painted with. */
+const painted = (w, h, inside, cls) => box(w, h, defs(PAINT + PLAID_AND_RAYS) + inside, cls);
+/** Give the thing `what` in `place` the class `doing` for `ms`, unless it has it already. */
+function playOnce(place, what, doing, ms) {
+  const one = place.querySelector(what);
+  if (!one || one.classList.contains(doing) || still()) return;
+  one.classList.add(doing);
+  setTimeout(() => one.classList.remove(doing), ms);
+}
+@@css
+.kayak-cut {
+  overflow: hidden;
+}
+.kayak-reel,
+.kayak-camped {
+  overflow: visible;
+}
+.kayak-tilted {
+  position: absolute;
+  inset: 0;
+  transform: rotate(24deg);
+}
+.kayak-tilted > * {
+  position: absolute;
+}
+.kayak-leaping {
+  animation: kayak-leaping 1.5s linear both;
+}
+@keyframes kayak-leaping {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    animation-timing-function: ease-in;
+  }
+  15% {
+    transform: translateY(6%) rotate(-24deg);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  50% {
+    transform: translateY(-26%) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  82% {
+    transform: translateY(5%) rotate(26deg);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+.kayak-glad .bj-bear {
+  animation: bj-sat 4s linear both;
+}
+.kayak-glad .bj-cheer {
+  animation:
+    bj-up 4s linear both,
+    bj-jump 0.34s ease-out 0.7s 9 alternate;
+}
+.kayak-tugged .bj-piece {
+  animation: bj-pull 4s linear both;
+}
+@@paper linear-gradient(#5f88ab, #1b4274 60%, #0f2a52)
+@@items
+{ id: 'trout', name: { en: 'Rainbow trout', es: 'Trucha arcoíris' }, draw: (s) => trout(s), win: leapUp },
+{ id: 'bow', name: { en: 'Kayak', es: 'Kayak' }, fills: true, draw: (w, h) => bow(w, h) },
+{ id: 'bear', name: { en: 'Bear at its camp', es: 'Oso en su campamento' }, draw: (s) => bear(s), win: cheerUp },
+{ id: 'camp', name: { en: 'Tent on the sand bar', es: 'Tienda en el banco de arena' }, fills: true, wide: true, draw: (w, h) => camp(w, h) },
+{ id: 'loon', name: { en: 'Loon and chick', es: 'Colimbo con su cría' }, draw: (s) => loonAndChick(s) },
+{ id: 'rod', name: { en: 'Fishing rod', es: 'Caña de pescar' }, draw: (s) => fishingRod(s), win: tug },
+{ id: 'deep', name: { en: 'Fish deep down', es: 'Peces en lo hondo' }, fills: true, wide: true, draw: (w, h) => deepDown(w, h) },
+{ id: 'float', name: { en: 'Float', es: 'Flotador' }, draw: (s) => nibbled(s) },
+{ id: 'dragonfly', name: { en: 'Dragonfly', es: 'Libélula' }, draw: (s) => dragonfly(s) },

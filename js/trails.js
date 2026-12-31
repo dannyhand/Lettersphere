@@ -373,6 +373,16 @@ const FAMILIES = {
     ],
     step: 5.6,
   },
+  // the kayak: minnows that dart off, and swim along behind the finger
+  minnows: {
+    colours: ['#cfe6f7', '#8fd3ea', ACCENT2],
+    pick: [
+      piece('minnow', 'burst', 5, [4.4, 6.4], [620, 980], [9, 17], { face: true, s: [0.7, 1] }),
+      piece('ripple', 'spread', 1, [9, 13], [560, 860], 0, { wide: [1.25, 1.6], s: [0.6, 1], o: 0.7 }),
+    ],
+    move: [piece('minnow', 'twinkle', 1, [4, 5.6], [620, 900], 0, { along: true, s: [0.8, 1] })],
+    step: 7.4,
+  },
   // clockwork: little cogs
   gears: {
     colours: ['#e8be68', '#c99245', '#f4d894', ACCENT2],
@@ -512,6 +522,7 @@ const THEMES = {
   needlework: ['stitches', ['#ffc64a', '#ff8d9c', '#7cc6f5', '#8fe08a', '#fff0da']], // (its threads)
   shortwave: 'signals',
   'lava-lamp': 'wax',
+  kayak: 'minnows',
   portbound: ['glow', ['#ffd27a', '#ff9a68', '#7fe0b4', '#ff8478']], // (lanterns, and the harbor's lights)
   // dark
   midnight: 'stars',
@@ -938,6 +949,32 @@ const SHAPES = {
     c.fillStyle = g;
     c.beginPath();
     c.arc(0.5, 0.5, 0.5, 0, TAU);
+    c.fill();
+  },
+  // a little fish, facing right: its tail, its body, a dark back and an eye
+  minnow(c, colour) {
+    c.fillStyle = colour;
+    c.beginPath();
+    c.moveTo(0.3, 0.5);
+    c.quadraticCurveTo(0.14, 0.44, 0.02, 0.28);
+    c.quadraticCurveTo(0.1, 0.5, 0.02, 0.72);
+    c.quadraticCurveTo(0.14, 0.56, 0.3, 0.5);
+    c.fill();
+    c.beginPath();
+    c.moveTo(0.98, 0.5);
+    c.quadraticCurveTo(0.66, 0.2, 0.22, 0.48);
+    c.quadraticCurveTo(0.2, 0.5, 0.22, 0.52);
+    c.quadraticCurveTo(0.66, 0.8, 0.98, 0.5);
+    c.fill();
+    c.fillStyle = 'rgba(16,40,72,0.3)';
+    c.beginPath();
+    c.moveTo(0.98, 0.5);
+    c.quadraticCurveTo(0.66, 0.2, 0.22, 0.48);
+    c.quadraticCurveTo(0.62, 0.36, 0.98, 0.5);
+    c.fill();
+    c.fillStyle = '#10243f';
+    c.beginPath();
+    c.arc(0.83, 0.47, 0.035, 0, TAU);
     c.fill();
   },
   // a cog: eight teeth round a hub with a hole
