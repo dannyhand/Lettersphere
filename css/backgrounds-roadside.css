@@ -10,12 +10,12 @@
 
 /* ---------- Diner: outside the window ---------- */
 /* light from the film across the road */
-.bi-flick {
+.bi-filmflick {
   position: absolute;
   opacity: 0.2;
-  animation: bi-flick 7s steps(1) infinite;
+  animation: bi-filmflick 7s steps(1) infinite;
 }
-@keyframes bi-flick {
+@keyframes bi-filmflick {
   0%,
   46% {
     opacity: 0.55;
@@ -34,11 +34,11 @@
   }
 }
 /* the bulbs along the sign's arrow light one after the other */
-.bi-bulbs {
+.bi-signbulbs {
   opacity: 0.12;
-  animation: bi-bulbs 1.2s steps(1) var(--delay) infinite;
+  animation: bi-signbulbs 1.2s steps(1) var(--delay) infinite;
 }
-@keyframes bi-bulbs {
+@keyframes bi-signbulbs {
   0% {
     opacity: 1;
   }
@@ -219,17 +219,17 @@
     transform: rotate(var(--turn)) scaleX(1);
   }
 }
-.bi-front,
+.bi-facing,
 .bi-back {
   will-change: transform;
 }
-.bi-front {
+.bi-facing {
   opacity: 0;
 }
-.bi-tail {
-  animation: bi-tail var(--d) ease-in-out var(--delay) infinite alternate;
+.bi-swish {
+  animation: bi-swish var(--d) ease-in-out var(--delay) infinite alternate;
 }
-@keyframes bi-tail {
+@keyframes bi-swish {
   from {
     transform: rotate(calc(var(--turn) * -0.5));
   }
@@ -324,11 +324,11 @@
     opacity: 0;
   }
 }
-.bi-note {
+.bi-notefly {
   opacity: 0;
-  animation: bi-note var(--d) ease-out var(--t) both;
+  animation: bi-notefly var(--d) ease-out var(--t) both;
 }
-@keyframes bi-note {
+@keyframes bi-notefly {
   0% {
     transform: translate(0, 0) rotate(calc(var(--a) * -1)) scale(0.2);
     opacity: 0;
@@ -409,12 +409,12 @@
 .bi-sits:has(~ .bi-behind > .bg-win) .bi-back {
   animation: bi-back 4s linear var(--late) both;
 }
-.bi-sits:has(~ .bi-behind > .bg-win) .bi-front {
-  animation: bi-front 4s linear var(--late) both;
+.bi-sits:has(~ .bi-behind > .bg-win) .bi-facing {
+  animation: bi-facing 4s linear var(--late) both;
 }
-.bi-tail:has(~ .bi-behind > .bg-win) {
+.bi-swish:has(~ .bi-behind > .bg-win) {
   animation:
-    bi-tail var(--d) ease-in-out var(--delay) infinite alternate,
+    bi-swish var(--d) ease-in-out var(--delay) infinite alternate,
     bi-tucked 4s steps(1) both;
 }
 @keyframes bi-back {
@@ -466,7 +466,7 @@
     opacity: 1;
   }
 }
-@keyframes bi-front {
+@keyframes bi-facing {
   0%,
   9% {
     transform: translateY(0) scaleX(0.04);
@@ -844,7 +844,7 @@
 
 /* ---------- Drive-In: in our car ---------- */
 /* a post of the windshield ends at the dashboard */
-#bg .bi-post > svg {
+#bg .bi-pillar > svg {
   overflow: hidden;
 }
 .bi-tunes {
@@ -931,11 +931,11 @@
 
 /* ---------- Drive-In: the win ---------- */
 /* the cars flash their lights */
-.bi-flash {
+.bi-headflash {
   opacity: 0;
-  animation: bi-flash 0.65s ease-in-out var(--t) 5 both;
+  animation: bi-headflash 0.65s ease-in-out var(--t) 5 both;
 }
-@keyframes bi-flash {
+@keyframes bi-headflash {
   0%,
   100% {
     opacity: 0;

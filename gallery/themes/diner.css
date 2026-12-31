@@ -71,12 +71,12 @@
 }
 
 /* light from the film across the road */
-.diner-flick {
+.diner-filmflick {
   position: absolute;
   opacity: 0.2;
-  animation: diner-flick 7s steps(1) infinite;
+  animation: diner-filmflick 7s steps(1) infinite;
 }
-@keyframes diner-flick {
+@keyframes diner-filmflick {
   0%,
   46% {
     opacity: 0.55;
@@ -96,11 +96,11 @@
 }
 
 /* the bulbs along the sign's arrow light one after the other */
-.diner-bulbs {
+.diner-signbulbs {
   opacity: 0.12;
-  animation: diner-bulbs 1.2s steps(1) var(--delay) infinite;
+  animation: diner-signbulbs 1.2s steps(1) var(--delay) infinite;
 }
-@keyframes diner-bulbs {
+@keyframes diner-signbulbs {
   0% {
     opacity: 1;
   }
@@ -287,19 +287,19 @@
   }
 }
 
-.diner-front,
+.diner-facing,
 .diner-back {
   will-change: transform;
 }
 
-.diner-front {
+.diner-facing {
   opacity: 0;
 }
 
-.diner-tail {
-  animation: diner-tail var(--d) ease-in-out var(--delay) infinite alternate;
+.diner-swish {
+  animation: diner-swish var(--d) ease-in-out var(--delay) infinite alternate;
 }
-@keyframes diner-tail {
+@keyframes diner-swish {
   from {
     transform: rotate(calc(var(--turn) * -0.5));
   }
@@ -427,10 +427,10 @@
   }
 }
 
-.diner-sits:has(~ .diner-behind > .diner-win) .diner-front {
-  animation: diner-front 4s linear var(--late) both;
+.diner-sits:has(~ .diner-behind > .diner-win) .diner-facing {
+  animation: diner-facing 4s linear var(--late) both;
 }
-@keyframes diner-front {
+@keyframes diner-facing {
   0%,
   9% {
     transform: translateY(0) scaleX(0.04);
@@ -493,9 +493,9 @@
   }
 }
 
-.diner-tail:has(~ .diner-behind > .diner-win) {
+.diner-swish:has(~ .diner-behind > .diner-win) {
   animation:
-    diner-tail var(--d) ease-in-out var(--delay) infinite alternate,
+    diner-swish var(--d) ease-in-out var(--delay) infinite alternate,
     diner-tucked 4s steps(1) both;
 }
 @keyframes diner-tucked {
@@ -509,11 +509,6 @@
   100% {
     opacity: 1;
   }
-}
-
-/* a post of the windshield ends at the dashboard */
-.diner .diner-post > svg {
-  overflow: hidden;
 }
 
 /* ---------- the win ---------- */
@@ -562,11 +557,11 @@
   }
 }
 
-.diner-note {
+.diner-notefly {
   opacity: 0;
-  animation: diner-note var(--d) ease-out var(--t) both;
+  animation: diner-notefly var(--d) ease-out var(--t) both;
 }
-@keyframes diner-note {
+@keyframes diner-notefly {
   0% {
     transform: translate(0, 0) rotate(calc(var(--a) * -1)) scale(0.2);
     opacity: 0;

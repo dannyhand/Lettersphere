@@ -220,11 +220,11 @@ function sitter(who, x, y, s, i, left) {
         '--delay': `${fx(-i * 1.3)}s`,
         '--late': `${fx((i % 3) * 0.12)}s`,
       },
-      view13('bi-front', front) + view13('bi-back', back)
+      view13('bi-facing', front) + view13('bi-back', back)
     ) +
     // (toward the middle, where there's room)
     sprite(
-      'bi-tail',
+      'bi-swish',
       x - 13 * s,
       y - 3 * s,
       26 * s,
@@ -445,7 +445,7 @@ function dinerWall(p) {
   const first = wide ? W * 0.045 : W * 0.03;
   for (let x = first; x < W + bar; x += every)
     h +=
-      box(x - bar / 2, pane, bar, sill - pane, 'url(#bi-post)') +
+      box(x - bar / 2, pane, bar, sill - pane, 'url(#bi-stoolpost)') +
       box(x + bar / 2, pane, bar * 0.5, sill - pane, '#1a1030', 0, 0.22);
   h +=
     box(0, pane - 1, W, bar * 0.8, 'url(#bi-chrome)') + box(0, sill - bar * 0.4, W, bar, 'url(#bi-chrome)');
@@ -535,7 +535,7 @@ function dinerCounter(p) {
       if ((i + j) & 1)
         dark += `M${fx(W / 2 + j * across * k0)} ${fx(y0)}H${fx(W / 2 + (j + 1) * across * k0)}L${fx(W / 2 + (j + 1) * across * k1)} ${fx(y1)}H${fx(W / 2 + j * across * k1)}Z`;
   }
-  h += area(dark, '#1f6b70') + box(0, foot, W, H - foot, 'url(#bi-floor)');
+  h += area(dark, '#1f6b70') + box(0, foot, W, H - foot, 'url(#bi-tiles)');
   return h;
 }
 
@@ -544,7 +544,7 @@ const stool = (x, y, f, s) =>
   oval(x, f + s * 0.6, s * 6.2, '#0a1f26', s * 1.5, 0.4) +
   oval(x, f, s * 4.8, '#7f97a1', s * 1.2) +
   oval(x, f - s * 0.4, s * 4.4, '#dbe8ec', s) +
-  box(x - s * 0.9, y + s, s * 1.8, f - y - s, 'url(#bi-post)') +
+  box(x - s * 0.9, y + s, s * 1.8, f - y - s, 'url(#bi-stoolpost)') +
   oval(x, y + (f - y) * 0.6, s * 3.6, '#8fa3ad', s * 0.7) +
   box(x - s * 6.6, y - s * 0.4, s * 13.2, s * 2, 'url(#bi-chrome)', s * 0.9) +
   area(
@@ -771,7 +771,7 @@ function bulbsRun(x, y, k) {
   let h = '';
   for (let n = 0; n < 3; n++)
     h += sprite(
-      'bi-bulbs',
+      'bi-signbulbs',
       x - 80 * k,
       y - 160 * k,
       160 * k,
@@ -881,7 +881,7 @@ function diner(r) {
   there += line(dashes, '#ffd27a', Math.max(1.2, tall * 0.012), 0.7);
   h += strip(view1 + there, pane - 4, sill + 8);
   // the film's light on the screen, and on the ground before it
-  h += el('bi-flick', {
+  h += el('bi-filmflick', {
     left: `${fx(fx0 - fw / 2)}px`,
     top: `${fx(fy0 - fh * 1.32)}px`,
     width: `${fx(fw)}px`,
@@ -1046,7 +1046,7 @@ function dinerWin(r) {
     const [a, b] = [((i - 0.24) / 12) * Math.PI * 2, ((i + 0.24) / 12) * Math.PI * 2];
     beams += area(
       `M0 0L${fx(Math.cos(a) * 100)} ${fx(Math.sin(a) * 100)}L${fx(Math.cos(b) * 100)} ${fx(Math.sin(b) * 100)}Z`,
-      `url(#bi-beam${i % 3})`
+      `url(#bi-jray${i % 3})`
     );
   }
   let back = sprite('bi-beams', cx - far, cy - far, far * 2, far * 2, '-100 -100 200 200', beams);
@@ -1054,7 +1054,7 @@ function dinerWin(r) {
     const a = ((i + between(r, 0.1, 0.9)) / 16 - 0.5) * (wide ? 2.6 : 2);
     const size = M * between(r, 0.055, 0.1);
     back += sprite(
-      'bi-note',
+      'bi-notefly',
       cx + Math.sin(a) * q * 1.1 - size / 2,
       cy - Math.cos(a) * q * 1.1 - size / 2,
       size,
@@ -1149,7 +1149,7 @@ const DINER_PAINT =
     [1, '#e6f1f4'],
   ]) +
   lin(
-    'bi-post',
+    'bi-stoolpost',
     [
       [0, '#5c747e'],
       [0.28, '#f4fbff'],
@@ -1171,7 +1171,7 @@ const DINER_PAINT =
     ],
     [0, 0, 1, 0]
   ) +
-  lin('bi-floor', [
+  lin('bi-tiles', [
     [0, '#0a2930', 0.62],
     [0.5, '#0a2930', 0.34],
     [1, '#0a2930', 0.5],
@@ -1197,7 +1197,7 @@ const DINER_PAINT =
   ['#ffd27a', '#ff8fc0', '#7fe8e0']
     .map(
       (c, i) =>
-        `<radialGradient id="bi-beam${i}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset=".45" stop-color="${c}" stop-opacity=".18"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`
+        `<radialGradient id="bi-jray${i}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset=".45" stop-color="${c}" stop-opacity=".18"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`
     )
     .join('') +
   lin('bi-tube', [
@@ -1833,7 +1833,7 @@ function ourCar(p) {
     [posts[1], W - side, side, dash],
   ]
     // (one of the pieces: what's in it, how far across, how wide, how tall)
-    .map(([art, x, w, h1]) => stays(sprite('bi-post', x, 0, w, h1, [x, 0, w, h1].map(fx).join(' '), art)))
+    .map(([art, x, w, h1]) => stays(sprite('bi-pillar', x, 0, w, h1, [x, 0, w, h1].map(fx).join(' '), art)))
     .join('');
   p.hood = dash - rise * 1.75;
   return h;
@@ -2146,7 +2146,7 @@ function driveWin(r) {
     const y0 = Math.min(...theirs.map(([, foot, k]) => foot - above * k));
     const y1 = Math.max(...theirs.map(([, foot, k]) => foot - below * k));
     return sprite(
-      'bi-flash',
+      'bi-headflash',
       0,
       y0,
       W,

@@ -318,7 +318,7 @@ function drawWin(r, W, H) {
     const y0 = Math.min(...theirs.map(([, foot, k]) => foot - above * k));
     const y1 = Math.max(...theirs.map(([, foot, k]) => foot - below * k));
     return sprite(
-      'drive-in-flash',
+      'drive-in-headflash',
       0,
       y0,
       W,
@@ -407,7 +407,7 @@ export function cheer(place) {
   party(
     place,
     sprite(
-      'drive-in-flash',
+      'drive-in-headflash',
       size / 2 - 74 * k,
       size * 0.86 - 59 * k,
       148 * k,
@@ -1548,7 +1548,7 @@ function ourCar(p) {
   ]
     // (one of the pieces: what's in it, how far across, how wide, how tall)
     .map(([art, x, w, h1]) =>
-      stays(sprite('drive-in-post', x, 0, w, h1, [x, 0, w, h1].map(fx).join(' '), art))
+      stays(sprite('drive-in-pillar', x, 0, w, h1, [x, 0, w, h1].map(fx).join(' '), art))
     )
     .join('');
   p.hood = dash - rise * 1.75;

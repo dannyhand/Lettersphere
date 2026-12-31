@@ -124,6 +124,7 @@ const READY = [
   'prism',
   'winter-lights',
   'mardi-gras',
+  'bluegrass',
   'night-red',
   'castle',
   'treasure',

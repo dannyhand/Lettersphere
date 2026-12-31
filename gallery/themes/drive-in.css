@@ -387,7 +387,7 @@
 }
 
 /* a post of the windshield ends at the dashboard */
-.drive-in .drive-in-post > svg {
+.drive-in .drive-in-pillar > svg {
   overflow: hidden;
 }
 
@@ -567,11 +567,11 @@
 }
 
 /* the cars flash their lights */
-.drive-in-flash {
+.drive-in-headflash {
   opacity: 0;
-  animation: drive-in-flash 0.65s ease-in-out var(--t) 5 both;
+  animation: drive-in-headflash 0.65s ease-in-out var(--t) 5 both;
 }
-@keyframes drive-in-flash {
+@keyframes drive-in-headflash {
   0%,
   100% {
     opacity: 0;

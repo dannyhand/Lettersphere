@@ -9,6 +9,8 @@ of what looks wrong: errors, sideways scrolling, text cut off or running off the
     python3 tools/claude/pictures.py --themes mint --screens winning  the same, while the win plays behind it
     python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
                                             the wheel's line, with the finger still on its way
+    python3 tools/claude/pictures.py --themes mint --screens midway   a puzzle half done: words found, letters from
+                                            hints, and a finger on its way
     python3 tools/claude/pictures.py --themes mint --screens clue     a clue (a tap on an empty square)
     python3 tools/claude/pictures.py --themes neon --screens clue-marked --perks neonEverywhere
                                                                       the same, with a bulb and a rocket on the corners of its first
@@ -152,6 +154,17 @@ async def start_swipe(page):
     await page.wait_for_timeout(700)
 
 
+async def half_done(page, number):
+    """Play the first of a level: over half of its words, and two hints."""
+    words = lib.level_words(number)
+    for word in words[: round(len(words) * 0.6)]:
+        await lib.typed(page, word)
+    for _ in range(2):
+        await page.click('#btn-hint')
+        await page.wait_for_timeout(500)
+    await page.wait_for_timeout(3500)  # (till the message about the hint has gone)
+
+
 async def part(page, selector):
     """The part of the window that something on the page is in, with a little round it."""
     box = await page.evaluate(
@@ -196,7 +209,7 @@ async def take(a, out, root=lib.REPO, more=''):
                     ends = screen in ('won', 'winning')
                     if ends:
                         data['scores'].pop(str(data['currentLevel']), None)  # (as a first win)
-                    shown = 'play' if ends or screen in ('swiping', 'clue', 'clue-marked', 'clue-marked-one', 'definition', 'report', 'report-clue') else screen
+                    shown = 'play' if ends or screen in ('swiping', 'midway', 'clue', 'clue-marked', 'clue-marked-one', 'definition', 'report', 'report-clue') else screen
                     shown = {'pet': 'pets', 'feedback': 'options'}.get(shown, shown)
                     await lib.open_game(page, data, shown, 100 if css else a.wait)
                     if css:
@@ -208,7 +221,9 @@ async def take(a, out, root=lib.REPO, more=''):
                         await lib.open_pet(page, player['pets'][0])
                     if ends:
                         await finish(page, data['currentLevel'], screen == 'winning')
-                    if screen == 'swiping':
+                    if screen == 'midway':
+                        await half_done(page, data['currentLevel'])
+                    if screen in ('swiping', 'midway'):
                         await start_swipe(page)
                     if screen.startswith('clue'):
                         await lib.open_clue(page, 1 if screen == 'clue-marked-one' else 2, marked=screen != 'clue')
@@ -241,7 +256,7 @@ async def take(a, out, root=lib.REPO, more=''):
                             cut(files[-1], lib.part(a.part, (w, h)), a.scale)
                         if kind == 'win':
                             await page.wait_for_timeout(4300 - when)  # (to its end, before the next one)
-                    if screen == 'swiping':
+                    if screen in ('swiping', 'midway'):
                         await page.mouse.up()
     return files
 
@@ -263,7 +278,7 @@ async def main(a):
 options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 options.add_argument('--themes', default='midnight', help='ids, or light, semi-dark, dark, special, all')
 options.add_argument('--sizes', default='412x883,1280x800', help=f'windows, in CSS pixels, or any of: {" ".join(lib.SIZES)} all')
-options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} pet swiping clue clue-marked clue-marked-one definition report report-clue feedback won winning, or all')
+options.add_argument('--screens', default='play', help=f'any of: {" ".join(SCREENS)} pet swiping midway clue clue-marked clue-marked-one definition report report-clue feedback won winning, or all')
 options.add_argument('--lang', default='en-US', help='the tag of one of the game\'s languages (js/i18n/)')
 options.add_argument('--level', type=int, help='the level being played (188, or that player\'s)')
 options.add_argument('--player', default='late', choices=PLAYERS, help='new, early (some way in) or late (has everything)')

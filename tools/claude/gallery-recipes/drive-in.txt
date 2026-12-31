@@ -28,7 +28,7 @@ export function cheer(place) {
   if (!size) return;
   const k = (size * 0.96) / 140;
   const lights = both(oval(-55, 0, 17, 'url(#bi-redlight)', 18));
-  party(place, sprite('bi-flash', size / 2 - 74 * k, size * 0.86 - 59 * k, 148 * k, 38 * k, '-74 -19 148 38', lights, { '--t': '0.1s' }), 'bi-over');
+  party(place, sprite('bi-headflash', size / 2 - 74 * k, size * 0.86 - 59 * k, 148 * k, 38 * k, '-74 -19 148 38', lights, { '--t': '0.1s' }), 'bi-over');
 }
 
 /** The rocket, `size` px tall, waiting to go. (`blastOff` sends it off.) */

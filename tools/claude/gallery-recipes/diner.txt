@@ -38,7 +38,7 @@ export function throwRecords(place) {
   }
   for (let i = 0; i < 9; i++) {
     const s = size * between(r, 0.1, 0.17);
-    h += sprite('bi-note', cx - s / 2 + between(r, -0.3, 0.3) * size, cy - s / 2, s, s, '-16 -18 32 32', area(NOTES[i % 2], PARTY[i % PARTY.length]), {
+    h += sprite('bi-notefly', cx - s / 2 + between(r, -0.3, 0.3) * size, cy - s / 2, s, s, '-16 -18 32 32', area(NOTES[i % 2], PARTY[i % PARTY.length]), {
       '--dx': `${fx(between(r, -0.3, 0.3) * size)}px`,
       '--dy': `${fx(-between(r, 0.35, 0.6) * size)}px`,
       '--a': deg(between(r, -28, 28)),

@@ -713,6 +713,7 @@ python3 tools/claude/pictures.py --themes mint --screens won                the 
 python3 tools/claude/pictures.py --themes mint --screens winning            the same, while the win plays behind it
 python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
                                                                             the wheel's line, the finger still on its way
+python3 tools/claude/pictures.py --themes mint --screens midway             a puzzle half done: words found, letters from hints, a word on its way
 python3 tools/claude/pictures.py --themes mint --screens clue               a clue (a tap on an empty square)
 python3 tools/claude/pictures.py --themes mint --screens definition,report,report-clue,feedback     a word's meaning, and the feedback card
 python3 tools/claude/pictures.py --themes neon --screens clue-marked --perks neonEverywhere
@@ -1364,7 +1365,9 @@ It needs PHP and Python if files of theirs were changed.
 
 `python3 tools/claude/clashes.py` lists the animations (`@keyframes`) and the
 animated classes that have the same name in two places in `css/`. All of the
-game's styles are on the page together, so the last one would be used for both.
+game's styles are on the page together, so the last one would be used for both. It also lists
+a class that one scene's code uses and only another scene's styles have, which would be used
+there as well: two themes built at the same time can pick the same first letters.
 It should end with "no names used twice".
 
 ### counts.mjs: the numbers of themes, tokens and pets in the docs

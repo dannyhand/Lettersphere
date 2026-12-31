@@ -97,7 +97,7 @@ function drawScene(r, W, H) {
   there += line(dashes, '#ffd27a', Math.max(1.2, tall * 0.012), 0.7);
   h += strip(W, H, view1 + there, pane - 4, sill + 8);
   // the film's light on the screen, and on the ground before it
-  h += el('diner-flick', {
+  h += el('diner-filmflick', {
     left: `${fx(fx0 - fw / 2)}px`,
     top: `${fx(fy0 - fh * 1.32)}px`,
     width: `${fx(fw)}px`,
@@ -326,7 +326,7 @@ function drawWin(r, W, H) {
     const [a, b] = [((i - 0.24) / 12) * Math.PI * 2, ((i + 0.24) / 12) * Math.PI * 2];
     beams += area(
       `M0 0L${fx(Math.cos(a) * 100)} ${fx(Math.sin(a) * 100)}L${fx(Math.cos(b) * 100)} ${fx(Math.sin(b) * 100)}Z`,
-      `url(#diner-beam${i % 3})`
+      `url(#diner-jray${i % 3})`
     );
   }
   let back = sprite('diner-beams', cx - far, cy - far, far * 2, far * 2, '-100 -100 200 200', beams);
@@ -334,7 +334,7 @@ function drawWin(r, W, H) {
     const a = ((i + between(r, 0.1, 0.9)) / 16 - 0.5) * (wide ? 2.6 : 2);
     const size = M * between(r, 0.055, 0.1);
     back += sprite(
-      'diner-note',
+      'diner-notefly',
       cx + Math.sin(a) * q * 1.1 - size / 2,
       cy - Math.cos(a) * q * 1.1 - size / 2,
       size,
@@ -463,7 +463,7 @@ export function throwRecords(place) {
   for (let i = 0; i < 9; i++) {
     const s = size * between(r, 0.1, 0.17);
     h += sprite(
-      'diner-note',
+      'diner-notefly',
       cx - s / 2 + between(r, -0.3, 0.3) * size,
       cy - s / 2,
       s,
@@ -1118,11 +1118,11 @@ function sitter(who, x, y, s, i, left) {
         '--delay': `${fx(-i * 1.3)}s`,
         '--late': `${fx((i % 3) * 0.12)}s`,
       },
-      view13('diner-front', front) + view13('diner-back', back)
+      view13('diner-facing', front) + view13('diner-back', back)
     ) +
     // (toward the middle, where there's room)
     sprite(
-      'diner-tail',
+      'diner-swish',
       x - 13 * s,
       y - 3 * s,
       26 * s,
@@ -1351,7 +1351,7 @@ function dinerWall(p) {
   const first = wide ? W * 0.045 : W * 0.03;
   for (let x = first; x < W + bar; x += every)
     h +=
-      block(x - bar / 2, pane, bar, sill - pane, 'url(#diner-post)') +
+      block(x - bar / 2, pane, bar, sill - pane, 'url(#diner-stoolpost)') +
       block(x + bar / 2, pane, bar * 0.5, sill - pane, '#1a1030', 0, 0.22);
   h +=
     block(0, pane - 1, W, bar * 0.8, 'url(#diner-chrome)') +
@@ -1444,7 +1444,7 @@ function dinerCounter(p) {
       if ((i + j) & 1)
         dark += `M${fx(W / 2 + j * across * k0)} ${fx(y0)}H${fx(W / 2 + (j + 1) * across * k0)}L${fx(W / 2 + (j + 1) * across * k1)} ${fx(y1)}H${fx(W / 2 + j * across * k1)}Z`;
   }
-  h += area(dark, '#1f6b70') + block(0, foot, W, H - foot, 'url(#diner-floor)');
+  h += area(dark, '#1f6b70') + block(0, foot, W, H - foot, 'url(#diner-tiles)');
   return h;
 }
 
@@ -1453,7 +1453,7 @@ const stool = (x, y, f, s) =>
   oval(x, f + s * 0.6, s * 6.2, '#0a1f26', s * 1.5, 0.4) +
   oval(x, f, s * 4.8, '#7f97a1', s * 1.2) +
   oval(x, f - s * 0.4, s * 4.4, '#dbe8ec', s) +
-  block(x - s * 0.9, y + s, s * 1.8, f - y - s, 'url(#diner-post)') +
+  block(x - s * 0.9, y + s, s * 1.8, f - y - s, 'url(#diner-stoolpost)') +
   oval(x, y + (f - y) * 0.6, s * 3.6, '#8fa3ad', s * 0.7) +
   block(x - s * 6.6, y - s * 0.4, s * 13.2, s * 2, 'url(#diner-chrome)', s * 0.9) +
   area(
@@ -1693,7 +1693,7 @@ function bulbsRun(x, y, k) {
   let h = '';
   for (let n = 0; n < 3; n++)
     h += sprite(
-      'diner-bulbs',
+      'diner-signbulbs',
       x - 80 * k,
       y - 160 * k,
       160 * k,
@@ -1776,7 +1776,7 @@ const DINER_PAINT =
     [1, '#e6f1f4'],
   ]) +
   lin(
-    'diner-post',
+    'diner-stoolpost',
     [
       [0, '#5c747e'],
       [0.28, '#f4fbff'],
@@ -1798,7 +1798,7 @@ const DINER_PAINT =
     ],
     [0, 0, 1, 0]
   ) +
-  lin('diner-floor', [
+  lin('diner-tiles', [
     [0, '#0a2930', 0.62],
     [0.5, '#0a2930', 0.34],
     [1, '#0a2930', 0.5],
@@ -1824,7 +1824,7 @@ const DINER_PAINT =
   ['#ffd27a', '#ff8fc0', '#7fe8e0']
     .map(
       (c, i) =>
-        `<radialGradient id="diner-beam${i}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset=".45" stop-color="${c}" stop-opacity=".18"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`
+        `<radialGradient id="diner-jray${i}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset=".45" stop-color="${c}" stop-opacity=".18"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`
     )
     .join('') +
   lin('diner-tube', [
