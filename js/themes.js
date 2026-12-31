@@ -407,7 +407,7 @@ export const THEMES = [
     surface2: '#ffe3cd',
     text: '#3b2433',
     muted: '#7d5c66',
-    accent: '#d8493f',
+    accent: '#cb443b',
     accentText: '#ffffff',
     accent2: '#2f93b5',
     cellEmpty: '#ffd9bd',
@@ -437,7 +437,7 @@ export const THEMES = [
     muted: '#75595f',
     accent: '#c93266',
     accentText: '#ffffff',
-    accent2: '#5c8a35',
+    accent2: '#548031',
     cellEmpty: '#d8e5bb',
     shadow: '90, 60, 60',
   }),
@@ -1380,6 +1380,12 @@ export const THEMES = [
     scheme: 'dark',
   }),
 ];
+
+/**
+ * The themes that Atmospheric Solitaire has no deck for yet, so there are no cards of them in gallery/cards/:
+ * the Gallery and the menu's small card (js/menu-card.js) don't ask for those.
+ */
+export const WITHOUT_CARDS = ['diner', 'drive-in', 'balloons', 'popup', 'bakery', 'codebreaker'];
 
 /**
  * Themes that aren't in the game: only the Gallery has them, under Extras

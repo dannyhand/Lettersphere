@@ -554,7 +554,8 @@ To add a theme:
    list the page shows. If a script has to move something in it, `begin(place)`
    starts that and gives back a function that stops it (`constellations.js`); an
    item's `win` plays when it's tapped in the big view.
-2. Add its id to `READY` in `gallery/gallery.js`, and to `WITHOUT_CARDS` until it has [cards](#the-themes-cards).
+2. Add its id to `READY` in `gallery/gallery.js`, and to `WITHOUT_CARDS` in
+   `js/themes.js` until it has [cards](#the-themes-cards).
 3. Make its picture, and check it:
 
 ```
@@ -592,7 +593,7 @@ node tools/export-cards.mjs ../Lettersphere --check   is any of them out of date
 ```
 
 A new theme has no cards until that game has a deck for it. Then make its file, and take its id
-out of `WITHOUT_CARDS`. Until then the main menu has no card in that theme either: the small one
+out of `WITHOUT_CARDS` (`js/themes.js`). Until then the main menu has no card in that theme either: the small one
 by the "?" comes from these files (`js/menu-card.js`).
 
 High contrast, Monochrome and Color-safe have no scene in the game, so their page has only the

@@ -24,10 +24,10 @@
 // Adding a theme: its two files (themes/daylight.js shows what they have to
 // give), its picture for the first page (tools/gallery-previews.py), and its id
 // in READY below. node tools/check-gallery.mjs checks them. (Until it has cards, its
-// id goes in WITHOUT_CARDS too.)
+// id goes in WITHOUT_CARDS in js/themes.js too.)
 
 import { Settings, Store } from '../js/storage.js';
-import { applyTheme, getTheme, THEMES, EXTRAS, MODES } from '../js/themes.js';
+import { applyTheme, getTheme, THEMES, EXTRAS, MODES, WITHOUT_CARDS } from '../js/themes.js';
 import { tr, language, loadLanguage, pickLanguage } from '../js/i18n.js';
 import { Motion } from '../js/motion.js';
 import { Native } from '../js/native.js';
@@ -131,8 +131,6 @@ const READY = [
   'codebreaker',
 ];
 
-/** Those of them that have no cards. */
-const WITHOUT_CARDS = ['diner', 'drive-in', 'balloons', 'popup', 'bakery', 'codebreaker'];
 /** Themes that have nothing but cards here: the game shows them without a scene, to keep it clear. */
 const ONLY_CARDS = ['contrast', 'mono', 'color-safe'];
 /** Has the Gallery a page for this theme? */
