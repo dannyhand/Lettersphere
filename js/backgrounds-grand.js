@@ -803,6 +803,7 @@ function sunriseCloud(r) {
   /** Lower heaps in front of those, about k of their size, one in each gap; from the `from`th on, but for as many at the end. */
   const lower = (from, k) =>
     heaps.slice(from, 6 - from).map(([x, , q], i) => {
+      // (as big as the smaller of the two it's between)
       const small = Math.min(q, heaps[from + i + 1][2]) * k;
       return [x + 6 + (i % 2) * 1.6, foot - small * 0.62, small];
     });

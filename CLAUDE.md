@@ -139,6 +139,11 @@ change, or a new one is added.
   animation that begins again. `tools/claude/busy.py --seconds 30` shows it.
 - **An element that's only there to move what's in it** is as big as that, not `inset: 0`: each
   one that covers the window is a layer as big as the window (Diner's guests were).
+- **A window that's nearly square** (a tablet, 800x800) is where things in a scene run into each other, when
+  their places are parts of the window and their sizes parts of its shorter side. Make them smaller there, as
+  `snug` does in Airmail's `mailPlan`, and place what belongs on something by where that is.
+- **All of a scene is drawn from one row of random numbers** (`r`): a drawing that takes more or fewer of them than
+  it did changes everything that's drawn after it.
 - **Nobody's face may be behind something else, on a phone either**: a drawing made for a wide window
   gets places (and sizes) of its own for a narrow one, as `slim` does in `js/backgrounds-popup.js`.
 - **Something round behind the letter wheel** (Diner's record, Bakery's cake) asks

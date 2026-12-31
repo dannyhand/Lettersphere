@@ -197,6 +197,7 @@ function drawScene(r, W, H) {
     const small = branches(r, 0, 0, M * between(r, 0.09, 0.13), '#ee7a63', 34, '#ffb8a4');
     if (p[1] < ground(0) - M * 0.5 * side) front += fromSide(p, 1, 48, small);
   });
+  // (and the same down the other side)
   near.right.forEach((p, i) => {
     if (i % 2 || i > near.right.length - 2) return;
     const small = branches(r, 0, 0, M * between(r, 0.09, 0.13), '#e8604f', 34, '#ff9a86');

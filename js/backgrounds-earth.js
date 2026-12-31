@@ -537,10 +537,12 @@ function picnic(r) {
     mid[0] + u * bw * Math.cos(slant) - v * bh * Math.sin(slant),
     mid[1] + u * bw * Math.sin(slant) + v * bh * Math.cos(slant),
   ];
-  // the size the food is measured in (smaller where a wide window isn't so wide, to keep apart)
-  const u = M * 0.2 * (wide ? Math.min(1, bw / M / 1.15) : 1);
+  // the size the food is measured in (smaller in a window that's nearly square, to keep apart)
+  const u = M * 0.2 * Math.min(1, (wide ? bw : bh) / M / 1.15);
   // where the cat lies: [x, y, how big, how far it's turned]
-  const cat = wide ? [W * 0.085, H * 0.8, M * 0.24, -12] : [W * 0.15, H * 0.945, M * 0.23, -6];
+  const cat = wide
+    ? [W * 0.085, H * 0.8, u * 1.2, -12]
+    : [W * 0.15, Math.min(H * 0.945, H - u * 0.64), u * 1.15, -6];
   layout.picnic = { mid, bw, bh, cat };
 
   // ---- the grass ----

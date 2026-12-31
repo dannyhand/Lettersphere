@@ -1247,6 +1247,18 @@ a few kinds, one with a hint's letter, and what they do when a word is found. Th
 Day's. The `candy-hearts` and the `love-letters` were ideas for that theme too, and are here for another one. (The
 Gallery has the candy hearts on Valentine's Day's page, spelling LETTERSPHERE.)
 
+### pieces.py: pictures side by side, enlarged or before and after
+
+```
+python3 tools/claude/pieces.py /tmp/a/coral-1280x800.png:0,900,700,700 /tmp/a/coral-412x883.png:0,1250,824,516:2
+python3 tools/claude/pieces.py --before /tmp/a --after /tmp/b --themes coral,airmail
+```
+
+Puts pieces of pictures on one sheet, each `FILE:x,y,width,height` and how many times as big (`--sharp` for
+pixel art): a small thing in a scene that looks odd is seen best like that. With `--before` and `--after` it
+shows whole themes from two folders of pictures next to each other, a row for each, to look over a change of
+many themes, and to show it to somebody. Make the folders with `pictures.py --scene --scale 2`.
+
 ### present.py: what to send someone who wants to see it
 
 ```

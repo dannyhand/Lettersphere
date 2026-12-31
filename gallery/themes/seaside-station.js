@@ -1667,7 +1667,8 @@ const SHOWS = {
               up,
               0.5 + 0.5 * Math.sin(t * 1.5),
               tail,
-              s > 3 && s < 3.2
+              s > 3 && s < 3.2,
+              1 / one
             );
             if (c) pic.put(i, j, 0, c);
           }
