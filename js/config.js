@@ -220,6 +220,10 @@ export const CONFIG = {
 
   // Danny's other games: the small card on the main menu opens it (js/menu-card.js)
   GAMES_URL: 'https://atmos.cards/',
+  // ...and in the store apps, where it can't: that page leads to others with donation links, which
+  // Google Play doesn't allow. Empty = no card there. Once Atmospheric Solitaire is on Google Play,
+  // its page there goes here (and the card needs a text of its own: menu.moreGames names atmos.cards).
+  GAMES_URL_STORE: '',
   // Where players can write to (the feedback card in the game; the privacy policy has it too)
   EMAIL: 'Lettersphere@moist.biz',
 

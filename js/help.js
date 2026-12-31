@@ -247,11 +247,14 @@ export function helpHtml({ mega = false, lefty = false, offlineDict = false } = 
       `<section class="help-section" id="help-${id}" aria-labelledby="help-h-${id}">` +
       `<h3 id="help-h-${id}">${tr(`help.${id}.title`)}</h3>${body[id]}</section>`
   ).join('');
-  // a small note under the last card (the site's address stays as it is)
+  // a small note under the last card (the site's address stays as it is). The store apps have a
+  // name there: that site has donation links, which Google Play allows no way to.
   const footer =
     '<p class="help-footer">' +
     tr('help.footer', {
-      site: '<a href="https://dannyhand.us" target="_blank" rel="noopener">dannyhand.us</a>',
+      site: Purchases.sells
+        ? 'Danny Hand'
+        : '<a href="https://dannyhand.us" target="_blank" rel="noopener">dannyhand.us</a>',
     }) +
     '</p>';
   return { jump, sections: sections + footer };
