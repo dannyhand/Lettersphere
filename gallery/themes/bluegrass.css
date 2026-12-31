@@ -1,0 +1,787 @@
+/*! Bluegrass, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for bluegrass.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.bluegrass {
+  position: relative;
+}
+.bluegrass-scene,
+.bluegrass-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.bluegrass-scene {
+  background: #0f2f39;
+}
+.bluegrass > * {
+  position: absolute;
+}
+.bluegrass svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* a still part that's in a layer of its own: `stays` in bluegrass.js */
+.bluegrass-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.bluegrass svg.bluegrass-stays {
+  overflow: clip visible;
+}
+
+.bluegrass-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bluegrass-glow {
+  inset: 0;
+}
+
+/* They all keep to one beat (--b). A piece takes --n beats to move and come back, and its
+   player came in --at beats into the tune; --s: the px in one unit of the drawings. */
+.bluegrass-band {
+  --b: 0.7s;
+  inset: 0;
+}
+
+.bluegrass-who,
+.bluegrass-who * {
+  position: absolute;
+}
+
+.bluegrass-who,
+.bluegrass-in,
+.bluegrass-self,
+.bluegrass-roll,
+.bluegrass-show,
+.bluegrass-front {
+  inset: 0;
+}
+
+.bluegrass-who svg,
+.bluegrass-roll svg {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bluegrass-tail,
+.bluegrass-head,
+.bluegrass-pick,
+.bluegrass-fret,
+.bluegrass-bow,
+.bluegrass-tap,
+.bluegrass-rock {
+  will-change: transform;
+  animation: bluegrass-nod calc(var(--b) * var(--n)) ease-in-out calc(var(--b) * var(--at) * -1) infinite;
+}
+@keyframes bluegrass-nod {
+  0%,
+  100% {
+    transform: rotate(-2.6deg);
+  }
+  50% {
+    transform: rotate(2.6deg);
+  }
+}
+
+/* (what stands still has a layer of its own as well, as the win moves it, and puts its lights behind it) */
+.bluegrass-still,
+.bluegrass-who,
+.bluegrass-in,
+.bluegrass-self,
+.bluegrass-roll {
+  will-change: transform;
+}
+
+/* the tails swing, the hands pick, the bow goes to and fro, and a foot taps */
+.bluegrass-tail {
+  animation-name: bluegrass-swing;
+}
+@keyframes bluegrass-swing {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+.bluegrass-pick {
+  animation-name: bluegrass-pick;
+}
+@keyframes bluegrass-pick {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+.bluegrass-fret {
+  animation-name: bluegrass-fret;
+}
+@keyframes bluegrass-fret {
+  0%,
+  42% {
+    transform: translate(0, 0);
+  }
+  50%,
+  92% {
+    transform: translate(calc(var(--s) * 4.6), calc(var(--s) * -1.9)); /* (along the banjo's neck) */
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+.bluegrass-bow {
+  animation-name: bluegrass-bow;
+}
+@keyframes bluegrass-bow {
+  0%,
+  100% {
+    transform: translate(calc(var(--s) * -9), calc(var(--s) * 4));
+  }
+  50% {
+    transform: translate(calc(var(--s) * 9), calc(var(--s) * -4));
+  }
+}
+
+.bluegrass-tap {
+  animation-name: bluegrass-tap;
+}
+@keyframes bluegrass-tap {
+  0%,
+  45%,
+  100% {
+    transform: rotate(0);
+  }
+  70% {
+    transform: rotate(-9deg);
+  }
+}
+
+.bluegrass-skunk .bluegrass-tap {
+  animation-name: bluegrass-tap-left;
+}
+@keyframes bluegrass-tap-left {
+  0%,
+  45%,
+  100% {
+    transform: rotate(0);
+  }
+  70% {
+    transform: rotate(9deg);
+  }
+}
+
+.bluegrass-rock {
+  animation-name: bluegrass-rock;
+}
+@keyframes bluegrass-rock {
+  0%,
+  100% {
+    transform: rotate(-1.3deg);
+  }
+  50% {
+    transform: rotate(1.3deg);
+  }
+}
+
+/* (two lots of bulbs, that take turns to be the brighter ones) */
+.bluegrass-bulbs {
+  will-change: opacity;
+  animation: bluegrass-bulbs 3.6s ease-in-out calc(var(--at) * -1.8s) infinite;
+}
+@keyframes bluegrass-bulbs {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+.bluegrass-fly {
+  width: var(--q);
+  height: var(--q);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fdffb8, rgb(214 240 90 / 0.75) 40%, transparent);
+  will-change: transform, opacity;
+  animation: bluegrass-fly var(--d) ease-in-out var(--delay) infinite;
+}
+@keyframes bluegrass-fly {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.35;
+  }
+  60% {
+    opacity: 1;
+  }
+  80% {
+    transform: translate(var(--dx), var(--dy)) scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* What only the win shows: the possum's tail as he hangs from it, the armadillo rolled up, and the
+   hat he tossed. (They're hidden without the win's animations too, which are over a tenth of a
+   second before the rest of it.) */
+.bluegrass-grip,
+.bluegrass-ball,
+.bluegrass-under,
+.bluegrass-toss {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.bluegrass-ball {
+  position: absolute;
+}
+
+/* the raccoon and the skunk hop on the beat, one after the other */
+.bluegrass-show:not(:empty) ~ .bluegrass-band :is(.bluegrass-raccoon, .bluegrass-skunk) {
+  animation: bluegrass-hop 0.5s ease-in-out 7;
+}
+@keyframes bluegrass-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(var(--s) * -13));
+  }
+}
+
+.bluegrass-show:not(:empty) ~ .bluegrass-band .bluegrass-skunk {
+  animation-delay: 0.25s;
+}
+
+/* he twirls */
+.bluegrass-show:not(:empty) ~ .bluegrass-band .bluegrass-raccoon > .bluegrass-in {
+  animation: bluegrass-twirl 4s ease-in-out;
+}
+@keyframes bluegrass-twirl {
+  0%,
+  34% {
+    transform: scaleX(1);
+  }
+  40.5% {
+    transform: scaleX(-1);
+  }
+  47% {
+    transform: scaleX(1);
+  }
+  53.5% {
+    transform: scaleX(-1);
+  }
+  60%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/* and she flicks her tail, three times */
+.bluegrass-show:not(:empty) ~ .bluegrass-band .bluegrass-skunk .bluegrass-tail {
+  animation:
+    bluegrass-swing calc(var(--b) * var(--n)) ease-in-out calc(var(--b) * var(--at) * -1) infinite,
+    bluegrass-flick 4s ease-in-out;
+}
+@keyframes bluegrass-flick {
+  0%,
+  6%,
+  25%,
+  43.75%,
+  64%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  28.75%,
+  47.5% {
+    transform: rotate(13deg);
+  }
+  14%,
+  32.75%,
+  51.5% {
+    transform: rotate(-12deg);
+  }
+}
+
+/* the possum swings up to the beam, hangs there by his tail (--sw: how far below it his hip is), and comes down again */
+.bluegrass-show:not(:empty) ~ .bluegrass-band .bluegrass-possum {
+  animation: bluegrass-hang 4s ease-in-out;
+}
+@keyframes bluegrass-hang {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    animation-timing-function: ease-out;
+  }
+  6% {
+    transform: translate(0, calc(var(--s) * 10)) rotate(0);
+    animation-timing-function: cubic-bezier(0.3, 0.2, 0.4, 1);
+  }
+  24% {
+    transform: translate(var(--hx), var(--hy)) rotate(180deg);
+  }
+  32% {
+    transform: translate(calc(var(--hx) - var(--sw) * 0.24), var(--hy)) rotate(194deg);
+  }
+  42% {
+    transform: translate(calc(var(--hx) + var(--sw) * 0.22), var(--hy)) rotate(167deg);
+  }
+  52% {
+    transform: translate(calc(var(--hx) - var(--sw) * 0.2), var(--hy)) rotate(192deg);
+  }
+  62% {
+    transform: translate(calc(var(--hx) + var(--sw) * 0.16), var(--hy)) rotate(171deg);
+  }
+  71% {
+    transform: translate(var(--hx), var(--hy)) rotate(180deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.7);
+  }
+  88% {
+    transform: translate(0, 0) rotate(360deg);
+    animation-timing-function: ease-out;
+  }
+  92% {
+    transform: translate(0, calc(var(--s) * 9)) rotate(360deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(360deg);
+  }
+}
+
+.bluegrass-show:not(:empty) ~ .bluegrass-band .bluegrass-grip,
+.bluegrass-show:not(:empty) ~ .bluegrass-wound {
+  animation: bluegrass-grip 4s linear;
+}
+@keyframes bluegrass-grip {
+  0%,
+  17% {
+    opacity: 0;
+  }
+  21%,
+  72% {
+    opacity: 1;
+  }
+  76%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.bluegrass-show:not(:empty) ~ .bluegrass-band .bluegrass-possum .bluegrass-tail {
+  animation:
+    bluegrass-swing calc(var(--b) * var(--n)) ease-in-out calc(var(--b) * var(--at) * -1) infinite,
+    bluegrass-gone 4s linear;
+}
+@keyframes bluegrass-gone {
+  0%,
+  17% {
+    opacity: 1;
+  }
+  21%,
+  72% {
+    opacity: 0;
+  }
+  76%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* the armadillo rolls himself up, and off he goes: across the stage (--far), and back onto his crate */
+.bluegrass-show:not(:empty) ~ .bluegrass-band .bluegrass-armadillo .bluegrass-self {
+  animation: bluegrass-self 4s ease-in-out;
+}
+@keyframes bluegrass-self {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  4% {
+    transform: scale(1.06);
+  }
+  8% {
+    transform: scale(0.45);
+    opacity: 1;
+  }
+  8.5%,
+  80% {
+    transform: scale(0.45);
+    opacity: 0;
+  }
+  80.5% {
+    opacity: 1;
+  }
+  86% {
+    transform: scale(1.07);
+  }
+  91%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* (the shadows: the possum's is gone while he's up, and the armadillo's keeps to the floor) */
+.bluegrass-shade {
+  will-change: opacity;
+}
+
+.bluegrass-show:not(:empty) ~ .bluegrass-shade {
+  animation: bluegrass-lift 4s linear;
+}
+@keyframes bluegrass-lift {
+  0%,
+  6%,
+  88%,
+  100% {
+    opacity: 1;
+  }
+  18%,
+  76% {
+    opacity: 0;
+  }
+}
+
+.bluegrass-show:not(:empty) ~ .bluegrass-under {
+  animation: bluegrass-under 4s linear;
+}
+@keyframes bluegrass-under {
+  0%,
+  10% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  20% {
+    transform: translateX(calc(var(--far) * 0.18));
+    opacity: 1;
+  }
+  23.5% {
+    transform: translateX(calc(var(--far) * 0.28));
+  }
+  27% {
+    transform: translateX(calc(var(--far) * 0.4));
+    animation-timing-function: ease-out;
+  }
+  45% {
+    transform: translateX(var(--far));
+    animation-timing-function: ease-in;
+  }
+  67% {
+    transform: translateX(calc(var(--far) * 0.2));
+    opacity: 1;
+  }
+  75%,
+  100% {
+    transform: translateX(calc(var(--far) * 0.05));
+    opacity: 0;
+  }
+}
+
+.bluegrass-show:not(:empty) ~ .bluegrass-roll {
+  animation: bluegrass-roll 4s linear;
+}
+@keyframes bluegrass-roll {
+  0%,
+  8% {
+    transform: translate(0, 0);
+    animation-timing-function: ease-out;
+  }
+  13% {
+    transform: translate(calc(var(--far) * 0.07), calc(var(--s) * -34));
+    animation-timing-function: ease-in;
+  }
+  20% {
+    transform: translate(calc(var(--far) * 0.18), calc(var(--s) * 108));
+    animation-timing-function: ease-out;
+  }
+  23.5% {
+    transform: translate(calc(var(--far) * 0.28), calc(var(--s) * 84));
+    animation-timing-function: ease-in;
+  }
+  27% {
+    transform: translate(calc(var(--far) * 0.4), calc(var(--s) * 108));
+    animation-timing-function: ease-out;
+  }
+  45% {
+    transform: translate(var(--far), calc(var(--s) * 108));
+    animation-timing-function: ease-in;
+  }
+  67% {
+    transform: translate(calc(var(--far) * 0.2), calc(var(--s) * 108));
+    animation-timing-function: ease-out;
+  }
+  75% {
+    transform: translate(calc(var(--far) * 0.05), calc(var(--s) * -38));
+    animation-timing-function: ease-in;
+  }
+  80%,
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+.bluegrass-show:not(:empty) ~ .bluegrass-roll > .bluegrass-ball {
+  animation: bluegrass-ball 4s linear;
+}
+@keyframes bluegrass-ball {
+  0%,
+  8% {
+    transform: rotate(0);
+    opacity: 0;
+  }
+  8.5% {
+    opacity: 1;
+  }
+  27% {
+    transform: rotate(calc(var(--turns) * 0.4));
+    animation-timing-function: ease-out;
+  }
+  45% {
+    transform: rotate(var(--turns));
+    animation-timing-function: ease-in;
+  }
+  67% {
+    transform: rotate(calc(var(--turns) * 0.2));
+  }
+  80% {
+    transform: rotate(0);
+    opacity: 1;
+  }
+  80.5%,
+  100% {
+    transform: rotate(0);
+    opacity: 0;
+  }
+}
+
+/* his hat is up in the air the while */
+.bluegrass-show:not(:empty) ~ .bluegrass-toss {
+  animation: bluegrass-toss 4s linear;
+}
+@keyframes bluegrass-toss {
+  0%,
+  8% {
+    transform: translateY(0) rotate(0);
+    opacity: 0;
+    animation-timing-function: linear;
+  }
+  8.5% {
+    transform: translateY(0) rotate(0);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.15, 0.6, 0.4, 1);
+  }
+  45% {
+    transform: translateY(var(--up)) rotate(-540deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.85, 0.4);
+  }
+  82.5% {
+    transform: translateY(0) rotate(-1080deg);
+    opacity: 1;
+  }
+  83%,
+  100% {
+    transform: translateY(0) rotate(-1080deg);
+    opacity: 0;
+  }
+}
+
+/* and his bass spins on its peg till he's back (it leans 7 degrees) */
+.bluegrass-show:not(:empty) ~ .bluegrass-band .bluegrass-armadillo .bluegrass-bass {
+  animation: bluegrass-spin 4s ease-in-out;
+}
+@keyframes bluegrass-spin {
+  0%,
+  6% {
+    transform: rotate(7deg) scaleX(1) rotate(-7deg);
+  }
+  17%,
+  37%,
+  59% {
+    transform: rotate(7deg) scaleX(-1) rotate(-7deg);
+  }
+  27%,
+  47%,
+  73%,
+  100% {
+    transform: rotate(7deg) scaleX(1) rotate(-7deg);
+  }
+}
+
+.bluegrass-note,
+.bluegrass-puff,
+.bluegrass-daisy {
+  opacity: 0;
+}
+
+.bluegrass-note {
+  animation: bluegrass-note 1s ease-out var(--t);
+}
+@keyframes bluegrass-note {
+  0% {
+    transform: translate(0, 0) rotate(0) scale(0.3);
+    opacity: 0;
+  }
+  15%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) rotate(var(--turn)) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.bluegrass-puff {
+  animation: bluegrass-puff 1s ease-out var(--t);
+}
+@keyframes bluegrass-puff {
+  0% {
+    transform: translate(0, 0) scale(0.25);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--dx), var(--up)) scale(1.3);
+    opacity: 0;
+  }
+}
+
+.bluegrass-daisy {
+  animation: bluegrass-daisy var(--d) linear var(--t);
+}
+@keyframes bluegrass-daisy {
+  0% {
+    transform: translate(0, 0) rotate(0) scale(0.3);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.6, 1);
+  }
+  5% {
+    opacity: 1;
+  }
+  38% {
+    transform: translate(calc(var(--dx) * 0.55), var(--up)) rotate(calc(var(--turn) * 0.5)) scale(1);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.8, 0.6);
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(1);
+    opacity: 1;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.bluegrass-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: bluegrass-win 4s ease-in-out both;
+}
+@keyframes bluegrass-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.bluegrass-win > * {
+  position: absolute;
+}
+
+/* the bulbs flash; notes, smoke from the bow, and daisies */
+.bluegrass-flash {
+  opacity: 0;
+  animation: bluegrass-flash 0.5s ease-in-out var(--delay) 7;
+}
+@keyframes bluegrass-flash {
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---------- one thing by itself ---------- */
+.bluegrass-cut {
+  overflow: hidden;
+}
+.bluegrass-night {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0c2a3c, #17505e);
+}
+/* the armadillo as a ball: he rolls to one side and the other */
+.bluegrass-rolls {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  animation: bluegrass-rolls 5s ease-in-out infinite alternate;
+}
+.bluegrass-turns {
+  position: absolute;
+  will-change: transform;
+  animation: bluegrass-turns 5s ease-in-out infinite alternate;
+}
+.bluegrass-turns > svg {
+  display: block;
+}
+@keyframes bluegrass-rolls {
+  from {
+    transform: translateX(-20%);
+  }
+  to {
+    transform: translateX(20%);
+  }
+}
+@keyframes bluegrass-turns {
+  from {
+    transform: rotate(-51deg);
+  }
+  to {
+    transform: rotate(51deg);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .bluegrass * {
+    animation: none !important;
+  }
+}
+.reduce-motion .bluegrass * {
+  animation: none !important;
+}

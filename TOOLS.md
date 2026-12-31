@@ -711,6 +711,7 @@ python3 tools/claude/pictures.py --themes mint --screens won                the 
 python3 tools/claude/pictures.py --themes mint --screens winning            the same, while the win plays behind it
 python3 tools/claude/pictures.py --themes mint --screens swiping --perks neonEverywhere
                                                                             the wheel's line, the finger still on its way
+python3 tools/claude/pictures.py --themes mint --screens midway             a puzzle half done: words found, letters from hints, a word on its way
 python3 tools/claude/pictures.py --themes mint --screens clue               a clue (a tap on an empty square)
 python3 tools/claude/pictures.py --themes mint --screens definition,report,report-clue,feedback     a word's meaning, and the feedback card
 python3 tools/claude/pictures.py --themes neon --screens clue-marked --perks neonEverywhere
