@@ -363,13 +363,17 @@
 
 /* ---------- keep the background quiet where people read ---------- */
 /* a soft veil behind the crossword, and one at the top behind the top bar +
-   stats row. The token themes' backgrounds are the show, so theirs is lighter.
+   stats row. The token themes' backgrounds are the show, so theirs is lighter,
+   and that of the three below, which cost a token at first.
    --veil is how strong the one behind the crossword is; --veil-color its
    colour (the theme's background colour unless a theme sets another). */
 :root {
   --veil: 80%;
 }
-:root[data-premium] {
+:root[data-premium],
+:root[data-theme='blossom'],
+:root[data-theme='glacier'],
+:root[data-theme='seaside'] {
   --veil: 45%;
 }
 :root[data-theme='mint'],
