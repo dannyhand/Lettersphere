@@ -570,19 +570,19 @@
     transform: translate(0, 0) rotate(0);
     animation-timing-function: ease-in-out;
   }
-  62% {
+  55% {
     transform: translate(0, calc(var(--u) * 4)) rotate(4deg);
     animation-timing-function: ease-in-out;
   }
-  78% {
+  68% {
     opacity: 1;
     transform: translate(0, calc(var(--u) * 8)) rotate(-4deg);
-    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
   }
-  95.9% {
+  87.9% {
     opacity: 1;
   }
-  96%,
+  88%,
   100% {
     opacity: 0;
     transform: translate(var(--out-x), var(--out-y)) rotate(10deg);

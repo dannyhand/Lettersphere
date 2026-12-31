@@ -22,7 +22,8 @@ HERE = pathlib.Path(__file__).parent
 def called(kind, id):
     """The English name of a theme or a pet."""
     words = (lib.REPO / 'js/i18n/en-US.js').read_text()
-    return re.search(rf"'{kind}\.{re.escape(id)}': '([^']+)'", words)[1]
+    # (one with an apostrophe is in double quotes there, and does without it in a file's name)
+    return re.search(rf"'{kind}\.{re.escape(id)}': (['\"])(.+?)\1", words)[2].replace("'", '')
 
 
 def run(tool, *options):
