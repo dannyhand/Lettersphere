@@ -869,7 +869,7 @@ python3 tools/claude/monkey.py --themes lilac          players with this theme o
 Taps on anything, swipes, types, goes back, changes the window's size and loads
 the page again, and looks after each step whether something is wrong. Finds what
 nobody thought of trying. The same seed does the same again, so
-`--seeds 7-7` shows whether a fix worked.
+`--seeds 7` shows whether a fix worked.
 
 ### server.py: the server, tried on this computer
 
