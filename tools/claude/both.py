@@ -72,7 +72,7 @@ def codes_used_twice():
     """The theme codes that more than one theme has, as 'code: theme, theme'."""
     text = (ROOT / 'js/themes.js').read_text()
     themes = {}
-    for name, code in re.findall(r"^  '?([a-z-]+)'?: '(\d\d)',$", text, re.M):
+    for name, code in re.findall(r"^  '?([a-z-]+)'?: '(\d+)',", text, re.M):
         themes.setdefault(code, []).append(name)
     return [f'{code}: {", ".join(names)}' for code, names in themes.items() if len(names) > 1]
 

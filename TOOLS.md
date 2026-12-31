@@ -870,6 +870,7 @@ python3 tools/claude/server.py requests                odd requests: no crash, a
 python3 tools/claude/server.py devices                 the game with it: the boards, and one cloud save on three devices
 python3 tools/claude/server.py moderation              the moderation page
 python3 tools/claude/server.py tokens                  new token levels, on the beta first: does Global Stats count by them?
+python3 tools/claude/server.py codes                   the themes' codes (after adding a theme): has each its own, and does Theme Stats count it?
 ```
 
 Starts PHP's own web server with an empty database in a folder that's thrown
