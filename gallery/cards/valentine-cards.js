@@ -1,10 +1,10 @@
-/*! Valentine's Day's cards, from Atmospheric Solitaire (https://atmosolitaire.com)
+/*! Valentine's cards, from Atmospheric Solitaire (https://atmosolitaire.com)
  *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/AtmosphericSolitaire
  *  The letters are drawn from the font Lobster Two (SIL Open Font License). */
 //
-// Valentine's Day: two swans on the river at sundown, and again in the water, under a string of
-// hearts. The court is a letter with wings, a rose and the lock that two people hang on a bridge.
-// The suits are chocolates, and a paper doily lies around the aces.
+// Valentine: two swans on the river at sundown, and again in the water, under a string of hearts.
+// The court is a letter with wings, a rose and the lock that two people hang on a bridge. The
+// suits are chocolates, and a paper doily lies around the aces.
 //
 // To use them in a project of your own, copy this file: it needs nothing else. Each function gives
 // an SVG, as text, for a height in pixels:
