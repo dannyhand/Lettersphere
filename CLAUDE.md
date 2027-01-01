@@ -130,9 +130,13 @@ change, or a new one is added.
 - **The glow behind the menu's logo and name** is one rule for all themes (`.logo::before` in
   `css/backgrounds.css`). A new theme with a lot going on right there goes in the list below it
   that makes the glow stronger; don't give a theme a patch of its own.
-- **A moving piece that leans** (`skew`, or turned a little) costs much more to draw than one that only
-  moves or grows. Bakery's turning cakes are made of such slices, so only two of the four turn: all four
-  took ten frames a second on a slowed-down browser. Measure with `tools/claude/cost.py --swiping`.
+- **Leaning pieces** (`skew`, or turned a little) cost much more to draw than those that only move or
+  grow. Measure with `tools/claude/cost.py --swiping`. **An animation never leans further than about 45
+  degrees, and never passes through a size far above 1**: the browser makes one picture that's sharp at the
+  largest the piece may get, and for 89 degrees it counts on 57 times its size. Bakery's cakes used to turn, in
+  slices that did that. Two slices of a cake took up to 30 MB, and a phone that runs out (the app may have
+  195) leaves out other parts of the page: the shelves, the awning, the Gallery's buttons. A browser on a
+  computer shows nothing of it. `tools/claude/memory.py` does: most themes stay under 30 MB.
 - **What takes turns in a scene** (Pop-Up Book's three lands) is only on the page (`display`)
   while it can be seen: hidden with `opacity`, all of it still costs a phone its layers. Do that with
   a timer. While anything listens for `animationiteration`, the browser wakes the page for every

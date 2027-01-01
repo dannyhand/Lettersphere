@@ -249,7 +249,7 @@ The Special themes also change how the squares and the wheel are drawn
 Monochrome, Color-safe (blue and orange with patterns, for colour-blind
 players), Night Red, Castle, Treasure (both like an old computer game) and Neon. Token:
 three more Neons, Newspaper, Blueprint, Prism, Winter Lights, Mardi Gras, Emerald Jig,
-Bluegrass and Valentine's Day. New players start on Midnight. A locked theme can be tried
+Bluegrass and Valentine. New players start on Midnight. A locked theme can be tried
 before it's unlocked.
 
 **Special tokens** (`js/unlocks.js`): **149** in all, one for completing each of

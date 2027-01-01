@@ -1,18 +1,16 @@
 @@about
-A baker's window under a striped awning. Cakes turn on their stands among loaves, macarons and jars of sweets, the bread steams, and on the table in front a mouse walks round a big pink cake and pipes a ring of rosettes on it.
-@@one turningCakeOf
-@@call turningCakeOf(320, 'strawberry')
+A baker's window under a striped awning. Cakes stand on the shelves among loaves, macarons and jars of sweets, the bread steams, and on the table in front a mouse walks round a big pink cake and pipes a ring of rosettes on it.
+@@one shopCake
+@@call shopCake(320, 'strawberry')
 @@win Layer after layer drops onto the big cake and makes a tall, wobbly tower with a cherry on top, while sprinkles rain down.
 @@rename
 box block
 CREAM MILK backgrounds-fair.js
 oval ring bg-kit.js
 @@things
-/** A cake turning on its stand, `size` px across: 'strawberry', 'pistachio', 'chocolate' or 'lemon'. */
-export function turningCakeOf(size, kind = 'strawberry') {
-  const [still, moving] = turningCake(kind, size / 2, size * 0.955, size / 104, 14);
-  return painted(size, size, screen(still) + moving);
-}
+/** A cake on its stand, `size` px across: 'strawberry', 'pistachio', 'chocolate' or 'lemon'. */
+export const shopCake = (size, kind = 'strawberry') =>
+  painted(size, size, screen(put(cakeOnStand(kind), size / 2, size * 0.955, size / 104)));
 
 /** The big cake, `size` px across, with the mouse going round it and piping its rosettes. */
 export function pipedCake(size) {
@@ -197,18 +195,18 @@ function party(place, html) {
 }
 @@paper linear-gradient(#f3f7e4, #dcebc8)
 @@items
-{ id: 'cake', name: { en: 'Strawberry cake', es: 'Pastel de fresa' }, draw: (s) => turningCakeOf(s, 'strawberry') },
+{ id: 'cake', name: { en: 'Strawberry cake', es: 'Pastel de fresa' }, draw: (s) => shopCake(s, 'strawberry') },
 { id: 'mouse', name: { en: 'Piping mouse', es: 'Ratón pastelero' }, draw: (s) => bakerMouse(s) },
 { id: 'awning', name: { en: 'Awning', es: 'Toldo' }, fills: true, wide: true, draw: (w, h) => shopAwning(w, h) },
 { id: 'piped', name: { en: 'The big cake', es: 'El gran pastel' }, draw: (s) => pipedCake(s) },
 { id: 'tall', name: { en: 'Tall cake', es: 'Pastel alto' }, draw: (s) => tallCake(s), win: stackAgain },
 { id: 'macarons', name: { en: 'Macarons', es: 'Macarons' }, draw: (s) => macaronTower(s) },
-{ id: 'lemon', name: { en: 'Lemon cake', es: 'Pastel de limón' }, draw: (s) => turningCakeOf(s, 'lemon') },
+{ id: 'lemon', name: { en: 'Lemon cake', es: 'Pastel de limón' }, draw: (s) => shopCake(s, 'lemon') },
 { id: 'croissant', name: { en: 'Croissant', es: 'Cruasán' }, draw: (s) => croissant(s) },
 { id: 'shelf', name: { en: 'Shop shelf', es: 'Estante de la tienda' }, fills: true, wide: true, draw: (w, h) => shopShelf(w, h) },
 { id: 'cupcake', name: { en: 'Cupcake', es: 'Cupcake' }, draw: (s) => cupcakeOf(s) },
-{ id: 'chocolate', name: { en: 'Chocolate cake', es: 'Pastel de chocolate' }, draw: (s) => turningCakeOf(s, 'chocolate') },
-{ id: 'pistachio', name: { en: 'Pistachio cake', es: 'Pastel de pistacho' }, draw: (s) => turningCakeOf(s, 'pistachio') },
+{ id: 'chocolate', name: { en: 'Chocolate cake', es: 'Pastel de chocolate' }, draw: (s) => shopCake(s, 'chocolate') },
+{ id: 'pistachio', name: { en: 'Pistachio cake', es: 'Pastel de pistacho' }, draw: (s) => shopCake(s, 'pistachio') },
 { id: 'bread', name: { en: 'Bread basket', es: 'Cesta de pan' }, draw: (s) => breadBasket(s) },
 { id: 'sparrow', name: { en: 'Sparrow', es: 'Gorrión' }, draw: (s) => sparrow(s) },
 { id: 'loaf', name: { en: 'Round loaf', es: 'Hogaza' }, draw: (s) => loaf(s) },

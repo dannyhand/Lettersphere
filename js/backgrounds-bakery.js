@@ -1,12 +1,11 @@
-// Bakery: a baker's window on a spring morning. Under the striped awning are shelves of cakes that
-// turn on their stands, macarons, bread and sweets. In front, on the table, is the biggest cake of
-// all, seen from above. In a level it's right behind the letter wheel (`letterSpot` in
+// Bakery: a baker's window on a spring morning. Under the striped awning are shelves of cakes on
+// stands, macarons, bread and sweets. In front, on the table, is the biggest cake of all, seen from above. In a level it's right behind the letter wheel (`letterSpot` in
 // js/bg-kit.js), so its edge goes round the letters, and a mouse walks along it with a piping bag:
 // in one round it does a ring of white rosettes, and in the next a ring of pink ones. In the win,
 // layers of cake drop out of the sky and stack up into a wobbly tower, in a rain of sprinkles.
 //
-// A cake that turns is four slices of its side, and what's on its rim: each goes a little way round, and
-// starts again (`turningCake`). Two of the four in the window do; the others look the same, and stand still.
+// The cakes on the shelves once turned on their stands, and must go on standing still: the pieces that did it
+// took more of a phone's memory for pictures than the app may have (see "Leaning pieces" in CLAUDE.md).
 //
 // Laid out in screen pixels, so it's in PIXEL_DESIGNS (js/backgrounds.js). Its styles are in
 // css/backgrounds-bakery.css: only transform and opacity animate.
@@ -222,7 +221,7 @@ const MACARON_TOWER = (() => {
   return h + put(STRAWBERRY, 0, -84, 0.8);
 })();
 
-// ---------- the cakes that turn ----------
+// ---------- the cakes on stands ----------
 
 // A cake is R wide to each side and TALL, and seen a little from above: its rim is an oval RIM high.
 // It stands on a plate LOW up.
@@ -230,9 +229,6 @@ const R0 = 36;
 const RIM = 8.5;
 const TALL = 37;
 const LOW = 25;
-// (whole names, so that the Gallery's maker finds them)
-const SLICES = ['bi-kslice0', 'bi-kslice1', 'bi-kslice2', 'bi-kslice3'];
-const RINGS = ['bi-kring0', 'bi-kring1', 'bi-kring2', 'bi-kring3', 'bi-kring4', 'bi-kring5'];
 /** A blueberry, 10 across about (0, 0). */
 const BLUEBERRY =
   oval(0, 0, 5, '#6674c4') +
@@ -253,7 +249,7 @@ const dollop = (c, fold) =>
   ) +
   line('M-5.600-2Q0 0 6-2.700M-3.600-5.400Q0-3.900 4-6', fold, 0.9, 0.8) +
   line('M-4.600-3.400Q-4.300-4-3.600-4', '#fff', 0.9, 0.9);
-// The side of a cake is made of eight slices like these, each 28 wide with its foot on y = 0:
+// The side of a cake is made of slices like these, each 28 wide with its foot on y = 0:
 /** Piped shells along its foot. */
 const shells = (c, fold) =>
   [-9.2, 0, 9.2]
@@ -279,7 +275,7 @@ const runs = (c, a, b, d) =>
     c
   );
 // Each cake: the colour of its side and its icing, one of its slices, one of the six things on its rim, and
-// what turns on a stick in its middle (about (0, 0)).
+// what's on a stick in its middle (about (0, 0)).
 const CAKES = {
   strawberry: {
     side: CREAM,
@@ -330,21 +326,25 @@ const CAKES = {
       line('M0-4.200V4.200M-3.600-2.100L3.600 2.100M-3.600 2.100L3.600-2.100', '#f2b93a', 1.1),
   },
 };
-// How long once round takes, for those that turn in the window (s; less than 0: the other way). The others stand still:
-// all four turning took a phone as much work as all the rest of the scene.
-const TURNS = { strawberry: 16, chocolate: -20 };
 /**
- * A cake that turns on its stand, its foot at (x, y), `k` px to a unit: 94 units wide and 94 tall. secs: how
- * long once round takes, less than 0 for the other way, and 0 to stand still. Returns [what never moves, what does].
- *
- * Nothing goes all the way round. The slices of its side are all the same, so each moves only as far as where the
- * next one was, and jumps back there: that can't be seen, and only the four in front have to exist. The things on its
- * rim do the same. (Where they go is in css/backgrounds-bakery.css, with this cake's measures in it.)
+ * Something that goes round the cake, where it is at the angle `a` (degrees, 0 is toward us): an oval, `rx` to its
+ * sides and `ry` toward us and away, and what's farther off is smaller.
  */
-function turningCake(kind, x, y, k, secs) {
+const roundIt = (art, a, rx, ry) => {
+  const [x, y] = [Math.sin((a * Math.PI) / 180), Math.cos((a * Math.PI) / 180)];
+  return put(art, x * rx, y * ry, 0.93 + 0.07 * y);
+};
+/** A cake on its stand, 94 units wide and 94 tall, the stand's foot on (0, 0). kind: one of CAKES. */
+function cakeOnStand(kind) {
   const c = CAKES[kind];
   const side = `M${-R0} ${-TALL}V0A${R0} ${RIM} 0 0 0 ${R0} 0V${-TALL}Z`;
-  const still =
+  /** A slice of its side at the angle `a`: narrower toward the sides, and leaning as the cake's foot curves there. */
+  const slice = (a) => {
+    const [x, y] = [Math.sin((a * Math.PI) / 180), Math.cos((a * Math.PI) / 180)];
+    const lean = (-Math.atan((RIM * x) / (R0 * y)) * 180) / Math.PI;
+    return `<g transform="translate(${fx(x * 33.26)} ${fx(y * 7.853)}) skewY(${fx(lean)}) scale(${fx(y)} 1)">${c.slice}</g>`;
+  };
+  return (
     // the stand
     area(
       'M-4.500-22H4.500Q5-9 16-2Q17 1 14 1.600Q0 4-14 1.600Q-17 1-16-2Q-5-9-4.500-22Z',
@@ -356,52 +356,32 @@ function turningCake(kind, x, y, k, secs) {
     oval(0, -LOW, 43, '#cfe2e4', 9.9, 0.7) +
     oval(0, -LOW, 42, '#f7fdfd', 9.5) +
     oval(3, 1.2 - LOW, R0 + 3, '#6f8f94', RIM + 1.3, 0.4) +
-    // the cake, with a collar of icing round its rim
+    // the cake: its side, a collar of icing round its rim, the three slices that we see, how round it is, and its top
     put(
       area(side, c.side) +
         area(
           `M${-R0} ${-TALL}v5A${R0} ${RIM} 0 0 0 ${R0} ${5 - TALL}v-5A${R0} ${RIM} 0 0 1 ${-R0} ${-TALL}Z`,
           c.icing
-        ),
+        ) +
+        [-45, 45, 0].map(slice).join('') +
+        area(side, 'url(#bi-kround)') +
+        oval(0, -TALL, R0, c.icing, RIM) +
+        oval(0, -TALL - 0.5, R0 - 1.5, mix(c.icing, '#ffffff', 0.22), RIM - 1),
       0,
       -LOW,
       1
-    );
-  /** Something of it, in its own box: [left, top, wide, tall] in units from the foot of the stand; (0, `foot`) of the drawing is at the box's (0, 0). */
-  const part = (cls, [a, b, w, h], foot, art) =>
-    sprite(cls, a * k, (b + foot) * k, w * k, h * k, `${a} ${b} ${w} ${h}`, art);
-  const top = -LOW - TALL;
-  /** One of the things on its rim. */
-  const piece = (i) => part(`bi-kgoes bi-krim ${RINGS[i]}`, [-10, -30, 20, 34], top, c.piece);
-  const moving =
-    SLICES.map((cls) => part(`bi-kgoes ${cls}`, [-17, -40, 34, 46], -LOW, c.slice)).join('') +
-    // (how round it is, and its top)
-    part(
-      '',
-      [-38, -TALL - 10, 76, TALL + 20],
-      -LOW,
-      area(side, 'url(#bi-kround)') +
-        oval(0, -TALL, R0, c.icing, RIM) +
-        oval(0, -TALL - 0.5, R0 - 1.5, mix(c.icing, '#ffffff', 0.22), RIM - 1)
     ) +
-    [3, 2, 4].map(piece).join('') +
-    part('', [-2, -18, 4, 20], top, line('M0 0V-16', '#d9b98a', 1.6)) +
-    part('bi-kspins', [-10, -10, 20, 20], top - 22, put(c.topper, 0, 0, 1.35)) +
-    [1, 5, 0].map(piece).join('');
-  return [
-    put(still, x, y, k),
-    el(
-      secs ? 'bi-kcake' : 'bi-kcake bi-kstill',
-      {
-        left: `${fx(x)}px`,
-        top: `${fx(y)}px`,
-        '--k': `${fx(k)}px`,
-        '--turn': `${Math.abs(secs)}s`,
-        '--way': secs < 0 ? 'reverse' : 'normal',
-      },
-      moving
-    ),
-  ];
+    // what's on it, from the back to the front, with its stick in the middle
+    put(
+      [150, 210, 90, 270].map((a) => roundIt(c.piece, a, 25.5, 5.8)).join('') +
+        line('M0 0V-16', '#d9b98a', 1.6) +
+        put(c.topper, 0, -22, 1.35) +
+        [30, 330].map((a) => roundIt(c.piece, a, 25.5, 5.8)).join(''),
+      0,
+      -LOW - TALL,
+      1
+    )
+  );
 }
 
 // ---------- the window ----------
@@ -467,8 +447,8 @@ function awning({ W, H, M, awn }) {
 // how far the foot of each thing on the shelves reaches to each side (a cake's stand: 14)
 const FEET = { loaf: 27, baguettes: 21, macarons: 9, jar: 19, cup: 9, croissant: 28 };
 /**
- * The shop behind the glass: its wall, the shelves, what stands on them that doesn't move, and a card in
- * front of each of the bigger things. `goods`: [what, where across, which shelf, how big].
+ * The shop behind the glass: its wall, the shelves, what stands on them, and a card in front of each of
+ * the bigger things. `goods`: [what, where across, which shelf, how big].
  */
 function shopWall(p, goods) {
   const { W, H, M, wide, boards, table, awn } = p;
@@ -521,7 +501,7 @@ function shopWall(p, goods) {
     goods.map(([what, x, shelf, k]) => [x * W, boards[shelf], FEET[what.replace(/\d/, '')] ?? 14, k]),
     true
   );
-  for (const [what, x, shelf, k] of goods) if (ART[what]) h += put(ART[what], x * W, boards[shelf], k);
+  for (const [what, x, shelf, k] of goods) h += put(ART[what] ?? cakeOnStand(what), x * W, boards[shelf], k);
   // cards for the bigger things
   for (const [what, x, shelf] of goods)
     if (!/jar|cup/.test(what))
@@ -833,14 +813,14 @@ function pipe(box) {
 }
 
 /**
- * Bakery: a baker's window on a spring morning: cakes turning on their stands under the awning, and in
+ * Bakery: a baker's window on a spring morning: cakes on their stands under the awning, and in
  * front the biggest cake of all, seen from above, with a mouse that pipes rosettes round its edge.
  */
 function bakery(r) {
   const p = bakeryPlan();
   layout.bakery = p;
   const { W, H, M, wide, cx, cy, q, R, awn, boards, table } = p;
-  // [what, where across, which shelf, how big]. The cakes on stands are for turningCake.
+  // [what, where across, which shelf, how big]. The cakes on stands are for cakeOnStand.
   const u = (wide ? (boards[1] - boards[0]) * 0.8 : (boards[1] - boards[0]) * 0.83) / 100;
   const goods = wide
     ? [
@@ -881,12 +861,8 @@ function bakery(r) {
       ];
   p.goods = goods;
   let h = defs(BAKERY_PAINT);
-  // ---- the shop, and the cakes that turn in it
-  const cakes = goods
-    .filter(([what]) => CAKES[what])
-    .map(([what, x, shelf, k]) => turningCake(what, x * W, boards[shelf], k, TURNS[what] ?? 0));
-  h += strip(shopWall(p, goods) + cakes.map(([still]) => still).join(''), 0, table + 4);
-  h += cakes.map(([, moving]) => moving).join('');
+  // ---- the shop
+  h += strip(shopWall(p, goods), 0, table + 4);
   // steam from the bread that's just out of the oven
   for (const [what, x, shelf, k] of goods)
     if (what === 'loaf' || what === 'croissant')

@@ -4,7 +4,7 @@
 
    Color-safe, Night Red       free   (so are Castle and Treasure: css/themes-retro.css)
    Newspaper, Blueprint, Prism, Winter Lights, Mardi Gras,
-   Emerald Jig, Valentine's Day   token themes
+   Emerald Jig, Valentine   token themes
 
    Their backgrounds: js/backgrounds-special.js, css/backgrounds-special.css
    (and js/backgrounds-mardi-gras.js, js/backgrounds-emerald-jig.js,
@@ -572,7 +572,7 @@
   color: #fff8ec;
 }
 
-/* ---------- Valentine's Day: a box of chocolates, and a paper doily round the wheel ---------- */
+/* ---------- Valentine: a box of chocolates, and a paper doily round the wheel ---------- */
 /* Every square is a pleated paper cup (--cup), and each word found puts chocolates in its own
    (--choc): one of four kinds, by turns (data-w: which word found the square first, js/board.js). */
 :root[data-theme='valentine'] {

@@ -684,7 +684,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | A merge with another new theme in it | `both.py`, then `counts.mjs --fix` and the row for a new theme |
 | A new theme, or its colours | `readable.py` for it, `busy.py --unseen`, and `counts.mjs --fix` |
 | How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
-| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `wins.py --end`, `wins.py --start`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `seams.py`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
+| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `wins.py --end`, `wins.py --start`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `seams.py`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `memory.py`, `clashes.py` and `keyframes.py` |
 | A background's code, but not how it looks | `same-scene.mjs` |
 | What's on Neon Yellow's pinball table | `pinball.mjs`, besides those for a background |
 | The code that all the wins share (`js/backgrounds.js`) | `wins.py`: every theme's win should be the same as on main |
@@ -927,6 +927,25 @@ The processor time of a win, or of a finger going round the wheel: a steadier nu
 than frames per second, so it shows what a change saves. It also counts how often the browser worked out
 all of its layers again (15 to 35 times in most wins), and names the animations
 that it can't run by itself; the top of the file says what was wrong each time.
+
+### memory.py: does a theme fit in a phone's memory?
+
+```
+python3 tools/claude/memory.py bakery                  by itself, in its win, and down its list in the Gallery
+python3 tools/claude/memory.py all                     every theme (half an hour), and which take the most
+python3 tools/claude/memory.py bakery --who 10         and the 10 elements that take the most
+python3 tools/claude/memory.py bakery --short 40       play it with only 40 MB, and see what breaks
+python3 tools/claude/memory.py bakery --against main
+```
+
+A browser keeps a picture of every part of a page that moves by itself. On a phone it may only
+use so much memory for those (195 MB in the Android app, 256 in Chrome), and leaves parts of the
+page out when that's not enough: they flash, or stay away. Nothing of that shows on a computer.
+A phone can need twice as much as this says, so look twice at a theme over 60 MB, and at anything
+small that takes more than 5: an animation with a big `scale()` or a `skew()` near 90 degrees.
+`--short` shows here what a phone does when it runs out: it counts the times there was too little,
+then saves pictures in `/tmp/memory` (they need memory too, so they can look worse than it was).
+With 40 MB there should be none.
 
 ### busy.py: does a theme keep the browser busy?
 
@@ -1214,8 +1233,8 @@ so is '"oval" comes from' two files: a line `oval ring bg-kit.js` in the recipe'
 gives the one from that file another name).
 
 It reads names, and doesn't work anything out. So a scene's class names are written whole in
-its code (`'bi-kring0', 'bi-kring1'`, not `` `bi-kring${i}` ``), and its styles have no
-`[class*='bi-kring']`, which would end up in the files of every theme that shares the prefix.
+its code (`'bv-nearlit0', 'bv-nearlit1'`, not `` `bv-nearlit${i}` ``), and its styles have no
+`[class*='bv-nearlit']`, which would end up in the files of every theme that shares the prefix.
 
 Things taken out of a scene that are still worth having go in its `@@extras`
 (and `@@extrascss`): they stay on its Gallery page, in a part of their own at the
@@ -1284,9 +1303,9 @@ python3 tools/claude/pictures.py --themes blossom --css "hearts=$(node tools/cla
 ```
 
 Prints the styles for squares that are things, to go in `css/themes-special.css`: an empty one, found ones in
-a few kinds, one with a hint's letter, and what they do when a word is found. The `chocolates` are Valentine's
-Day's. The `candy-hearts` and the `love-letters` were ideas for that theme too, and are here for another one. (The
-Gallery has the candy hearts on Valentine's Day's page, spelling LETTERSPHERE.)
+a few kinds, one with a hint's letter, and what they do when a word is found. The `chocolates` are
+Valentine's. The `candy-hearts` and the `love-letters` were ideas for that theme too, and are here for another one.
+(The Gallery has the candy hearts on Valentine's page, spelling LETTERSPHERE.)
 
 ### pieces.py: pictures side by side, enlarged or before and after
 

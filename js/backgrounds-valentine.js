@@ -1,4 +1,4 @@
-// Background and win effect for Valentine's Day (a token theme among the Special
+// Background and win effect for Valentine (a token theme among the Special
 // ones): a river on the evening of the fourteenth of February. Two cats watch the
 // sun go down from an old bridge, two otters drift by asleep, paw in paw, two swans
 // meet, and roses grow along the banks. In a win a barn owl dressed as Cupid lets
@@ -455,7 +455,7 @@ function theOtters(W, y, q, rest) {
   return joint('bp-drift', 0, y, piece('bp-bob', 0, 0, q, [l, u, w, d], otters()), vars);
 }
 /**
- * Valentine's Day: a river on the evening of the fourteenth. Cats on the bridge, otters and
+ * Valentine: a river on the evening of Valentine's Day. Cats on the bridge, otters and
  * swans on the water, a balloon with two mice, roses on the banks and paper hearts overhead.
  */
 function valentine(r) {
@@ -691,7 +691,7 @@ const rising = (r, x, y, size, t, up) =>
   piece('bp-rise', x, y, size / 28, [15, 15, 15, 15], `<path d="${heart(0, 0, 14)}" ${ink([RED, '#ff8fa9', BLUSH, '#ff5c80'][Math.floor(r() * 4)])}/>`, { '--t': `${fx(t)}s`, '--up': `${fx(-up)}px`, '--dx': `${fx(up * between(r, -0.3, 0.3))}px`, '--turn': deg(between(r, -30, 30)) }); // prettier-ignore
 
 /**
- * Valentine's Day's win: a barn owl dressed as Cupid flies in and lets go an arrow. It flies all the way
+ * Valentine's win: a barn owl dressed as Cupid flies in and lets go an arrow. It flies all the way
  * round a big heart, with stars coming out behind it, and into its middle; the heart beats, lanterns rise from the
  * river, and hearts go up from the cats and the swans.
  */
