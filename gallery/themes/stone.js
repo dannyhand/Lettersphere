@@ -187,7 +187,7 @@ function drawScene(r, W, H) {
   }
   h += '<div class="stone-full stone-ruin"></div>'; // (the win's light goes here: behind what hangs in the air)
   // blocks that hang in the air, rising and sinking: [x, y, size, kind]. (In a window about as wide as
-  // it's tall, there's no room for the small one below the stair)
+  // it's tall, there's no room for the small one below the stair, and they keep clear of the gate)
   const islands = wide
     ? [
         [0.25, 0.24, 0.9, 'stair'],
@@ -195,9 +195,9 @@ function drawScene(r, W, H) {
         [0.62, 0.16, 0.55, 'tree'],
       ]
     : [
-        [0.16, 0.12, 0.85, 'stair'],
+        [H < W * 1.3 ? 0.11 : 0.16, 0.12, 0.85, 'stair'],
         [0.85, 0.2, 0.75, 'tree'],
-        [...(H < W * 1.3 ? [0.52, 0.17] : [0.3, 0.37]), 0.55, 'tree'],
+        [...(H < W * 1.3 ? [0.55, 0.12] : [0.3, 0.37]), 0.55, 'tree'],
       ];
   for (const [x, y, k, kind] of islands) {
     const S = u * 4 * k;

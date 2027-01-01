@@ -169,11 +169,8 @@ function drawScene(r, W, H) {
   plain += powerLine(poles);
   plain += put(FARMHOUSE, W * (wide ? 0.55 : 0.6), hy + M * 0.015, (M * 0.13) / 40);
   // (it stands just behind where the wheat begins: between the stalks its legs would only be seen in pieces)
-  const [wx, foot, top] = [
-    W * (wide ? 0.94 : 0.885),
-    H * (wide ? 0.95 : 0.93) - M * 0.14,
-    H * (wide ? 0.53 : 0.64),
-  ];
+  const [wx, foot] = [W * (wide ? 0.94 : 0.885), H * (wide ? 0.95 : 0.93) - M * 0.14];
+  const top = Math.min(H * (wide ? 0.53 : 0.64), foot - M * 0.27); // (never a stump: in a window that's nearly square, it reaches up before the cloud)
   plain += pumpTower(wx, foot, top, M);
   plain += `<rect x="0" y="${fx(H * 0.935)}" width="${fx(W)}" height="${fx(H * 0.07)}" style="fill:url(#storm-wheat);fill-opacity:.8"/>`;
   h += stays(strip(W, H, plain, Math.min(hy - M * 0.3, top - M * 0.08)));
