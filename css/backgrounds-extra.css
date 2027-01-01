@@ -989,8 +989,7 @@
 }
 .bx-cloud > svg,
 .bx-blades > svg,
-.bx-flap > svg,
-.bx-cat > div > svg {
+.bx-flap > svg {
   display: block;
   width: 100%;
   height: 100%;

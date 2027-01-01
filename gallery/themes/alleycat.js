@@ -1660,10 +1660,10 @@ function neonAt(win) {
   if (win < 0.34) return 0;
   if (win < 0.42) return 0.5;
   if (win < 0.5) return 0.1;
-  if (win < 3.5) return 1;
-  if (win < 3.58) return 0.3;
-  if (win < 3.68) return 0.8;
-  return clamp((3.95 - win) / 0.27) * 0.5;
+  if (win < 3.2) return 1;
+  if (win < 3.28) return 0.3;
+  if (win < 3.38) return 0.8;
+  return clamp((3.72 - win) / 0.34) * 0.5; // (dark again before the win is over)
 }
 
 /**
@@ -1891,7 +1891,7 @@ function drawCats(pic, v, cats, t, win, fish) {
     let does = fidget(t, n);
     let as = pose;
     let low = 0;
-    const awake = win != null && win > 0.45 && win < 3.75;
+    const awake = win != null && win > 0.45 && win < 3.7;
     if (awake) {
       // it watches the fish that's nearest to it, and lifts a paw when that's close
       let [best, side] = [1e9, 0];
@@ -1979,22 +1979,25 @@ const SWIMS = [TEAL, PINK, [255, 216, 74], [190, 140, 255]];
 function shoalIn(v) {
   const r = seeded(21);
   const many = v.wide ? 30 : 20;
-  return Array.from({ length: many }, (_, n) => ({
-    when: 0.55 + (n / many) * 1.35 + r() * 0.15,
-    to: [(r() * 1.7 - 0.85) * v.right, 0.7 + r() * 4.6, 2.2 + r() * 2],
-    sway: 0.25 + r() * 0.5,
-    fast: 1.5 + r() * 0.5,
-    size: 0.36 + r() * 0.22,
-    at: r() * 6.3,
-    colour: SWIMS[n % SWIMS.length],
-    heart: n % 4 === 3,
-  }));
+  return Array.from({ length: many }, (_, n) => {
+    const when = 0.55 + (n / many) * 1.35 + r() * 0.15;
+    return {
+      when,
+      to: [(r() * 1.7 - 0.85) * v.right, 0.7 + r() * 4.6, 2.2 + r() * 2],
+      sway: 0.25 + r() * 0.5,
+      fast: Math.min(1.5 + r() * 0.5, 3.65 - when), // how long it's on its way (they've all gone before the win is over)
+      size: 0.36 + r() * 0.22,
+      at: r() * 6.3,
+      colour: SWIMS[n % SWIMS.length],
+      heart: n % 4 === 3,
+    };
+  });
 }
 
 /** Where one of them is, `win` seconds into a win: { i, j, z, q (half its length in dots), way, age }, or null. */
 function fishAt(v, f, win) {
   const age = (win - f.when) / f.fast;
-  if (age <= 0 || age >= 1 || win > 3.9) return null;
+  if (age <= 0 || age >= 1) return null;
   const from = neonCatIn(v);
   const a = eased(age);
   const z = from.z + (f.to[2] - from.z) * (1 - (1 - age) ** 2.1);
