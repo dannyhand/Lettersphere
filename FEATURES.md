@@ -173,7 +173,7 @@ goes away.
   Book is a book on a desk whose page turns every 13 seconds: a sea, a wood and mountains fold
   up out of cut paper (win: its pages fly over, and out comes a giant paper tree with letters
   on its leaves, and paper birds; `js/backgrounds-popup.js`). Bakery is a cake shop's window:
-  cakes turn on their stands, a sparrow pecks at crumbs, and a mouse pipes rosettes round the
+  bread steams on the shelves, a sparrow pecks at crumbs, and a mouse pipes rosettes round the
   big cake behind the letter wheel (win: its layers pile up into a tall, wobbly tower while
   sprinkles rain; `js/backgrounds-bakery.js`).
   A new background fades in a moment after the theme changes.
@@ -201,7 +201,7 @@ goes away.
   wheel a banjo, and an opossum, a raccoon, a skunk and an armadillo who play on an open-air stage
   by a country restaurant; win: they play twice as fast, the opossum hanging from the beam by his
   tail and the armadillo rolling across the stage: `js/backgrounds-bluegrass.js`),
-  Valentine's Day (squares are paper cups that each word
+  Valentine (squares are paper cups that each word
   fills with chocolates, in gold foil for a hint, and the wheel lies on a lace doily; a river at sundown with
   two cats on a bridge, otters, swans and roses; win: a barn owl dressed as Cupid shoots an arrow that draws a
   heart in stars, and lanterns rise off the river: `js/backgrounds-valentine.js`).
@@ -225,7 +225,7 @@ goes away.
   stars and tape flies out). Cosmos and Rainy Window also have their older scene there, as
   "Classic", and Seaside the beach things that aren't in its scene. Castle's and
   Treasure's things are 3D models that turn round. Below the things are the
-  theme's cards from Atmospheric Solitaire (every theme but Codebreaker, and Valentine's Day until that game has a deck for it): the back,
+  theme's cards from Atmospheric Solitaire (every theme but Codebreaker): the back,
   the ace, the jack, the queen and the king. In the big view, a tap or the four
   buttons change the suit, and all of that theme's cards follow.
   Each theme is a JS and a CSS file of its own (`gallery/themes/`), and one for its

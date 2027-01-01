@@ -1,4 +1,4 @@
-/*! Valentine's Day, a theme from Lettersphere (https://lettersphere.net)
+/*! Valentine, a theme from Lettersphere (https://lettersphere.net)
  *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
 //
 // A river at sundown on Valentine's Day: two cats on an old bridge hung with
@@ -41,7 +41,7 @@ export function background(W, H) {
 }
 
 /**
- * Valentine's Day: a river on the evening of the fourteenth. Cats on the bridge, otters and
+ * Valentine: a river on the evening of Valentine's Day. Cats on the bridge, otters and
  * swans on the water, a balloon with two mice, roses on the banks and paper hearts overhead.
  */
 function drawScene(r, W, H) {
@@ -224,7 +224,7 @@ function onTheBeat(animations) {
 }
 
 /**
- * Valentine's Day's win: a barn owl dressed as Cupid flies in and lets go an arrow. It flies all the way
+ * Valentine's win: a barn owl dressed as Cupid flies in and lets go an arrow. It flies all the way
  * round a big heart, with stars coming out behind it, and into its middle; the heart beats, lanterns rise from the
  * river, and hearts go up from the cats and the swans.
  */

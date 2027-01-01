@@ -507,7 +507,7 @@ const FAMILIES = {
     step: 4.9,
     strung: true,
   },
-  // Valentine's Day: hearts float up off the swipe, and rose petals come down from each letter
+  // Valentine: hearts float up off the swipe, and rose petals come down from each letter
   hearts: {
     colours: ['#ff5c80', '#ffb3c4', '#fff1e6', '#ffc978'],
     pick: [

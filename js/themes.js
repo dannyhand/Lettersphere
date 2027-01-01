@@ -1416,7 +1416,7 @@ export const THEMES = [
   }),
   // A river at sundown on the fourteenth of February: the squares are paper cups that
   // words fill with chocolates, and the wheel lies on a lace doily.
-  theme('valentine', "Valentine's Day", 'special', {
+  theme('valentine', 'Valentine', 'special', {
     premium: true,
     bg: '#47163f',
     surface: '#5e1f50',

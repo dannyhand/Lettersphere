@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Styles for a crossword whose squares are things: paper cups that fill with chocolates, candy hearts, or
-// envelopes that open. Valentine's Day has the chocolates (css/themes-special.css); the other two were
+// envelopes that open. Valentine has the chocolates (css/themes-special.css); the other two were
 // ideas for it, kept here in case another theme wants them.
 //
 //   node tools/claude/squares.mjs                                  what there is
