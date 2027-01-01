@@ -420,11 +420,11 @@ function setColumns({ items }) {
   grid.style.setProperty('--columns', best);
 }
 
-/** A thing or a card in its tile. */
+/** A thing or a card in its tile. (A few have a `still` picture for it, and move only in the big view.) */
 function drawTile(tile, art) {
   const item = find(art, tile.parentElement.dataset.item);
   const [w, h] = sizeOf(tile);
-  tile.innerHTML = item.fills ? item.draw(w, h) : drawOne(art, item, w * 0.9, h * 0.9);
+  tile.innerHTML = item.fills ? (item.still ?? item.draw)(w, h) : drawOne(art, item, w * 0.9, h * 0.9);
 }
 
 /** A thing or a card of a theme, by its id. */

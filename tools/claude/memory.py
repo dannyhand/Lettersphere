@@ -12,10 +12,12 @@ them. The Android app gets 20 times what fills its window (195 MB on a phone wit
 Chrome there 256 MB. When more is needed, it leaves some out: the sky, a shelf, a button. They come and go, or
 stay away until something else does. That's how Bakery's turning cakes broke its page in the Gallery.
 
-This is what Chromium says of itself (its memory dump), for a window of 412 x 883 with 2.625 pixels to one of CSS.
-A phone draws in larger pieces, so there it can be twice as much. So look twice at more than 60 MB, and at anything
-small that takes more than 5: most likely the browser drew it far too large. It does so when the animation's
-transform has a scale() much larger than 1, or a skew() near 90 degrees (at 89 it's drawn for 57 times its size).
+This is what Chromium says of itself (its memory dump), for a window of 412 x 883 with 2.625 pixels to one of CSS,
+drawing in pieces as large as a phone's. A real phone still takes several times as much: Neon's page in the Gallery
+broke one with 57 MB here. So look twice at more than 40 MB, and at anything small that takes more than 5: most
+likely the browser drew it far too large. It does so when the animation's transform has a scale() much larger than 1,
+or a skew() near 90 degrees (at 89 it's drawn for 57 times its size). A perspective(9999px) in front of such a
+scale() keeps it as large as it's drawn.
 
 --short shows on a computer what a phone does when it runs out: it counts the times that the browser couldn't have all
 it needed, and then saves pictures from the middle of the list and of the win (in --out). Taking a picture needs memory
@@ -26,6 +28,13 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 import lib
 
+# A phone draws in pieces as wide as its screen and a quarter of its height (a computer's are 256 x 256)
+PIECES = [
+    '--default-tile-width=1088',
+    '--default-tile-height=608',
+    '--max-untiled-layer-width=1088',
+    '--max-untiled-layer-height=608',
+]
 PHONE = dict(viewport=dict(width=412, height=883), device_scale_factor=2.625, has_touch=True, service_workers='block')
 
 
@@ -45,7 +54,7 @@ def told(events):
 
 async def phone(p, root, mb):
     """A browser like a phone's with this much memory for pictures (in MB), and a page in it for a copy of the game."""
-    browser = await p.chromium.launch(args=[f'--force-gpu-mem-available-mb={mb}'])
+    browser = await p.chromium.launch(args=[f'--force-gpu-mem-available-mb={mb}', *PIECES])
     context = await browser.new_context(**PHONE)
     await context.route(lambda url: url.startswith('http') and not url.startswith(lib.SITE), lambda route: route.abort())
     await context.route(lib.SITE + '**', lambda route: lib.serve(route, root))

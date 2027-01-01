@@ -376,7 +376,11 @@
   }
 }
 
-/* a gate coming towards us and past: the same the other way round */
+/* A gate coming towards us and past: the same the other way round. It grows to 5.5 times its size, and with
+   only a scale() the browser would keep its picture that large from the start. A phone hasn't got the memory for
+   five of those, and left out palms, cars and buttons. The perspective() does nothing to how it looks, but
+   with one the browser doesn't work out how large a piece will get, and keeps it as large as it's drawn.
+   (A little blurred when it's near, but it goes past in no time.) */
 .neon-gate {
   opacity: 0;
   will-change: transform, opacity;
@@ -384,55 +388,55 @@
 }
 @keyframes neon-gate {
   0% {
-    transform: scale(0.222);
+    transform: perspective(9999px) scale(0.222);
     opacity: 0;
   }
   10% {
-    transform: scale(0.246);
+    transform: perspective(9999px) scale(0.246);
   }
   20% {
-    transform: scale(0.275);
+    transform: perspective(9999px) scale(0.275);
     opacity: 0.9;
   }
   30% {
-    transform: scale(0.312);
+    transform: perspective(9999px) scale(0.312);
   }
   40% {
-    transform: scale(0.361);
+    transform: perspective(9999px) scale(0.361);
   }
   50% {
-    transform: scale(0.427);
+    transform: perspective(9999px) scale(0.427);
   }
   60% {
-    transform: scale(0.524);
+    transform: perspective(9999px) scale(0.524);
   }
   68% {
-    transform: scale(0.64);
+    transform: perspective(9999px) scale(0.64);
   }
   75% {
-    transform: scale(0.794);
+    transform: perspective(9999px) scale(0.794);
   }
   81% {
-    transform: scale(0.999);
+    transform: perspective(9999px) scale(0.999);
   }
   86% {
-    transform: scale(1.274);
+    transform: perspective(9999px) scale(1.274);
   }
   90% {
-    transform: scale(1.634);
+    transform: perspective(9999px) scale(1.634);
     opacity: 1;
   }
   93% {
-    transform: scale(2.073);
+    transform: perspective(9999px) scale(2.073);
   }
   96% {
-    transform: scale(2.834);
+    transform: perspective(9999px) scale(2.834);
   }
   98% {
-    transform: scale(3.754);
+    transform: perspective(9999px) scale(3.754);
   }
   100% {
-    transform: scale(5.556);
+    transform: perspective(9999px) scale(5.556);
     opacity: 0;
   }
 }
@@ -585,6 +589,31 @@
     transform: translate(var(--dx), var(--dy)) rotate(21deg);
     opacity: 0;
   }
+}
+/* the gates standing still, each where it is when they begin to fly (the first is too far off to see).
+   Nothing in there has a picture of its own, so in a list they cost a phone no memory */
+.neon-still * {
+  animation: none;
+  will-change: auto;
+}
+.neon-still .neon-gate {
+  opacity: 1;
+  transform: scale(var(--near, 0));
+}
+.neon-still .neon-gate:nth-child(2) {
+  --near: 0.264;
+}
+.neon-still .neon-gate:nth-child(3) {
+  --near: 0.328;
+}
+.neon-still .neon-gate:nth-child(4) {
+  --near: 0.427;
+}
+.neon-still .neon-gate:nth-child(5) {
+  --near: 0.624;
+}
+.neon-still .neon-gate:nth-child(6) {
+  --near: 1.127;
 }
 
 /* for anyone whose device asks for less motion, it stays still

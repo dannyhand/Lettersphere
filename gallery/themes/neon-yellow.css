@@ -52,6 +52,11 @@
    They fade with stroke-opacity, not opacity: a fading opacity makes the phone
    give each ring a layer of its own, which grew to several screens wide and
    was drawn again every frame (lag that built up win after win). */
+/* (what's past the edges of the window isn't kept: with that, Neon Yellow's took 140 MB) */
+.neon-yellow svg.neon-yellow-rings {
+  overflow: hidden;
+}
+
 .neon-yellow-rings circle {
   fill: none;
   r: 0;

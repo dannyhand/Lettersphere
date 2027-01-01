@@ -201,6 +201,7 @@ async function checkTheme(id) {
     checkNames(id, item);
     const sizes = item.fills ? WINDOWS : SIZES.map((size) => [size]);
     checkDrawings(id, `"${item.id}"`, sizes, item.draw, styled, taken);
+    if (item.still) checkDrawings(id, `"${item.id}", standing still,`, sizes, item.still, styled, taken);
   }
   const cards = await checkCards(id, seen, taken);
   if (problems.size === before)
