@@ -2105,12 +2105,6 @@ function driveIn(r) {
     steer: [sx, sy, sq],
   } = p;
   const [x, y, w, h0] = box1;
-  // the mirror: where it hangs, and px to a unit (what's close to us is smaller in a window that's nearly square)
-  const [mx, my, mk] = [
-    W * (wide ? 0.5 : 0.7),
-    H * (wide ? 0.052 : 0.112),
-    wide ? M * 0.0019 : Math.min(M * 0.0023, H * 0.0014),
-  ];
   let h = defs(DRIVE_PAINT);
   h += strip(driveNight(r, p), 0, dash + 30);
   // stars that twinkle, and now and then one that falls
@@ -2120,9 +2114,7 @@ function driveIn(r) {
       W * between(r, 0.05, 0.95),
       i % 2 ? y * between(r, 0.2, 0.9) : hz * between(r, 0.12, 0.8),
     ];
-    // (none in front of the screen, or half behind the mirror and the dice)
     if (a > x - s && a < x + w + s && b > y - s) continue;
-    if (Math.abs(a - mx) < 72 * mk + s && b < my + 92 * mk + s) continue;
     h += sprite(
       'bi-twinkle',
       a - s,
@@ -2220,7 +2212,7 @@ function driveIn(r) {
           ['car', 0.65, ['mouse', 'rabbit'], CREAMY],
         ]
       : [
-          ['open', 0.235, ['fox', 'raccoon'], RED],
+          ['open', 0.2, ['fox', 'raccoon'], RED],
           ['truck', 0.79, ['cat', 'rabbit'], CREAMY],
         ],
     W,
@@ -2251,8 +2243,7 @@ function driveIn(r) {
   const car = ourCar(p);
   const { face, strip1 } = p;
   let on = '';
-  const size = wide ? M : Math.min(M, sq * 2.05); // (no bigger than the steering wheel they're behind)
-  const gk = size * (wide ? 0.0019 : 0.0024);
+  const gk = M * (wide ? 0.0019 : 0.0024);
   // gauges behind the steering wheel, and the radio
   const gauges = wide
     ? [
@@ -2260,14 +2251,13 @@ function driveIn(r) {
         [sx + M * 0.1, face + (strip1 - face) * 0.46, gk * 1.35],
       ]
     : [
-        [sx - size * 0.17, sy - sq * 0.42, gk * 1.2],
-        [sx + size * 0.17, sy - sq * 0.42, gk * 1.2],
+        [sx - M * 0.17, sy - sq * 0.42, gk * 1.2],
+        [sx + M * 0.17, sy - sq * 0.42, gk * 1.2],
       ];
   gauges.forEach(([a, b, k], i) => (on += put(GAUGE(i ? '' : '00142'), a, b, k)));
-  // (in the middle of a wide one, or further on where the steering wheel would be in front of it)
   const radio = wide
-    ? [Math.max(W * 0.5, sx + sq * 1.04 + M * 0.165), face + (strip1 - face) * 0.5, M * 0.0024]
-    : [sx, gauges[0][1], size * 0.0015]; // (between the gauges: below them the column hides it)
+    ? [W * 0.5, face + (strip1 - face) * 0.5, M * 0.0024]
+    : [W * 0.5, H - (H - sy) * 0.16, M * 0.0015];
   on += put(RADIO, ...radio);
   h += stays(strip(car + on, p.hood, H)) + p.frame;
   // (the car stands still, its tank nearly full. In the win the needles swing round)
@@ -2290,21 +2280,18 @@ function driveIn(r) {
     { '--x': `${fx(80 * radio[2])}px` }
   );
   // the soda and the popcorn
-  const tk = wide ? M * 0.0021 : Math.min(M * 0.0022, (dash - hz) / 180);
+  const tk = M * (wide ? 0.0021 : 0.0022);
   const [px, py] = [W * (wide ? 0.665 : 0.865), dash + M * 0.018];
   const soda = [W * (wide ? 0.735 : 0.125), dash + M * 0.018];
   h +=
     popcornPops(px, py, tk) +
     sprite('', soda[0] - 18 * tk, soda[1] - 72 * tk, 36 * tk, 74 * tk, '-18 -72 36 74', SODA);
   p.popcorn = [px, py - 60 * tk, tk];
-  // the speaker in the window: its sound comes out in rings (on a wide screen it's over the heads of those in the last car)
-  const [vx, vy, vk] = [
-    W * (wide ? 0.955 : 0.078),
-    H * (wide ? 0.262 : 0.44),
-    wide ? M * 0.0021 : Math.min(M * 0.0021, (dash - hz) / 188),
-  ];
+  // the speaker in the window: its sound comes out in rings
+  const [vx, vy, vk] = [W * (wide ? 0.955 : 0.078), H * (wide ? 0.34 : 0.44), M * (wide ? 0.0021 : 0.0021)];
   h += speakerPlays(vx, vy, vk, wide ? -1 : 1);
   // the mirror with the two in the back seat, and the dice on it
+  const [mx, my, mk] = [W * (wide ? 0.5 : 0.7), H * (wide ? 0.052 : 0.112), M * (wide ? 0.0019 : 0.0023)];
   h += mirrorSwings(mx, my, mk);
   // the steering wheel
   h += sprite('', sx - sq * 1.04, sy - sq * 1.04, sq * 2.08, sq * 2.08, '-104 -104 208 208', STEERING);
