@@ -686,6 +686,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
 | A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `wins.py --end`, `wins.py --start`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `seams.py`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
 | A background's code, but not how it looks | `same-scene.mjs` |
+| What's on Neon Yellow's pinball table | `pinball.mjs`, besides those for a background |
 | The code that all the wins share (`js/backgrounds.js`) | `wins.py`: every theme's win should be the same as on main |
 | The swipe's line, trails or light (`js/trails.js`, Neon Everywhere), or a new theme's | `swipes.py` |
 | A pet: its drawing, moves, clothes or tricks | `check-pets.mjs`, `pets.py` (and look at the pictures), `fits.py --only pet`, `situations.py pets`; `counts.mjs --fix` for a new one |
@@ -1036,6 +1037,19 @@ Two things that swing can be well apart in a picture and still touch now and the
 This follows both through 40 seconds of their animations, in each window, and
 prints how near they come to each other, and when: `pictures.py --at` shows that
 moment. For what's drawn as SVG and moved by CSS (but not with `<use>`).
+
+### pinball.mjs: how does Neon Yellow's pinball go?
+
+```
+node tools/claude/pinball.mjs                     300 balls at each size
+node tools/claude/pinball.mjs 360x640 --balls 1000
+node tools/claude/pinball.mjs --from /tmp/main    another copy of the game, to compare with
+```
+
+Plays many balls without a browser: how long they last, how often each bumper is
+hit, and how many were still going after 38 seconds. That should be none, or
+nearly: at 40 the game gives up on a ball, and it vanishes. Run it after moving
+anything on the table, as two bumpers can keep a ball between them for ever.
 
 ### tiles.py: can the empty tiles be seen?
 

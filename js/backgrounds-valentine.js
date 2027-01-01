@@ -238,10 +238,10 @@ function roseBush(r, x, y, w, h, n, big = Math.min(w, h * 1.5) * 0.095) {
   return art;
 }
 
-/** A lamp on the bank, its foot at (x, y) and `h` high, with a heart of glass at the top. (Its light is a piece of its own: lampLight.) */
-const lamp = (x, y, h) =>
+/** A lamp on the bank, `h` high above y, with a heart of glass at the top, and its foot `more` px below y, at x. (Its light is a piece of its own: lampLight.) */
+const lamp = (x, y, h, more = 0) =>
   put(
-    `<path d="M0 0V-76" ${pen('#2c1034', 4)}/><path d="M-7 0H7L4-8H-4ZM-4-34H4M-3-70H3" ${ink('#2c1034')}/><path d="M-9-72Q0-66 9-72" ${pen('#2c1034', 2.6)}/>
+    `<path d="M0 ${fx((more * 104) / h)}V-76" ${pen('#2c1034', 4)}/><path transform="translate(0 ${fx((more * 104) / h)})" d="M-7 0H7L4-8H-4Z" ${ink('#2c1034')}/><path d="M-9-72Q0-66 9-72" ${pen('#2c1034', 2.6)}/>
     <path d="${heart(0, -88, 15)}" ${ink('#ffe3a6')}/><path d="${heart(0, -87, 9.5)}" ${ink('#fff8e2')}/><path d="${heart(0, -88, 15)}" ${pen('#2c1034', 2.4)}/>`,
     x,
     y,
@@ -492,20 +492,21 @@ function valentine(r) {
   h += screen(far);
 
   // ---- the clouds: one of them is a heart
+  const c = Math.min(M, H * 0.6); // (smaller in a window that's nearly square, or they'd run into each other)
   if (wide) {
     h += cloud(r, W * 0.12, H * 0.36, M * 0.2, 'long', '#b84673', '#f98b8b');
     h += cloud(r, W * 0.82, H * 0.2, M * 0.2, 'long', '#a83d72', '#ee7d8a');
     h += cloud(r, W * 0.66, H * 0.42, M * 0.13, 'long', '#dd6681', '#ffb093');
     h += cloud(r, W * 0.36, H * 0.24, M * 0.11, 'heart', '#d5587f', '#ff9d96');
   } else {
-    h += cloud(r, W * 0.6, H * 0.13, M * 0.2, 'long', '#8a2f6c', '#d9627f');
-    h += cloud(r, W * 0.85, H * 0.34, M * 0.24, 'long', '#cd527b', '#ff9a90');
-    h += cloud(r, W * 0.1, H * 0.4, M * 0.2, 'long', '#d5587f', '#ffa693');
-    h += cloud(r, W * 0.27, H * 0.21, M * 0.15, 'heart', '#c94c7a', '#ff9d96');
+    h += cloud(r, W * 0.6, H * 0.13, c * 0.2, 'long', '#8a2f6c', '#d9627f');
+    h += cloud(r, W * 0.85, H * 0.34, c * 0.24, 'long', '#cd527b', '#ff9a90');
+    h += cloud(r, W * 0.1, H * 0.4, c * 0.2, 'long', '#d5587f', '#ffa693');
+    h += cloud(r, W * 0.27, H * 0.21, c * 0.15, 'heart', '#c94c7a', '#ff9d96');
   }
 
   // ---- the balloon, and the light on the water
-  const [bx, by, bq] = wide ? [W * 0.6, H * 0.36, M * 0.00125] : [W * 0.83, H * 0.225, M * 0.00098];
+  const [bx, by, bq] = wide ? [W * 0.6, H * 0.36, M * 0.00125] : [W * 0.83, H * 0.225, c * 0.00098];
   h += piece('bp-balloon', bx, by, bq, [90, 218, 90, 4], balloon(), { '--u': `${fx(bq)}px` });
   h += glitter(r, cx, line, H, M);
 
@@ -524,19 +525,24 @@ function valentine(r) {
   h += theCats(cx, y - t * 0.1, cq);
 
   // ---- on the water (in a square window the swans are smaller, to leave the cats' tails in sight)
-  const [sx, sy, sq] = wide
-    ? [W * 0.775, H * 0.83, M * 0.00165]
-    : [W * 0.5, H * 0.87, Math.min(M * 0.00205, H * 0.00138)];
+  let [sx, sy, sq] = wide
+    ? [W * (0.775 - Math.max(0, 1.6 - W / H) * 0.2), H * 0.81, Math.min(M * 0.00165, W * 0.00108)]
+    : [W * 0.5, 0, Math.min(M * 0.00205, H * 0.00138)];
+  if (!wide) sy = Math.max(H * 0.83, y - t * 0.1 + 66 * cq + 158 * sq); // (their heads are below the cats' tails)
   h += theSwans(sx, sy, sq);
-  h += theOtters(W, H * (wide ? 0.865 : 0.935), M * (wide ? 0.00108 : 0.0009), wide ? 0.3 : 0.36);
+  // (the otters go by nearer to us, below the swans' reflection)
+  const oy = wide ? H * 0.925 : Math.min(H * 0.97, Math.max(H * 0.95, sy + 98 * sq));
+  h += theOtters(W, oy, (wide ? M : c) * (wide ? 0.001 : 0.0009), wide ? 0.3 : 0.36);
   h += '<div class="bp-river"></div>'; // (the win's heart of stars, and its lanterns)
 
   // ---- the banks: lamps, and roses
   const lh = M * (wide ? 0.42 : 0.44);
   const ly = H * (wide ? 0.93 : 0.86);
   const lamps = wide ? [0.025, 0.975] : [0.035, 0.965];
-  let banks = lamps.map((u) => lamp(W * u, ly, lh)).join('');
-  const bw = M * (wide ? 0.4 : 0.46);
+  // (on a tall screen the roses are lower than that: the lamps' feet are behind them)
+  const more = wide ? 0 : H * 0.125 - M * 0.08;
+  let banks = lamps.map((u) => lamp(W * u, ly, lh, more)).join('');
+  const bw = wide ? Math.min(M * 0.4, W * 0.26) : M * 0.46;
   banks += roseBush(r, W * 0.01, H * 0.985, bw, bw * 0.62, 13);
   banks += roseBush(r, W * 0.99, H * 0.985, bw, bw * 0.62, 13);
   if (wide) {

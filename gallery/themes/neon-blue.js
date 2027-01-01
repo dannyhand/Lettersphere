@@ -45,7 +45,7 @@ function drawScene(r, W, H) {
   const M = Math.min(W, H);
   const wide = W > H * 1.15;
   const water = Math.round(H * (wide ? 0.76 : 0.615));
-  const R = M * (wide ? 0.2 : 0.21);
+  const R = wide ? M * 0.2 : Math.min(M * 0.21, H * 0.165);
   let h =
     defs(moonPaint() + bayPaint(water, H)) +
     el('neon-blue-glow', {
@@ -61,13 +61,22 @@ function drawScene(r, W, H) {
     water,
     `<path d="${stars[0]}" style="fill:#dff4ff;fill-opacity:.7"/><path d="${stars[1]}" style="fill:#9fd4ff;fill-opacity:.4"/><g transform="translate(${moon.map(fx).join(' ')})">${cityMoon(R)}</g>`
   );
-  // an airship going by behind the towers
+  // an airship going by, high enough for the towers
   const ship = M * (wide ? 0.24 : 0.3);
-  h += sprite('neon-blue-airship', 0, H * (wide ? 0.13 : 0.3), ship, ship * 0.45, '-53 -20 113 45', AIRSHIP, {
-    '--from': `${fx(W + ship * 0.3)}px`,
-    '--to': `${fx(-ship * 1.3)}px`,
-    '--rs': `${fx(W * (wide ? 0.12 : 0.05))}px`, // where it rests if motion is reduced
-  });
+  h += sprite(
+    'neon-blue-airship',
+    0,
+    wide ? H * 0.13 : H * 0.25 - ship * 0.42,
+    ship,
+    ship * 0.45,
+    '-53 -20 113 45',
+    AIRSHIP,
+    {
+      '--from': `${fx(W + ship * 0.3)}px`,
+      '--to': `${fx(-ship * 1.3)}px`,
+      '--rs': `${fx(W * (wide ? 0.12 : 0.05))}px`, // where it rests if motion is reduced
+    }
+  );
   h += '<div class="neon-blue-oversky"></div>'; // (the win's searchlights go here)
   // the towers: a far row in the haze, then the near one, higher towards the sides
   const cell = Math.max(4, M * (wide ? 0.0095 : 0.0125));

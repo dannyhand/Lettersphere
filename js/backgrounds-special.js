@@ -178,6 +178,7 @@ const observatory = (x, y, w) =>
 function nightRed(r) {
   const { W, H, M, wide } = view();
   const small = H < 500;
+  const q = wide ? M : Math.min(M, H * 0.62); // (in a square window the camp is smaller, to see the observatory over it)
   const ground = H * (wide ? 0.86 : 0.89);
   // the sky: black, but for the last of the light behind the hills
   let h =
@@ -233,7 +234,7 @@ function nightRed(r) {
   land1 += observatory(
     W * (wide ? 0.19 : 0.24),
     ground - H * (wide ? 0.076 : 0.077),
-    M * (wide ? 0.13 : 0.17)
+    q * (wide ? 0.13 : 0.17)
   );
   let pines = '';
   const sides = wide ? [0.012, 0.042, 0.08, 0.93, 0.962, 0.992, 0.52, 0.545] : [0.01, 0.07, 0.95, 1.0, 0.86];
@@ -259,8 +260,11 @@ function nightRed(r) {
   }
   land1 += `<path d="${grass}" style="fill:none;stroke:#330a06;stroke-width:1.2;stroke-linecap:round"/>`;
   const foot = ground + H * (wide ? (small ? 0.09 : 0.075) : 0.06);
-  const [tent, fox, scope] = wide ? [W * 0.7, W * 0.795, W * 0.865] : [W * 0.34, W * 0.565, W * 0.76];
-  const size = M * (wide ? 0.2 : 0.27);
+  const size = q * (wide ? 0.2 : 0.27);
+  // (side by side, with a little room between them)
+  const scope = W * (wide ? 0.9 : 0.5) + (wide ? 0 : size * 0.96);
+  const fox = scope - size * 0.73;
+  const tent = fox - size * 0.84;
   // (the lamp's light on the grass)
   land1 += `<path d="${oval(tent, foot + size * 0.03, size * 0.62, size * 0.07)}" style="fill:#5c140d;fill-opacity:.4"/>`;
   land1 +=
@@ -797,10 +801,11 @@ function setType(r, x, w, y0, y1, ink) {
   return spots;
 }
 
-/** One of PICTURES with its frame, its top left at (x, y) and w px wide: [what's still (SVG), what moves (elements), how high it is]. */
-function printed(name, x, y, w) {
+/** One of PICTURES with its frame, its top left at (x, down) and w px wide, or higher up if it would end below `last`: [what's still (SVG), what moves (elements), how high it is, its top]. */
+function printed(name, x, down, w, last = Infinity) {
   const { w: pw, h: ph, still, moving } = PICTURES[name]();
   const k = w / pw;
+  const y = Math.min(down, last - ph * k);
   const [X, Y] = [fx(x), fx(y)];
   const art = `<g transform="translate(${X} ${Y}) scale(${+k.toFixed(4)})">${still}</g>${name === 'comic' || name === 'crossword' ? '' : `<path d="M${X} ${Y}h${fx(w)}v${fx(ph * k)}h${fx(-w)}Z" style="fill:none;stroke:${INK};stroke-width:1"/>`}`;
   // (what moves is cut off at the frame)
@@ -811,7 +816,7 @@ function printed(name, x, y, w) {
         )
         .join('')}</div>`
     : '';
-  return [art, live, ph * k];
+  return [art, live, ph * k, y];
 }
 
 /** Where the paper's own name goes: the menu's sign, name and pills land in it: { c0, c1 (the first column and the last), y0, y1 }. */
@@ -889,10 +894,12 @@ function newspaper(r) {
   let page = '';
   let live = '';
   for (const [name, c, span, down] of places) {
-    const [art, moves, tall] = printed(name, colX(c), H * down, across(span));
+    const [art, moves, tall, y] = printed(name, colX(c), H * down, across(span), last);
+    // (no room for it below the one that's there already)
+    if (busy[c].some((b) => y - 20 < b[1] && y + tall > b[0])) continue;
     page += art;
     live += moves;
-    for (let i = c; i < c + span; i++) busy[i].push([H * down - 9, H * down + tall + 7]);
+    for (let i = c; i < c + span; i++) busy[i].push([y - 9, y + tall + 7]);
   }
   for (let c = plate.c0; c <= plate.c1; c++) busy[c].push([plate.y0 - 8, plate.y1 + 10]);
   // the print, in what's left of each column, and the lines between them
@@ -951,9 +958,9 @@ function newspaper(r) {
     const [x, y, w, k] = spot;
     for (let j = 0; j < k; j++)
       live += el('bs-set', {
-        left: `${fx(x)}px`,
+        left: `${fx(x - 2)}px`,
         top: `${fx(y + j * 7 - 1.5)}px`,
-        width: `${fx(w + 1)}px`,
+        width: `${fx(w + 4)}px`,
         '--d': `${D}s`,
         '--delay': `${fx(j * 0.6 - D - i * 5)}s`,
       });
@@ -1371,12 +1378,17 @@ function drafted(name, x, y, size) {
  */
 const along = (x, W, H) => (W < H * 1.15 || H < 500 ? W * x : x < 0.5 ? H * 1.6 * x : W - H * 1.6 * (1 - x));
 
+/** How high the title block is, along the bottom of an upright sheet. */
+const titleHeight = (H) => Math.max(26, H * 0.034);
+
 /** Where the rocket stands: [the left of its drawing, its top, how much bigger than its drawing]. */
 function rocketSpot(W, H, wide) {
   // on a phone held upright, the pilot's window comes between the crossword and
   // the wheel, and the fins below the menu's buttons
   if (!wide) {
-    const k = (H * 0.365) / 314;
+    // (and all of it is above the title block)
+    const room = H * 0.44 - titleHeight(H) - Math.max(7, Math.min(W, H) * 0.02) - 6;
+    const k = Math.min((H * 0.365) / 314, room / 354);
     return [W / 2 - 100 * k, H * 0.56 - 172 * k, k];
   }
   const k = (H * 0.83) / 486;
@@ -1393,7 +1405,7 @@ function draftingSheet(r, W, H, M, wide) {
   for (let i = 1; i * 10 < W - b * 2; i++)
     scale += `M${b + i * 10} ${b}v${i % 10 === 0 ? 11 : i % 5 === 0 ? 8 : 4.5}`;
   // the title block: along the bottom on a phone held upright, or in the corner
-  const [tw, th] = wide ? [Math.min(W * 0.3, M * 0.46), M * 0.1] : [W - 2 * b, Math.max(26, H * 0.034)];
+  const [tw, th] = wide ? [Math.min(W * 0.3, M * 0.46), M * 0.1] : [W - 2 * b, titleHeight(H)];
   const [tx, ty] = [b, H - b - th];
   const cut = [0.16, 0.56, 0.8].map((t) => fx(tx + tw * t));
   const s = Math.min(th * 0.0125, tw * 0.0019); // (the game's own sign in it: three letters joined by a swipe)
@@ -1429,13 +1441,15 @@ function draftingSheet(r, W, H, M, wide) {
  */
 function blueprint(r) {
   const { W, H, M, wide } = view();
-  // [drawing, x (as for along), y (a part of the window's height), how big (a part of its shorter side)]
+  // (in an upright window that's nearly square, the drawings are smaller, for room between them)
+  const q = wide ? M : Math.min(M, H * 0.68);
+  // [drawing, x (as for along), y (a part of the window's height), how big (a part of q)]
   const places = wide
     ? H < 500
       ? [
           ['gears', 0.1, 0.32, 0.4],
           ['compasses', 0.31, 0.72, 0.36],
-          ['planet', 0.93, 0.26, 0.34],
+          ['planet', 0.9, 0.25, 0.32],
           ['star', 0.68, 0.84, 0.28],
           ['bulb', 0.68, 0.24, 0.26],
         ]
@@ -1445,8 +1459,8 @@ function blueprint(r) {
           ['compasses', 0.1, 0.62, 0.3],
           ['bulb', 0.245, 0.42, 0.2],
           ['block', 0.265, 0.74, 0.25],
-          ['star', 0.68, 0.14, 0.2],
-          ['planet', 0.665, 0.84, 0.26],
+          ['star', 0.66, 0.14, 0.2],
+          ['planet', 0.645, 0.84, 0.26],
         ]
     : [
         ['gears', 0.17, 0.165, 0.32],
@@ -1455,12 +1469,12 @@ function blueprint(r) {
         ['star', 0.875, 0.46, 0.22],
         ['compasses', 0.15, 0.655, 0.28],
         ['block', 0.87, 0.65, 0.24],
-        ['flyer', 0.165, 0.865, 0.28],
+        ['flyer', 0.155, 0.855, 0.25],
       ];
   let art = '';
   let live = '';
   for (const [name, x, y, size] of places) {
-    const [still, moves] = drafted(name, along(x, W, H), H * y, M * size);
+    const [still, moves] = drafted(name, along(x, W, H), H * y, q * size);
     art += still;
     live += moves;
   }
@@ -1576,7 +1590,7 @@ function blueprintWin(r, W, H) {
   }
   // the stamp: a tick in a circle
   const q = M * (wide ? 0.2 : 0.25);
-  const [sx, sy] = wide ? [along(0.13, W, H), H * 0.5] : [W * 0.82, H * 0.86]; // (clear of the card that says the level's done)
+  const [sx, sy] = wide ? [along(0.12, W, H), H * 0.865] : [W * 0.82, H * 0.86]; // (clear of the card that says the level's done: on the title block, or beside the rocket)
   h += sprite(
     'bs-stamp',
     sx - q / 2,

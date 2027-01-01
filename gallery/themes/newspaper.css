@@ -340,7 +340,13 @@
   .newspaper * {
     animation: none !important;
   }
+  .newspaper .newspaper-set {
+    display: none;
+  }
 }
 .reduce-motion .newspaper * {
   animation: none !important;
+}
+.reduce-motion .newspaper .newspaper-set {
+  display: none;
 }
