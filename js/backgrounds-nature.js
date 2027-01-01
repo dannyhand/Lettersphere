@@ -2533,7 +2533,7 @@ const OWL =
 
 /** A stone 100 wide lying on y = 0, moss over its top. */
 const MOSSY_STONE =
-  '<path d="M-50 2C-52-16-40-32-22-36C-2-42 22-38 36-24C46-14 52-6 50 2Z" style="fill:#2c4d40"/><path d="M-50 2C-51-8-46-18-38-25C-30-10-10-6 12-10C28-12 40-8 50 2Z" style="fill:#1b352b"/>' +
+  '<ellipse cy="2" rx="53" ry="4.500" style="fill:#07120d;fill-opacity:.55"/><path d="M-43 4C-54 2-52-12-44-21C-38-29-31-34-22-36C-2-42 22-38 36-24C46-15 55 1 43 4Q0 7-43 4Z" style="fill:#2c4d40"/><path d="M-43 4C-54 2-50-14-38-25C-30-10-10-6 12-10C28-12 42-8 49-3Q49 3 43 4Q0 7-43 4Z" style="fill:#1b352b"/>' +
   '<path d="M-44-18C-38-30-30-34-22-36C-2-42 22-38 36-24C32-20 28-25 23-21C19-15 14-24 8-22C2-18-3-27-9-24C-14-17-20-27-26-23C-32-16-37-24-44-18Z" style="fill:#3f8a5c"/><path d="M-30-31C-14-40 12-39 27-30C14-34-12-35-30-31Z" style="fill:#74c48e"/>';
 /** A toadstool standing on (0, 0), about 40 tall. */
 const TOADSTOOL =
@@ -2559,7 +2559,11 @@ function fern(r, s) {
         const [ex, ey] = go(px, py, way + side * 62, len);
         const [wx, wy] = go(px, py, way, L * 0.055);
         const [bx, by] = go(px, py, way + side * 34, len * 0.62);
-        d += `M${fx(px)} ${fx(py)}L${fx(ex)} ${fx(ey)}Q${fx(bx)} ${fx(by)} ${fx(wx)} ${fx(wy)}Z`;
+        // (all drawn the same way round: where two that aren't lie over each other, there's a hole)
+        d +=
+          side < 0
+            ? `M${fx(px)} ${fx(py)}L${fx(ex)} ${fx(ey)}Q${fx(bx)} ${fx(by)} ${fx(wx)} ${fx(wy)}Z`
+            : `M${fx(px)} ${fx(py)}L${fx(wx)} ${fx(wy)}Q${fx(bx)} ${fx(by)} ${fx(ex)} ${fx(ey)}Z`;
       }
     }
     d += `M${fx(-L * 0.012)} 0Q${fx(mx)} ${fx(my)} ${fx(tx)} ${fx(ty)}Q${fx(mx + L * 0.02)} ${fx(my)} ${fx(L * 0.012)} 0Z`;
@@ -2647,7 +2651,10 @@ function forest(r) {
   h += screen(
     row(H * ground[2], [H * 0.36, H * 0.5], M * 0.2, '#16382c', 0.17, wide ? [0.4, 0.66] : [0.17, 0.84])
   );
-  const [dx, dy, ds] = wide ? [W * 0.485, H * 0.775, M * 0.17] : [W * 0.27, H * 0.65, M * 0.2];
+  // (on a shorter screen than a phone's further to the right, clear of the bough that hangs in there)
+  const [dx, dy, ds] = wide
+    ? [W * 0.485, H * 0.775, M * 0.17]
+    : [W * (H < M * 1.9 ? 0.46 : 0.27), H * 0.65, M * 0.2];
   layout.forest = { stag: [dx, dy, ds], glow: [gx, gy] };
   const stag = [dx - ds * 0.55, dy - ds * 1.1, ds, ds * 1.117, '0 -14 120 134']; // (its feet at (dx, dy))
   h += sprite('', ...stag, `<g style="fill:#0d231b">${STAG_BODY}</g>`);
@@ -2972,22 +2979,26 @@ function coal(r, cx, cy, size, body) {
 /**
  * A log burnt black, lying along y = 0 from x = 0 to L, q thick each way: fire
  * inside it, and over that the char, split into plates. end: which end is cut
- * and glowing (1 the right one, -1 the left). Gives [the fire, the char].
+ * and glowing (1 the right one, -1 the left); the other one is turned away from
+ * us, so it's round. Gives [the fire, the char].
  */
 function burntLog(r, L, q, end) {
-  const cut = end > 0 ? L : 0;
-  const shape = `M0 ${fx(-q)}Q${fx(L * 0.3)} ${fx(-q * 1.12)} ${fx(L * 0.55)} ${fx(-q * 0.98)}T${fx(L)} ${fx(-q)}V${fx(q)}Q${fx(L * 0.7)} ${fx(q * 1.08)} ${fx(L * 0.4)} ${fx(q * 0.96)}T0 ${fx(q)}Z`;
+  const [cut, far] = end > 0 ? [L, 0] : [0, L];
+  const turn = `A${fx(q * 0.42)} ${fx(q)} 0 0 1`; // (round the far end, clockwise)
+  const shape = `M0 ${fx(-q)}Q${fx(L * 0.3)} ${fx(-q * 1.12)} ${fx(L * 0.55)} ${fx(-q * 0.98)}T${fx(L)} ${fx(-q)}${end > 0 ? '' : turn} ${end > 0 ? 'V' : `${fx(L)} `}${fx(q)}Q${fx(L * 0.7)} ${fx(q * 1.08)} ${fx(L * 0.4)} ${fx(q * 0.96)}T0 ${fx(q)}${end > 0 ? `${turn} 0 ${fx(-q)}` : ''}Z`;
   const fire = `<path d="${shape}" style="fill:url(#bv-log)"/><ellipse cx="${fx(cut)}" cy="0" rx="${fx(q * 0.42)}" ry="${fx(q)}" style="fill:#ff8a34"/>`;
   let char = '';
   // plates: along the log and round it, the ones underneath with wider gaps for the fire to show
   const rows = [-1, -0.52, 0.02, 0.5, 1];
   for (let j = 0; j < 4; j++) {
     const gap = q * (0.035 + 0.035 * j);
-    let x = end > 0 ? -q * r() : q * 0.4;
-    const last = end > 0 ? L - q * 0.3 : L;
+    const round = q * (j % 3 ? 0.17 : 0.1); // (how far this row goes on round the far end)
+    const first = end > 0 ? -round : q * 0.4;
+    let x = end > 0 ? first - q * 0.6 * r() : first;
+    const last = end > 0 ? L - q * 0.3 : L + round;
     while (x < last) {
       const w = q * between(r, 0.5, 1.5) * (j ? 1 : 1.3);
-      const [x0, x1] = [Math.max(x, -q * 0.2) + gap, Math.min(x + w, last) - gap];
+      const [x0, x1] = [Math.max(x, first) + gap, Math.min(x + w, last) - gap];
       const lean = q * between(r, -0.1, 0.1);
       if (x1 - x0 > q * 0.12) {
         const y0 = rows[j] * q + gap * (j ? 0.6 : 0.1) + (j ? q * between(r, -0.06, 0.06) : 0);
@@ -2998,6 +3009,8 @@ function burntLog(r, L, q, end) {
       x += w;
     }
   }
+  // the char that goes on round the far end
+  char += `<path d="M${fx(far)} ${fx(-end * -q)}${turn} ${fx(far)} ${fx(-end * q)}A${fx(q * 0.16)} ${fx(q)} 0 0 0 ${fx(far)} ${fx(-end * -q)}Z" style="fill:#2a1f1b;stroke:#2a1f1b;stroke-width:${fx(q * 0.05)};stroke-linejoin:round"/>`;
   // the cut end: rings of char with fire between them
   for (const [k, w] of [
     [0.9, 0.16],

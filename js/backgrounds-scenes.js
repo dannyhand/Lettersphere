@@ -1681,7 +1681,9 @@ function lighthouse(r) {
   for (const [x, y] of edge.slice(1, 7)) turf += `L${fx(x)} ${fx(y - M * 0.002)}`;
   for (let t = 0.86; t > 0; t -= 0.035) {
     const [x, y] = along(edge, t);
-    turf += `L${fx(x)} ${fx(y + M * between(r, 0.008, 0.03) * (1.1 - t * 0.7))}`;
+    // (thinner and thinner towards its end, down the slope)
+    const thin = Math.min(1, (0.89 - t) / 0.3);
+    turf += `L${fx(x)} ${fx(y + M * between(r, 0.008, 0.03) * (1.1 - t * 0.7) * thin)}`;
   }
   land += `<path d="${turf}Z" style="fill:#1c3b47"/><path d="${path(edge.slice(0, 7))}" style="fill:none;stroke:#7fa6b8;stroke-opacity:.75;stroke-width:${fx(M * 0.0032)};stroke-linejoin:round"/>`;
   let tufts = '';
@@ -1729,7 +1731,10 @@ function lighthouse(r) {
       ];
       const [q, out] = [M * between(r, 0.002, 0.008), M * between(r, -0.002, 0.014)]; // (how thick, and how far out)
       const [mx, my] = [(x0 + x1) / 2, (y0 + y1) / 2 + out];
-      d += `M${fx(x0)} ${fx(y0 + out)}Q${fx(mx)} ${fx(my - q)} ${fx(x1)} ${fx(y1 + out)}Q${fx(mx)} ${fx(my + q * 1.6)} ${fx(x0)} ${fx(y0 + out)}Z`;
+      // (not over the landing stage: it stands in front of the rocks there)
+      const over = x1 > jx - M * 0.025 && x0 < jx + M * 0.112 && Math.abs(my - jy) < M * 0.016;
+      if (!over)
+        d += `M${fx(x0)} ${fx(y0 + out)}Q${fx(mx)} ${fx(my - q)} ${fx(x1)} ${fx(y1 + out)}Q${fx(mx)} ${fx(my + q * 1.6)} ${fx(x0)} ${fx(y0 + out)}Z`;
       if (r() < 0.5)
         d += oval(mx + M * between(r, -0.02, 0.02), my + M * between(r, 0.008, 0.02), M * 0.0022, M * 0.0014);
     }
@@ -3695,7 +3700,7 @@ function glowshrooms(r) {
   /** The brook at a part `t` of the way down to us: [its middle, its width]. */
   const brook = (t) => [
     W * (wide ? 0.6 : 0.53) + M * (wide ? 0.13 : 0.1) * Math.sin(t * 6.2 + 0.4) * (0.35 + t),
-    M * (0.014 + 0.27 * t ** 1.2),
+    M * (0.003 + 0.281 * t ** 1.15),
   ];
   {
     const left = [];
@@ -3733,16 +3738,18 @@ function glowshrooms(r) {
       mid += wetStone(x + (i % 2 ? 1 : -1) * w * 0.52, ridge + t * (foot - ridge), s);
     }
   }
+  // (on a tablet held upright the ridge is just behind the frog, who sits on the biggest mushroom: see `stand` below)
+  const level = H - ridge > M * 0.47 && H - ridge < M * 0.61;
   // mushrooms along the ridge, each with its own patch of light
   const along = wide ? [0.2, 0.3, 0.37, 0.47, 0.56, 0.63, 0.72, 0.8] : [0.2, 0.32, 0.44, 0.58, 0.7, 0.8];
-  along.forEach((f, i) => {
+  for (const [i, f] of along.entries()) {
     const x = W * (f + between(r, -0.025, 0.025));
     const hue = ['aqua', 'lime', 'violet'][i % 3];
     const h = M * between(r, 0.05, 0.1);
     const cw = M * between(r, 0.05, 0.085);
     const lean = between(r, -10, 10);
     const [cx, cy] = tipOf(x, ry(x), h + cw * 0.2, lean);
-    mid +=
+    const drawn =
       `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(cw * 1.7)}" style="fill:url(#bn-halo-${hue})"/>` +
       `<ellipse cx="${fx(x)}" cy="${fx(ry(x) + M * 0.004)}" rx="${fx(cw * 1.7)}" ry="${fx(cw * 0.26)}" style="fill:url(#bn-halo-${hue});fill-opacity:.75"/>` +
       (hue === 'violet'
@@ -3750,8 +3757,10 @@ function glowshrooms(r) {
         : parasol(r, x, ry(x), h, cw, hue, lean)) +
       button(x + cw * 0.8, ry(x + cw * 0.8), cw * 0.42, hue, between(r, -12, 12)) +
       button(x - cw * 0.7, ry(x - cw * 0.7), cw * 0.3, hue, between(r, -12, 12));
+    if (i === 0 && level) continue; // (it would be the frog's hat)
+    mid += drawn;
     caps.push({ x: cx, y: cy, R: cw * 1.5, hue, small: true });
-  });
+  }
   // more of them scattered down the slope towards us, bigger as they come nearer
   {
     const slope = [];
@@ -3992,7 +4001,7 @@ function glowshrooms(r) {
     screen(far) +
     screen(mid);
   // ferns on the ridge, swaying
-  for (const [xf, len] of [[0.13, 0.17], [0.9, 0.2], ...(wide ? [[0.52, 0.13]] : [])]) {
+  for (const [xf, len] of [[0.13, level ? 0.1 : 0.17], [0.9, 0.2], ...(wide ? [[0.52, 0.13]] : [])]) {
     const L = M * len;
     h += el(
       'bn-frond',

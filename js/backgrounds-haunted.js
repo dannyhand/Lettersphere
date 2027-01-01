@@ -1004,8 +1004,11 @@ function hauntedPlan() {
   const { W, H, M, wide } = view();
   const ground = H * (wide ? 0.87 : 0.848); // where the house stands
   const s = Math.min((W * (wide ? 0.42 : 0.93)) / 404, (ground - H * (wide ? 0.07 : 0.12)) / 660); // px a unit of it
+  // (the gate and the ghosts are smaller in a window that's nearly square, as the house is: they'd hide it)
+  const snug = wide ? 1 : Math.min(1, Math.max(0.68, H / (M * 1.5)));
   return {
-    ...{ W, H, M, wide, ground, s },
+    ...{ W, H, M, wide, ground, s, snug },
+    u: M * (wide ? 0.00125 : 0.0021 * snug), // px a unit of what isn't the house
     hx: wide ? Math.max(204 * s + M * 0.01, W * 0.2) : W * 0.5, // the front door
     moon: wide ? [W * 0.8, H * 0.29, M * 0.215] : [W * 0.79, H * 0.155, M * 0.225],
   };
@@ -1130,16 +1133,15 @@ function fog(r, { W, M, wide, ground }, i) {
 /** Haunted. */
 function haunted(r) {
   const p = hauntedPlan();
-  const { W, H, M, wide, ground, hx, s, moon } = p;
+  const { W, H, M, wide, ground, hx, s, moon, snug, u } = p;
   layout.haunted = p;
   /** Where the point (x, y) of the house is in the window. */
   const at = (x, y) => {
     const [a, b] = sag(x, y);
     return [hx + a * s, ground + b * s];
   };
-  const u = M * (wide ? 0.00125 : 0.0021); // px a unit of what isn't the house
   const gateFoot = H - M * 0.012;
-  const gu = Math.min((W * 0.88) / 300, M * 0.0021) * (wide ? 0.8 : 1);
+  const gu = Math.min((W * 0.88) / 300, M * 0.0021) * (wide ? 0.8 : snug); // px a unit of the gate
 
   // trees: bare branches in from the sides, or (where there's room) a whole one before the moon
   let trees = '';
@@ -1323,7 +1325,7 @@ function haunted(r) {
         '--dy': `${fx(H * (y1 - y0))}px`,
         '--d': `${[17, 19, 15, 21, 18][i]}s`,
         '--delay': `${[-5, -12, -4, -9, -15][i]}s`,
-        '--rest': [0.55, 0.8, 0.3, 0.75, 0.6][i],
+        '--rest': [0.55, 0.8, 0.54, 0.75, 0.6][i], // (the dog in the open gate)
       },
       sprite('bo-bob', -62 * u * q, -108 * u * q, 124 * u * q, 176 * u * q, '-62 -108 124 176', art, {
         '--delay': `${-0.8 * i}s`,
@@ -1355,8 +1357,7 @@ const NOTES = ['#d9ffdf', '#ffb469'].map((c, i) =>
 function hauntedWin(r, W, H) {
   const p = layout.haunted;
   if (!p) return '';
-  const { M, wide, ground, hx, s } = p;
-  const u = M * (wide ? 0.00125 : 0.0021);
+  const { M, wide, ground, hx, s, u } = p;
   let h = '';
   // light from the windows, on the walls round them and on the steps
   const lit = [

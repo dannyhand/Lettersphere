@@ -111,7 +111,7 @@ function drawScene(r, W, H) {
   /** The brook at a part `t` of the way down to us: [its middle, its width]. */
   const brook = (t) => [
     W * (wide ? 0.6 : 0.53) + M * (wide ? 0.13 : 0.1) * Math.sin(t * 6.2 + 0.4) * (0.35 + t),
-    M * (0.014 + 0.27 * t ** 1.2),
+    M * (0.003 + 0.281 * t ** 1.15),
   ];
   {
     const left = [];
@@ -149,16 +149,18 @@ function drawScene(r, W, H) {
       mid += wetStone(x + (i % 2 ? 1 : -1) * w * 0.52, ridge + t * (foot - ridge), s);
     }
   }
+  // (on a tablet held upright the ridge is just behind the frog, who sits on the biggest mushroom: see `stand` below)
+  const level = H - ridge > M * 0.47 && H - ridge < M * 0.61;
   // mushrooms along the ridge, each with its own patch of light
   const along = wide ? [0.2, 0.3, 0.37, 0.47, 0.56, 0.63, 0.72, 0.8] : [0.2, 0.32, 0.44, 0.58, 0.7, 0.8];
-  along.forEach((f, i) => {
+  for (const [i, f] of along.entries()) {
     const x = W * (f + between(r, -0.025, 0.025));
     const hue = ['aqua', 'lime', 'violet'][i % 3];
     const h = M * between(r, 0.05, 0.1);
     const cw = M * between(r, 0.05, 0.085);
     const lean = between(r, -10, 10);
     const [cx, cy] = tipOf(x, ry(x), h + cw * 0.2, lean);
-    mid +=
+    const drawn =
       `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(cw * 1.7)}" style="fill:url(#glowshrooms-halo-${hue})"/>` +
       `<ellipse cx="${fx(x)}" cy="${fx(ry(x) + M * 0.004)}" rx="${fx(cw * 1.7)}" ry="${fx(cw * 0.26)}" style="fill:url(#glowshrooms-halo-${hue});fill-opacity:.75"/>` +
       (hue === 'violet'
@@ -166,8 +168,10 @@ function drawScene(r, W, H) {
         : parasol(r, x, ry(x), h, cw, hue, lean)) +
       button(x + cw * 0.8, ry(x + cw * 0.8), cw * 0.42, hue, between(r, -12, 12)) +
       button(x - cw * 0.7, ry(x - cw * 0.7), cw * 0.3, hue, between(r, -12, 12));
+    if (i === 0 && level) continue; // (it would be the frog's hat)
+    mid += drawn;
     caps.push({ x: cx, y: cy, R: cw * 1.5, hue, small: true });
-  });
+  }
   // more of them scattered down the slope towards us, bigger as they come nearer
   {
     const slope = [];
@@ -408,7 +412,7 @@ function drawScene(r, W, H) {
     screen(far) +
     screen(mid);
   // ferns on the ridge, swaying
-  for (const [xf, len] of [[0.13, 0.17], [0.9, 0.2], ...(wide ? [[0.52, 0.13]] : [])]) {
+  for (const [xf, len] of [[0.13, level ? 0.1 : 0.17], [0.9, 0.2], ...(wide ? [[0.52, 0.13]] : [])]) {
     const L = M * len;
     h += el(
       'glowshrooms-frond',

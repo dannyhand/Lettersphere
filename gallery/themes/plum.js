@@ -183,13 +183,15 @@ function drawScene(r, W, H) {
         [0.05, 0.05, 0.27],
         [0.99, 0.045, 0.27],
       ];
+  // (smaller in a window that's nearly square, or they'd hide the crate and the trees)
+  const snug = wide ? 1 : Math.min(1, Math.max(0.62, H / (M * 1.6)));
   let pile = '';
   for (let i = 0; i < 9; i++)
-    pile += `<g transform="translate(${fx(W * pick(r, [0.02, 0.1, 0.25, 0.75, 0.9, 0.98]))} ${fx(H - M * between(r, 0.02, 0.14))}) rotate(${fx(between(r, -75, 75))})">${plumLeaf(M * between(r, 0.16, 0.22), pick(r, PLUM_LEAVES))}</g>`;
-  heap.forEach(([x, y, s], i) => {
+    pile += `<g transform="translate(${fx(W * pick(r, [0.02, 0.1, 0.25, 0.75, 0.9, 0.98]))} ${fx(H - M * snug * between(r, 0.02, 0.14))}) rotate(${fx(between(r, -75, 75))})">${plumLeaf(M * snug * between(r, 0.16, 0.22), pick(r, PLUM_LEAVES))}</g>`;
+  for (const [i, [x, y, s]] of heap.entries()) {
     const cut = i === (wide ? 7 : 6);
-    pile += `<g transform="translate(${fx(W * x)} ${fx(H - M * 0.07 + M * y)}) rotate(${fx(cut ? 14 : between(r, -34, 34))}) scale(${fx((M * s) / 100)})">${cut ? PLUM_HALF : plumFruit(i)}</g>`;
-  });
+    pile += `<g transform="translate(${fx(W * x)} ${fx(H + M * snug * (y - 0.07))}) rotate(${fx(cut ? 14 : between(r, -34, 34))}) scale(${fx((M * s * snug) / 100)})">${cut ? PLUM_HALF : plumFruit(i)}</g>`;
+  }
   h += strip(W, H, pile, H - M * 0.42);
   // leaves on their way down, and sparks of light drifting among the trees
   for (let i = 0; i < 4; i++)

@@ -1700,12 +1700,16 @@ const SLEEPING_BAT =
   // its wings, folded round it like an umbrella
   '<path d="M2 3C10 3 14 13 12.500 23C11.500 30 7 34 2 35.500H-2C-7 34-11.500 30-12.500 23C-14 13-10 3-2 3Z" style="fill:#352f62"/><path d="M-1 3C-10 3-14 13-12.500 23C-11.500 30-6 35.500 1 35.500C-3 26-3 12 2 3Z" style="fill:#4a4282"/><path d="M-2 4C-8 10-10.500 18-9.500 28M0 4C-5 12-6.500 23-4.500 33.500M4 4.500C8 11 10 19 9 29" style="fill:none;stroke:#7d72c0;stroke-width:.9;stroke-linecap:round"/>';
 
-/** The threads glow-worms hang from the roof to catch their dinner, across `w` px from x: [threads, lights] as path data. */
-function glowWorms(r, x, w, y, long, M) {
+/**
+ * The threads glow-worms hang from the roof to catch their dinner, across `w` px from x: [threads, lights]
+ * as path data. `roofAt(x)`: how far down the rock comes there, which is where they sit.
+ */
+function glowWorms(r, x, w, roofAt, long, M) {
   let threads = '';
   let lights = '';
   for (let i = Math.round((w / M) * 34); i > 0; i--) {
-    const [tx, ty] = [x + r() * w, y + M * between(r, -0.02, 0.05)];
+    const tx = x + r() * w;
+    const ty = roofAt(tx) - M * between(r, 0, 0.018);
     const len = long * between(r, 0.25, 1);
     threads += `M${fx(tx)} ${fx(ty)}v${fx(len)}`;
     lights += oval(tx, ty, M * 0.0035, M * 0.0035);
@@ -1773,6 +1777,7 @@ function crystalCave(r) {
 
   // ---- the back of the cave: far walls, pillars and dripstone, paler with distance ----
   let back = `<defs>${cavePaint()}</defs>`;
+  let overhead = []; // (the points along the nearer wall's roof)
   for (const [shade, side, ring, up, down, wide1] of [
     ['#22306a', '#2b3b7c', '#1c2859', 0.3, 0.34, 0.03],
     ['#182250', '#202c62', '#131b42', 0.2, 0.2, 0.042],
@@ -1800,6 +1805,7 @@ function crystalCave(r) {
           )
         );
     }
+    overhead = top;
     // (a pillar here and there, where one from above has met one from below)
     for (const f of shade === '#22306a' ? [0.37, 0.7] : [0.18, 0.84]) {
       const [x, q] = [W * f, M * wide1 * 1.5];
@@ -1814,9 +1820,18 @@ function crystalCave(r) {
       dripstones(list, [shade, side, ring]);
   }
   // glow-worms, thickest away from the daylight
+  /** How far down the roof's rock comes at x. */
+  const roofAt = (x) => {
+    const i = Math.max(
+      1,
+      overhead.findIndex((p) => p[0] >= x)
+    );
+    const [[x0, y0], [x1, y1]] = [overhead[i - 1], overhead[i]];
+    return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+  };
   const worms = [
-    glowWorms(r, W * 0.04, W * 0.38, roof, M * 0.13, M),
-    glowWorms(r, W * 0.64, W * 0.32, roof, M * 0.13, M),
+    glowWorms(r, W * 0.04, W * 0.38, roofAt, M * 0.13, M),
+    glowWorms(r, W * 0.64, W * 0.32, roofAt, M * 0.13, M),
   ];
   back += `<path d="${worms.map((w) => w[0]).join('')}" style="stroke:#8fe3ff;stroke-opacity:.3;stroke-width:${fx(Math.max(0.6, M * 0.0018))};stroke-linecap:round"/>`;
 
@@ -2004,8 +2019,8 @@ function crystalCave(r) {
     'be-worms',
     {},
     `<path d="${worms.map((w) => w[1]).join('')}" style="fill:#c9f6ff"/>`,
-    roof - M * 0.03,
-    roof + M * 0.06
+    roof - M * 0.01,
+    roof + M * 0.22
   );
   // daylight coming down the hole in the roof
   {
