@@ -383,11 +383,12 @@ function neon(r) {
         [-0.01, 0.79, 0.82, 0.42],
         [1.01, 0.77, 0.72, -0.42],
       ];
+  const q = wide ? M : Math.min(M, H * 0.7); // (in a square window they're smaller, for their crowns to be in sight)
   h += stays(
     strip(
-      palms.map(([x, y, tall, lean]) => duskPalm(r, W * x, H * y, M * tall, lean, x < 0.5 ? 1 : -1)).join(''),
-      Math.min(...palms.map(([, y, tall]) => H * y - M * tall * 1.45)),
-      Math.max(...palms.map(([, y, tall]) => H * y + M * tall * 0.03))
+      palms.map(([x, y, tall, lean]) => duskPalm(r, W * x, H * y, q * tall, lean, x < 0.5 ? 1 : -1)).join(''),
+      Math.min(...palms.map(([, y, tall]) => H * y - q * tall * 1.45)),
+      Math.max(...palms.map(([, y, tall]) => H * y + q * tall * 0.03))
     )
   );
   // the car
@@ -800,7 +801,7 @@ function ripples(r, W, top, bottom) {
 function neonBlue(r) {
   const { W, H, M, wide } = view();
   const water = Math.round(H * (wide ? 0.76 : 0.615));
-  const R = M * (wide ? 0.2 : 0.21);
+  const R = wide ? M * 0.2 : Math.min(M * 0.21, H * 0.165);
   let h =
     defs(moonPaint() + bayPaint(water, H)) +
     el('bg-glow', {
@@ -816,13 +817,22 @@ function neonBlue(r) {
     water,
     `<path d="${stars[0]}" style="fill:#dff4ff;fill-opacity:.7"/><path d="${stars[1]}" style="fill:#9fd4ff;fill-opacity:.4"/><g transform="translate(${moon.map(fx).join(' ')})">${cityMoon(R)}</g>`
   );
-  // an airship going by behind the towers
+  // an airship going by, high enough for the towers
   const ship = M * (wide ? 0.24 : 0.3);
-  h += sprite('bl-airship', 0, H * (wide ? 0.13 : 0.3), ship, ship * 0.45, '-53 -20 113 45', AIRSHIP, {
-    '--from': `${fx(W + ship * 0.3)}px`,
-    '--to': `${fx(-ship * 1.3)}px`,
-    '--rs': `${fx(W * (wide ? 0.12 : 0.05))}px`, // where it rests if motion is reduced
-  });
+  h += sprite(
+    'bl-airship',
+    0,
+    wide ? H * 0.13 : H * 0.25 - ship * 0.42,
+    ship,
+    ship * 0.45,
+    '-53 -20 113 45',
+    AIRSHIP,
+    {
+      '--from': `${fx(W + ship * 0.3)}px`,
+      '--to': `${fx(-ship * 1.3)}px`,
+      '--rs': `${fx(W * (wide ? 0.12 : 0.05))}px`, // where it rests if motion is reduced
+    }
+  );
   h += '<div class="bl-oversky"></div>'; // (the win's searchlights go here)
   // the towers: a far row in the haze, then the near one, higher towards the sides
   const cell = Math.max(4, M * (wide ? 0.0095 : 0.0125));
@@ -1100,14 +1110,14 @@ const recordLabel = (R) =>
     )
     .join('')}" style="fill:none;stroke:${AMBER};stroke-opacity:.4;stroke-width:1"/>`;
 
-/** The bars of sound that stand out all round the record, in 3 lots that beat in turn: each is an SVG path about (0, 0). R: the record's radius. */
-function soundBars(r, R) {
+/** The bars of sound that stand out all round the record, in 3 lots that beat in turn: each is an SVG path about (0, 0). R: the record's radius, most: how long they get (1: about half of R). */
+function soundBars(r, R, most = 1) {
   const N = 72;
   const lots = ['', '', ''];
   for (let i = 0; i < N; i++) {
     const a = (i * 360) / N;
     // (they start under the record's edge, so there's never a gap when they grow; the same on both sides)
-    const long = R * (0.16 + 0.24 * Math.abs(Math.sin(i * 0.52) * Math.cos(i * 0.21)) + 0.08 * r());
+    const long = most * R * (0.16 + 0.24 * Math.abs(Math.sin(i * 0.52) * Math.cos(i * 0.21)) + 0.08 * r());
     lots[(i * 5) % 3] += `M${go(0, 0, a, R * 0.92)
       .map(fx)
       .join(' ')}L${go(0, 0, a, R * 1.06 + long)
@@ -1120,7 +1130,8 @@ function soundBars(r, R) {
 /** A loudspeaker's box, w wide and h high from (0, 0): its edges in light, a small speaker for the high notes and `cones` big ones, whose middles speakerCones gives. */
 function speakerBox(w, h, cones) {
   const spots = speakerCones(w, h, cones);
-  const [tx, ty, tr] = [w / 2, h * 0.09, w * 0.14];
+  const tr = Math.min(w * 0.14, h * 0.07);
+  const [tx, ty] = [w / 2, h * 0.1];
   let screws = '';
   for (const [x, y, q] of spots)
     for (let a = 45; a < 360; a += 90) screws += ring(...go(x, y, a, q * 1.16), w * 0.012);
@@ -1269,12 +1280,13 @@ const meterPaint = (h) =>
  */
 function neonOrange(r) {
   const { W, H, M, wide } = view();
-  const R = M * (wide ? 0.165 : 0.2);
   // (on a phone held upright, the menu's sign comes just where the record's label is)
   const [cx, cy] = [W / 2, wide ? H * 0.34 : Math.max(H * 0.13, (H - 735) / 2 + 101)];
+  // (all of it is in sight, and what stands out round it)
+  const R = wide ? M * 0.165 : Math.min(M * 0.2, (cy - 4) / 1.33);
   const stage = Math.round(H * (wide ? 0.8 : 0.8)); // (where the stage's floor is)
-  const box = wide ? [M * 0.235, H * 0.56] : [M * 0.25, H * 0.3]; // (a loudspeaker's size)
-  const sides = wide ? [M * 0.07, W - M * 0.07 - box[0]] : [-M * 0.055, W + M * 0.055 - box[0]];
+  const box = wide ? [M * 0.235, H * 0.56] : [M * 0.24, H * 0.3]; // (a loudspeaker's size)
+  const sides = [M, -M].map((m) => (m > 0 ? 0 : W - box[0]) + m * (wide ? 0.07 : 0.014));
   let h =
     defs(recordPaint() + meterPaint(H - stage)) +
     el('bg-glow', {
@@ -1295,7 +1307,9 @@ function neonOrange(r) {
   h += '<div class="bl-lasers"></div>'; // (the win's beams go here)
   // the ring of sound, the record in it, and its label turning
   const reach = R * 1.62;
-  soundBars(r, R).forEach((d, i) => {
+  const most = Math.min(1, ((cy - 4) / R - 1.08) / 0.5); // (how long the bars can be)
+  soundBars(r, R, most).forEach((d, i) => {
+    // (a lot of them, that beats by itself)
     h += sprite(
       'bl-beat',
       cx - reach,

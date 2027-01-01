@@ -44,12 +44,13 @@ export function background(W, H) {
 function drawScene(r, W, H) {
   const M = Math.min(W, H);
   const wide = W > H * 1.15;
-  const R = M * (wide ? 0.165 : 0.2);
   // (on a phone held upright, the menu's sign comes just where the record's label is)
   const [cx, cy] = [W / 2, wide ? H * 0.34 : Math.max(H * 0.13, (H - 735) / 2 + 101)];
+  // (all of it is in sight, and what stands out round it)
+  const R = wide ? M * 0.165 : Math.min(M * 0.2, (cy - 4) / 1.33);
   const stage = Math.round(H * (wide ? 0.8 : 0.8)); // (where the stage's floor is)
-  const box = wide ? [M * 0.235, H * 0.56] : [M * 0.25, H * 0.3]; // (a loudspeaker's size)
-  const sides = wide ? [M * 0.07, W - M * 0.07 - box[0]] : [-M * 0.055, W + M * 0.055 - box[0]];
+  const box = wide ? [M * 0.235, H * 0.56] : [M * 0.24, H * 0.3]; // (a loudspeaker's size)
+  const sides = [M, -M].map((m) => (m > 0 ? 0 : W - box[0]) + m * (wide ? 0.07 : 0.014));
   let h =
     defs(recordPaint() + meterPaint(H - stage)) +
     el('neon-orange-glow', {
@@ -70,7 +71,9 @@ function drawScene(r, W, H) {
   h += '<div class="neon-orange-lasers"></div>'; // (the win's beams go here)
   // the ring of sound, the record in it, and its label turning
   const reach = R * 1.62;
-  soundBars(r, R).forEach((d, i) => {
+  const most = Math.min(1, ((cy - 4) / R - 1.08) / 0.5); // (how long the bars can be)
+  soundBars(r, R, most).forEach((d, i) => {
+    // (a lot of them, that beats by itself)
     h += sprite(
       'neon-orange-beat',
       cx - reach,
@@ -673,14 +676,14 @@ const recordLabel = (R) =>
     )
     .join('')}" style="fill:none;stroke:${AMBER};stroke-opacity:.4;stroke-width:1"/>`;
 
-/** The bars of sound that stand out all round the record, in 3 lots that beat in turn: each is an SVG path about (0, 0). R: the record's radius. */
-function soundBars(r, R) {
+/** The bars of sound that stand out all round the record, in 3 lots that beat in turn: each is an SVG path about (0, 0). R: the record's radius, most: how long they get (1: about half of R). */
+function soundBars(r, R, most = 1) {
   const N = 72;
   const lots = ['', '', ''];
   for (let i = 0; i < N; i++) {
     const a = (i * 360) / N;
     // (they start under the record's edge, so there's never a gap when they grow; the same on both sides)
-    const long = R * (0.16 + 0.24 * Math.abs(Math.sin(i * 0.52) * Math.cos(i * 0.21)) + 0.08 * r());
+    const long = most * R * (0.16 + 0.24 * Math.abs(Math.sin(i * 0.52) * Math.cos(i * 0.21)) + 0.08 * r());
     lots[(i * 5) % 3] += `M${go(0, 0, a, R * 0.92)
       .map(fx)
       .join(' ')}L${go(0, 0, a, R * 1.06 + long)
@@ -693,7 +696,8 @@ function soundBars(r, R) {
 /** A loudspeaker's box, w wide and h high from (0, 0): its edges in light, a small speaker for the high notes and `cones` big ones, whose middles speakerCones gives. */
 function speakerBox(w, h, cones) {
   const spots = speakerCones(w, h, cones);
-  const [tx, ty, tr] = [w / 2, h * 0.09, w * 0.14];
+  const tr = Math.min(w * 0.14, h * 0.07);
+  const [tx, ty] = [w / 2, h * 0.1];
   let screws = '';
   for (const [x, y, q] of spots)
     for (let a = 45; a < 360; a += 90) screws += ring(...go(x, y, a, q * 1.16), w * 0.012);

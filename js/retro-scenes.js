@@ -709,9 +709,9 @@ function mouse(s, k) {
   s.drum(0, 0, 0, 0.2, 0.2, 0.07, 8, GOLD, { top: '#ffe98a' });
   s.pop();
 }
-/** A stone brazier, its coals glowing. */
-function brazier(s) {
-  s.drum(0, -0.2, 0, 0.5, 0.35, 2.2, 6, '#4a4450');
+/** A stone brazier, its coals glowing. more: how much longer its foot is than usual. */
+function brazier(s, more = 0) {
+  s.drum(0, -0.2 - more, 0, 0.5 + more * 0.06, 0.35, 2.2 + more, 6, '#4a4450');
   s.drum(0, 2, 0, 0.4, 0.75, 0.5, 8, '#5d5563', { top: '#c9601c' });
 }
 /** The flames of a brazier, frame k of 6 (i: which brazier it is, as no two burn alike). */
@@ -748,11 +748,14 @@ function treasure(wide) {
     return shade(c, 0.88 + patches(x * 3.1, z * 3.1) * 0.26);
   };
   // the two braziers: in front of the heap on a wide window; on a tall one
-  // that's off the screen, so they're behind it
-  const front = wide > 0.2;
+  // that's off the screen, so they're behind it, and high enough to be seen
+  // over the dragon
+  const front = wide > 0.12;
+  const taller = front ? 0 : 2;
   const braziers = [-5.7, 5.7].map((x) => {
-    const at = front ? [x * broad, 8.6] : [x * 0.98, 17.5];
-    return [at[0], height(...at) - (front ? 0 : 0.8), at[1]];
+    // (where its foot is)
+    const at = front ? [x * Math.min(broad, 0.9 + wide * 0.9), 8.6] : [x * 1.06, 17.5];
+    return [at[0], height(...at) + taller * 0.5, at[1]];
   });
   // coins and gems lying on the heap: [x, z, a gem's colour or none]
   const loose = [];
@@ -825,7 +828,7 @@ function treasure(wide) {
       }
       for (const [x, y, z] of braziers) {
         s.push(x, y, z);
-        brazier(s);
+        brazier(s, taller);
         s.pop();
       }
 

@@ -478,26 +478,33 @@ function layOut(W, H) {
   // (in an upright window that isn't as tall as a phone's, what's on the table is smaller, so there's room between it)
   const fit = wide ? 1 : Math.min(1, H / (M * 1.75));
   // where the bumpers are: [how far from the middle (px), how far down (a part of H), how big]
-  const near = Math.min(M * 0.3, across * 0.21);
-  const far = Math.min(M * 0.4, across * 0.35);
+  const fy = H * 0.89; // (the height of the flippers)
+  // the arrows up both sides: where the lowest is (on an upright table that's above the sling beside it), and from one to the next
+  const arrows = {
+    y: wide ? H * 0.61 : Math.min(H * 0.63, fy - M * (0.5 * fit + 0.055)),
+    step: M * (wide ? 0.05 : 0.055 * fit),
+  };
+  // (on an upright table: how low the small bumpers over them can be)
+  const low = (arrows.y - arrows.step * 3 - M * 0.11) / H;
+  const near = Math.min(M * 0.255, across * 0.195);
+  const far = Math.min(M * 0.41, across * 0.355);
   const spots = wide
     ? [
         // (none in the middle, where the menu's name is; and none too far out
         // for the flippers to throw the ball at: those are for a very wide table)
-        [-far, 0.34, 0.085],
+        [-far, 0.35, 0.085],
         [-near, 0.17, 0.08],
         [near, 0.17, 0.08],
-        [far, 0.34, 0.085],
+        [far, 0.35, 0.085],
         ...(across > M * 2 ? [-1, 1].map((side) => [side * across * 0.36, 0.27, 0.075]) : []),
       ]
     : [
         [-0.23, 0.2, 0.1],
         [0.26, 0.165, 0.085],
         [0.02, 0.385, 0.1],
-        [-0.33, fit < 1 ? 0.39 : 0.44, 0.07],
-        [0.36, fit < 1 ? 0.39 : 0.46, 0.07],
+        [-0.33, Math.min(low, fit < 1 ? 0.39 : 0.44), 0.07],
+        [0.345, Math.min(low, fit < 1 ? 0.39 : 0.46), 0.07],
       ].map(([x, y, s]) => [x * across, y, s * fit]);
-  const fy = H * 0.89;
   const L = M * 0.15;
   const pivot = M * 0.18;
   // the sling on one side (s: -1 left, 1 right): its three corners
@@ -537,11 +544,7 @@ function layOut(W, H) {
     ],
     hub: { x: cx, y: H * (wide ? 0.6 : 0.585), R: M * (wide ? 0.15 : 0.19 * fit) },
     fit,
-    // the arrows up both sides: where the lowest is (on an upright table that's above the sling beside it), and from one to the next
-    arrows: {
-      y: wide ? H * 0.58 : Math.min(H * 0.63, fy - M * (0.5 * fit + 0.055)),
-      step: M * 0.055 * fit,
-    },
+    arrows,
   };
 }
 
