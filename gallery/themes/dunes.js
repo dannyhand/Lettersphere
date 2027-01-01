@@ -87,6 +87,13 @@ function drawScene(r, W, H) {
     const [px, s0] = [town[0] + town[2] * k, town[2] * s * 2.4];
     art += `<path d="M${fx(px)} ${fx(town[1])}Q${fx(px + s0 * 0.06)} ${fx(town[1] - s0 * 0.5)} ${fx(px + s0 * 0.12)} ${fx(town[1] - s0 * 0.7)}" style="fill:none;stroke:#c9a583;stroke-width:${fx(s0 * 0.07)}"/><g transform="translate(${fx(px + s0 * 0.12)} ${fx(town[1] - s0 * 0.7)})">${palmCrown(r, s0 * 0.42, 0.3, '#b9b98a', '#a5aa7c')}</g>`;
   }
+  // (sand that lies up against the foot of it all, where the dune in front dips)
+  {
+    const [tx, ty, tw] = town;
+    /** A place in it: across in parts of the town's width, and up in parts of the same. */
+    const at = (a, b) => `${fx(tx + tw * a)} ${fx(ty - tw * b)}`;
+    art += `<path d="M${at(-0.95, -0.03)}C${at(-0.8, 0.02)} ${at(-0.62, 0.045)} ${at(-0.48, 0.03)}S${at(-0.2, 0.015)} ${at(-0.06, 0.035)}S${at(0.24, 0.01)} ${at(0.36, 0.03)}S${at(0.62, 0.05)} ${at(0.74, 0.03)}S${at(0.9, 0)} ${at(1.05, -0.03)}V${fx(ty + tw * 0.3)}H${fx(tx - tw * 0.95)}Z" style="fill:#ecceb1"/>`;
+  }
   const { rows, peaks } = duneRows(r, W, H, hz, 'sand-dune');
   // the caravan walks between the second row and the third
   const path = hz + D * 0.36;
@@ -138,7 +145,12 @@ function drawScene(r, W, H) {
 
   // ---- close by: the oasis, the near dunes, and what grows on them ----
   let front = rows[2];
-  const oasis = { x: W * (wide ? 0.2 : 0.27), y: hz + D * (wide ? 0.62 : 0.6), s: M * (wide ? 0.34 : 0.4) };
+  // (smaller on a tablet and in a square window, or its palms and tents would hide the caravan)
+  const oasis = {
+    x: W * (wide ? 0.2 : 0.27),
+    y: hz + D * (wide ? 0.63 : 0.6),
+    s: M * (wide ? 0.3 : 0.4 * Math.max(0.6, Math.min(1, H / W / 2))),
+  };
   let crowns = '';
   /** Plant a palm at the oasis: where (in parts of its size), how tall, which way it leans. */
   const palm = (dx, dy, tall, lean, secs) => {
@@ -654,37 +666,33 @@ export function sandOnTheWind(w, h) {
 
 /** A palm's frond growing from (0, 0) at angle `a` (0 is up), `L` long, its spine w thick: leaflets along both sides of it. */
 function palmFrond(a, L, w, colour) {
-  // the frond's spine: out along its angle, then bending down under its weight. (One that
-  // goes nearly straight up only leans over: bent any further, its leaflets run into each
-  // other on the inside, and look like one black wedge.)
-  const [mx, my] = go(0, 0, a, L * 0.55);
-  const s = Math.sin((a * Math.PI) / 180);
-  const tx = mx + (s < 0 ? -1 : 1) * L * (0.22 + 0.2 * Math.abs(s));
-  const ty = my + L * (0.02 + 0.44 * Math.abs(s)) - Math.cos((a * Math.PI) / 180) * L * 0.2;
-  // points on it, and the leaflets hanging from it on both sides
+  // its spine goes out along its angle, then bends over under its weight: the more, the further it
+  // reaches to the side, but never so far that it curls back under itself
+  const side = a < 0 ? -1 : 1;
+  const over = Math.min(172, Math.abs(a) + 58 + 46 * Math.abs(Math.sin((a * Math.PI) / 180)));
+  const n = 19; // (how many steps there are along it)
+  /** Which way the spine is going, t of the way along it (0 to 1). */
+  const heading = (t) => side * (Math.abs(a) + (over - Math.abs(a)) * t ** 1.25);
+  const spine = [[0, 0]];
+  for (let k = 1; k <= n; k++) spine.push(go(...spine[k - 1], heading((k - 0.5) / n), (L * 1.1) / n));
+  // a leaflet to each side at every step, and one straight ahead at the tip (but none close to the
+  // tree, where it's a bare stem)
   let d = '';
-  const n = 15;
-  for (let k = 1; k <= n; k++) {
+  for (let k = 3; k <= n; k++) {
     const t = k / n;
-    const x = 2 * t * (1 - t) * mx + t * t * tx;
-    const y = 2 * t * (1 - t) * my + t * t * ty;
-    // (which way it's going there)
-    const dir = (Math.atan2((1 - t) * mx + t * (tx - mx), -((1 - t) * my + t * (ty - my))) * 180) / Math.PI;
-    if (k === n) {
-      // (one leaflet straight ahead at the tip)
-      const [ex, ey] = go(x, y, dir, L * 0.11);
-      const [sx, sy] = go(0, 0, dir + 90, L * 0.013);
-      d += `M${fx(x - sx)} ${fx(y - sy)}L${fx(ex)} ${fx(ey)}L${fx(x + sx)} ${fx(y + sy)}Z`;
-      break;
-    }
-    const len = L * 0.3 * Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.12)) + L * 0.03;
-    for (const side of [-1, 1]) {
-      const [px, py] = go(x, y, dir + side * 52, len);
-      const [w1, w2] = go(x, y, dir, L * 0.045);
-      d += `M${fx(x)} ${fx(y)}L${fx(px)} ${fx(py + len * 0.12)}L${fx(w1)} ${fx(w2)}Z`;
+    const [x, y] = spine[k];
+    const dir = heading(t);
+    const len = L * (0.05 + 0.23 * Math.sin(Math.PI * Math.min(1, 0.14 + t * 0.84)) ** 0.8);
+    for (const s of k < n ? [-1, 1] : [0]) {
+      // (they lie closer to the spine the nearer they are to its tip, and those on the inside of
+      // the bend are shorter, or they'd run into each other)
+      const [px, py] = go(x, y, dir + s * (62 - 36 * t), len * (s === side ? 0.84 : 1));
+      const [bx, by] = go(x, y, dir, L * 0.036);
+      d += `M${fx(x)} ${fx(y)}Q${fx((x + px) / 2 - 0.1 * (py - y) * s)} ${fx((y + py) / 2 + 0.1 * (px - x) * s)} ${fx(px)} ${fx(py + len * 0.1)}Q${fx((bx + px) / 2)} ${fx((by + py) / 2)} ${fx(bx)} ${fx(by)}Z`;
     }
   }
-  return `<path d="M0 0Q${fx(mx)} ${fx(my)} ${fx(tx)} ${fx(ty)}" style="fill:none;stroke:${colour};stroke-width:${fx(Math.max(1, w))};stroke-linecap:round"/><path d="${d}" style="fill:${colour}"/>`;
+  const stem = spine.map(([x, y], i) => `${i ? 'L' : 'M'}${fx(x)} ${fx(y)}`).join('');
+  return `<path d="${stem}" style="fill:none;stroke:${colour};stroke-width:${fx(Math.max(1, w))};stroke-linecap:round;stroke-linejoin:round"/><path d="${d}" style="fill:${colour}"/>`;
 }
 
 /** The fronds of a palm whose heart is at (0, 0), each about `R` long. lean: which way the tree leans (-1 or 1). */

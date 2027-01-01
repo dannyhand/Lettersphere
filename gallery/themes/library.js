@@ -67,19 +67,25 @@ function drawScene(r, W, H) {
   // Where the bigger things go: [bay, how far down (0-1), what]. They stand
   // at the outer ends of the outer bays, where the game covers them least.
   const special = new Map();
+  // (a lamp close below the board above it: what's on that one would seem to stand on the lamp)
+  const perched = sy - M * 0.06 < top + lampRow * ch;
+  /** Whether the shelf `row` in `bay` is free for `what`: no lamp in the way, and ivy only hangs down over books. */
+  const fits = (bay, row, what) => {
+    const outer = bay === 0 || bay === bays - 1;
+    if (special.has(`${bay},${row}`)) return false;
+    if (outer && (row === lampRow || (perched && row === lampRow - 1))) return false;
+    return what === 'ivy' ? !special.has(`${bay},${row + 1}`) : special.get(`${bay},${row - 1}`) !== 'ivy';
+  };
   // Give one of the bigger things (`what`) a shelf in `bay`, about `down` of
-  // the way down the wall (0 top, 1 bottom); if that shelf is taken, or is the
-  // lamp's, the next free one below it.
+  // the way down the wall (0 top, 1 bottom), or else the next one below it
+  // that's free for it. With only a few shelves, there may be none: then it's left out.
   const place = (bay, down, what) => {
     let row = Math.min(rows - 1, Math.max(0, Math.round(down * (rows - 1))));
-    // (the lamp's own shelf, and one already taken, are passed over)
-    for (let tries = 0; tries < rows; tries++, row = (row + 1) % rows) {
-      const outer = bay === 0 || bay === bays - 1;
-      if (!special.has(`${bay},${row}`) && !(outer && row === lampRow)) {
+    for (let tries = 0; tries < rows; tries++, row = (row + 1) % rows)
+      if (fits(bay, row, what)) {
         special.set(`${bay},${row}`, what);
         return;
       }
-    }
   };
   place(0, 0.1, 'ivy');
   place(0, 0.72, 'clock');

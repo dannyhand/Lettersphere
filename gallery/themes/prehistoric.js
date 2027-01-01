@@ -1062,15 +1062,16 @@ function neckPart(i, long, [skin, back, throat, marks], blue) {
   /** How far its round top rises `q` of the way from its middle to its edge. */
   const rise = (q) => r1 * Math.sqrt(1 - q * q);
   /**
-   * From the left edge or the right one (-1, 1) in to `q` of the way to it, over the round top.
+   * From the left edge or the right one (-1, 1) in to `q` of the way to it, over the round top. (Its inner
+   * edge is straight up to the joint, where the next part's begins, so that they meet.)
    * `foot`: how high its inner edge starts.
    */
   const ribbon = (side, q, foot = 0.6) =>
-    `M${f(side * r0 * q)} ${f(foot)}L${f(side * r1 * q)} ${f(-l - rise(q))}A${f(r1)} ${f(r1)} 0 0 ${side < 0 ? 0 : 1} ${f(side * r1)} ${-l}L${f(side * r0)} .6Z`;
+    `M${f(side * r0 * q)} ${f(foot)}L${f(side * r1 * q)} ${f(-l)}V${f(-l - rise(q))}A${f(r1)} ${f(r1)} 0 0 ${side < 0 ? 0 : 1} ${f(side * r1)} ${-l}L${f(side * r0)} .6Z`;
   // (its skin goes only just under its back and its throat: all the way, it would show as a thin line at each joint)
   let h =
     area(
-      `M${f(-r0 * 0.44)} .6H${f(r0 * 0.46)}L${f(r1 * 0.46)} ${f(-l - rise(0.46))}A${f(r1)} ${f(r1)} 0 0 0 ${f(-r1 * 0.44)} ${f(-l - rise(0.44))}Z`,
+      `M${f(-r0 * 0.44)} .6H${f(r0 * 0.46)}L${f(r1 * 0.46)} ${f(-l)}V${f(-l - rise(0.46))}A${f(r1)} ${f(r1)} 0 0 0 ${f(-r1 * 0.44)} ${f(-l - rise(0.44))}V${f(-l)}Z`,
       skin
     ) +
     area(ribbon(-1, 0.4), back) +

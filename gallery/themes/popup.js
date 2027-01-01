@@ -1625,11 +1625,13 @@ function standing(land, r, { W, wide, fold, top, lip, pw, x0, flare, u }, hung, 
   let inner = '';
   for (const [x, y, k, colour] of land.hung) {
     const c = u * k * (wide ? 1 : 0.72);
-    const long = ((fold - top) * y) / c;
+    // (not out over the page's edge: 21 is half its width, and 15 how high it is over its middle)
+    const long = Math.max(((fold - top) * y) / c, 16.5);
+    const mid = Math.min(Math.max(x0 + pw * x, x0 + 23.5 * c), x0 + pw - 23.5 * c);
     inner += el(
       'popup-pdown',
       {
-        left: `${fx(x0 + pw * x - 23 * c)}px`,
+        left: `${fx(mid - 23 * c)}px`,
         top: `${fx(top)}px`,
         width: `${fx(46 * c)}px`,
         height: `${fx((long + 10) * c)}px`,

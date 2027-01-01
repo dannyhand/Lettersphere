@@ -504,11 +504,13 @@ function glacier(r) {
   h += strip(berg(r, bx, wy, bw, up, deep, M * 0.012), wy - up * 1.2);
   layout.glacier = { wy, up, bx, bw };
   // the humpback and her calf, crossing under the ice now and then, and a shoal
-  const ns = M * (wide ? 0.4 : 0.42);
+  // (smaller on a tablet and in a square window, where the water's less deep, to keep them all apart)
+  const fit = wide ? 1 : Math.max(0.7, Math.min(1, H / W / 1.6));
+  const ns = M * (wide ? 0.4 : 0.42 * fit);
   h += el(
     'bd-pass',
     {
-      top: `${fx(H * (wide ? 0.735 : 0.87) - ns * 0.22)}px`,
+      top: `${fx(H * (wide ? 0.82 : 0.87) - ns * 0.22)}px`,
       width: `${fx(ns)}px`,
       height: `${fx(ns * 0.44)}px`,
       '--from': `${fx(-ns * 1.3)}px`,
@@ -522,9 +524,9 @@ function glacier(r) {
   h += sprite(
     'bg-float',
     W * 0.01,
-    H * (wide ? 0.72 : 0.69),
-    M * 0.27,
-    M * 0.14,
+    H * (wide ? 0.585 : 0.69),
+    M * 0.27 * fit,
+    M * 0.14 * fit,
     `0 0 ${fx(M * 0.27)} ${fx(M * 0.14)}`,
     smallShoal(r, M),
     {
@@ -535,13 +537,22 @@ function glacier(r) {
     }
   );
   // a penguin that comes through after the fish now and then
-  const ds = M * 0.36;
-  h += sprite('bd-dive', 0, wy + (H - wy) * 0.24, ds, ds * 0.2, '-120 -15 150 30', WAKE + DIVER, {
-    '--from': `${fx(-ds * 1.1)}px`,
-    '--span': `${fx(W + ds * 1.2)}px`,
-    '--dy': `${fx(M * 0.05)}px`,
-    '--d': `${fx(11 + (W / M) * 4)}s`,
-  });
+  const ds = M * 0.36 * fit;
+  h += sprite(
+    'bd-dive',
+    0,
+    wy + (H - wy) * (wide ? 0.2 : 0.24),
+    ds,
+    ds * 0.2,
+    '-120 -15 150 30',
+    WAKE + DIVER,
+    {
+      '--from': `${fx(-ds * 1.1)}px`,
+      '--span': `${fx(W + ds * 1.2)}px`,
+      '--dy': `${fx(M * 0.05)}px`,
+      '--d': `${fx(11 + (W / M) * 4)}s`,
+    }
+  );
   // bubbles on their way up
   for (let i = 0; i < 5; i++) {
     const s = M * between(r, 0.01, 0.026);
@@ -845,10 +856,13 @@ function sunField(r, W, H, hy, M) {
   }
   const last = places.length - 1;
   const rows = [];
+  /** One row: its ground, its stalks and its flowers, paler the further off it is. */
   places.forEach(([y, s], j) => {
     const t = Math.min(1, j / last);
     let [stalks, petals, faces, near] = ['', '', '', ''];
     const real = s > 15; // (near enough for their petals to be seen)
+    // (the last of the pale rows are nearly as bright as the first of those)
+    const bright = Math.min(1, j / Math.max(1, places.findIndex((p) => p[1] > 15) - 0.5));
     let looks = '';
     // three flowers for the row, each turned its own way, used over and over
     // (their outlines are measured from point to point, so they can go anywhere)
@@ -890,7 +904,7 @@ function sunField(r, W, H, hy, M) {
     const ground = `<rect x="${fx(-s)}" y="${fx(y)}" width="${fx(W + s * 2)}" height="${fx(H - y)}" style="fill:${mix('#8aa844', '#4d7a28', t)}"/>`;
     const flowers = real
       ? `<defs>${looks}</defs>${near}`
-      : `<path d="${petals}" style="fill:${mix('#ffd96a', '#ffca30', t)}"/><path d="${faces}" style="fill:${mix('#a87a3c', '#6a4014', t)}"/>`;
+      : `<path d="${petals}" style="fill:${mix('#ffdc78', '#fcb81c', bright)}"/><path d="${faces}" style="fill:${mix('#b08646', '#5c370f', bright)}"/>`;
     rows.push([
       y,
       s,
@@ -1094,7 +1108,9 @@ function sunflower(r) {
     );
   });
   h += strip(field.leaves, field.from);
-  // the near ones, turned our way: [x, y, size, lean]
+  // the near ones, turned our way: [x, y, size, lean] (smaller on a tablet and in a square window,
+  // where they'd hide the farm)
+  const fit = Math.max(0.72, Math.min(1, H / W / 1.55));
   const near = wide
     ? [
         [0.06, 0.62, 0.24, 8],
@@ -1103,12 +1119,13 @@ function sunflower(r) {
         [0.82, 0.93, 0.19, -4],
       ]
     : [
-        [0.05, 0.74, 0.27, 10],
-        [0.99, 0.685, 0.24, -8],
-        [0.88, 0.935, 0.25, -6],
-        [0.2, 0.965, 0.22, 4],
+        [0.05, 0.74 + (1 - fit) * 0.17, 0.27 * fit, 10],
+        [0.99, 0.685, 0.24 * fit, -8],
+        [0.88, 0.935, 0.25 * fit, -6],
+        [0.2, 0.965, 0.22 * fit, 4],
       ];
   layout.sunflower = { hy, sun: [sx, sy, sr], heads: near.map(([x, y, k]) => [W * x, H * y, M * k]) };
+  /** One of them on its stalk, swaying; the goldfinch is on the first. */
   near.forEach(([x, y, k, a], i) => {
     const R = M * k;
     // (the stalk and leaves only as far as the window goes)
@@ -1118,7 +1135,7 @@ function sunflower(r) {
     let more = '';
     if (i === 0) {
       // the goldfinch, holding on by its seeds
-      const f = M * (wide ? 0.13 : 0.145);
+      const f = M * (wide ? 0.13 : 0.145 * fit);
       more = sprite(
         'bd-peck',
         R * 1.47 - (f * 28) / 58,
@@ -1418,22 +1435,27 @@ function storm(r) {
     el('bg-glow', {
       background: `linear-gradient(#262c38, #333b49 ${at(base * 0.8)}%, #4d5a68 ${at(base * 1.04)}%, #8d9a96 ${at(hy * 0.88)}%, #d8cb9a ${at(hy * 0.97)}%, #e9d69a ${at(hy)}%)`,
     });
-  // rain coming down far off, in curtains: [x, width, how far the wind carries it]
+  // rain coming down far off, in curtains: [x, width, how far the wind carries it]. Each is eight thin
+  // ones, one narrower than the other, so that it has soft sides
   let curtains = '';
   for (const [x, w, s] of [
-    [0.02, 0.3, 0.1],
-    [0.24, 0.2, 0.08],
-    [0.93, 0.22, 0.09],
+    [0.02, 0.34, 0.1],
+    [0.24, 0.24, 0.08],
+    [0.93, 0.26, 0.09],
   ])
-    curtains += poly(
-      [
-        [W * x - M * w * 0.5, base],
-        [W * x + M * w * 0.5, base],
-        [W * x + M * (w * 0.5 - s), hy],
-        [W * x - M * (w * 0.5 + s), hy],
-      ],
-      'fill:url(#bd-rain)'
-    );
+    for (let k = 0; k < 8; k++) {
+      const half = w * (0.5 - k * 0.052);
+      const mid = W * x + M * w * 0.035 * Math.sin(k * 2.4);
+      curtains += poly(
+        [
+          [mid - M * half, base],
+          [mid + M * half, base],
+          [mid + M * (half * 1.12 - s), hy],
+          [mid - M * (half * 1.12 + s), hy],
+        ],
+        'fill:url(#bd-rain);fill-opacity:.17'
+      );
+    }
   h += strip(curtains, base - 2, hy);
   // two bolts, taking turns, and the light of the first inside the cloud above it
   const bx = W * 0.7;
@@ -1530,11 +1552,8 @@ function storm(r) {
   plain += powerLine(poles);
   plain += put(FARMHOUSE, W * (wide ? 0.55 : 0.6), hy + M * 0.015, (M * 0.13) / 40);
   // (it stands just behind where the wheat begins: between the stalks its legs would only be seen in pieces)
-  const [wx, foot, top] = [
-    W * (wide ? 0.94 : 0.885),
-    H * (wide ? 0.95 : 0.93) - M * 0.116,
-    H * (wide ? 0.53 : 0.64),
-  ];
+  const [wx, foot] = [W * (wide ? 0.94 : 0.885), H * (wide ? 0.95 : 0.93) - M * 0.14];
+  const top = Math.min(H * (wide ? 0.53 : 0.64), foot - M * 0.27); // (never a stump: in a window that's nearly square, it reaches up before the cloud)
   plain += pumpTower(wx, foot, top, M);
   plain += `<rect x="0" y="${fx(H * 0.935)}" width="${fx(W)}" height="${fx(H * 0.07)}" style="fill:url(#bd-wheat);fill-opacity:.8"/>`;
   h += stays(strip(plain, Math.min(hy - M * 0.3, top - M * 0.08)));

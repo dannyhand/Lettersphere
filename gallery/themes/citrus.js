@@ -113,8 +113,11 @@ function drawScene(r, W, H) {
       : []),
   ];
   layout.citrus = [];
+  // (smaller in a square window, where those at the edges would lie one over another)
+  const fit = wide ? 1 : Math.max(0.78, Math.min(1, H / W / 1.4));
+  /** One slice, or half of one, drifting and turning. */
   slices.forEach(([x, y, size, kind, form], i) => {
-    const s = M * size;
+    const s = M * size * fit;
     layout.citrus.push({ x: x * W, y: y * H, s, kind });
     const svg = citrusSlice(r, kind);
     // (one piece that drifts and turns at once: .citrus-drift in citrus.css)
@@ -132,8 +135,10 @@ function drawScene(r, W, H) {
         '--sd': `${fx(between(r, 70, 150))}s`,
         '--sdelay': `${fx(-r() * 150)}s`,
       },
-      // (a half slice is the top half of a whole one)
-      form === 'half' ? `<div class="citrus-half">${svg}</div>` : svg
+      // (a half slice is the top half of a whole one, tipped, so that they don't all lie level with Less motion)
+      form === 'half'
+        ? `<div class="citrus-half" style="transform:rotate(${((i * 37) % 61) - 30}deg)">${svg}</div>`
+        : svg
     );
   });
   // mint leaves drifting among them

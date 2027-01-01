@@ -277,6 +277,8 @@ function mint(r) {
       beam(62, 6, 0.35)
   );
   // the near ones, each rocking a little: [x, y, size, lean, dewdrops, seconds, more about it]
+  // (smaller in a square window, or the one above hides the flower below it)
+  const fit = wide ? 1 : Math.max(0.74, Math.min(1, H / W / 1.4));
   const near = wide
     ? [
         [0.04, 1.03, 0.92, 14, 4, 8, { bloom: true }],
@@ -289,10 +291,10 @@ function mint(r) {
         [0.02, 1.02, 0.94, 15, 4, 8, { bloom: true }],
         [0.24, 1.03, 0.42, 30, 2, 6.5],
         [0.99, 1.02, 0.74, -17, 3, 9, { ladybird: true }],
-        [-0.03, -0.02, 0.62, 137, 3, 7.5],
+        [-0.03, -0.02, 0.62 - (1 - fit) * 0.4, 137, 3, 7.5],
       ];
   for (const [x, y, s, a, drops, secs, more] of near) {
-    const S = M * s;
+    const S = M * s * fit;
     h += rocker(
       W * x,
       H * y,
@@ -1023,12 +1025,12 @@ function coral(r) {
     lying(SCALLOP, wide ? 0.14 : 0.06, 0.6, 0.0014, 30) +
     lying(STARFISH, wide ? 0.87 : 0.93, 0.62, 0.0015, 40);
   h += screen(front);
-  // a hermit crab on its way across the sand
+  // a hermit crab on its way across the sand, in front of all the corals
   const crab = M * (wide ? 0.075 : 0.1);
   h += sprite(
     'bv-crawl',
     W * (wide ? 0.6 : 0.62),
-    ground(W * 0.5) + (H - ground(W * 0.5)) * 0.42 - crab * 0.72,
+    ground(W * 0.5) + (H - ground(W * 0.5)) * 0.64 - crab * 0.72,
     crab,
     crab * 0.8,
     '-28 -41 60 48',
@@ -2143,37 +2145,33 @@ function lilacWin(r, W, H) {
 // ======================================================================
 /** A palm's frond growing from (0, 0) at angle `a` (0 is up), `L` long, its spine w thick: leaflets along both sides of it. */
 function palmFrond(a, L, w, colour) {
-  // the frond's spine: out along its angle, then bending down under its weight. (One that
-  // goes nearly straight up only leans over: bent any further, its leaflets run into each
-  // other on the inside, and look like one black wedge.)
-  const [mx, my] = go(0, 0, a, L * 0.55);
-  const s = Math.sin((a * Math.PI) / 180);
-  const tx = mx + (s < 0 ? -1 : 1) * L * (0.22 + 0.2 * Math.abs(s));
-  const ty = my + L * (0.02 + 0.44 * Math.abs(s)) - Math.cos((a * Math.PI) / 180) * L * 0.2;
-  // points on it, and the leaflets hanging from it on both sides
+  // its spine goes out along its angle, then bends over under its weight: the more, the further it
+  // reaches to the side, but never so far that it curls back under itself
+  const side = a < 0 ? -1 : 1;
+  const over = Math.min(172, Math.abs(a) + 58 + 46 * Math.abs(Math.sin((a * Math.PI) / 180)));
+  const n = 19; // (how many steps there are along it)
+  /** Which way the spine is going, t of the way along it (0 to 1). */
+  const heading = (t) => side * (Math.abs(a) + (over - Math.abs(a)) * t ** 1.25);
+  const spine = [[0, 0]];
+  for (let k = 1; k <= n; k++) spine.push(go(...spine[k - 1], heading((k - 0.5) / n), (L * 1.1) / n));
+  // a leaflet to each side at every step, and one straight ahead at the tip (but none close to the
+  // tree, where it's a bare stem)
   let d = '';
-  const n = 15;
-  for (let k = 1; k <= n; k++) {
+  for (let k = 3; k <= n; k++) {
     const t = k / n;
-    const x = 2 * t * (1 - t) * mx + t * t * tx;
-    const y = 2 * t * (1 - t) * my + t * t * ty;
-    // (which way it's going there)
-    const dir = (Math.atan2((1 - t) * mx + t * (tx - mx), -((1 - t) * my + t * (ty - my))) * 180) / Math.PI;
-    if (k === n) {
-      // (one leaflet straight ahead at the tip)
-      const [ex, ey] = go(x, y, dir, L * 0.11);
-      const [sx, sy] = go(0, 0, dir + 90, L * 0.013);
-      d += `M${fx(x - sx)} ${fx(y - sy)}L${fx(ex)} ${fx(ey)}L${fx(x + sx)} ${fx(y + sy)}Z`;
-      break;
-    }
-    const len = L * 0.3 * Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.12)) + L * 0.03;
-    for (const side of [-1, 1]) {
-      const [px, py] = go(x, y, dir + side * 52, len);
-      const [w1, w2] = go(x, y, dir, L * 0.045);
-      d += `M${fx(x)} ${fx(y)}L${fx(px)} ${fx(py + len * 0.12)}L${fx(w1)} ${fx(w2)}Z`;
+    const [x, y] = spine[k];
+    const dir = heading(t);
+    const len = L * (0.05 + 0.23 * Math.sin(Math.PI * Math.min(1, 0.14 + t * 0.84)) ** 0.8);
+    for (const s of k < n ? [-1, 1] : [0]) {
+      // (they lie closer to the spine the nearer they are to its tip, and those on the inside of
+      // the bend are shorter, or they'd run into each other)
+      const [px, py] = go(x, y, dir + s * (62 - 36 * t), len * (s === side ? 0.84 : 1));
+      const [bx, by] = go(x, y, dir, L * 0.036);
+      d += `M${fx(x)} ${fx(y)}Q${fx((x + px) / 2 - 0.1 * (py - y) * s)} ${fx((y + py) / 2 + 0.1 * (px - x) * s)} ${fx(px)} ${fx(py + len * 0.1)}Q${fx((bx + px) / 2)} ${fx((by + py) / 2)} ${fx(bx)} ${fx(by)}Z`;
     }
   }
-  return `<path d="M0 0Q${fx(mx)} ${fx(my)} ${fx(tx)} ${fx(ty)}" style="fill:none;stroke:${colour};stroke-width:${fx(Math.max(1, w))};stroke-linecap:round"/><path d="${d}" style="fill:${colour}"/>`;
+  const stem = spine.map(([x, y], i) => `${i ? 'L' : 'M'}${fx(x)} ${fx(y)}`).join('');
+  return `<path d="${stem}" style="fill:none;stroke:${colour};stroke-width:${fx(Math.max(1, w))};stroke-linecap:round;stroke-linejoin:round"/><path d="${d}" style="fill:${colour}"/>`;
 }
 /** The fronds of a palm whose heart is at (0, 0), each about `R` long. lean: which way the tree leans (-1 or 1). */
 export function palmCrown(r, R, lean, colour, back) {
@@ -2375,26 +2373,35 @@ function lagoonWin(r, W, H) {
     [W * 0.7, sea + (H - sea) * 0.24, -1],
   ];
   leaps.forEach(([x, y, way], i) => {
+    // (one leap: its fish, and the rings they leave)
     const t = 0.2 + i * 0.42;
     const far = M * 0.2 * (0.6 + ((y - sea) / (H - sea)) * 0.7);
-    const s = far * 0.62;
-    h += sprite(
-      'bv-leap',
-      x - (way * far) / 2 - s / 2,
-      y - s / 4,
-      s,
-      s / 2,
-      '0 0 40 20',
-      `<g ${way < 0 ? 'transform="translate(40 0) scale(-1 1)"' : ''}>${LAGOON_FISH}</g>`,
-      {
-        '--dx': `${fx(way * far)}px`,
-        '--up': `${fx(-far * 1.05)}px`,
-        '--r0': deg(way * -52),
-        '--r1': deg(way * 52),
-        '--d': '1.1s',
-        '--t': `${fx(t)}s`,
-      }
-    );
+    // (a little shoal: one in front, a smaller one behind it, and one nearer to us. [size, how much
+    // later, how far ahead, how far down])
+    for (const [k, late, ahead, down] of [
+      [1, 0, 0, 0],
+      [0.72, 0.1, -0.42, -0.05],
+      [0.6, 0.18, -0.08, 0.34],
+    ]) {
+      const s = far * 0.62 * k;
+      h += sprite(
+        'bv-leap',
+        x - (way * far) / 2 - s / 2 + way * ahead * far,
+        y - s / 4 + down * far,
+        s,
+        s / 2,
+        '0 0 40 20',
+        `<g ${way < 0 ? 'transform="translate(40 0) scale(-1 1)"' : ''}>${LAGOON_FISH}</g>`,
+        {
+          '--dx': `${fx(way * far)}px`,
+          '--up': `${fx(-far * 1.05 * (0.5 + k / 2))}px`,
+          '--r0': deg(way * -52),
+          '--r1': deg(way * 52),
+          '--d': '1.1s',
+          '--t': `${fx(t + late)}s`,
+        }
+      );
+    }
     // the rings it leaves, going out and coming in
     for (const [dx, dt] of [
       [-far / 2, 0.02],

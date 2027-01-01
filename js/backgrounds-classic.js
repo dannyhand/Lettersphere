@@ -910,7 +910,8 @@ function daylight(r) {
   // the clouds below: a bank standing still far off, and nearer ones in front of it
   // the hills standing out of them: [x, y of its foot, w, h], and the far one: [x, y, w]
   const hill = wide ? [0.6, 1.02, 0.95, 0.42] : [0.75, 0.79, 0.9, 0.37];
-  const afar = wide ? [0.21, 0.67, 0.3] : [0.29, 0.685, 0.34];
+  // (clear of the clouds in front of it, which reach higher in a square window)
+  const afar = wide ? [0.21, 0.67, 0.3] : [0.29, 0.775 - (0.193 * M) / H, 0.34];
   const sky = H * (wide ? 0.62 : 0.655); // where the clouds end and the sky begins
   h += strip(
     cloudRow(r, W, M, H * (wide ? 0.72 : 0.71), M * 0.2, 'url(#bc-puff3)', 0.8) +
@@ -933,8 +934,8 @@ function daylight(r) {
   const above = H * 0.79 - M * 0.78;
   const over =
     above > H * 0.13 + M * 0.16
-      ? [W * 0.9, Math.min(H * 0.385, above), 0.17]
-      : [W * 0.6, Math.max(M * 0.09, above), 0.13];
+      ? [W * 0.9, Math.min(H * 0.385, above), 0.17, 0.66]
+      : [W * 0.6, Math.max(M * 0.09, above), 0.13, 0.33]; // (its string goes off over the skunk there)
   // (in a window that's hardly wide, the two on the left are smaller, to keep apart, and so they are
   // in one that's hardly tall, where one flies over the other)
   const apart = wide ? Math.min(1, W / H / 1.45) : Math.max(0.6, Math.min(1, H / W / 1.9));
@@ -968,7 +969,7 @@ function daylight(r) {
     : [
         [W * 0.17, H * 0.115, 0.25 * apart, -14, 'diamond', [blue, gold, red], ...first],
         [W * 0.14, H * 0.47, 0.2 * apart, -16, 'carp', [red, white, gold], ...second],
-        [...over, -8, 'delta', [teal, gold, blue], W * 1.04, H * 0.66],
+        [...over.slice(0, 3), -8, 'delta', [teal, gold, blue], W * 1.04, H * over[3]],
         [W * 0.12, H * 0.8, 0.15, -10, 'butterfly', [gold, red, blue], W * 0.2, H * 1.02],
         [W * 0.94, H * 0.87, 0.14, -8, 'six', [blue, white, gold], W * 1.04, H * 1.02],
       ];
@@ -1146,25 +1147,44 @@ function daylightWin(r, W, H) {
 // ======================================================================
 // Dusk
 // ======================================================================
-/** Little pines standing at `spots` ([x, y] each), about s tall, in one shape. */
+/** Firs standing at `spots` ([x, y] each), about s tall: three tiers of branches, one above the other, on a bit of trunk. All in one shape. */
 const pines = (r, spots, s, colour) =>
   `<path d="${spots
     .map(([x, y]) => {
+      // (one fir, t tall)
       const t = s * between(r, 0.65, 1.2);
-      const w = t * 0.2;
-      return `M${fx(x)} ${fx(y - t)}l${fx(w * 0.7)} ${fx(t * 0.4)}h${fx(-w * 0.3)}l${fx(w * 0.8)} ${fx(t * 0.6)}H${fx(x - w * 1.2)}l${fx(w * 0.8)} ${fx(-t * 0.6)}h${fx(-w * 0.3)}Z`;
+      // (the right-hand side from the top down, then the left-hand one back up: [across, up], of its height)
+      const edge = [
+        [0.12, 0.6],
+        [0.055, 0.625],
+        [0.17, 0.33],
+        [0.08, 0.36],
+        [0.215, 0.07],
+        [0.025, 0.1],
+        [0.025, -0.02],
+      ];
+      const points = [[0, 1], ...edge, ...edge.map(([a, b]) => [-a, b]).reverse()];
+      return `M${points.map(([a, b]) => `${fx(x + a * t)} ${fx(y - b * t)}`).join('L')}Z`;
     })
     .join('')}" style="fill:${colour}"/>`;
 // A telescope pointing straight up, held at (0, 0).
-const TELESCOPE = `<rect x="-6" y="-44" width="12" height="52" rx="2" style="fill:#39425f"/><rect x="-8" y="-50" width="16" height="9" rx="2" style="fill:#2a3149"/><rect x="-6" y="-44" width="4" height="52" style="fill:#5b678c"/>`;
+const TELESCOPE = `<path d="M-6 -44H6V-2H-6Z" style="fill:#39425f"/><rect x="-8" y="-50" width="16" height="9" rx="2" style="fill:#2a3149"/><path d="M-6 -41H-2V-2H-6Z" style="fill:#5b678c"/>`;
+// (the rest of it, inside the dome)
+const TELESCOPE_FOOT =
+  '<path d="M-6 -3H6V36H-6Z" style="fill:#2f3751"/><path d="M-6 -3H-2V36H-6Z" style="fill:#4b5577"/><path d="M-9 9H9V13H-9Z" style="fill:#232a40"/>';
+// The slit in the observatory's dome.
+const SLIT = 'M-32 -41A54 54 0 0 1 -6 -90A54 54 0 0 1 9 -90.4A62 62 0 0 0 -9 -41Z';
 // An observatory standing on (0, 0), its dome 100 across: the dome open, the
 // telescope looking out, light in the windows, and the keeper's house against
 // its right-hand side.
 const OBSERVATORY =
   `<path d="M44 1V-20H86V1Z" style="fill:#6f7b9e"/><path d="M41 -19L65 -34L90 -19Z" style="fill:#4a5474"/><path d="M60 -15h10v9h-10Z" style="fill:#ffdf9a"/>` +
+  // (the light inside, seen through the slit in the dome, and the telescope's foot in there. The walls
+  // and the dome come in front of that, and the rest of the telescope comes out of the slit)
+  `<path d="${SLIT}" style="fill:#ffcf75"/><path d="M-32 -41A54 54 0 0 1 -6 -90L1 -90.8A60 60 0 0 0 -21 -41Z" style="fill:#fff0c4"/>` +
+  `<g transform="translate(-17 -62) rotate(-32)">${TELESCOPE_FOOT}</g>` +
   `<path d="M-47 1V-34H47V1Z" style="fill:url(#bc-wall)"/><path d="M-54 -34H54V-41H-54Z" style="fill:#8f9bbd"/><path d="M-54 -34H54V-37H-54Z" style="fill:#5c6787"/>` +
-  `<path d="M-50 -41A50 50 0 0 1 50 -41Z" style="fill:url(#bc-dome)"/>` +
-  `<path d="M-32 -41A54 54 0 0 1 -6 -90A54 54 0 0 1 9 -90.4A62 62 0 0 0 -9 -41Z" style="fill:#ffcf75"/><path d="M-32 -41A54 54 0 0 1 -6 -90L1 -90.8A60 60 0 0 0 -21 -41Z" style="fill:#fff0c4"/>` +
+  `<path d="M-50 -41A50 50 0 0 1 50 -41Z${SLIT}" style="fill:url(#bc-dome);fill-rule:evenodd"/><path d="${SLIT}" style="fill:none;stroke:#8c98ba;stroke-width:1.4"/>` +
   `<g transform="translate(-17 -62) rotate(-32)">${TELESCOPE}</g>` +
   `<path d="M16 -88A50 50 0 0 1 34 -41M30 -81A50 50 0 0 1 44 -41" style="fill:none;stroke:#7683a8;stroke-width:1.4"/>` +
   `<path d="M-8 1V-20A8 8 0 0 1 8 -20V1Z" style="fill:#ffd98a"/><path d="M0 1V-28" style="stroke:#6b5a4a;stroke-width:1.6"/>` +
@@ -1492,34 +1512,52 @@ function dusk(r) {
   // (the path up to the door, from the village)
   const foot = wide ? H * 0.9 : H * 0.87;
   const bend = (foot - oy) * 0.5;
-  near += `<path d="M${fx(ox - k * 6)} ${fx(oy + 1)}Q${fx(ox - M * 0.05)} ${fx(oy + bend * 0.45)} ${fx(ox + M * 0.05)} ${fx(oy + bend * 0.85)}T${fx(ox + M * 0.03)} ${fx(foot)}H${fx(ox + M * 0.13)}Q${fx(ox + M * 0.17)} ${fx(oy + bend * 1.35)} ${fx(ox + M * 0.085)} ${fx(oy + bend * 0.8)}T${fx(ox + k * 6)} ${fx(oy + 1)}Z" style="fill:#465071"/>`;
-  // lamps along the path, on one side and then the other: [how far down it, across from its left-hand edge]
-  for (const [t, dx] of [
-    [0.3, -0.016],
-    [0.5, 0.1],
-    [0.74, -0.012],
-    [0.97, 0.1],
-    [1.25, -0.012],
-    ...(wide
-      ? []
-      : [
-          [1.55, 0.115],
-          [1.84, -0.014],
-        ]),
-  ]) {
-    // (its left-hand edge there: two curves, one after the other)
-    const u = t > 1 ? t - 1 : t;
-    /** How far a curve has got by `u` of its way from a to c, bending towards b. */
-    const curve = (a, b, c) => a * (1 - u) ** 2 + 2 * b * u * (1 - u) + c * u * u;
-    const x = t > 1 ? curve(0.05, 0.15, 0.03) : curve(-0.0138, -0.05, 0.05);
-    const y = t > 1 ? curve(0.85, 1.25, 2) : curve(0, 0.45, 0.85);
-    near += put(LAMP_POST, ox + M * (x + dx), oy + bend * y, (M * (0.026 + 0.018 * t)) / 30);
+  // its edges, from the door down: two bends one after the other. [how far to the right of the door (of M), how far down (of `bend`)]
+  const edges = [
+    [
+      [-0.0138, 0],
+      [-0.05, 0.45],
+      [0.05, 0.85],
+      [0.15, 1.25],
+      [0.03, 2],
+    ],
+    [
+      [0.0138, 0],
+      [0, 0.25],
+      [0.085, 0.8],
+      [0.17, 1.35],
+      [0.13, 2],
+    ],
+  ];
+  const [a, b] = edges.map((edge) => edge.map(([x, y]) => `${fx(ox + M * x)} ${fx(oy + 1 + bend * y)}`));
+  near += `<path d="M${a[0]}Q${a[1]} ${a[2]}Q${a[3]} ${a[4]}L${b[4]}Q${b[3]} ${b[2]}Q${b[1]} ${b[0]}Z" style="fill:#465071"/>`;
+  // lamps beside the path, on one side and then the other: how far down it each stands (of `bend`)
+  for (const [i, down] of [0.26, 0.48, 0.7, 0.92, 1.14, ...(wide ? [] : [1.42, 1.74])].entries()) {
+    const edge = edges[i % 2];
+    const bends = down > edge[2][1] ? edge.slice(2) : edge.slice(0, 3);
+    /** Where that bend is, u of its way along (0 to 1): across (n: 0) or down (n: 1). */
+    const at = (u, n) => bends[0][n] * (1 - u) ** 2 + 2 * bends[1][n] * u * (1 - u) + bends[2][n] * u * u;
+    // (how far along it is that far down: found by halving what's left, as it goes down all the way)
+    let [from, to] = [0, 1];
+    for (let n = 0; n < 12; n++) {
+      const u = (from + to) / 2;
+      if (at(u, 1) < down) from = u;
+      else to = u;
+    }
+    const size = 0.028 + 0.018 * down;
+    near += put(
+      LAMP_POST,
+      ox + M * (at(from, 0) + (i % 2 ? 1 : -1) * size * 0.28),
+      oy + bend * down,
+      (M * size) / 30
+    );
   }
   near += pines(
     r,
+    // (three on each side of the observatory, each standing on the slope)
     [-0.24, -0.2, -0.155, 0.27, 0.31, 0.35].map((d) => [
       ox + M * d,
-      oy + M * (d < 0 ? 0.03 + (wide ? (-d - 0.15) * 0.5 : 0) : 0.075 + (d - 0.27) * 1.05),
+      oy + M * (d < 0 ? 0.034 + (-d - 0.15) * (wide ? 0.5 : 0.28) : 0.075 + (d - 0.27) * 1.05),
     ]),
     M * 0.11,
     '#2a3048'
@@ -2346,31 +2384,35 @@ const STONE_PAINT = defs(
     [1, '#f2c46d'],
   ])
 );
-/** The gate, standing on (gx, gy) with golden light in it: gw half its width, gh its height, gd how deep it looks. */
+/**
+ * The gate, standing on (gx, gy) with golden light in it: gw half its width, gh its height, gd how deep it
+ * looks. It faces us squarely, so of the rest of it only its top can be seen, straight above its front
+ * (the blocks stand with a corner towards us, and show two sides).
+ */
 function stoneGate(gx, gy, gw, gh, gd) {
-  const arch = `V${fx(gy - gh * 0.42)}A${fx(gw * 0.55)} ${fx(gw * 0.6)} 0 0 0 ${fx(gx - gw * 0.55)} ${fx(gy - gh * 0.42)}V${fx(gy)}`;
+  const [aw, spring] = [gw * 0.55, gy - gh * 0.42]; // the arch: half its width, and where it begins to bend
+  const arch = `V${fx(spring)}A${fx(aw)} ${fx(gw * 0.6)} 0 0 0 ${fx(gx - aw)} ${fx(spring)}V${fx(gy)}`;
+  // the joints between its stones: those round the arch point to its middle
+  let joints = `M${fx(gx - gw * 0.76)} ${fx(spring)}A${fx(gw * 0.76)} ${fx(gw * 0.84)} 0 0 1 ${fx(gx + gw * 0.76)} ${fx(spring)}`;
+  for (let i = 0; i <= 7; i++) {
+    const a = (i / 7) * Math.PI;
+    const [c, d] = [Math.cos(a), Math.sin(a)];
+    joints += `M${fx(gx + c * aw)} ${fx(spring - d * gw * 0.6)}L${fx(gx + c * gw * 0.76)} ${fx(spring - d * gw * 0.84)}`;
+  }
+  // (the rest lie in rows, as far as the arch's own stones)
+  for (const side of [-1, 1]) {
+    joints += `M${fx(gx + side * gw)} ${fx(gy - gh * 0.21)}H${fx(gx + side * aw)}`;
+    joints += `M${fx(gx + side * gw)} ${fx(spring)}H${fx(gx + side * gw * 0.76)}`;
+    joints += `M${fx(gx + side * gw)} ${fx(gy - gh * 0.7)}H${fx(gx + side * gw * 0.42)}V${fx(gy - gh - gd)}`;
+    joints += `M${fx(gx + side * gw * 0.78)} ${fx(gy - gh * 0.21)}V${fx(gy)}`;
+  }
   return (
-    poly(
-      [
-        [gx + gw, gy],
-        [gx + gw, gy - gh],
-        [gx + gw + gd, gy - gh - gd * 0.5],
-        [gx + gw + gd, gy - gd * 0.5],
-      ],
-      'fill:#565047'
-    ) +
-    poly(
-      [
-        [gx - gw, gy - gh],
-        [gx + gw, gy - gh],
-        [gx + gw + gd, gy - gh - gd * 0.5],
-        [gx - gw + gd, gy - gh - gd * 0.5],
-      ],
-      'fill:#b8b0a1'
-    ) +
-    `<path d="M${fx(gx - gw)} ${fx(gy)}V${fx(gy - gh)}H${fx(gx + gw)}V${fx(gy)}H${fx(gx + gw * 0.55)}${arch}Z" style="fill:#8b8477"/><path d="M${fx(gx + gw * 0.55)} ${fx(gy)}${arch}Z" style="fill:url(#bc-gold2)"/>` +
-    `<path d="M${fx(gx - gw)} ${fx(gy - gh * 0.33)}h${fx(gw * 0.45)}M${fx(gx - gw)} ${fx(gy - gh * 0.66)}h${fx(gw * 0.5)}M${fx(gx + gw * 0.55)} ${fx(gy - gh * 0.33)}h${fx(gw * 0.45)}M${fx(gx + gw * 0.5)} ${fx(gy - gh * 0.66)}h${fx(gw * 0.5)}M${fx(gx - gw * 0.5)} ${fx(gy - gh)}v${fx(gh * 0.28)}M${fx(gx + gw * 0.5)} ${fx(gy - gh)}v${fx(gh * 0.28)}" style="stroke:#3a352f;stroke-opacity:.5;stroke-width:1.1"/>` +
-    put(carved(CARVINGS[1]), gx - gw * 0.24, gy - gh * 0.96, (gw * 0.48) / 20)
+    `<path d="M${fx(gx - gw)} ${fx(gy - gh)}v${fx(-gd)}h${fx(gw * 2)}v${fx(gd)}Z" style="fill:#b8b0a1"/>` +
+    `<path d="M${fx(gx - gw)} ${fx(gy)}V${fx(gy - gh)}H${fx(gx + gw)}V${fx(gy)}H${fx(gx + aw)}${arch}Z" style="fill:#8b8477"/><path d="M${fx(gx + aw)} ${fx(gy)}${arch}Z" style="fill:url(#bc-gold2)"/>` +
+    // (the thickness of the wall inside the arch, catching the light)
+    `<path d="M${fx(gx + aw)} ${fx(gy)}${arch}" style="fill:none;stroke:#fff3cf;stroke-opacity:.8;stroke-linecap:butt;stroke-width:${fx(Math.max(1.5, gw * 0.05))}"/>` +
+    `<path d="${joints}" style="fill:none;stroke:#3a352f;stroke-opacity:.45;stroke-width:1.1"/>` +
+    put(carved(CARVINGS[1]), gx - gw * 0.24, gy - gh * 0.97, (gw * 0.48) / 20)
   );
 }
 /** Blocks that hang in the air, their middle about (0, 0): a stair ('stair'), or one with a tree on it ('tree'). */
@@ -2429,7 +2471,7 @@ function stone(r) {
   const y0 = H * (wide ? 0.72 : 0.7) - v * 2; // where the court's floor begins
   const gx = W / 2;
   const gy = y0 + v;
-  const [gw, gh, gd] = [u * 1.55, u * 3.74, u * 0.5]; // half its width, its height, how deep it looks
+  const [gw, gh, gd] = [u * 1.55, u * 3.74, v * 0.7]; // half its width, its height, how deep it looks
   // the ruin: columns of blocks, high at the two sides, low in the middle
   let near = '';
   let gate = ''; // (the gate, with the floor behind it)
@@ -2535,7 +2577,7 @@ function stone(r) {
   }
   h += '<div class="bg-full bc-ruin"></div>'; // (the win's light goes here: behind what hangs in the air)
   // blocks that hang in the air, rising and sinking: [x, y, size, kind]. (In a window about as wide as
-  // it's tall, there's no room for the small one below the stair)
+  // it's tall, there's no room for the small one below the stair, and they keep clear of the gate)
   const islands = wide
     ? [
         [0.25, 0.24, 0.9, 'stair'],
@@ -2543,9 +2585,9 @@ function stone(r) {
         [0.62, 0.16, 0.55, 'tree'],
       ]
     : [
-        [0.16, 0.12, 0.85, 'stair'],
+        [H < W * 1.3 ? 0.11 : 0.16, 0.12, 0.85, 'stair'],
         [0.85, 0.2, 0.75, 'tree'],
-        [...(H < W * 1.3 ? [0.52, 0.17] : [0.3, 0.37]), 0.55, 'tree'],
+        [...(H < W * 1.3 ? [0.55, 0.12] : [0.3, 0.37]), 0.55, 'tree'],
       ];
   for (const [x, y, k, kind] of islands) {
     const S = u * 4 * k;
