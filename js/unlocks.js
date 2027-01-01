@@ -115,6 +115,7 @@ export const PERKS = {
 // Each perk's name (perk.<id>) and what it does (perk.<id>.about) are in
 // js/i18n/en-US.js, looked up when shown so they follow the language.
 for (const [id, perk] of Object.entries(PERKS)) {
+  // (each is asked for every time that it's read)
   Object.defineProperty(perk, 'name', { get: () => tr(`perk.${id}`), enumerable: true });
   Object.defineProperty(perk, 'about', { get: () => tr(`perk.${id}.about`), enumerable: true });
 }

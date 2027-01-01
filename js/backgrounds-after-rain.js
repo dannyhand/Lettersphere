@@ -404,7 +404,7 @@ const SWALLOW = [
   ['x...x', '.xxx.', '..x..'],
   ['.....', 'xxxxx', '..x..'],
 ];
-/** Those on a picture. */
+/** Those on a picture: they fly across the sky over the fields, one each way, again and again. */
 function drawSwallows(pic, v, t) {
   for (const [n, speed, up] of [
     [0, 17, 0.62],

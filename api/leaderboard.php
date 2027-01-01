@@ -696,6 +696,7 @@ function cleanName($name): string
 /** Two names the same, give or take case, spaces, accents and look-alike characters ("B0b" = "bob")? */
 function sameName(string $a, string $b): bool
 {
+    // a name without what makes no difference
     $key = fn($s) => (string) preg_replace('/\s+/u', '', normaliseName($s));
     return $key($a) === $key($b);
 }

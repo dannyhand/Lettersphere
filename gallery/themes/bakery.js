@@ -48,7 +48,10 @@ export function begin(place) {
   return (!still() && pipe(place)) || (() => {});
 }
 
-/** The bakery. */
+/**
+ * Bakery: a baker's window on a spring morning: cakes turning on their stands under the awning, and in
+ * front the biggest cake of all, seen from above, with a mouse that pipes rosettes round its edge.
+ */
 function drawScene(r, W, H) {
   const p = bakeryPlan(W, H);
   layout.bakery = p;
@@ -1138,7 +1141,10 @@ function awning({ W, H, M, awn }) {
 // how far the foot of each thing on the shelves reaches to each side (a cake's stand: 14)
 const FEET = { loaf: 27, baguettes: 21, macarons: 9, jar: 19, cup: 9, croissant: 28 };
 
-/** The shop behind the glass: its wall, the shelves, and what stands on them that doesn't move. `goods`: [what, where across, which shelf, how big]. */
+/**
+ * The shop behind the glass: its wall, the shelves, what stands on them that doesn't move, and a card in
+ * front of each of the bigger things. `goods`: [what, where across, which shelf, how big].
+ */
 function shopWall(p, goods) {
   const { W, H, M, wide, boards, table, awn } = p;
   let h = block(0, 0, W, table + 4, 'url(#bakery-kwall)');

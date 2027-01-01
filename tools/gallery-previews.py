@@ -55,8 +55,8 @@ HAND = """async ([theme, w, h]) => {
 
 
 async def main(ids):
-    """Draw each theme's background on an empty page, twice as big as the picture will be, and
-    save it shrunk.
+    """Draw each theme's background on an empty page (or four of its cards, if it has only those),
+    twice as big as the picture will be, and save it shrunk.
     """
     async with async_playwright() as p:
         browser = await p.chromium.launch()

@@ -40,7 +40,8 @@ export function background(W, H) {
 /**
  * Canyon: looking down a red-rock canyon as the sun sets at its far end:
  * walls stepping away into the haze, buttes on the plain beyond, a river
- * catching the sky, a waterfall, hawks turning on the last warm air.
+ * catching the sky, a waterfall coming down from ledge to ledge, hawks turning on
+ * the last warm air.
  */
 function drawScene(r, W, H) {
   const M = Math.min(W, H);

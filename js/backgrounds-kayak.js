@@ -663,7 +663,10 @@ function rodOf(rod) {
 
 // ---------- the scene ----------
 
-/** Kayak. */
+/**
+ * Kayak: a lake at first light, seen from a wooden kayak: its deck running ahead to the bow, the rod
+ * over the water, a tent on a sand bar, and spruces behind it.
+ */
 function kayak(r) {
   const p = seat();
   const { W, H, M, wide, hy, eye } = p;

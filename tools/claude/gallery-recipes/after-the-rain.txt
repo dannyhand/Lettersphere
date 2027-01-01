@@ -319,8 +319,10 @@ const FISH = [[150, 176, 200], [190, 212, 228], [120, 150, 180]];
 { id: 'clouds', name: { en: 'Clouds after the rain', es: 'Nubes tras la lluvia' }, fills: true, wide: true, draw: (w, h) => clouds(w, h) },
 @@edit js
 <<<
+/** Something that fills a box of `w` x `h` px. */
 const filling = (what, w, h) => box(w, h, view(what, w, h, clamp(Math.round(h / LINES), 2, 8)), 'after-the-rain-cut');
 ===
+/** Something that fills a box of `w` x `h` px, painted about `rows` dots high. */
 const filling = (what, w, h, rows = LINES) =>
   box(w, h, view(what, w, h, clamp(Math.round(h / rows), 2, 8)), 'after-the-rain-cut');
 >>>

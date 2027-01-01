@@ -511,7 +511,7 @@ function rainbow(id, x, y, R, w, o, back = false, fade = 0) {
 
 /** A cloud about (0, 0), 100 wide. */
 const CLOUD = [[-31, 1, 14], [-15, -9, 19], [7, -13, 22], [27, -3, 17], [39, 6, 9], [-41, 7, 8]]; // prettier-ignore
-/** It drawn in two colours: its body and the shade under it. */
+/** That cloud, drawn in two colours: its body (`c`) and the shade under it. */
 const cloud = (c, shade) => {
   const foot = 'M-42-2H40Q48-2 48 6.500T40 15H-42Q-50 15-50 6.500T-42-2Z';
   return `<path d="${puffs(CLOUD)}${foot}" ${ink(shade)}/><g transform="translate(-1.200 -3.500) scale(.97 .94)"><path d="${puffs(CLOUD)}${foot}" ${ink(c)}/></g>`;
@@ -675,7 +675,10 @@ const glints = (x, y, q) =>
 const smoke = (x, y, q, dx, up) =>
   [0, 1, 2].map((i) => /* (a puff: the next one three seconds later) */ piece('bp-smoke', x + 46.5 * q, y - 78 * q, q, [9, 9, 9, 9], `<circle r="9" ${paint('bp-puff')}/>`, { '--dx': `${fx(dx)}px`, '--dy': `${fx(-up)}px`, '--delay': `${-i * 3}s` })).join(''); // prettier-ignore
 
-/** Emerald Jig: the scene (see the top of this file). */
+/**
+ * Emerald Jig: a green coast just after a shower: a rainbow that ends in a pot of gold, five animals dancing
+ * in a line, and four that play for them on a stone wall.
+ */
 function emeraldJig(r) {
   const { W, H, M, wide } = view();
   const sea = H * (wide ? 0.43 : 0.37); // (the horizon)
@@ -752,7 +755,7 @@ function emeraldJig(r) {
     '--delay': '-6s',
   }); // prettier-ignore
 
-  // our side of the bay
+  /** How far down our side of the bay begins at x (px). */
   const hillB = (x) => {
     const t = x / W;
     return wide

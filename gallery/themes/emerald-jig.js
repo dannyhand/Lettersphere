@@ -38,7 +38,10 @@ export function background(W, H) {
   );
 }
 
-/** Emerald Jig: the scene (see the top of this file). */
+/**
+ * Emerald Jig: a green coast just after a shower: a rainbow that ends in a pot of gold, five animals dancing
+ * in a line, and four that play for them on a stone wall.
+ */
 function drawScene(r, W, H) {
   const M = Math.min(W, H);
   const wide = W > H * 1.15;
@@ -122,7 +125,7 @@ function drawScene(r, W, H) {
     '--delay': '-6s',
   }); // prettier-ignore
 
-  // our side of the bay
+  /** How far down our side of the bay begins at x (px). */
   const hillB = (x) => {
     const t = x / W;
     return wide
@@ -1231,7 +1234,7 @@ const CLOUD = [
   [-41, 7, 8],
 ];
 
-/** It drawn in two colours: its body and the shade under it. */
+/** That cloud, drawn in two colours: its body (`c`) and the shade under it. */
 const cloud = (c, shade) => {
   const foot = 'M-42-2H40Q48-2 48 6.500T40 15H-42Q-50 15-50 6.500T-42-2Z';
   return `<path d="${puffs(CLOUD)}${foot}" ${ink(shade)}/><g transform="translate(-1.200 -3.500) scale(.97 .94)"><path d="${puffs(CLOUD)}${foot}" ${ink(c)}/></g>`;

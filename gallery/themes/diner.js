@@ -39,7 +39,10 @@ export function background(W, H) {
   );
 }
 
-/** The diner. */
+/**
+ * Diner: a roadside diner as the sun goes down: a bear frying pancakes behind the counter, guests with
+ * their backs to us, the drive-in through the window, and the jukebox playing in front.
+ */
 function drawScene(r, W, H) {
   const p = dinerPlan(W, H);
   layout.diner = p;
@@ -1409,7 +1412,10 @@ const NEONS = {
   star: [['M0-22L6-7L22-7L9 3L14 19L0 9L-14 19L-9 3L-22-7L-6-7Z', '#ffd27a']],
 };
 
-/** What's outside: the last of the sun, hills, the drive-in and its sign. Between `y0` and `y1`; hz is the horizon. */
+/**
+ * What's outside, between the top of the window (`pane`) and its foot (`sill`): the last of the sun, clouds and
+ * hills. Returns { h: its HTML, hz: how far down the horizon is, sun: how far across the sun, tall: the window's height }.
+ */
 function outside(r, { W, H, M, wide, pane, sill }) {
   const tall = sill - pane;
   const hz = sill - tall * 0.27;
@@ -1431,7 +1437,8 @@ function outside(r, { W, H, M, wide, pane, sill }) {
       0.62
     );
   }
-  // hills, two rows
+  // the hills
+  /** A row of them, one every `step` px, about `up` of the window's height high. */
   const row = (up, colour, step) => {
     let d = `M-5 ${fx(hz + 3)}`;
     for (let x = 0; x <= W + step; x += step)

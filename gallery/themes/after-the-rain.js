@@ -286,9 +286,9 @@ function hills(s, v, r) {
   // hills covered in trees: row after row of clumps, the lower ones nearer
   /** How high the hill at a distance is, x metres to the right. */
   const tops = {
-    // (the valley is open on the left, so that the fields there mirror the sky)
+    // (the far one: the valley is open on the left, so that the fields there mirror the sky)
     150: (x) => 7 + 16 * clamp((x + 30) / 50) * clamp((95 - x) / 90) + noise(x / 15, 1, 43) * 5,
-    // (the near one)
+    // (the near one, higher on the right of the road)
     106: (x) => 5.8 + 18 * clamp((x - 2) / 40) + noise(x / 9, 2, 44) * (x < -6 ? 2.6 : 6),
   };
   for (const [z, list, size] of [
@@ -959,7 +959,7 @@ const SWALLOW = [
   ['.....', 'xxxxx', '..x..'],
 ];
 
-/** Those on a picture. */
+/** Those on a picture: they fly across the sky over the fields, one each way, again and again. */
 function drawSwallows(pic, v, t) {
   for (const [n, speed, up] of [
     [0, 17, 0.62],
@@ -1842,7 +1842,7 @@ function view(what, w, h, dot) {
 }
 /** One thing from the scene, `size` px across. */
 const model = (what, size) => box(size, size, view(what, size, size, clamp(Math.round(size / 90), 2, 6)));
-/** Something that fills a box of `w` x `h` px. */
+/** Something that fills a box of `w` x `h` px, painted about `rows` dots high. */
 const filling = (what, w, h, rows = LINES) =>
   box(w, h, view(what, w, h, clamp(Math.round(h / rows), 2, 8)), 'after-the-rain-cut');
 
@@ -1978,6 +1978,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('after-the-rain
 
 // In the worker, this file paints what it's asked for.
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope)
+  /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
   globalThis.onmessage = ({ data: { n, what, w, h } }) => {
     const pics = Array.from(SHOWS[what].paint(w, h), (pic) => ({ w: pic.w, h: pic.h, dots: pic.dots }));
     postMessage(

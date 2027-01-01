@@ -342,7 +342,7 @@ export function catAt(u, y, up, breath, tail, ear, dot = 0.03) {
   }
   return null;
 }
-/** The cat on its bench. */
+/** The cat on its bench, `t` seconds on: it sleeps, twitches an ear, and now and then looks up, as it does for the train in a win. */
 function drawCat(pic, v, t, win) {
   const [x, y, z] = [(BENCH.x0 + BENCH.x1) / 2 - 0.02, BENCH.high, BENCH.z0 + 0.55];
   const one = v.far / z;

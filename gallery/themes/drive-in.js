@@ -39,7 +39,10 @@ export function background(W, H) {
   );
 }
 
-/** The drive-in. */
+/**
+ * Drive-In: that drive-in by night, from behind the wheel of a car: the film on the big screen over the
+ * rows of cars, the diner across the road, and our own dashboard, mirror and popcorn.
+ */
 function drawScene(r, W, H) {
   const p = drivePlan(W, H);
   layout.drive = p;
@@ -1662,6 +1665,7 @@ function ourCar(p) {
   const bar = area(`M0 0H${W}V${fx(M * 0.035)}Q${fx(W / 2)} ${fx(M * 0.065)} 0 ${fx(M * 0.035)}Z`, '#0c0e20');
   const posts = [1, -1].map((s) => {
     // (one side of it)
+    /** How far across something is that's `x` px in from this side. */
     const at = (x) => fx(s > 0 ? x : W - x);
     return (
       area(

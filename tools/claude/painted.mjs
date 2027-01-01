@@ -30,6 +30,7 @@ globalThis.ImageData = class {
     this.data = new Uint8ClampedArray(w * h * 4);
   }
 };
+// (stand-ins for the browser's own: they do nothing, and say "no" or "nothing" when asked)
 globalThis.window = { addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }) };
 globalThis.document = { documentElement: { classList: { toggle() {} } }, addEventListener() {} };
 globalThis.localStorage = { getItem: () => null, setItem() {} };
@@ -100,7 +101,7 @@ function measure(theme, size) {
       };
       draw(paper, t, win ?? null);
     }
-  const canvas = { putImageData() {} };
+  const canvas = { putImageData() {} }; // (nowhere to show it: only the painting is measured)
   for (let i = 0; i < 100; i++) draw(canvas, 1 + i / 12, i % 4 ? null : (i / 25) % 4); // (so that it's up to speed)
   /** What one picture costs on average, over n of them: draw it as at time t(i), and that far into a win. */
   const each = (n, t, win) =>

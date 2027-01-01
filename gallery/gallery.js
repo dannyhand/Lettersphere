@@ -420,7 +420,7 @@ function setColumns({ items }) {
   grid.style.setProperty('--columns', best);
 }
 
-/** A thing in its tile. */
+/** A thing or a card in its tile. */
 function drawTile(tile, art) {
   const item = find(art, tile.parentElement.dataset.item);
   const [w, h] = sizeOf(tile);
@@ -436,7 +436,10 @@ function drawOne(art, item, w, h) {
   return item.draw(Math.floor(Math.min(w / CARD, h)), item.suit && (chosen ?? item.suit));
 }
 
-/** The thing in the big view, as big as fits between the bar and its name (or edge to edge). */
+/**
+ * The thing or card in the big view, as big as fits between the bar and its name
+ * (or edge to edge), and which of a card's suits is shown.
+ */
 function drawItem() {
   const place = main.querySelector('.g-one');
   const { item, art } = parse();
@@ -474,7 +477,10 @@ addEventListener('resize', () => {
 const files = new Map(); // theme id -> { art: its module once it's here, wait: the promise of it }
 let tries = 0;
 
-/** Load a theme's two files, and its cards (once). Resolves to what they give: { background, win, items, paper..., cards }. */
+/**
+ * Load a theme's two files, and its cards (once). Resolves to what they give:
+ * { background, win, items, paper..., cards }. (Of a theme in ONLY_CARDS, the cards are all there is.)
+ */
 function load(id) {
   if (!files.has(id)) {
     // (a file that failed is asked for by another address next time: some
@@ -519,7 +525,10 @@ function addStyles(href) {
 
 // ---------------- going from page to page ----------------
 
-/** What the address asks for: { id, art, item }, as far as they exist and are loaded. */
+/**
+ * What the address asks for: { id, thing, art, item }, as far as they exist
+ * and are loaded. (`thing`: the item's id, as it stands in the address.)
+ */
 function parse() {
   const [id, thing] = location.hash.replace(/^#\/?/, '').split('/');
   if (!hasPage(id)) return {};

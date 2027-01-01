@@ -147,6 +147,7 @@ def banner(screens, width=W, height=H, small=''):
         holes += rounded(x, y, w, h, r)
         larger += rounded(x - EDGE, y - EDGE, w + 2 * EDGE, h + 2 * EDGE, r + EDGE)
         pictures += f'<image href="{data_uri(screen)}" x="{x - 2}" y="{y - 2}" width="{w + 4}" height="{h + 4}" preserveAspectRatio="none"/>'
+    # a circle round the icon's middle, `r` px from there to its edge, as path data
     round_hole = lambda r: f'M{lx + size / 2 - r} {ly + size / 2}a{r} {r} 0 1 0 {2 * r} 0a{r} {r} 0 1 0 {-2 * r} 0Z'
     sheet = f'M-60 -60H{W + 60}V{H + 60}H-60Z'
     lines = ''.join('M' + 'L'.join(f'{x} {y}' for x, y in line) for line in CONSTELLATIONS)

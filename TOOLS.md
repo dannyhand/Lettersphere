@@ -704,7 +704,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | Anything that adds elements, timers or listeners | `leaks.py` |
 | The dictionary | `dictionary-changes.py`, `crude-words.py` and `missing-words.py` after a rebuild, and `clues.mjs` for the meanings of answers |
 | The icon, or the release's step for the Android one | `make-images.py icons`, then `icon.py` |
-| Any code | `uncommented.py` and `comments.mjs missing`, `comments.mjs names` when functions were changed, and `unused.py` when something was taken out or drawn again |
+| Any code | `uncommented.py` and `comments.mjs missing`, `comments.mjs names` and `comments.mjs stale` when functions were changed, and `unused.py` when something was taken out or drawn again |
 | Only comments | `comments.mjs only` |
 
 ### pictures.py: the game, in any theme, size, screen and language
@@ -1413,7 +1413,8 @@ one that changed, as Help does with buttons and options? `show` finds those too.
 
 `python3 tools/claude/uncommented.py` lists the functions in the repo that have
 no comment saying what they're for. It should end with "0 without a comment".
-It looks at every language, but only for functions with a name:
+It looks at every language, also in the Gallery's recipes and in the release's own
+scripts (`release.yml`), but only for functions with a name:
 `comments.mjs missing` is stricter.
 
 ### comments.mjs: comments that are missing, or no longer fit
@@ -1423,6 +1424,8 @@ node tools/claude/comments.mjs missing                 functions that this branc
 node tools/claude/comments.mjs missing js/clues.js     all of them in some files
 node tools/claude/comments.mjs names                   names in the comments that the code doesn't have
 node tools/claude/comments.mjs names js/game.js        only in some files
+node tools/claude/comments.mjs stale                   functions whose code changed while their comment didn't
+node tools/claude/comments.mjs stale --since v1.0.7    since a tag, a commit or another branch (main if left out)
 node tools/claude/comments.mjs only                    has this branch changed nothing but comments?
 ```
 
@@ -1434,7 +1437,11 @@ function or its statement, at the end of its first line, or the first thing in i
 
 `names` finds what was true once: a comment that explains a parameter by the name
 it had before, or a function that's gone. Not everything it lists is wrong, so
-look at each (35 or so in the whole repo are fine). `only` proves that a branch
+look at each (60 or so in the whole repo are fine). `stale` goes through the commits
+one by one, and prints each function that was changed in one but still has the comment
+it had, with what its code lost and gained: read whether that comment is still true.
+It's the quickest way to check all of the comments again (most of them will be fine):
+start from the last time that was done, a release or so ago. `only` proves that a branch
 that's meant to change comments leaves the code as it was: it compares what the
 browser, PHP and Python make of each file, and names the ones where that differs.
 It needs PHP and Python if files of theirs were changed.

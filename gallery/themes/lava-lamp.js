@@ -38,7 +38,7 @@ export function background(W, H) {
   );
 }
 
-/** Lava Lamp. */
+/** Lava Lamp: wax rising, merging and sinking in one big lamp, or in a row of them on a shelf where the window is wide. */
 function drawScene(r, W, H) {
   const p = lampPlan(W, H);
   layout.lava = p;

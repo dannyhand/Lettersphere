@@ -218,8 +218,9 @@ export class Game {
    * file); `key`: where its progress and scores are kept (the level's number, or e.g.
    * "daily-2026-12-12").
    * Picks up the saved attempt if there's one that fits this puzzle, else starts a fresh one; draws
-   * the board, the wheel and the counts, and picks the words with light bulbs and rockets. The
-   * timer isn't started: resume() does that, once the play screen is showing.
+   * the board, the wheel and the counts, and picks the words with light bulbs and rockets. On Level 1,
+   * a brand-new player is shown how to play (js/first-steps.js). The timer isn't started: resume()
+   * does that, once the play screen is showing.
    */
   async start(level, key = level.level) {
     this.pause();
@@ -442,7 +443,8 @@ export class Game {
    * Nudges: counts time on the level without a word landing on the board,
    * only while the player can play (the level on screen, nothing over it, no
    * swipe or typing under way). After CONFIG.NUDGE.SECONDS for the level's
-   * letters, the wheel draws the start of a word not found yet (see nudge).
+   * letters, the wheel draws the start of a word not found yet (see nudge). Not
+   * while the first steps show how to swipe: those keep their time here too.
    */
   idleTick() {
     const now = performance.now();

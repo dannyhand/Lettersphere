@@ -1682,7 +1682,10 @@ const FOSSILS = (() => {
   );
 })();
 
-/** What stands along the wall: [drawing, x, y of its foot, px a unit, how wide it is, its shadow's half width] each. */
+/**
+ * Where the things stand that are along the wall: { armour, gramophone, bust }, each as [x, y of its foot, px a
+ * unit]. (An upright window has no bust, nor has a wide one with too little room for it under the skull.)
+ */
 function standing({ W, M, wide, hx, fy, k, skull, ground }) {
   const y = fy + M * 0.028;
   const a = (M * (wide ? 0.42 : 0.47)) / 200; // px a unit

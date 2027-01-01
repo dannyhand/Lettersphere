@@ -688,11 +688,10 @@ function settle(colour) {
 }
 
 /**
- * The look for the theme showing now: { pick, move, step, colours, overLine, oneColour }
- * with the colours settled for this theme (its own list, or the family's for
- * a light or a dark wheel), and overLine the same as colours where the family has
- * none. The shapes drawn for the last theme are dropped: their colours were that
- * theme's.
+ * The look for the theme showing now: its family (see FAMILIES), with `colours`
+ * settled for this theme (its own list, or the family's for a light or a dark
+ * wheel), and `overLine` the same as `colours` where the family has none. The
+ * shapes drawn for the last theme are dropped: their colours were that theme's.
  */
 function currentLook() {
   const root = document.documentElement;
@@ -1292,11 +1291,11 @@ function fit(width) {
 // a burst is quick, then slows; what falls gathers speed; what floats goes
 // steadily.
 const PROGRESS = {
-  burst: (t) => 1 - (1 - t) ** 3,
-  wind: (t) => 1 - (1 - t) ** 3,
-  rise: (t) => 1 - (1 - t) ** 2,
-  fall: (t) => t * (0.35 + 0.65 * t),
-  spread: (t) => 1 - (1 - t) ** 2.4,
+  burst: (t) => 1 - (1 - t) ** 3, // thrown out: most of the way at once
+  wind: (t) => 1 - (1 - t) ** 3, // a gust: the same
+  rise: (t) => 1 - (1 - t) ** 2, // floats up, slower and slower
+  fall: (t) => t * (0.35 + 0.65 * t), // drops, faster and faster
+  spread: (t) => 1 - (1 - t) ** 2.4, // opens out, then hangs there
 };
 
 /** Draw one piece `q` at the share `t` (0-1) of its life gone. */
@@ -1547,7 +1546,7 @@ export const Trails = {
   /** The Swipe Trails perk is owned and switched on (set by js/app.js applyPerks). */
   on: false,
 
-  /** A letter at `spot` was picked (its circle `radius` across the middle): its burst of pieces. */
+  /** A letter at `spot` was picked (`radius`: its circle's): its burst of pieces. */
   pick(layer, spot, radius = 0) {
     last = { ...spot };
     if (!ready(layer) || lying(false).length >= MAX_WITH_PICKS) return;

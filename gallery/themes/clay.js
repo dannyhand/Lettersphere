@@ -38,8 +38,8 @@ export function background(W, H) {
 
 /**
  * Clay: a little world made of modelling clay: a rainbow rolled in coils, a
- * sun, clouds, trees and flowers, all moving a step at a time like a
- * stop-motion film.
+ * sun, clouds, hills with trees and cactuses on them, flowers in front and a
+ * snail going past, all moving a step at a time like a stop-motion film.
  */
 function drawScene(r, W, H) {
   const M = Math.min(W, H);
