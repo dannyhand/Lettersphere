@@ -891,10 +891,11 @@ away. The real server is never asked anything.
 ### updates.py: do new versions reach players on the website?
 
 ```
-python3 tools/claude/updates.py                        everything, in Chromium, Firefox and WebKit (ten minutes)
+python3 tools/claude/updates.py                        everything, in Chromium, Firefox and WebKit (fifteen minutes)
 python3 tools/claude/updates.py opened                 who loads the page after an update, and plays offline then
 python3 tools/claude/updates.py stays                  a tab that stays open: on the menu, in a level, under a pop-up
 python3 tools/claude/updates.py offline                a tab that goes offline meanwhile, and uploads that go wrong
+python3 tools/claude/updates.py beta                   the game and its beta in one browser: each keeps its own saved copy
 python3 tools/claude/updates.py --browser webkit       in one of the browsers
 python3 tools/claude/updates.py --code main            with the code of a branch, tag or commit
 python3 tools/claude/updates.py --from v1.0.9 opened   from that version to the one that's here

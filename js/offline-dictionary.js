@@ -15,7 +15,9 @@
 import { CONFIG } from './config.js';
 import { Native } from './native.js';
 
-const PREFIX = 'lettersphere-dictionary-';
+// (the beta, in a folder of the same website, has copies of its own: see sw.js, which names its caches like this too)
+const FOLDER = new URL('..', import.meta.url).pathname;
+const PREFIX = `lettersphere${FOLDER === '/' ? '-' : FOLDER}dictionary-`;
 const DONE = 'offline-dictionary-complete'; // saved last: a copy without it is half downloaded
 const file = (name) => `data/definitions/${name}.json`; // (the saved copy's key for a file)
 
