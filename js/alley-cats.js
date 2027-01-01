@@ -209,11 +209,11 @@ const POSES = {
       ],
     };
   },
-  /** Walking to the right, seen from the side. */
+  /** Walking to the right, seen from the side, its head a little towards us: with one eye to see, it seemed to have lost the other. */
   walk(o) {
     const s = o.step * TAU;
     const bob = Math.abs(Math.sin(s)) * 0.012;
-    const h = head(0.49, 0.55 + bob, 0.88, { turn: 0.9, ears: o.ears });
+    const h = head(0.49, 0.55 + bob, 0.88, { turn: 0.6, ears: o.ears });
     /** A leg from a hip: its foot goes round, `at` of a stride behind. far: the one on the other side. */
     const leg = (x, at, far) => {
       const a = s + at * TAU;
@@ -416,11 +416,9 @@ function make({ parts, face, ears, shut }, coat, tall, { blink }, light) {
   const [, open, closed] = LOOKS.find(([from]) => wide >= from);
   const look = blink || shut ? closed : open;
   const size = look[0].length;
-  const aside = Math.abs(face.turn) > 0.8; // (from the side there's one eye to see)
   for (const way of [-1, 1]) {
-    if (aside && way === -Math.sign(face.turn)) continue;
     const apart = face.q * (0.138 - Math.abs(face.turn) * 0.018);
-    const i0 = Math.round((face.x + way * apart + (aside ? 0.02 : 0)) * tall - size / 2);
+    const i0 = Math.round((face.x + way * apart) * tall - size / 2);
     const j0 = -Math.round((face.y + face.q * 0.02) * tall) - Math.ceil(look.length / 2);
     for (let y = 0; y < look.length; y++)
       for (let x = 0; x < size; x++) {
@@ -436,10 +434,10 @@ function make({ parts, face, ears, shut }, coat, tall, { blink }, light) {
   const nx = Math.round((face.x + face.turn * 0.03) * tall - 0.5);
   const ny = -Math.round((face.y - face.q * 0.075) * tall);
   put(nx, ny, NOSE);
-  if (wide > 11) put(nx + (face.turn > 0.8 ? 1 : -1), ny, NOSE);
+  if (wide > 11) put(nx - 1, ny, NOSE);
   if (wide > 8.5) {
     put(nx, ny + 1, mix(INK, NOSE, 0.3));
-    if (!aside) for (const way of [-1, 1]) put(nx + way, ny + 2, mix(INK, NOSE, 0.2));
+    for (const way of [-1, 1]) put(nx + way, ny + 2, mix(INK, NOSE, 0.2));
   }
 
   const dots = [];

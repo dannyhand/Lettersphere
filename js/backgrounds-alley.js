@@ -191,14 +191,6 @@ export function catsIn(v) {
     },
     {
       pose: 'sit',
-      coat: 'black',
-      at: [v.right - 0.12, 4.26, 12.2],
-      size: 1,
-      light: [BLUE_EDGE, TEAL],
-      flip: true,
-    },
-    {
-      pose: 'sit',
       coat: 'tuxedo',
       at: [v.left + 0.66, landings[0].y, landings[0].z0 - 0.06],
       size: 0.98,

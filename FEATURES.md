@@ -154,7 +154,7 @@ goes away.
   cycles through them; `js/after-rain.js`, `js/backgrounds-after-rain.js`).
   Alleycat is painted this way too: a narrow alley on a rainy night, between a pink and a
   green neon sign, with a fish shop still open at its end and all of it mirrored in the wet
-  stones. Rain falls, steam comes out of a drain, washing hangs over the street, and ten
+  stones. Rain falls, steam comes out of a drain, washing hangs over the street, and nine
   cats sit, sleep, look out of a box and walk along a line in front of the moon (win: a big
   neon cat on a roof stutters, lights up and winks, windows come on, and neon fish and
   hearts swim out of it and down the alley, where the cats sit up and paw at them;

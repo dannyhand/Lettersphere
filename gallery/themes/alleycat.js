@@ -289,11 +289,11 @@ const POSES = {
       ],
     };
   },
-  /** Walking to the right, seen from the side. */
+  /** Walking to the right, seen from the side, its head a little towards us: with one eye to see, it seemed to have lost the other. */
   walk(o) {
     const s = o.step * TAU;
     const bob = Math.abs(Math.sin(s)) * 0.012;
-    const h = head(0.49, 0.55 + bob, 0.88, { turn: 0.9, ears: o.ears });
+    const h = head(0.49, 0.55 + bob, 0.88, { turn: 0.6, ears: o.ears });
     /** A leg from a hip: its foot goes round, `at` of a stride behind. far: the one on the other side. */
     const leg = (x, at, far) => {
       const a = s + at * TAU;
@@ -498,11 +498,9 @@ function make({ parts, face, ears, shut }, coat, tall, { blink }, light) {
   const [, open, closed] = LOOKS.find(([from]) => wide >= from);
   const look = blink || shut ? closed : open;
   const size = look[0].length;
-  const aside = Math.abs(face.turn) > 0.8; // (from the side there's one eye to see)
   for (const way of [-1, 1]) {
-    if (aside && way === -Math.sign(face.turn)) continue;
     const apart = face.q * (0.138 - Math.abs(face.turn) * 0.018);
-    const i0 = Math.round((face.x + way * apart + (aside ? 0.02 : 0)) * tall - size / 2);
+    const i0 = Math.round((face.x + way * apart) * tall - size / 2);
     const j0 = -Math.round((face.y + face.q * 0.02) * tall) - Math.ceil(look.length / 2);
     for (let y = 0; y < look.length; y++)
       for (let x = 0; x < size; x++) {
@@ -518,10 +516,10 @@ function make({ parts, face, ears, shut }, coat, tall, { blink }, light) {
   const nx = Math.round((face.x + face.turn * 0.03) * tall - 0.5);
   const ny = -Math.round((face.y - face.q * 0.075) * tall);
   put(nx, ny, NOSE);
-  if (wide > 11) put(nx + (face.turn > 0.8 ? 1 : -1), ny, NOSE);
+  if (wide > 11) put(nx - 1, ny, NOSE);
   if (wide > 8.5) {
     put(nx, ny + 1, mix(INK, NOSE, 0.3));
-    if (!aside) for (const way of [-1, 1]) put(nx + way, ny + 2, mix(INK, NOSE, 0.2));
+    for (const way of [-1, 1]) put(nx + way, ny + 2, mix(INK, NOSE, 0.2));
   }
 
   const dots = [];
@@ -1634,7 +1632,9 @@ function alleyPictures(w, h, over) {
   clutter(s, v, lit);
   const lines = linesOf(v);
   for (const line of Object.values(lines)) cable(s, ...line);
-  cable(s, [v.left, 7.9, 9], [v.right, 6.9, 5.5], 0.5);
+  // (one that never hangs in front of the cat that walks along its line: above it, or behind and below)
+  if (v.wide) cable(s, [v.left, 7.9, 9], [v.right, 6.9, 5.5], 0.5);
+  else cable(s, [v.left, 7.4, 9], [v.right, 6.9, 8.2], 0.35);
   cable(s, [v.left, 4.9, 16], [v.right, 4, 13.5], 0.25);
   const [pink, green] = signsOf(v);
   neonSign(s, v, lit, pink, PINK, 1);
@@ -1806,14 +1806,6 @@ function catsIn(v) {
       at: [v.left + 0.9, landings[1].y, landings[1].z0 - 0.06],
       size: 0.9,
       light: [PINK, BLUE_EDGE],
-    },
-    {
-      pose: 'sit',
-      coat: 'black',
-      at: [v.right - 0.12, 4.26, 12.2],
-      size: 1,
-      light: [BLUE_EDGE, TEAL],
-      flip: true,
     },
     {
       pose: 'sit',

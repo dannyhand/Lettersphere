@@ -1098,7 +1098,9 @@ export function alleyPictures(w, h, over) {
   clutter(s, v, lit);
   const lines = linesOf(v);
   for (const line of Object.values(lines)) cable(s, ...line);
-  cable(s, [v.left, 7.9, 9], [v.right, 6.9, 5.5], 0.5);
+  // (one that never hangs in front of the cat that walks along its line: above it, or behind and below)
+  if (v.wide) cable(s, [v.left, 7.9, 9], [v.right, 6.9, 5.5], 0.5);
+  else cable(s, [v.left, 7.4, 9], [v.right, 6.9, 8.2], 0.35);
   cable(s, [v.left, 4.9, 16], [v.right, 4, 13.5], 0.25);
   const [pink, green] = signsOf(v);
   neonSign(s, v, lit, pink, PINK, 1);

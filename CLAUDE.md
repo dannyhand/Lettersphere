@@ -195,7 +195,8 @@ change, or a new one is added.
   still looks the same, dot for dot. After the Rain's water and Alleycat's wet stones take their
   colours from the picture above them: draw what's in the sky before that. Alleycat is painted four
   times, once for each set of lights that's on, and `lightOn` adds those up for a moment; its cats
-  are made of round parts, in any pose and coat (`js/alley-cats.js`).
+  are made of round parts, in any pose and coat (`js/alley-cats.js`), and sit on things, never on the
+  wet stones, as what those mirror is put on last.
   Their files have no `const [A, B] =` at the top level, as the Gallery's maker can't read those.
 - **A new theme with only a few colours** (like High contrast or Night Red)
   needs its own line in `js/pet-colours.js`, so the pets keep to them.
