@@ -432,6 +432,8 @@ async def main(a):
             themes = await lib.theme_ids(page, a.themes)
             player = fits.a_player(themes[0], a.lang)
             player['pets'] = lib.save(pets=lib.PETS)['pets']  # (all found: no card about a new one comes up over a win)
+            # (levels that were finished without all their stars have a look of their own in the list)
+            player['scores'].update({str(n): [lib.score(9, n)] for n in range(2, player['currentLevel'], 3)})
             if a.no_neon:
                 player['themeTokens']['perks'].remove('neonEverywhere')
             look = looks_at(page, themes, '{}x{}'.format(*size))

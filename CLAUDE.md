@@ -182,11 +182,13 @@ change, or a new one is added.
   needs its own line in `js/pet-colours.js`, so the pets keep to them.
 - **Words in a theme's colours**: write a word in the accent with `--accent-ink`, one
   in the second accent with `--accent-2-ink`, quiet ones on `--surface-2` with
-  `--muted-2`, and what's switched off with `--off` (`textColours` in `js/themes.js`
-  makes them readable in every theme). `--accent` itself is for fills and icons: it's
-  too faint for a word in over twenty themes. Never fade words with `opacity`. Words
-  that stand right on a background need the veil in `css/backgrounds.css`.
-  `tools/claude/readable.py` measures all of this.
+  `--muted-2` and on `--cell-empty` with `--muted-3`, and what's switched off with
+  `--off` (`textColours` in `js/themes.js` makes them readable in every theme).
+  `--accent` itself is for fills and icons: it's too faint for a word in over twenty
+  themes, and too light behind small words in `--accent-text` in some: those stand on
+  `--accent-deep`. Never fade words with `opacity`. Words that stand right on a
+  background need the veil in `css/backgrounds.css`. `tools/claude/readable.py`
+  measures all of this.
 - **After adding a theme or a pet**, or merging one, run
   `node tools/claude/counts.mjs --fix`: it corrects the numbers of themes, tokens and
   pets in the docs.
