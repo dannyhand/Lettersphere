@@ -15,7 +15,8 @@
 //   wheel-bg / wheel-letter               the letter circle
 //   shadow-color  "r, g, b" used for soft shadows
 // Words in some of these colours would be too faint on some of the others, so
-// textColours() below makes more from them, for text: --accent-ink, --muted-2...
+// textColours() below makes more from them, for text: --accent-ink, --muted-2,
+// and --accent-deep for what small words stand on...
 
 import { Native } from './native.js';
 import { tr } from './i18n.js';
@@ -1641,11 +1642,33 @@ function toFade({ muted, surface }) {
 }
 
 /**
+ * A colour deep enough for small light words on it: the colour itself if they have their 4.5 to 1 there, or
+ * else with a little less light in it. (As much is taken from its red as from its green and blue, which
+ * keeps it lively. Mixing in black makes an orange brown.)
+ */
+function deepen(colour, words) {
+  for (let less = 0; less < 256; less += 2) {
+    const parts = [1, 3, 5].map((at) => Math.max(0, parseInt(colour.slice(at, at + 2), 16) - less));
+    const deep = `#${parts.map((part) => part.toString(16).padStart(2, '0')).join('')}`;
+    if (contrast(deep, words) >= 4.5) return deep;
+  }
+  return '#000000';
+}
+
+/** What to write in on this colour: nearly black or white, whichever can be read best, and all black where neither is enough. */
+function onFill(colour) {
+  if (contrast(colour, '#1c1c1c') < contrast(colour, '#ffffff')) return '#ffffff';
+  return contrast(colour, '#1c1c1c') >= 4.5 ? '#1c1c1c' : '#000000';
+}
+
+/**
  * The colours a theme's words are written in, where its own would be too faint. (Its own are chosen for
  * their looks: a yellow accent makes a fine button, but not a word on white.)
  *   muted        quiet text on a card or the page     muted-2      the same on surface-2
+ *   muted-3      the same on cell-empty (a finished level's tile)
  *   accent-ink   a word in the accent on a card       accent-2-ink  one in the second accent
  *   accent-2-text  text drawn on accent-2             off          words that are switched off
+ *   accent-deep  the accent behind small words in accent-text (a button, a badge), deep enough for them
  */
 function textColours(vars) {
   const { bg, surface, text, muted, accent } = vars;
@@ -1653,9 +1676,11 @@ function textColours(vars) {
   return {
     muted: toRead(muted, text, bg, surface),
     'muted-2': toRead(muted, text, vars['surface-2']),
+    'muted-3': toRead(muted, text, vars['cell-empty']),
     'accent-ink': toRead(accent, text, bg, surface),
     'accent-2-ink': toRead(second, text, surface),
-    'accent-2-text': contrast(second, '#1c1c1c') >= contrast(second, '#ffffff') ? '#1c1c1c' : '#ffffff',
+    'accent-2-text': onFill(second),
+    'accent-deep': deepen(accent, vars['accent-text']),
     off: toFade(vars),
   };
 }
