@@ -228,12 +228,12 @@ function drawScene(r, W, H) {
     lying(SCALLOP, wide ? 0.14 : 0.06, 0.6, 0.0014, 30) +
     lying(STARFISH, wide ? 0.87 : 0.93, 0.62, 0.0015, 40);
   h += screen(front);
-  // a hermit crab on its way across the sand
+  // a hermit crab on its way across the sand, in front of all the corals
   const crab = M * (wide ? 0.075 : 0.1);
   h += sprite(
     'coral-crawl',
     W * (wide ? 0.6 : 0.62),
-    ground(W * 0.5) + (H - ground(W * 0.5)) * 0.42 - crab * 0.72,
+    ground(W * 0.5) + (H - ground(W * 0.5)) * 0.64 - crab * 0.72,
     crab,
     crab * 0.8,
     '-28 -41 60 48',

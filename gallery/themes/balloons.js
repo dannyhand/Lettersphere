@@ -130,25 +130,30 @@ function drawScene(r, W, H) {
     });
   h += '<div class="balloons-hfar balloons-full"></div>';
 
-  // ---- the ones near us: [which, x and y of the balloon's mouth, how wide]
-  p.near = wide
-    ? [
-        [4, 0.605, 0.36, 0.15, 5],
-        [6, 0.32, 0.31, 0.13, 2],
-        [1, 0.95, 0.38, 0.17, 7],
-        [5, 0.075, 0.38, 0.19, 1],
-        [3, 0.44, 0.52, 0.22, 11],
-        [0, 0.205, 0.62, 0.29, 0],
-        [2, 0.8, 0.585, 0.3, 4],
-      ]
-    : [
-        [4, 0.42, 0.215, 0.19, 5],
-        [6, 0.93, 0.335, 0.24, 9],
-        [1, 0.57, 0.4, 0.25, 7],
-        [0, 0.17, 0.36, 0.36, 0],
-        [2, 0.82, 0.62, 0.41, 4],
-        [5, 0.1, 0.66, 0.31, 12],
-      ];
+  // ---- the ones near us: [which, x and y of the balloon's mouth, how wide, how late]
+  // (Nobody is behind one of our ropes, or behind another balloon: see `ropes`. On a tablet and in a
+  // square window they're smaller, as there's less height for them.)
+  const fit = wide ? 1 : Math.max(0.56, Math.min(1, H / W / 2.1));
+  p.near = (
+    wide
+      ? [
+          [4, 0.605, 0.36, 0.15, 5],
+          [6, 0.32, 0.31, 0.13, 2],
+          [1, 0.95, 0.38, 0.17, 7],
+          [5, 0.075, 0.38, 0.19, 1],
+          [3, 0.44, 0.52, 0.22, 11],
+          [0, 0.205, 0.62, 0.29, 0],
+          [2, 0.8, 0.585, 0.3, 4],
+        ]
+      : [
+          [4, 0.55 + (1 - fit) * 0.36, 0.235 + (1 - fit) * 0.17, 0.17, 5], // (beside the burner there)
+          [6, 0.903, 0.335, 0.24, 9],
+          [1, 0.56, 0.43, 0.25, 7],
+          [0, 0.245, 0.365, 0.36, 0],
+          [2, 0.81, 0.62, 0.4, 4],
+          [5, 0.2, 0.67, 0.3, 12],
+        ]
+  ).map(([which, x, y, k, late]) => [which, x, y, k * fit, late]);
   p.near.forEach(([i, x, y, k, late], n) => {
     // (one balloon)
     const u = (M * k) / 100;

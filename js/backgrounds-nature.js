@@ -277,6 +277,8 @@ function mint(r) {
       beam(62, 6, 0.35)
   );
   // the near ones, each rocking a little: [x, y, size, lean, dewdrops, seconds, more about it]
+  // (smaller in a square window, or the one above hides the flower below it)
+  const fit = wide ? 1 : Math.max(0.74, Math.min(1, H / W / 1.4));
   const near = wide
     ? [
         [0.04, 1.03, 0.92, 14, 4, 8, { bloom: true }],
@@ -289,10 +291,10 @@ function mint(r) {
         [0.02, 1.02, 0.94, 15, 4, 8, { bloom: true }],
         [0.24, 1.03, 0.42, 30, 2, 6.5],
         [0.99, 1.02, 0.74, -17, 3, 9, { ladybird: true }],
-        [-0.03, -0.02, 0.62, 137, 3, 7.5],
+        [-0.03, -0.02, 0.62 - (1 - fit) * 0.4, 137, 3, 7.5],
       ];
   for (const [x, y, s, a, drops, secs, more] of near) {
-    const S = M * s;
+    const S = M * s * fit;
     h += rocker(
       W * x,
       H * y,
@@ -1023,12 +1025,12 @@ function coral(r) {
     lying(SCALLOP, wide ? 0.14 : 0.06, 0.6, 0.0014, 30) +
     lying(STARFISH, wide ? 0.87 : 0.93, 0.62, 0.0015, 40);
   h += screen(front);
-  // a hermit crab on its way across the sand
+  // a hermit crab on its way across the sand, in front of all the corals
   const crab = M * (wide ? 0.075 : 0.1);
   h += sprite(
     'bv-crawl',
     W * (wide ? 0.6 : 0.62),
-    ground(W * 0.5) + (H - ground(W * 0.5)) * 0.42 - crab * 0.72,
+    ground(W * 0.5) + (H - ground(W * 0.5)) * 0.64 - crab * 0.72,
     crab,
     crab * 0.8,
     '-28 -41 60 48',

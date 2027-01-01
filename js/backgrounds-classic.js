@@ -906,7 +906,8 @@ function daylight(r) {
   // the clouds below: a bank standing still far off, and nearer ones in front of it
   // the hills standing out of them: [x, y of its foot, w, h], and the far one: [x, y, w]
   const hill = wide ? [0.6, 1.02, 0.95, 0.42] : [0.75, 0.79, 0.9, 0.37];
-  const afar = wide ? [0.21, 0.67, 0.3] : [0.29, 0.685, 0.34];
+  // (clear of the clouds in front of it, which reach higher in a square window)
+  const afar = wide ? [0.21, 0.67, 0.3] : [0.29, 0.775 - (0.193 * M) / H, 0.34];
   const sky = H * (wide ? 0.62 : 0.655); // where the clouds end and the sky begins
   h += strip(
     cloudRow(r, W, M, H * (wide ? 0.72 : 0.71), M * 0.2, 'url(#bc-puff3)', 0.8) +
@@ -929,8 +930,8 @@ function daylight(r) {
   const above = H * 0.79 - M * 0.78;
   const over =
     above > H * 0.13 + M * 0.16
-      ? [W * 0.9, Math.min(H * 0.385, above), 0.17]
-      : [W * 0.6, Math.max(M * 0.09, above), 0.13];
+      ? [W * 0.9, Math.min(H * 0.385, above), 0.17, 0.66]
+      : [W * 0.6, Math.max(M * 0.09, above), 0.13, 0.33]; // (its string goes off over the skunk there)
   // (in a window that's hardly wide, the two on the left are smaller, to keep apart, and so they are
   // in one that's hardly tall, where one flies over the other)
   const apart = wide ? Math.min(1, W / H / 1.45) : Math.max(0.6, Math.min(1, H / W / 1.9));
@@ -964,7 +965,7 @@ function daylight(r) {
     : [
         [W * 0.17, H * 0.115, 0.25 * apart, -14, 'diamond', [blue, gold, red], ...first],
         [W * 0.14, H * 0.47, 0.2 * apart, -16, 'carp', [red, white, gold], ...second],
-        [...over, -8, 'delta', [teal, gold, blue], W * 1.04, H * 0.66],
+        [...over.slice(0, 3), -8, 'delta', [teal, gold, blue], W * 1.04, H * over[3]],
         [W * 0.12, H * 0.8, 0.15, -10, 'butterfly', [gold, red, blue], W * 0.2, H * 1.02],
         [W * 0.94, H * 0.87, 0.14, -8, 'six', [blue, white, gold], W * 1.04, H * 1.02],
       ];

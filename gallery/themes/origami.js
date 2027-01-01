@@ -247,10 +247,12 @@ function drawScene(r, W, H) {
         [0.3, 0.2],
         [0.94, 0.43],
       ];
+  /** One string of them. */
   hang.forEach(([xf, lf]) => {
     const cw = M * between(r, 0.13, 0.16);
     const w = cw * 1.2;
-    const len = Math.min(H * lf, sea - M * 0.2);
+    // (clear of the sea, and one at the edge clear of the pinwheel that stands under it)
+    const len = Math.min(H * lf, sea - M * (xf < 0.1 ? 0.46 : xf > 0.9 ? 0.4 : 0.2));
     h += el(
       'origami-vine',
       {
@@ -1005,7 +1007,7 @@ const PAPER_CLOUD = (() => {
     shadow += `<polygon points="${rim.map(([x, y]) => `${fx(x + 1.4)},${fx(y + 2.2)}`).join(' ')}"/>`;
     fans += faces(rim.slice(1).map((p, i) => [`${cx},40 ${rim[i]} ${p}`, i % 2 ? '#dfe8f6' : '#fdfeff']));
   }
-  return `<svg viewBox="0 0 100 48"><g style="fill:#6b5a3c;fill-opacity:.13">${shadow}</g>${fans}</svg>`;
+  return `<svg viewBox="0 0 100 48"><g style="fill:#6b5a3c;opacity:.13">${shadow}</g>${fans}</svg>`;
 })();
 
 /** A hill folded from green paper, `w` px wide and `t` tall, its foot at y: from the left edge x going right (way 1), or from the right edge going left (-1). */
