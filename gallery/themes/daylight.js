@@ -82,7 +82,7 @@ function drawScene(r, W, H) {
   // the clouds below: a bank standing still far off, and nearer ones in front of it
   // the hills standing out of them: [x, y of its foot, w, h], and the far one: [x, y, w]
   const hill = wide ? [0.6, 1.02, 0.95, 0.42] : [0.75, 0.79, 0.9, 0.37];
-  const afar = wide ? [0.21, 0.67, 0.3] : [0.19, 0.685, 0.34];
+  const afar = wide ? [0.21, 0.67, 0.3] : [0.29, 0.685, 0.34];
   const sky = H * (wide ? 0.62 : 0.655); // where the clouds end and the sky begins
   h += strip(
     W,
@@ -109,8 +109,9 @@ function drawScene(r, W, H) {
     above > H * 0.13 + M * 0.16
       ? [W * 0.9, Math.min(H * 0.385, above), 0.17]
       : [W * 0.6, Math.max(M * 0.09, above), 0.13];
-  // (in a window that's hardly wide, the two on the left are smaller, to keep apart)
-  const apart = Math.min(1, W / H / 1.45);
+  // (in a window that's hardly wide, the two on the left are smaller, to keep apart, and so they are
+  // in one that's hardly tall, where one flies over the other)
+  const apart = wide ? Math.min(1, W / H / 1.45) : Math.max(0.6, Math.min(1, H / W / 1.9));
   // the kites: [x, y, size, tilt, sail, colours, where its string goes to: x, y]
   const kites = wide
     ? [
@@ -125,15 +126,24 @@ function drawScene(r, W, H) {
           ...second,
         ],
         [W * 0.93, H * 0.56, 0.19, -8, 'six', [teal, white, gold], W * 1.03, H * 0.9],
-        [W * 0.05, H * 0.74, 0.15, -12, 'butterfly', [gold, red, blue], W * 0.12, H * 1.02],
+        [
+          Math.max(W * 0.05, M * 0.11),
+          H * 0.74,
+          0.15,
+          -12,
+          'butterfly',
+          [gold, red, blue],
+          W * 0.12,
+          H * 1.02,
+        ],
         [W * 0.62, H * 0.17, 0.12, -10, 'delta', [blue, white, red], W * 0.86, H * 1.02],
         [W * 0.255, H * 0.53, 0.05, -10, 'diamond', [red, white, blue], W * 0.262, H * 0.64],
       ]
     : [
-        [W * 0.17, H * 0.115, 0.25, -14, 'diamond', [blue, gold, red], ...first],
-        [W * 0.15, H * 0.5, 0.2, -16, 'carp', [red, white, gold], ...second],
+        [W * 0.17, H * 0.115, 0.25 * apart, -14, 'diamond', [blue, gold, red], ...first],
+        [W * 0.14, H * 0.47, 0.2 * apart, -16, 'carp', [red, white, gold], ...second],
         [...over, -8, 'delta', [teal, gold, blue], W * 1.04, H * 0.66],
-        [W * 0.07, H * 0.8, 0.15, -10, 'butterfly', [gold, red, blue], W * 0.2, H * 1.02],
+        [W * 0.12, H * 0.8, 0.15, -10, 'butterfly', [gold, red, blue], W * 0.2, H * 1.02],
         [W * 0.94, H * 0.87, 0.14, -8, 'six', [blue, white, gold], W * 1.04, H * 1.02],
       ];
   let lines = '';

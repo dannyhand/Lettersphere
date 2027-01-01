@@ -33,6 +33,7 @@ import {
   sprite,
   go,
   land,
+  lumps,
   stays,
 } from './bg-kit.js';
 
@@ -1709,16 +1710,18 @@ function vine(r, x0, H, M, dir) {
   return g;
 }
 
-/** A swallow in flight (wings in their own layer so they can beat). */
+/** A swallow in flight, facing right (its wings in a layer of their own, so that they can beat): a long forked tail, and a pale breast. */
 const SWALLOW_BODY =
   '<svg viewBox="-50 -30 100 60">' +
-  `<path d="M-30 2C-18-4 6-7 22-4 28-6 33-4 35-1 31 1 27 2 22 3 8 8-10 8-22 5L-46 14-36 5-48 0Z" style="fill:${COBALT.deep}"/>` +
-  `<path d="M-12 5C0 8 12 6 20 3" style="fill:none;stroke:#f3f6fb;stroke-width:2;stroke-linecap:round"/>` +
+  `<path d="M38-2L31-5C28-9.500 20-10 14-7.500C2-6-12-3.500-23-1.500C-32-4-41-8-50-13C-45-6-39-1-32 2C-37 5-42 9-47 14.500C-38 11-30 7.500-22 5.500C-8 9 9 8.500 19 4.500C26 2.500 31 .5 33-1Z" style="fill:${COBALT.deep}"/>` +
+  `<path d="M31-1.500C24-1.500 20 1 14 2.500C2 5-10 4.800-22 4C-8 8 9 7.600 18.500 3.800C24 2 29 .3 31-1.500Z" style="fill:#f3f6fb"/><path d="M31-2C28-.2 24 .8 20 .6C21-2 24-4 28-4.200Z" style="fill:${COBALT.mid}"/><circle cx="27.500" cy="-5" r="1.300" style="fill:#f3f6fb"/>` +
   '</svg>';
 const SWALLOW_WINGS =
   '<svg viewBox="-50 -30 100 60">' +
-  `<path d="M2-3C-4-14-14-24-30-28-18-18-12-8-8 0Z" style="fill:${COBALT.mid};stroke:${COBALT.deep};stroke-width:1.2"/>` +
-  `<path d="M6-2C2-10-4-18-14-22-8-14-6-8-2 0Z" style="fill:${COBALT.deep}"/>` +
+  // the far wing, then the near one with its feathers
+  `<path d="M16-6C18-15 14-25 4-30C6-23 5-14 6-5Z" style="fill:${COBALT.mid}"/>` +
+  `<path d="M12-3C10-13 0-23-26-29.500C-20-24-17-21-13-19C-15-18.500-17-18.500-19-19C-14-14-11-9-9-1.500C-2 1 6 .5 12-3Z" style="fill:${COBALT.deep}"/>` +
+  `<path d="M7-5C2-13-6-19-15-23.500M3-4C-1-10-6-15-11-18M-2-3C-4-7-7-10.500-10-13" style="fill:none;stroke:${COBALT.light};stroke-width:1.200;stroke-linecap:round"/>` +
   '</svg>';
 
 /** The rim along the top, `W` px across: a band of blue, a row of scallops with curls, and a line. */
@@ -1896,7 +1899,8 @@ function porcelain(r) {
   const top = H - (W / n) * 1.25;
   // the plate fits between the rim and the tiles
   const under = M * 0.111;
-  const R = Math.min(W * 0.46, H * 0.36, (top - under) * 0.48);
+  const R = Math.min(W * 0.41, H * 0.36, (top - under) * 0.48);
+  const climb = Math.min(M * 0.1, W / 2 - R - M * 0.045); // (how far in the vines are: beside the plate)
   const [cx, cy] = [W / 2, Math.min(H * 0.42, (under + top) / 2)];
   const FAINT = 0.42; // (its paint is pale: it hangs behind the crossword)
   layout.porcelain = { cx, cy, R, top, n };
@@ -1905,8 +1909,8 @@ function porcelain(r) {
     scallopedRim(W, M) +
     chinaPlate(cx, cy, R, FAINT) +
     // vines climbing both sides
-    vine(r, M * 0.1, H, M, 1) +
-    vine(r, W - M * 0.1, H, M, -1) +
+    vine(r, climb, H, M, 1) +
+    vine(r, W - climb, H, M, -1) +
     tileWall(W, H, top, n) +
     `<path d="M0 ${fx(top - 4)}H${fx(W)}" style="${BRUSH};stroke-width:2"/>`;
   let h =
@@ -2277,22 +2281,21 @@ function swash(r, M) {
 function seaEdge(r, w, hh, id, M, deep = 1) {
   const top = M * 0.1;
   const line = swash(r, M);
-  let edge = '';
-  for (let x = -4; x <= w + 8; x += 8)
-    edge += `${edge ? 'L' : 'M'}${x} ${fx(top + line(x) + between(r, -0.8, 0.8))}`;
+  const front = [];
+  for (let x = -4; x <= w + 12; x += 8) front.push([x, top + line(x) + between(r, -0.8, 0.8)]);
+  const edge = lumps(front);
   // the foam: two white bands with holes in them, like lace: small holes near the edge, and big ones that leave only threads
   /** A band of foam from `from` to `to` px behind the edge, with rows of holes: [how far behind it, half a hole's width, how far apart]. */
   const lace = (from, to, rows) => {
-    let d = '';
-    for (let x = -4; x <= w + 8; x += 8) d += `${d ? 'L' : 'M'}${x} ${fx(top + line(x) + from)}`;
-    for (let x = w + 8; x >= -4; x -= M * 0.035)
-      d += `L${fx(x)} ${fx(top + line(x) + to + M * between(r, -0.012, 0.012))}`;
-    d += 'Z';
-    for (const [back, q, apart] of rows)
+    const back = []; // (its far edge: lobes of all sizes, as foam has)
+    for (let x = w + M * 0.06; x >= -M * 0.06; x -= M * 0.035)
+      back.push([x, top + line(x) + to + M * between(r, -0.013, 0.013)]);
+    let d = `${lumps(front.map(([x]) => [x, top + line(x) + from]))}${lumps(back).replace('M', 'L')}Z`;
+    for (const [behind, q, apart] of rows)
       for (let x = apart * r(); x < w + apart; x += apart * between(r, 0.92, 1.12))
         d += oval(
           x,
-          top + line(x) + back + M * between(r, -0.003, 0.003),
+          top + line(x) + behind + M * between(r, -0.003, 0.003),
           q * between(r, 0.85, 1.1),
           q * between(r, 0.68, 0.84),
           between(r, -14, 14)
@@ -2331,10 +2334,9 @@ function openSea(r, W, hh, id, M) {
   let net = '';
   const step = M * 0.085;
   for (let y = -step; y < hh + step; y += step * 0.62) {
-    let d = '';
-    for (let x = -step; x <= W + step; x += step)
-      d += `${d ? 'Q' : 'M'}${d ? `${fx(x - step / 2)} ${fx(y + between(r, -0.42, 0.42) * step)} ` : ''}${fx(x)} ${fx(y + between(r, -0.22, 0.22) * step)}`;
-    net += d;
+    const pts = [];
+    for (let x = -step; x <= W + step; x += step / 2) pts.push([x, y + between(r, -0.32, 0.32) * step]);
+    if (y > hh * 0.2) net += lumps(pts); // (none at its top, where it's so thin that the sand shows)
   }
   return (
     `<svg width="100%" height="100%" viewBox="0 0 ${fx(W)} ${fx(hh)}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fdedb" stop-opacity="0"/><stop offset=".3" stop-color="#5cc7cf" stop-opacity=".9"/><stop offset=".7" stop-color="#38acc2"/><stop offset="1" stop-color="#2a9bb5"/></linearGradient></defs>` +
@@ -2365,11 +2367,12 @@ function drySand(r, W, H, patches) {
       // (the lines in the middle of a patch are the longest)
       const half = long * Math.sin(((k + 0.7) / (n + 0.4)) * Math.PI) * between(r, 0.8, 1.1);
       const y = cy + (k - n / 2) * gap;
-      let d = '';
+      const pts = [];
       for (let j = 0; j <= 6; j++) {
         const x = cx - half + (half * j) / 3;
-        d += `${j ? 'L' : 'M'}${fx(x)} ${fx(y + (x - cx) * slant + Math.sin(j * 1.9 + k + i) * M * 0.0045)}`;
+        pts.push([x, y + (x - cx) * slant + Math.sin(j * 1.9 + k + i) * M * 0.0055]);
       }
+      const d = lumps(pts);
       light += d;
       dark += d;
     }

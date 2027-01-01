@@ -707,22 +707,21 @@ function swash(r, M) {
 function seaEdge(r, w, hh, id, M, deep = 1) {
   const top = M * 0.1;
   const line = swash(r, M);
-  let edge = '';
-  for (let x = -4; x <= w + 8; x += 8)
-    edge += `${edge ? 'L' : 'M'}${x} ${fx(top + line(x) + between(r, -0.8, 0.8))}`;
+  const front = [];
+  for (let x = -4; x <= w + 12; x += 8) front.push([x, top + line(x) + between(r, -0.8, 0.8)]);
+  const edge = lumps(front);
   // the foam: two white bands with holes in them, like lace: small holes near the edge, and big ones that leave only threads
   /** A band of foam from `from` to `to` px behind the edge, with rows of holes: [how far behind it, half a hole's width, how far apart]. */
   const lace = (from, to, rows) => {
-    let d = '';
-    for (let x = -4; x <= w + 8; x += 8) d += `${d ? 'L' : 'M'}${x} ${fx(top + line(x) + from)}`;
-    for (let x = w + 8; x >= -4; x -= M * 0.035)
-      d += `L${fx(x)} ${fx(top + line(x) + to + M * between(r, -0.012, 0.012))}`;
-    d += 'Z';
-    for (const [back, q, apart] of rows)
+    const back = []; // (its far edge: lobes of all sizes, as foam has)
+    for (let x = w + M * 0.06; x >= -M * 0.06; x -= M * 0.035)
+      back.push([x, top + line(x) + to + M * between(r, -0.013, 0.013)]);
+    let d = `${lumps(front.map(([x]) => [x, top + line(x) + from]))}${lumps(back).replace('M', 'L')}Z`;
+    for (const [behind, q, apart] of rows)
       for (let x = apart * r(); x < w + apart; x += apart * between(r, 0.92, 1.12))
         d += oval(
           x,
-          top + line(x) + back + M * between(r, -0.003, 0.003),
+          top + line(x) + behind + M * between(r, -0.003, 0.003),
           q * between(r, 0.85, 1.1),
           q * between(r, 0.68, 0.84),
           between(r, -14, 14)
@@ -761,10 +760,9 @@ function openSea(r, W, hh, id, M) {
   let net = '';
   const step = M * 0.085;
   for (let y = -step; y < hh + step; y += step * 0.62) {
-    let d = '';
-    for (let x = -step; x <= W + step; x += step)
-      d += `${d ? 'Q' : 'M'}${d ? `${fx(x - step / 2)} ${fx(y + between(r, -0.42, 0.42) * step)} ` : ''}${fx(x)} ${fx(y + between(r, -0.22, 0.22) * step)}`;
-    net += d;
+    const pts = [];
+    for (let x = -step; x <= W + step; x += step / 2) pts.push([x, y + between(r, -0.32, 0.32) * step]);
+    if (y > hh * 0.2) net += lumps(pts); // (none at its top, where it's so thin that the sand shows)
   }
   return (
     `<svg width="100%" height="100%" viewBox="0 0 ${fx(W)} ${fx(hh)}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fdedb" stop-opacity="0"/><stop offset=".3" stop-color="#5cc7cf" stop-opacity=".9"/><stop offset=".7" stop-color="#38acc2"/><stop offset="1" stop-color="#2a9bb5"/></linearGradient></defs>` +
@@ -795,11 +793,12 @@ function drySand(r, W, H, patches) {
       // (the lines in the middle of a patch are the longest)
       const half = long * Math.sin(((k + 0.7) / (n + 0.4)) * Math.PI) * between(r, 0.8, 1.1);
       const y = cy + (k - n / 2) * gap;
-      let d = '';
+      const pts = [];
       for (let j = 0; j <= 6; j++) {
         const x = cx - half + (half * j) / 3;
-        d += `${j ? 'L' : 'M'}${fx(x)} ${fx(y + (x - cx) * slant + Math.sin(j * 1.9 + k + i) * M * 0.0045)}`;
+        pts.push([x, y + (x - cx) * slant + Math.sin(j * 1.9 + k + i) * M * 0.0055]);
       }
+      const d = lumps(pts);
       light += d;
       dark += d;
     }
@@ -940,6 +939,15 @@ function mix(a, b, t) {
       .toString(16)
       .padStart(2, '0')
   ).join('')}`;
+}
+/** A lumpy line through points [[x, y]...]: smooth, passing between them. */
+function lumps(pts) {
+  let d = `M${fx(pts[0][0])} ${fx(pts[0][1])}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    d += `Q${fx(pts[i][0])} ${fx(pts[i][1])} ${fx((pts[i][0] + pts[i + 1][0]) / 2)} ${fx((pts[i][1] + pts[i + 1][1]) / 2)}`;
+  }
+  const last = pts[pts.length - 1];
+  return `${d}L${fx(last[0])} ${fx(last[1])}`;
 }
 /** A round colour gradient for <defs>: its middle at (cx, cy) and its reach r, in parts of the shape. */
 const rad = (id, stops, cx = 0.5, cy = 0.5, r = 0.5) =>

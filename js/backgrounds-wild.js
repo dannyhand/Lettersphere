@@ -2422,7 +2422,8 @@ function greenhouse(r) {
     const things = [];
     const magenta = ['#c2378f', '#7d1f5d'];
     const white = ['#f8e9f4', '#c2378f'];
-    const u = M * 0.11; // the size things on the bench are measured in
+    // the size things on the bench are measured in (smaller where a wide window isn't so wide, to keep apart)
+    const u = M * 0.11 * (wide ? Math.min(1, W / M / 1.6) : 1);
     if (wide) {
       things.push(
         [0.17, snakePlant(u)],

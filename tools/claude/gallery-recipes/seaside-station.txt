@@ -146,7 +146,7 @@ const SHOWS = {
         const tail = Math.sin(t * 2.2) > 0.2 && s > 5 ? 1 : 0;
         for (let j = 0; j < foot; j++)
           for (let i = 0; i < w; i++) {
-            const c = catAt((i + 0.5 - w / 2) / one, (foot - j - 0.5) / one, up, 0.5 + 0.5 * Math.sin(t * 1.5), tail, s > 3 && s < 3.2);
+            const c = catAt((i + 0.5 - w / 2) / one, (foot - j - 0.5) / one, up, 0.5 + 0.5 * Math.sin(t * 1.5), tail, s > 3 && s < 3.2, 1 / one);
             if (c) pic.put(i, j, 0, c);
           }
         pic.show(ctx);
