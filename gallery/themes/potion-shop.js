@@ -2148,8 +2148,10 @@ function shopPlan(W, H) {
   const M = Math.min(W, H);
   const wide = W > H * 1.15;
   const cx = W / 2;
-  const k = (M * (wide ? 0.5 : 0.56)) / 200; // the cauldron, px a unit
-  const foot = H * (wide ? 0.955 : 0.972); // what it stands on
+  const foot = H * (wide ? 0.955 : 0.972); // what the cauldron stands on
+  const py = wide ? H * 0.31 : Math.max(M * 0.4, H * 0.21); // the middle of the round window
+  // the cauldron, px a unit: smaller in a window about as wide as it's tall, or it would hide the round one
+  const k = Math.min((M * (wide ? 0.5 : 0.56)) / 200, wide ? Infinity : (foot - py - M * 0.175) / 178);
   return {
     W,
     H,
@@ -2161,7 +2163,7 @@ function shopPlan(W, H) {
     rim: foot - 160 * k, // the middle of its rim
     fy: H * (wide ? 0.83 : 0.895), // where the floor meets the wall
     beam: M * (wide ? 0.075 : 0.09), // the ceiling beam's lower edge
-    pane: [cx, wide ? H * 0.31 : Math.max(M * 0.4, H * 0.21), (M * (wide ? 0.3 : 0.31)) / 120], // the round window: its middle, px a unit
+    pane: [cx, py, (M * (wide ? 0.3 : 0.31)) / 120], // the round window: its middle, px a unit
   };
 }
 

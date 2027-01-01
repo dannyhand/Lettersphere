@@ -44,6 +44,9 @@ function drawScene(r, W, H) {
   const p = dinerPlan(W, H);
   layout.diner = p;
   const { M, wide, cx, cy, q, pane, sill, back, top, edge, seat, foot, s } = p;
+  /** Closer together, for what's left of the jukebox in a wide window: a list of things, each with where it is across at `i`. */
+  const closer = (list, i) =>
+    list.map((thing) => thing.map((v, j) => (wide && j === i && v < 0.65 ? v * p.g : v)));
   // what stands along the wall: [what, where across, how big]
   p.goods = wide
     ? [
@@ -70,6 +73,7 @@ function drawScene(r, W, H) {
           ['mixer', 0.68],
           ['brewer', 0.86],
         ];
+  p.goods = closer(p.goods, 1);
   let h = defs(DINER_PAINT);
 
   // ---- outside
@@ -182,14 +186,17 @@ function drawScene(r, W, H) {
   }
 
   // ---- the bear and his pancake
-  p.chef = [W * (wide ? 0.332 : 0.49), top - 12.5 * s];
+  p.chef = [W * (wide ? 0.332 * p.g : 0.49), top - 12.5 * s];
   const { chef } = p;
   h += bearCooks(chef, s);
 
   // ---- the counter, the floor and the stools
   let near = dinerCounter(p);
   const spots = wide
-    ? [0.055, 0.15, 0.245, 0.425, 0.52]
+    ? [
+        ...[0.055, 0.15, 0.245, 0.425, 0.52].slice(0, p.guests).map((x) => x * p.g),
+        ...(p.beyond ? [0.868] : []),
+      ]
     : W > H * 0.62
       ? [0.08, 0.24, 0.39, 0.66, 0.81, 0.95]
       : [0.115, 0.32, 0.725, 0.925];
@@ -200,7 +207,7 @@ function drawScene(r, W, H) {
       : ['fox', 'rabbit', 'cat', 'raccoon'];
   const ck2 = s * 0.115;
   const on = top + (edge - top) * 0.62;
-  for (const [x, art] of wide
+  const things = wide
     ? [
         [0.102, SHAKE('#f7a9bd')],
         [0.198, NAPKINS],
@@ -218,12 +225,12 @@ function drawScene(r, W, H) {
         [0.786, SHAKE('#f3dfb4')],
         [0.985, SHAKE('#8a5a3c')],
         [0.02, NAPKINS],
-      ])
-    near += put(art, x * W, on, ck2);
+      ];
+  for (const [x, art] of closer(things, 0)) near += put(art, x * W, on, ck2);
   for (const x of spots) near += stool(x * W, seat, foot + (H - foot) * 0.06, s);
   h += stays(strip(W, H, near, top - 86 * ck2, H));
   spots.forEach((x, i) => {
-    h += sitter(who[i], x * W, seat - s * 1.6, s, i, x > 0.85);
+    h += sitter(who[i], x * W, seat - s * 1.6, s, i, !wide && x > 0.85);
   });
   // lamps over the counter
   const lk = (M * (wide ? 0.075 : 0.112)) / 46;
@@ -982,18 +989,37 @@ const CHERRY = '#d3323f';
 
 const CREAM = '#f6ead2';
 
-/** Where everything in the diner goes. The `y`s: how far down the window, the counters and the floor are. */
+/**
+ * Where everything in the diner goes. The `y`s: how far down the window, the counters and the floor are.
+ * In a wide window also what's left of the jukebox, which nobody may sit behind: `g`: how much
+ * closer together everything there is; `guests`: how many sit there; `beyond`: whether there's a
+ * seat for one more on the jukebox's other side.
+ */
 function dinerPlan(W, H) {
   const M = Math.min(W, H);
-  const wide = W > H * 1.15;
+  const wide = W >= H * 1.2; // (when letterSpot has the wheel, and so the jukebox, on the right)
   const [cx, cy, q] = letterSpot(W, H);
   const at = wide
     ? { pane: 0.115, sill: 0.4, back: 0.505, top: 0.565, edge: 0.605, seat: 0.67, foot: 0.8 }
     : { pane: 0.115, sill: 0.292, back: 0.366, top: 0.41, edge: 0.436, seat: 0.482, foot: 0.58 };
   for (const k in at) at[k] *= H;
   // one unit of the animals at the counter (a head is 8 of them)
-  const s = Math.min((at.seat - at.sill) / 27, W * (wide ? 0.0085 : 0.0165));
-  return { W, H, M, wide, cx, cy, q, ...at, s };
+  let s = Math.min((at.seat - at.sill) / 27, W * (wide ? 0.0085 : 0.0165));
+  let [g, guests, beyond] = [1, 5, false];
+  if (wide) {
+    const room = cx - q * 1.34;
+    /** How close together they have to be when the last one there sits at `last` (with g = 1). */
+    const close = (last) => {
+      const by = (room - s * 7.2) / (last * W);
+      // (not so close that they'd have to be smaller, or else both)
+      return Math.min(1, s <= by * W * 0.0072 ? by : room / (W * (last + 0.0518)));
+    };
+    beyond = cx + q * 1.34 + s * 7 < W * 0.868;
+    g = beyond ? close(0.425) : close(0.52);
+    if (beyond || g < 0.87) [g, guests] = [close(0.425), 4];
+    s = Math.min(s, W * g * 0.0072);
+  }
+  return { W, H, M, wide, cx, cy, q, ...at, s, g, guests, beyond };
 }
 
 // The animals at the counter from behind, in the units that HEADS has: chin at

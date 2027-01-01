@@ -1231,9 +1231,10 @@ function streak(r, x, y, w, dark, lit) {
 
 /**
  * The harbour town on its hill, from x0 to the right side of the window (x1), its quay on the water at y.
+ * Its bell tower stays below `top`, where the sails are.
  * Returns { art, lights: its windows and lamps as [x, y, size] }, for the lights are drawn over it.
  */
-function town(r, x0, x1, y, M) {
+function town(r, x0, x1, y, M, top = 0) {
   const w = x1 - x0;
   /** How high the hill is, `t` of the way along (0 to 1). */
   const rise = (t) => M * (0.012 + 0.125 * Math.sin(Math.min(1, t * 1.08) * Math.PI * 0.5) ** 1.7);
@@ -1280,8 +1281,8 @@ function town(r, x0, x1, y, M) {
     }
   }
   // a bell tower over the roofs
-  const [bx, q] = [x0 + w * 0.56, M * 0.017];
-  const by = y - rise(0.56) * 0.62;
+  const [bx, by] = [x0 + w * 0.58, y - rise(0.58) * 0.62];
+  const q = Math.min(M * 0.017, (by - top) / 12.4);
   art +=
     box(bx - q, by - q * 7, q * 2, q * 8, '#a77083') +
     box(bx + q * 0.2, by - q * 7, q * 0.8, q * 8, '#4a2f5e', 0, 0.45);
@@ -1466,8 +1467,13 @@ function portbound(r) {
   // the sky: stars, some of which twinkle, the moon, the sun that has just gone, and clouds lit from below
   let out = '';
   const some = ['', '', ''];
-  for (let i = 0; i < 46; i++) some[i % 3] += ring(r() * W, hz * 0.62 * r() ** 1.5, between(r, 0.5, 1.25));
-  const [ax, ay, aq] = [W * (wide ? 0.93 : 0.86), H * (wide ? 0.12 : 0.1), M * (wide ? 0.03 : 0.035)];
+  // (the moon clear of the yards)
+  const [ax, ay, aq] = [W * (wide ? 0.93 : 0.91), H * (wide ? 0.12 : 0.1), M * (wide ? 0.03 : 0.035)];
+  for (let i = 0; i < 46; i++) {
+    const [x, y, q] = [r() * W, hz * 0.62 * r() ** 1.5, between(r, 0.5, 1.25)];
+    // (none on the moon, nor on its dark side)
+    if (Math.hypot(x - ax, y - ay) > aq * 1.25) some[i % 3] += ring(x, y, q);
+  }
   const sunX = W * (wide ? 0.27 : 0.22);
   const moon = area(
     `M${fx(ax)} ${fx(ay - aq)}A${fx(aq)} ${fx(aq)} 0 1 0 ${fx(ax + aq * 0.95)} ${fx(ay + aq * 0.3)}A${fx(aq * 0.82)} ${fx(aq * 0.82)} 0 1 1 ${fx(ax)} ${fx(ay - aq)}Z`,
@@ -1487,7 +1493,10 @@ function portbound(r) {
   const quayFar = H * (wide ? 0.625 : 0.6); // where our own rail begins
   const sun = oval(sunX, hz - M * 0.012, M * 0.042, '#fff3cf');
   const [quayX, quayY] = [W * (wide ? 0.6 : 0.56), hz + M * 0.006];
-  const { art, lights } = town(r, quayX, W, quayY, wide ? M : M * 0.95);
+  // (the town's tower stays below the big sail where that's in front of it)
+  const sail = cx + (wide ? M : W) * 0.46 + M * 0.03;
+  const top = quayX + (W - quayX) * 0.58 < sail ? H * 0.19 + M * 0.09 : 0;
+  const { art, lights } = town(r, quayX, W, quayY, wide ? M : M * 0.95, top);
   const shine = ['', ''];
   for (let i = 0; i < 26; i++) {
     const t = (i / 26) ** 1.3;
@@ -1502,12 +1511,16 @@ function portbound(r) {
     ['', ''],
     ['', '', '', ''],
   ];
-  // (one window or lamp, and its light on the water if it's low enough)
+  const ripples = seeded(17);
+  // (one window or lamp, and its light on the water if it's low enough: in pieces, no two lights' at
+  // the same height, or they'd stand in rows)
   lights.forEach(([x, y, q], i) => {
     panes[i % 7 === 0 ? 1 : i % 7 === 2 ? 2 : i % 7 === 4 ? 3 : 0] += `M${fx(x - q)} ${fx(y - q * 1.2)}h${fx(q * 2)}v${fx(q * 2.6)}h${fx(-q * 2)}Z`;
     if (y > hz - M * 0.06 && r() < 0.6)
-      for (let k = 0; k < 4; k++)
-        drops[k % 2] += `M${fx(x - M * 0.008 + between(r, -2, 2))} ${fx(hz + M * (0.018 + k * 0.016))}h${fx(M * between(r, 0.006, 0.018))}`;
+      for (let k = 0; k < 4; k++) {
+        const l = M * between(r, 0.006, 0.018);
+        drops[k % 2] += `M${fx(x - l / 2 + between(r, -1, 1) * M * 0.004)} ${fx(hz + M * (0.016 + k * 0.014 + between(ripples, -0.006, 0.007)))}h${fx(l)}`;
+      }
   }); // prettier-ignore
   /** Light on the water, one of its two lots. */
   const onWater = (i) =>
