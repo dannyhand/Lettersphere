@@ -187,7 +187,9 @@ function drawScene(r, W, H) {
     );
   });
   h += strip(W, H, field.leaves, field.from);
-  // the near ones, turned our way: [x, y, size, lean]
+  // the near ones, turned our way: [x, y, size, lean] (smaller on a tablet and in a square window,
+  // where they'd hide the farm)
+  const fit = Math.max(0.72, Math.min(1, H / W / 1.55));
   const near = wide
     ? [
         [0.06, 0.62, 0.24, 8],
@@ -196,12 +198,13 @@ function drawScene(r, W, H) {
         [0.82, 0.93, 0.19, -4],
       ]
     : [
-        [0.05, 0.74, 0.27, 10],
-        [0.99, 0.685, 0.24, -8],
-        [0.88, 0.935, 0.25, -6],
-        [0.2, 0.965, 0.22, 4],
+        [0.05, 0.74 + (1 - fit) * 0.17, 0.27 * fit, 10],
+        [0.99, 0.685, 0.24 * fit, -8],
+        [0.88, 0.935, 0.25 * fit, -6],
+        [0.2, 0.965, 0.22 * fit, 4],
       ];
   layout.sunflower = { hy, sun: [sx, sy, sr], heads: near.map(([x, y, k]) => [W * x, H * y, M * k]) };
+  /** One of them on its stalk, swaying; the goldfinch is on the first. */
   near.forEach(([x, y, k, a], i) => {
     const R = M * k;
     // (the stalk and leaves only as far as the window goes)
@@ -211,7 +214,7 @@ function drawScene(r, W, H) {
     let more = '';
     if (i === 0) {
       // the goldfinch, holding on by its seeds
-      const f = M * (wide ? 0.13 : 0.145);
+      const f = M * (wide ? 0.13 : 0.145 * fit);
       more = sprite(
         'sunflower-peck',
         R * 1.47 - (f * 28) / 58,
@@ -795,10 +798,13 @@ function sunField(r, W, H, hy, M) {
   }
   const last = places.length - 1;
   const rows = [];
+  /** One row: its ground, its stalks and its flowers, paler the further off it is. */
   places.forEach(([y, s], j) => {
     const t = Math.min(1, j / last);
     let [stalks, petals, faces, near] = ['', '', '', ''];
     const real = s > 15; // (near enough for their petals to be seen)
+    // (the last of the pale rows are nearly as bright as the first of those)
+    const bright = Math.min(1, j / Math.max(1, places.findIndex((p) => p[1] > 15) - 0.5));
     let looks = '';
     // three flowers for the row, each turned its own way, used over and over
     // (their outlines are measured from point to point, so they can go anywhere)
@@ -840,7 +846,7 @@ function sunField(r, W, H, hy, M) {
     const ground = `<rect x="${fx(-s)}" y="${fx(y)}" width="${fx(W + s * 2)}" height="${fx(H - y)}" style="fill:${mix('#8aa844', '#4d7a28', t)}"/>`;
     const flowers = real
       ? `<defs>${looks}</defs>${near}`
-      : `<path d="${petals}" style="fill:${mix('#ffd96a', '#ffca30', t)}"/><path d="${faces}" style="fill:${mix('#a87a3c', '#6a4014', t)}"/>`;
+      : `<path d="${petals}" style="fill:${mix('#ffdc78', '#fcb81c', bright)}"/><path d="${faces}" style="fill:${mix('#b08646', '#5c370f', bright)}"/>`;
     rows.push([
       y,
       s,

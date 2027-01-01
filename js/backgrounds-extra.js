@@ -1936,8 +1936,8 @@ export const EXTRA_DESIGNS = {
         wisp(r)
       );
     }
-    // (where the sky isn't as high as on a phone they're smaller, or they'd lie one over another)
-    const fit = Math.min(1, Math.max(wide ? 0.68 : 0.55, hz / M));
+    // (the less high the sky is, the smaller they are, or they'd lie one over another)
+    const fit = Math.min(wide ? 1 : 0.76, Math.max(wide ? 0.6 : 0.55, hz / M));
     const clouds = [];
     for (let i = 0; i < 6; i++) clouds.push(0.03 + ((i + r() * 0.8) / 6) * 0.36);
     clouds.sort((a, b) => b - a); // the low, far ones first, so the near ones pass in front
