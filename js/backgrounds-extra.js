@@ -1545,8 +1545,8 @@ function blossom(r) {
   const banks = wide
     ? [
         [
-          [0.652, 0],
-          [0.63, 0.055],
+          [0.7, 0],
+          [0.63, 0.05],
           [0.5, 0.16],
           [0.42, 0.3],
           [0.44, 0.48],
@@ -1555,8 +1555,8 @@ function blossom(r) {
           [0.1, 1.08],
         ],
         [
-          [0.656, 0],
-          [0.66, 0.055],
+          [0.701, 0],
+          [0.65, 0.06],
           [0.575, 0.17],
           [0.58, 0.3],
           [0.72, 0.46],
@@ -1567,8 +1567,8 @@ function blossom(r) {
       ]
     : [
         [
-          [0.632, 0],
-          [0.585, 0.05],
+          [0.7, 0],
+          [0.6, 0.045],
           [0.36, 0.13],
           [0.27, 0.25],
           [0.36, 0.42],
@@ -1577,8 +1577,8 @@ function blossom(r) {
           [0.2, 1.08],
         ],
         [
-          [0.64, 0],
-          [0.64, 0.05],
+          [0.703, 0],
+          [0.625, 0.058],
           [0.52, 0.14],
           [0.54, 0.25],
           [0.76, 0.38],
@@ -1588,7 +1588,14 @@ function blossom(r) {
         ],
       ];
   const [left, right] = banks.map((list) => list.map(at));
-  const river = `${lumps(left)}L${lumps([...right].reverse()).slice(1)}Z`;
+  /** The river's shape, with its banks `out` px further apart close by, and less with distance: where it goes out of sight they meet. */
+  const shore = (out) => {
+    const [l, rt] = banks.map((list, i) =>
+      list.map(([f, t]) => [W * f + (i ? 1 : -1) * out * Math.min(1, t * 3), far + D * t])
+    );
+    return `${lumps(l)}L${lumps(rt.reverse()).slice(1)}Z`;
+  };
+  const river = shore(0);
   /** Where a bank is at height y. */
   const bankAt = (edge, y) => {
     let k = 0;
@@ -1601,7 +1608,7 @@ function blossom(r) {
     const y = far + D * t;
     return [between(r, bankAt(left, y) + room, bankAt(right, y) - room), y];
   };
-  floor += `<path d="${river}" style="fill:none;stroke:#8fae6d;stroke-width:${fx(M * 0.016)}"/><path d="${river}" style="fill:url(#bx-river);stroke:#fff;stroke-opacity:.85;stroke-width:${fx(M * 0.005)}"/>`;
+  floor += `<path d="${shore(M * 0.009)}" style="fill:#8fae6d"/><path d="${shore(M * 0.0032)}" style="fill:#fbfdfb"/><path d="${river}" style="fill:url(#bx-river)"/>`;
   floor += `<rect x="0" y="${fx(far - M * 0.03)}" width="${fx(W)}" height="${fx(M * 0.11)}" style="fill:url(#bx-mist)"/>`;
   floor += `<clipPath id="bx-water"><path d="${river}"/></clipPath>`;
   // what the water shows of the sky and the trees, and petals lying on it
@@ -1929,12 +1936,16 @@ export const EXTRA_DESIGNS = {
         wisp(r)
       );
     }
+    // (where the sky isn't as high as on a phone they're smaller, or they'd lie one over another)
+    const fit = Math.min(1, Math.max(wide ? 0.68 : 0.55, hz / M));
     const clouds = [];
     for (let i = 0; i < 6; i++) clouds.push(0.03 + ((i + r() * 0.8) / 6) * 0.36);
     clouds.sort((a, b) => b - a); // the low, far ones first, so the near ones pass in front
     clouds.forEach((y, i) => {
-      const size = 20 + (0.42 - y) * 105 + r() * 8;
-      const d = between(r, 130 - size * 0.6, 180 - size * 0.6);
+      // (one cloud: the higher the bigger, and the slower the smaller)
+      const full = 20 + (0.42 - y) * 105 + r() * 8;
+      const size = full * fit;
+      const d = between(r, 130 - full * 0.6, 180 - full * 0.6);
       h += el(
         'bx-cloud',
         {

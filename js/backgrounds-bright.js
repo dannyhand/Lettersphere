@@ -1359,8 +1359,10 @@ function valleyPlan() {
 }
 
 /**
- * The valley as far as the near bank: towers of stone, trees in the mist, and the lake with a herd
- * at its edge. (Where everything goes: see valleyPlan.)
+ * The valley as far as the near bank, in two parts, for the waterfall to go between: towers of stone
+ * and the lake with a herd at its edge; and the trees in the mist that stand in the lake, on their spits
+ * of land, mirrored in it. Returns { far, trees, top: how high the trees reach }. (Where everything
+ * goes: see valleyPlan.)
  */
 function valley(r, { W, H, M, wide, lake, bank, falls }) {
   let h = '';
@@ -1419,6 +1421,8 @@ function valley(r, { W, H, M, wide, lake, bank, falls }) {
   }
 
   // spits of land with tree ferns on them, in the middle distance
+  let [mirrored, spits] = ['', ''];
+  let top = lake;
   for (const [x, y, w, trees] of wide
     ? [
         [
@@ -1463,15 +1467,32 @@ function valley(r, { W, H, M, wide, lake, bank, falls }) {
         ],
       ]) {
     const [px, py] = [W * x, lake + (bank - lake) * y];
-    h +=
+    spits +=
       disc(px, py + M * 0.016, M * w * 0.52, '#7fb9a6', M * 0.028, 0.4) +
       disc(px, py, M * w * 0.5, '#9fcb8c', M * 0.026) +
       disc(px - M * w * 0.05, py - M * 0.006, M * w * 0.42, '#b3d89a', M * 0.017);
-    for (const [dx, tall] of trees)
-      h += `<g transform="translate(${fx(px + dx * M)} ${fx(py)})">${treeFern(r, M * tall, ['#a5d08a', '#83ba7b'], ['#a9a583', '#8f8f70'], { n: 8 })}</g>`;
-    h += `<g transform="translate(${fx(px + M * w * 0.24)} ${fx(py + M * 0.006)})">${horsetails(r, M * 0.13, ['#9cca86', '#7bb374'], 4)}</g>`;
+    const water = py + M * 0.03; // (where the spit's near edge is in the lake)
+    /** Something that grows there, at (gx, gy), and the same upside down in the water. */
+    const grows = (gx, gy, plant) => {
+      spits += `<g transform="translate(${fx(gx)} ${fx(gy)})">${plant}</g>`;
+      mirrored += `<g transform="translate(${fx(gx)} ${fx(water)}) scale(1 -.82)">${plant}</g>`;
+    };
+    for (const [dx, tall] of trees) {
+      grows(px + dx * M, py, treeFern(r, M * tall, ['#a5d08a', '#83ba7b'], ['#a9a583', '#8f8f70'], { n: 8 }));
+      top = Math.min(top, py - M * tall * 1.5);
+    }
+    grows(px + M * w * 0.24, py + M * 0.006, horsetails(r, M * 0.13, ['#9cca86', '#7bb374'], 4));
   }
-  return h;
+  // (what's mirrored is paler, and still water breaks it up a little)
+  let ripples = '';
+  for (let y = lake + M * 0.03; y < bank + M * 0.05; y += M * 0.026 * (1 + (y - lake) / (bank - lake)))
+    for (let x = W * 0.06 * Math.sin(y); x < W; x += M * 0.34)
+      ripples += `M${fx(x)} ${fx(y)}h${fx(M * (0.16 + 0.08 * Math.sin(x + y)))}`;
+  return {
+    far: h,
+    trees: `<g opacity=".42">${mirrored}</g>${line(ripples, '#c4e4da', M * 0.006, 0.75)}${spits}`,
+    top,
+  };
 }
 
 /** The print of a great foot in the moss, `q` px from its middle to its edge. */
@@ -1964,8 +1985,10 @@ function prehistoric(r) {
   layout.prehistoric = p;
   let h = defs(VALLEY_PAINT);
   h += el('bg-glow bb-morning', {});
-  h += screen(valley(r, p));
+  const { far, trees, top: treetops } = valley(r, p);
+  h += screen(far);
   h += waterfall(r, p);
+  h += strip(trees, treetops, bank + M * 0.1);
   h += el('bb-haze', {
     left: '-20%',
     top: `${fx(p.lake - M * 0.15)}px`,
@@ -2017,7 +2040,8 @@ function prehistoric(r) {
   h += `<div class="bg-full bb-nest">${eggs.join('')}</div>`;
   h += atNest(twigs(r, w, true));
   // close by: boughs of ginkgo hanging in at the top, and great ferns in the bottom corners
-  const bough = M * (wide ? 0.33 : 0.56);
+  // (short enough, in an upright window that isn't as tall as a phone's, to leave the tall one's head in the open)
+  const bough = wide ? M * 0.29 : Math.min(M * 0.56, H * 0.27);
   /**
    * Something (`inner`) rocking about (x, y), turned over if `flip` says so. reach and opts: as
    * rocker's.

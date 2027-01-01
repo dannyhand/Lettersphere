@@ -2631,16 +2631,19 @@ function forest(r) {
     `<path d="${pool}" transform="translate(0 ${fx(-M * 0.008)})" style="fill:#0f2a20"/><path d="${pool}" style="fill:url(#bv-pool)"/>` +
     `<g clip-path="url(#bv-shore)"><path d="${mirrored}" transform="translate(${fx(px)} ${fx(py - pw * 0.17)}) scale(1 -.38)" style="fill:#1d4839;fill-opacity:.55"/></g>` +
     `<path d="${ripples}" style="stroke:#dffbee;stroke-opacity:.5;stroke-width:1.200;stroke-linecap:round"/>`;
-  /** A path of ferns: n of them along y, from x0 to x1, s tall. */
-  const ferns = (n, x0, x1, y, s, colour) =>
+  const short = H < M * 1.7; // (there's less room than on a phone)
+  /** A path of ferns: n of them along y, from x0 to x1, s tall, but only `low` as tall where on a short screen they'd hide the pool, or the stones and toadstools before it. */
+  const ferns = (n, x0, x1, y, s, colour, low) =>
     Array.from({ length: n }, (_, i) => {
+      // (one fern)
       const x = x0 + ((x1 - x0) * (i + between(r, 0.2, 0.8))) / n;
-      return `<path d="${fern(r, s * between(r, 0.8, 1.15))}" transform="translate(${fx(x)} ${fx(y + M * between(r, -0.01, 0.02))})" style="fill:${colour}"/>`;
+      const tall = short && Math.abs(x - W * 0.55) < pw * 1.1 + W * 0.05 ? s * low : s;
+      return `<path d="${fern(r, tall * between(r, 0.8, 1.15))}" transform="translate(${fx(x)} ${fx(y + M * between(r, -0.01, 0.02))})" style="fill:${colour}"/>`;
     }).join('');
   const across = Math.max(3, Math.round((W / M) * 3));
   // the forest floor nearer by, with ferns growing behind its edge
   const floor = wide ? 0.9 : 0.79;
-  near += ferns(Math.round(across * 1.6), 0, W, H * floor + M * 0.035, M * 0.17, '#1a4334');
+  near += ferns(Math.round(across * 1.6), 0, W, H * floor + M * 0.035, M * 0.17, '#1a4334', 0.36);
   near += land(
     Array.from({ length: 6 }, (_, i) => [(W * i) / 5, H * floor + M * 0.03 * Math.sin(i * 1.9)]),
     W,
@@ -2738,7 +2741,7 @@ function forest(r) {
   // the nearest ferns, dark, along the bottom
   h += strip(
     `<path d="M-5 ${fx(H - M * 0.05)}Q${fx(W / 2)} ${fx(H - M * 0.09)} ${W + 5} ${fx(H - M * 0.045)}V${H + 5}H-5Z" style="fill:#08130e"/>` +
-      ferns(Math.round(across * 1.4), -M * 0.05, W + M * 0.05, H + 2, M * 0.2, '#0a1912'),
+      ferns(Math.round(across * 1.4), -M * 0.05, W + M * 0.05, H + 2, M * 0.2, '#0a1912', 0.42),
     H - M * 0.3
   );
   // eyes that open in the dark, look about and are gone: [x, y, size]
@@ -2965,7 +2968,7 @@ const FIRES = [
   'M36 0C33 11 24 17 23 29C20 26 19 21 20 16C12 23 7 32 7 42C7 53 17 60 30 60C43 60 53 53 53 41C53 32 48 27 46 20C45 25 43 28 40 30C42 19 39 10 36 0Z',
 ];
 const FIRE_COLOURS = ['#e8481a', '#ff7f27', '#ffbe4d', '#fff0b8'];
-/** A flame: four of the same shape, one inside another, from the outside in. i: which of FIRES. */
+/** A flame of a wood fire out of doors: four of the same shape, one inside another, from the outside in. i: which of FIRES. */
 export const fireOf = (i, colours = FIRE_COLOURS) =>
   [
     [1, 1, 0.72],
@@ -2978,9 +2981,109 @@ export const fireOf = (i, colours = FIRE_COLOURS) =>
         `<path d="${FIRES[i % 3]}" transform="translate(${fx(30 - 30 * x)} ${fx(60 - 60 * y)}) scale(${x} ${y})" style="fill:${colours[k]};fill-opacity:${o}"/>`
     )
     .join('');
+// The paints of a hearth's flames, from the outside in: they fade out at the foot, where they come out of the wood.
+const HEARTH_PAINTS = `<svg width="0" height="0"><defs>${[
+  ['#c9300c', '#ff5f17', '#ff6f1e'],
+  ['#ff6a1a', '#ff9a30', '#ffa63c'],
+  ['#ffb63f', '#ffe08a', '#fff1bd'],
+]
+  .map((c, i) =>
+    lin(`bv-fire${i}`, [
+      [0, c[0], 0.8],
+      [0.42, c[1], 0.92],
+      [0.64, c[2], 0.9],
+      [0.97, c[2], 0],
+    ])
+  )
+  .join('')}</defs></svg>`;
 /**
- * A flame standing at (x, y), `w` wide and `tall` high, that grows and sinks back as it flickers.
- * i: which of FIRES it is; cls, vars: the class that makes it come and go, and its times.
+ * Tongues of fire in one shape, standing on y: `list` holds [the middle of its foot, how wide it is
+ * there, how tall, how far its tip leans to one side, and how far below y it stands, if it does] for
+ * each. Part of a path. k: how wide and how tall they are, of that: smaller for the hotter fire inside them.
+ */
+const tongues = (list, y, [kw, kh] = [1, 1]) =>
+  list
+    .map(([x, w0, tall0, lean0, down = 0]) => {
+      // (one tongue: up its left side to the tip, and down the right)
+      const [w, tall, lean] = [w0 * kw, tall0 * kh, lean0 * kh];
+      /** A point `a` px to the side of its foot, `b` of the way up. */
+      const p = (a, b) => `${fx(x + a)} ${fx(y + down - tall * b)}`;
+      return `M${p(-w * 0.44, 0)}C${p(-w * 0.62, 0.24)} ${p(-w * 0.34 + lean * 0.05, 0.4)} ${p(-w * 0.2 + lean * 0.3, 0.58)}C${p(-w * 0.1 + lean * 0.5, 0.74)} ${p(lean * 0.72, 0.84)} ${p(lean, 1)}C${p(w * 0.1 + lean * 1.12, 0.84)} ${p(w * 0.34 + lean * 0.7, 0.7)} ${p(w * 0.27 + lean * 0.4, 0.52)}C${p(w * 0.28 + lean * 0.2, 0.38)} ${p(w * 0.64, 0.26)} ${p(w * 0.44, 0)}Z`;
+    })
+    .join('');
+/** Those tongues as they're seen: three fires, one inside another. from, to: which of the three. */
+const fireInside = (list, y, from = 0, to = 3) =>
+  [
+    [1, 1],
+    [0.68, 0.7],
+    [0.38, 0.42],
+  ]
+    .map(([kw, kh], i) => {
+      // (the inner ones burn a little way off the wood)
+      const up = i * 0.035 * Math.max(...list.map(([, , tall]) => tall));
+      return `<path d="${tongues(list, y - up, [kw, kh])}" style="fill:url(#bv-fire${i})"/>`;
+    })
+    .slice(from, to)
+    .join('');
+// Small flames in a 60 x 60 box, a few tongues each.
+const LICKS = [
+  [
+    [19, 22, 36, -5],
+    [32, 27, 58, 5],
+    [46, 19, 28, 4],
+  ],
+  [
+    [15, 19, 27, -4],
+    [28, 28, 48, -7],
+    [43, 25, 59, 4],
+  ],
+  [
+    [17, 24, 57, 5],
+    [33, 25, 38, -4],
+    [46, 21, 47, 5],
+  ],
+];
+/**
+ * The fire that burns behind a log, always there: `w` px wide about x, its tallest tongues `tall` high,
+ * and its foot at y, following the log (`turn`: how many degrees that slopes down to the right). It's in
+ * two parts that flicker by themselves, the hot heart in front.
+ */
+function hearthFire(r, x, y, w, tall, turn = 0) {
+  const slope = Math.tan((turn * Math.PI) / 180);
+  const n = Math.max(3, Math.round(w / (tall * 0.42)));
+  const list = Array.from({ length: n }, (_, i) => {
+    // (one tongue: taller in the middle, and every other one shorter)
+    const t = (i + 0.5) / n;
+    const high = tall * (0.5 + 0.5 * Math.sin(Math.PI * t)) * (i % 2 ? 0.74 : 1) * between(r, 0.88, 1.08);
+    // (they lean in to the middle, where the draught is)
+    return [
+      w * t,
+      (w / n) * 1.9,
+      high,
+      w * (0.5 - t) * 0.16 + tall * between(r, -0.07, 0.07),
+      w * (t - 0.5) * slope,
+    ];
+  });
+  /** One part of it, flickering once in `secs` seconds. */
+  const part = (secs, delay, inner) =>
+    el(
+      'bg-shape',
+      {
+        left: `${fx(x - w / 2)}px`,
+        top: `${fx(y - tall * 1.1)}px`,
+        width: `${fx(w)}px`,
+        height: `${fx(tall * 1.1)}px`,
+      },
+      `<div class="bw-flame" style="--d:${fx(secs)}s;--delay:${delay}s"><svg viewBox="0 0 ${fx(w)} ${fx(tall * 1.1)}">${inner}</svg></div>`
+    );
+  return (
+    part(between(r, 1.9, 2.4), 0, fireInside(list, tall * 1.1, 0, 2)) +
+    part(between(r, 1.2, 1.6), -0.5, fireInside(list, tall * 1.1, 2, 3))
+  );
+}
+/**
+ * A small flame standing at (x, y), `w` wide and `tall` high, that grows and sinks back as it flickers.
+ * i: which of LICKS it is; cls, vars: the class that makes it come and go, and its times.
  */
 const lick = (i, x, y, w, tall, cls, vars) =>
   el(
@@ -2992,14 +3095,14 @@ const lick = (i, x, y, w, tall, cls, vars) =>
       height: `${fx(tall)}px`,
       ...vars,
     },
-    `<div class="bw-flame" style="--d:${vars['--f']}"><svg viewBox="0 0 60 60" preserveAspectRatio="none">${fireOf(i)}</svg></div>`
+    `<div class="bw-flame" style="--d:${vars['--f']}"><svg viewBox="0 0 60 60" preserveAspectRatio="none">${fireInside(LICKS[i % 3], 60)}</svg></div>`
   );
 
 /**
  * Ember: the heart of a fireplace, close up: a bed of coals brightening and
- * dimming as if it breathed, two logs burnt black with fire in their cracks,
- * small flames that come and go, sparks and ash drifting up, and the light of
- * it all on the bricks behind.
+ * dimming as if it breathed, two logs burnt black with fire in their cracks and
+ * flames all along behind them, small ones that come and go, sparks and ash
+ * drifting up, and the light of it all on the bricks behind.
  */
 function ember(r) {
   const { W, H, M, wide } = view();
@@ -3113,16 +3216,27 @@ function ember(r) {
     fire += `<g ${at}>${f}</g>`;
     char += `<g ${at}>${c}</g>`;
   }
+  // the fire: behind both logs, and lower between them
+  h += HEARTH_PAINTS;
+  for (const [[x, y, a, L], t, w, tall] of [
+    [logs[0], wide ? 0.55 : 0.6, 0.48, 0.3],
+    [logs[1], 0.48, 0.48, 0.33],
+  ])
+    h += hearthFire(r, ...go(x, y, a + 90, L * t), M * w, M * tall, a);
+  {
+    const x = wide ? W * 0.49 : M * 0.54;
+    h += hearthFire(r, x, edge(x) + M * 0.03, M * 0.26, M * 0.19);
+  }
   h += strip(fire, from - M * 0.06) + strip(char + before[0], from - M * 0.06);
   h += `<div class="bg-full bv-embers"></div>`; // (where the win makes them all glow)
   h += breathing(0, before[1]) + breathing(1, before[2]);
   // (for the win: where the coals begin at 41 places across. Numbers only: the Gallery keeps them on the page)
   layout.ember = { top, all, line: Array.from({ length: 41 }, (_, i) => Math.round(edge((W * i) / 40))) };
-  // small flames that come and go along the logs and among the coals
-  for (let i = 0; i < 9; i++) {
+  // small flames that come and go among the coals
+  for (let i = 0; i < 6; i++) {
     const x = W * ((i * 0.618 + 0.09) % 1);
-    const tall = M * between(r, 0.1, 0.22);
-    h += lick(i, x, edge(x) + M * between(r, 0, 0.07), tall * between(r, 0.6, 0.95), tall, 'bv-lick', {
+    const tall = M * between(r, 0.09, 0.15);
+    h += lick(i, x, edge(x) + M * between(r, 0.09, 0.18), tall * between(r, 0.75, 1), tall, 'bv-lick', {
       '--f': `${fx(between(r, 0.9, 1.5))}s`,
       '--d': `${fx(between(r, 5, 9))}s`,
       '--delay': `${fx(-r() * 9)}s`,

@@ -40,7 +40,7 @@ export function background(W, H) {
 /** Blanket Fort. */
 function drawScene(r, W, H) {
   const p = fortPlan(W, H);
-  const { M, wide, fy, g, size, side, spot } = p;
+  const { M, wide, fy, g, u, size, side, spot } = p;
   const [cx, cy, R] = spot;
   const k = size / 40;
   const from = Math.ceil((p.word - g * 0.4) / size); // (rows above the word, up behind the roof)
@@ -108,7 +108,6 @@ function drawScene(r, W, H) {
   );
 
   // the floor, and what's on it
-  const u = M * (wide ? 0.00165 : 0.0021);
   /** Something that stands at (x, y) px, `s` times as big as the rest: its box, and how it moves. */
   const thing = (cls, art, x, y, s, [bx, by, bw, bh], vars = {}) =>
     sprite(cls, x + bx * u * s, y + by * u * s, bw * u * s, bh * u * s, `${bx} ${by} ${bw} ${bh}`, art, vars);
@@ -1377,11 +1376,19 @@ function fortPlan(W, H) {
   };
   const edge = g * (wide ? 1.35 : 1.4); // where its lower edge is pinned
   const side = W * (wide ? 0.19 : 0.2); // how much of a quilt is seen
-  const word = edge + droop(side) + g * 0.2; // where the word on it begins: right under the roof
-  const size = Math.min(M * 0.142, (fy - M * (wide ? 0.09 : 0.1) - word) / 6); // a patch of it
+  // what's on the floor: px a unit (smaller in an upright window that isn't as tall as a phone's)
+  const u = M * (wide ? 0.00165 : 0.0021 * Math.min(1, H / (M * 1.7)));
+  // where the word on the quilts begins: right under the roof, where that hangs lowest over it
+  const hangs = [0, 0.05, 0.1].flatMap((k) => [side - M * k, W - side + M * k]).map(droop);
+  const word = edge + Math.max(...hangs) + g * 0.3;
+  // a patch of a quilt: small enough for the word to end above the teddy bear's head, or what's behind the toys
+  const size = Math.min(M * 0.142, (fy - M * (wide ? 0.125 : -0.06) - (wide ? 0 : 136 * u) - word) / 6);
+  // the circle of light: how big, and its middle (between the roof and the floor)
+  const top = edge + g * 0.5;
+  const R = wide ? M * 0.315 : Math.min(M * 0.36, (fy - M * 0.06 - top) / 2);
   return {
-    ...{ W, H, M, wide, fy, g, pins, droop, edge, size, side, word },
-    spot: wide ? [W * 0.5, H * 0.475, M * 0.315] : [W * 0.5, H * 0.405, M * 0.36], // the circle: its middle, and how big
+    ...{ W, H, M, wide, fy, g, u, pins, droop, edge, size, side, word },
+    spot: [W * 0.5, wide ? H * 0.475 : Math.max(H * 0.405, top + R), R],
   };
 }
 

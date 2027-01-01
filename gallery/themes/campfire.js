@@ -717,7 +717,7 @@ const FIRES = [
 
 const FIRE_COLOURS = ['#e8481a', '#ff7f27', '#ffbe4d', '#fff0b8'];
 
-/** A flame: four of the same shape, one inside another, from the outside in. i: which of FIRES. */
+/** A flame of a wood fire out of doors: four of the same shape, one inside another, from the outside in. i: which of FIRES. */
 const fireOf = (i, colours = FIRE_COLOURS) =>
   [
     [1, 1, 0.72],

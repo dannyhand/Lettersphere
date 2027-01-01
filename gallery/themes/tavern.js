@@ -153,7 +153,7 @@ function drawScene(r, W, H) {
 /**
  * Play the win: what the game does when a level is finished. The mugs on the
  * table jump up and clink, one more comes sliding along to join them, and the
- * dice come down on two sixes. The fire roars, every candle flares up,
+ * dice come down on two twenties. The fire roars, every candle flares up,
  * fireworks go off outside, there's music, and the cat wakes to see what the
  * noise is.
  * place: the element background() was put in. It takes 4 seconds; asked for
@@ -223,7 +223,7 @@ function onTheBeat(animations) {
 
 /**
  * The win: the tavern has a party of its own. The mugs on the table jump up and clink, one more comes
- * sliding along to join them, and the dice come down on two sixes (what was on the table already moves
+ * sliding along to join them, and the dice come down on two twenties (what was on the table already moves
  * by tavern.css: see tavernTable). The fire roars, every candle flares up, fireworks go
  * off outside the window, there's music, and the cat wakes to see what the noise is.
  */
@@ -299,7 +299,7 @@ function drawWin(r, W, H) {
       '--dx': `${fx(side * M * between(r, 0.03, 0.08))}px`,
     });
   }
-  // the candles flare up, one after another from the left; and a glint on the dice, when both show a six
+  // the candles flare up, one after another from the left; and a glint on the dice, when both show a 20
   const glints = flames.map(([gx, gy, q], i) => [
     gx,
     gy,
@@ -471,15 +471,15 @@ export function candleInABottle(size) {
   );
 }
 
-/** Two dice, `size` px across. (`roll` throws them.) */
+/** Two twenty-sided dice, `size` px across. (`roll` throws them.) */
 export function dice(size) {
   const k = size / 61;
-  const shade = DICE.map(([x, y]) => oval((x + 20) * k, (y + 40) * k, 15 * k, '#2a1407', 2.6 * k, 0.5)).join(
+  const shade = DICE.map(([x, y]) => oval((x + 18) * k, (y + 42) * k, 14 * k, '#2a1407', 2.8 * k, 0.5)).join(
     ''
   );
-  return painted(size, size, screen(shade) + diceAt(15 * k, 40 * k, k), 'tavern-low');
+  return painted(size, size, screen(shade) + diceAt(16.5 * k, 42 * k, k), 'tavern-low');
 }
-/** Throw the dice: they come down on two sixes, for a moment. place is the element they were put in. */
+/** Throw the dice: they come down on two twenties, for a moment. place is the element they were put in. */
 export const roll = (place) => party(place);
 
 /** Bread and cheese on a board, `size` px across. */
@@ -1820,9 +1820,9 @@ function tavernTable(r, { W, H, M, table: [t0, t1], wide }) {
   const tall = M * (wide ? 0.13 : 0.1);
   art += shade(cx, far, tall, 0.25) + put(CANDLE_BOTTLE, cx, far, tall / 60);
   // the dice, near the middle (they jump in a win: not in front of the cat's face)
-  const d = (M * 0.05) / 20;
-  const dx = W / 2 + M * (wide ? -0.07 : 0.085);
-  art += DICE.map(([x, y]) => put(oval(x + 5, y, 15, '#2a1407', 2.6, 0.5), dx, near, d)).join('');
+  const d = (M * 0.047) / 20;
+  const dx = W / 2 + M * (wide ? -0.07 : 0.08);
+  art += DICE.map(([x, y]) => put(oval(x + 1.5, y, 14, '#2a1407', 2.8, 0.5), dx, near, d)).join('');
   // how high the mugs jump in a win
   const up = M * (wide ? 0.25 : 0.2);
   // (--gap: how far to the side each of the first two goes, so that they meet)
@@ -1849,48 +1849,129 @@ function tavernTable(r, { W, H, M, table: [t0, t1], wide }) {
     mugs,
     up,
     guest: mugOf('clay', 0, 0, m * 0.92, 1, second),
-    dice: [dx + 13 * d, near - 19 * d],
+    dice: [dx + 14 * d, near - 20 * d],
   };
 }
 
-// The spots on a die's face, about its middle, and on its top, for the numbers the dice show.
-const SPOTS = {
-  6: [
-    [-4, -4],
-    [4, -4],
-    [-4, 0],
-    [4, 0],
-    [-4, 4],
-    [4, 4],
-  ],
-  3: [
-    [-4, -4],
-    [0, 0],
-    [4, 4],
-  ],
-  1: [[0, 0]],
-  2: [
-    [-3, 0],
-    [3, 0],
-  ],
+/**
+ * The faces of a twenty-sided die that we see, as it lies on another of them: worked out in three
+ * dimensions, once. `from`: how far round it is turned, and from how high we look, in degrees. Each is
+ * { corners: on the screen, about its middle, `size` to an edge; light: how much falls on it, 0 to 1;
+ * at: the matrix that lays a number on it, upright, with 1 to an edge }. The first is the one on top.
+ */
+function twentyFaces(size, [round, high]) {
+  const g = (1 + Math.sqrt(5)) / 2;
+  /** One corner less another. */
+  const less = (a, b) => a.map((v, i) => v - b[i]);
+  /** What stands square on two directions. */
+  const cross = (a, b) =>
+    [0, 1, 2].map((i) => a[(i + 1) % 3] * b[(i + 2) % 3] - a[(i + 2) % 3] * b[(i + 1) % 3]);
+  /** How far two directions agree. */
+  const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  /** A direction, 1 long. */
+  const unit = (a) => a.map((v) => v / Math.hypot(...a));
+  /** Halfway between some corners. */
+  const middle = (list) => [0, 1, 2].map((i) => list.reduce((sum, c) => sum + c[i], 0) / list.length);
+  // its twelve corners (its edges are 2 long)
+  const corners = [];
+  for (const a of [1, -1]) for (const b of [g, -g]) corners.push([0, a, b], [a, b, 0], [b, 0, a]);
+  /** Are two of them next to each other? */
+  const near = (a, b) => Math.hypot(...less(a, b)) < 2.1;
+  // the faces: every three that are
+  const faces = [];
+  for (let i = 0; i < 12; i++)
+    for (let j = i + 1; j < 12; j++)
+      for (let k = j + 1; k < 12; k++) {
+        const three = [corners[i], corners[j], corners[k]];
+        if (near(three[0], three[1]) && near(three[0], three[2]) && near(three[1], three[2]))
+          faces.push(three);
+      }
+  // turned until the first face is on top, with a corner of it away from us, then as `from` says
+  const up = unit(middle(faces[0]));
+  const back = unit(less(faces[0][0], middle(faces[0])));
+  const side = cross(back, up);
+  const [turn, tip] = [round, high].map((d) => (d * Math.PI) / 180);
+  /** A point of it as we see it: [to the right, down, towards us]. */
+  const seen = (p) => {
+    const [x, y, z] = [side, up, back].map((axis) => dot3(p, axis));
+    const [rx, rz] = [x * Math.cos(turn) - z * Math.sin(turn), x * Math.sin(turn) + z * Math.cos(turn)];
+    return [rx, -(y * Math.cos(tip) + rz * Math.sin(tip)), y * Math.sin(tip) - rz * Math.cos(tip)].map(
+      (v) => (v * size) / 2
+    );
+  };
+  return (
+    faces
+      .map((face) => face.map(seen))
+      // what there is to know of each, as said above
+      .map((face) => {
+        const c = middle(face);
+        const out = unit(c);
+        // the corner that's highest on the screen is the top of its number
+        const top = face.slice().sort((a, b) => a[1] - b[1])[0];
+        const y = unit(less(c, top));
+        const x = cross(y, out);
+        return {
+          corners: face,
+          front: out[2],
+          light: Math.max(0, dot3(out, unit([-0.45, -0.8, 0.5]))),
+          at: [x[0], x[1], y[0], y[1]].map((v) => fx(v * size)).join(' ') + ` ${fx(c[0])} ${fx(c[1])}`,
+        };
+      })
+      .filter(({ front }) => front > 0.05)
+  );
+}
+
+// The figures on the dice, each a line in a box 4 wide and 7 high about (0, 0).
+const FIGURES = {
+  0: 'M0-3.5C-2.6-3.5-2.6 3.5 0 3.5C2.6 3.5 2.6-3.5 0-3.5Z',
+  1: 'M-1.2-2.2L.4-3.5V3.5',
+  2: 'M-1.8-1.8C-1.6-4.2 2-4 1.8-1.6C1.7 .2-1 1.4-2 3.4H2',
+  3: 'M-1.8-2.8C-.4-4.2 2-3.4 1.6-1.6C1.4-.5 .2-.2-.5-.2C1-.2 2 .6 1.8 1.9C1.5 4-1.2 3.8-2 2.5',
+  4: 'M1 3.5V-3.5L-2 1.6H2.2',
+  7: 'M-2-3.4H2L-.6 3.5',
+  8: 'M0-.3C-2.2-.8-2-3.5 0-3.5C2-3.5 2.2-.8 0-.3C-2.7 .3-2.4 3.5 0 3.5C2.4 3.5 2.7 .3 0-.3Z',
 };
 
-// Two dice, 20 or so to a side: [where one stands, its face, its top] each.
-const DICE = [
-  [0, 0, SPOTS[6], SPOTS[1]],
-  [25, 2, SPOTS[3], SPOTS[2]],
-];
+/** A number for a face of a die, about (0, 0), 0.3 high. */
+const figures = (n) =>
+  [...`${n}`]
+    .map(
+      (c, i, all) =>
+        `<g transform="scale(.043) translate(${fx((i - (all.length - 1) / 2) * 5)} 0)"><path d="${FIGURES[c]}"/></g>`
+    )
+    .join('');
 
-/** A die standing on (0, 0), with these spots on its face and on its top. */
-const die = (front, up) =>
-  area('M-9-17H9Q10-17 10-16V-1Q10 0 9 0H-9Q-10 0-10-1V-16Q-10-17-9-17Z', '#f7ecd2') +
-  area('M-9-17L-4-22.5H13.5L10-17Z', '#fffaf0') +
-  area('M10-17L13.5-22.5V-6L10 0Z', '#cdb68c') +
-  area(
-    front.map(([a, b]) => ring(a, b - 8.5, 1.5)).join('') +
-      up.map(([a, b]) => ring(a + 2, b - 19.7, 1)).join(''),
-    '#3a2010'
+/**
+ * A twenty-sided die lying on (0, 0), about 26 wide and high, `n` on top and others on the faces next to
+ * it. look: { faces: from twentyFaces, tones: its colour in the shade, in the light, along its edges
+ * and of its numbers }.
+ */
+const die = (n, { faces, tones: [dark, light, edge, ink] }) =>
+  put(
+    faces
+      .map(
+        ({ corners, light: lit }) =>
+          `<path d="M${corners.map(([x, y]) => `${fx(x)} ${fx(y)}`).join('L')}Z" style="fill:${mix(dark, light, lit)};stroke:${edge};stroke-width:.35;stroke-linejoin:round"/>`
+      )
+      .join('') +
+      `<g style="stroke:${ink};stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round">${faces
+        // (a number on top, big; and small ones on the others that we see well)
+        .map(({ at, front }, i) =>
+          i && front < 0.55
+            ? ''
+            : `<g transform="matrix(${at})"${i ? ' opacity=".6"' : ''}><g transform="translate(0 .04)${i ? ' scale(.75)' : ' scale(1.2)'}">${figures(i ? [14, 8, 2, 11, 4][i % 5] : n)}</g></g>`
+        )
+        .join('')}</g>`,
+    0,
+    -12,
+    1
   );
+
+// The two dice: [where one stands, the number it shows, how it looks] each. (In a win both come down on a 20.)
+const DICE = [
+  [0, 0, 17, { faces: twentyFaces(15.5, [15, 55]), tones: ['#5e0f1c', '#e2414b', '#f27d76', '#ffe7a8'] }],
+  [28, 2, 3, { faces: twentyFaces(15.5, [-19, 55]), tones: ['#123a57', '#3f9cc4', '#7cc4de', '#fff6e0'] }],
+];
 
 /**
  * The dice, each a piece of its own, the first standing on (x, foot), `k` px to a unit. In a win they
@@ -1898,20 +1979,18 @@ const die = (front, up) =>
  */
 const diceAt = (x, foot, k) =>
   // one of them
-  DICE.map(([dx, dy, front, up], i) =>
+  DICE.map(([dx, dy, n, look], i) =>
     el(
       'tavern-die',
       {
-        left: `${fx(x + (dx - 12) * k)}px`,
-        top: `${fx(foot + (dy - 25) * k)}px`,
-        width: `${fx(28 * k)}px`,
-        height: `${fx(28 * k)}px`,
+        left: `${fx(x + (dx - 15) * k)}px`,
+        top: `${fx(foot + (dy - 27) * k)}px`,
+        width: `${fx(30 * k)}px`,
+        height: `${fx(30 * k)}px`,
         '--m': i ? 1 : -1,
       },
-      // (the one that doesn't show a six has another face, which the win turns up)
-      [[front, up], ...(i ? [[SPOTS[6], SPOTS[1]]] : [])]
-        .map(([a, b]) => `<svg viewBox="-12 -25 28 28">${die(a, b)}</svg>`)
-        .join('')
+      // (with the 20 over it that the win turns up)
+      [n, 20].map((shown) => `<svg viewBox="-15 -27 30 30">${die(shown, look)}</svg>`).join('')
     )
   ).join('');
 
@@ -2482,6 +2561,17 @@ function cluster(cls, cx, cy, bits, vars = {}) {
  */
 const dot = (core, rgb, a = 0.8) =>
   `radial-gradient(closest-side, ${core}, rgba(${rgb}, ${a}) 62%, transparent)`;
+/** Two colours ('#rrggbb') mixed: t = 0 is all a, 1 all b. */
+function mix(a, b, t) {
+  const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return `#${A.map((v, i) =>
+    // (red, green or blue: part of the way from a's to b's, as two hex digits)
+    Math.round(v + (B[i] - v) * t)
+      .toString(16)
+      .padStart(2, '0')
+  ).join('')}`;
+}
 /**
  * A colour gradient for <defs>, from (x1, y1) to (x2, y2) in parts of the
  * shape: straight down it, unless told otherwise. stops: [offset 0-1, colour,

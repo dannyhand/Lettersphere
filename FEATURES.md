@@ -105,8 +105,8 @@ goes away.
   without sound (win: a mouse runs up the keys): `js/backgrounds-bright.js`.
   Three are
   rooms (`js/backgrounds-rooms.js`): Tavern (a hearth, a sleeping cat; win: the
-  mugs on the table jump up and clink by themselves, the dice come down on two
-  sixes, the fish on the wall sings and fireworks go off outside), Theater
+  mugs on the table jump up and clink by themselves, two twenty-sided dice come
+  down on 20, the fish on the wall sings and fireworks go off outside), Theater
   (velvet, gold boxes full of animals, a lion conductor; win: the curtain opens
   on a painted sea and roses fall) and Potion Shop (glowing bottles, a cauldron;
   win: it boils over and corks pop). Three more are seen close to
