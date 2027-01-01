@@ -101,7 +101,10 @@ function drawScene(r, W, H) {
   const quayFar = H * (wide ? 0.625 : 0.6); // where our own rail begins
   const sun = oval(sunX, hz - M * 0.012, M * 0.042, '#fff3cf');
   const [quayX, quayY] = [W * (wide ? 0.6 : 0.56), hz + M * 0.006];
-  const { art, lights } = town(r, quayX, W, quayY, wide ? M : M * 0.95, wide ? 0 : H * 0.185 + M * 0.09);
+  // (the town's tower stays below the big sail where that's in front of it)
+  const sail = cx + (wide ? M : W) * 0.46 + M * 0.03;
+  const top = quayX + (W - quayX) * 0.58 < sail ? H * 0.19 + M * 0.09 : 0;
+  const { art, lights } = town(r, quayX, W, quayY, wide ? M : M * 0.95, top);
   const shine = ['', ''];
   for (let i = 0; i < 26; i++) {
     const t = (i / 26) ** 1.3;
