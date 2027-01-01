@@ -423,7 +423,7 @@ function fennec(x, y, tall) {
       '--turn': '12deg',
       '--delay': '-5.5s',
     }) +
-    sprite('bg-shape', ...at, FENNEC)
+    stays(sprite('bg-shape', ...at, FENNEC))
   );
 }
 
@@ -630,6 +630,7 @@ function dunes(r) {
   front += `<path d="${stones}" style="fill:#a9693a"/><path d="${tops}" style="fill:#d99f68"/>`;
   const pear = M * (wide ? 0.13 : 0.15);
   const plants = [];
+  let near = ''; // (what's nearer than the tumbleweed's way: it goes by behind this)
   const DRY = [
     ['#d9bd6b', '#a98a45'],
     ['#c9b765', '#94803f'],
@@ -643,8 +644,9 @@ function dunes(r) {
   ]) {
     const [x, y, size] = [W * fxx, H - D * up, M * s];
     const inner = tuft(r, size, pick(r, DRY), 13);
-    front += `<path d="${oval(x + size * 0.2, y, size * 0.5, size * 0.07)}" style="fill:#8f5a30;fill-opacity:.3"/>`;
-    if (moves)
+    const shade = `<path d="${oval(x + size * 0.2, y, size * 0.5, size * 0.07)}" style="fill:#8f5a30;fill-opacity:.3"/>`;
+    if (moves) {
+      front += shade;
       plants.push(
         rocker(x, y, [size * 0.95, size * 1.05, size * 0.95, size * 0.06], inner, {
           turn: 3,
@@ -652,16 +654,13 @@ function dunes(r) {
           delay: r() * 4,
         })
       );
-    else front += `<g transform="translate(${fx(x)} ${fx(y)})">${inner}</g>`;
+    } else near += `${shade}<g transform="translate(${fx(x)} ${fx(y)})">${inner}</g>`;
   }
   const cactusAt = [W * (wide ? 0.24 : 0.2), H - D * (wide ? 0.05 : 0.03)];
-  front += `<path d="${oval(cactusAt[0] + pear * 0.2, cactusAt[1], pear * 0.42, pear * 0.05)}" style="fill:#8f5a30;fill-opacity:.3"/>${put(`<g transform="translate(-30 -51)">${PRICKLY_PEAR}</g>`, ...cactusAt, pear / 60)}`;
+  near += `<path d="${oval(cactusAt[0] + pear * 0.2, cactusAt[1], pear * 0.42, pear * 0.05)}" style="fill:#8f5a30;fill-opacity:.3"/>${put(`<g transform="translate(-30 -51)">${PRICKLY_PEAR}</g>`, ...cactusAt, pear / 60)}`;
   const top = Math.min(...peaks.filter(([, , row]) => row > 1).map(([, y]) => y), oasis.y - oasis.s);
   h += strip(front, top - 4) + crowns + plants.join('');
   plumes(2, 3);
-  const fox = [W * 0.86, H - D * (wide ? 0.05 : 0.035), M * (wide ? 0.21 : 0.23)];
-  h += fennec(...fox);
-
   // a tumbleweed bowling across the foreground now and then
   h += el(
     'bn-roll',
@@ -673,6 +672,11 @@ function dunes(r) {
     },
     `<div class="bn-spin" style="--sd:2.4s">${tumbleweed(r)}</div>`
   );
+  h += '<div class="bg-full bn-between"></div>'; // (the win's tumbleweeds go here)
+  // nearer than those: the cactus, some of the grass, and the fennec
+  h += stays(strip(near, cactusAt[1] - pear * 0.95));
+  const fox = [W * 0.86, H - D * (wide ? 0.05 : 0.035), M * (wide ? 0.21 : 0.23)];
+  h += fennec(...fox);
   // where the win's flowers don't come up, so that they hide nobody: [left, top, right, bottom]
   layout.dunes = {
     hz,
@@ -781,9 +785,10 @@ function dunesWin(r, W, H) {
       }
     );
   }
+  let weeds = '';
   for (let i = 0; i < 3; i++) {
     const s = M * between(r, 0.06, 0.09);
-    h += el(
+    weeds += el(
       'bx-gust',
       {
         top: `${fx(H * between(r, 0.6, 0.92) - s)}px`,
@@ -796,7 +801,8 @@ function dunesWin(r, W, H) {
       `<div class="bn-spin" style="--sd:${fx(between(r, 0.5, 0.8))}s">${tumbleweed(r)}</div>`
     );
   }
-  return h;
+  // (the tumbleweeds go behind the fennec: see SCENE_WINS)
+  return [weeds, h];
 }
 
 // ======================================================================
@@ -2044,15 +2050,15 @@ const ICE_CUBE =
     .map(([x, y, q]) => oval(x, y, q, q))
     .join('')}" style="fill:#fff;fill-opacity:.75"/></svg>`;
 
-/** A striped paper straw standing in the drink, `w` px thick, from (x0, y0) down to (x1, y1), pale as things are in a drink. */
-function paperStraw(x0, y0, x1, y1, w) {
+/** A striped paper straw standing in the drink, `w` px thick, from (x0, y0) down to (x1, y1), pale as things are in a drink; solid: how strong its colours are (1: it's out of it, and has no shadow in it). */
+function paperStraw(x0, y0, x1, y1, w, solid = 0.72) {
   const long = Math.hypot(x1 - x0, y1 - y0);
   const turn = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI;
   let stripes = '';
   for (let x = -w; x < long + w; x += w * 1.5)
     stripes += `M${fx(x)} ${fx(-w / 2)}h${fx(w * 0.75)}l${fx(w * 0.8)} ${fx(w)}h${fx(-w * 0.75)}Z`;
   return (
-    `<g transform="translate(${fx(x0)} ${fx(y0)}) rotate(${fx(turn)})" style="opacity:.72"><path d="M0 ${fx(-w * 0.42)}H${fx(long)}V${fx(w * 0.7)}H0Z" style="fill:#b47a16;fill-opacity:.14"/>` +
+    `<g transform="translate(${fx(x0)} ${fx(y0)}) rotate(${fx(turn)})" style="opacity:${solid}">${solid < 1 ? `<path d="M0 ${fx(-w * 0.42)}H${fx(long)}V${fx(w * 0.7)}H0Z" style="fill:#b47a16;fill-opacity:.14"/>` : ''}` +
     `<path d="M0 ${fx(-w / 2)}H${fx(long)}V${fx(w / 2)}H0Z" style="fill:#fffaf0"/><path d="${stripes}" style="fill:#ff9f8a"/>` +
     `<path d="M0 ${fx(-w / 2)}H${fx(long)}V${fx(-w * 0.28)}H0Z" style="fill:#b47a16;fill-opacity:.12"/><path d="M0 ${fx(w * 0.02)}H${fx(long)}V${fx(w * 0.2)}H0Z" style="fill:#fff;fill-opacity:.55"/><path d="M0 ${fx(w * 0.36)}H${fx(long)}V${fx(w / 2)}H0Z" style="fill:#b47a16;fill-opacity:.2"/></g>`
   );
@@ -2075,7 +2081,8 @@ function citrus(r) {
     const rx = M * between(r, 0.25, 0.5);
     art += `<ellipse cx="${fx(r() * W)}" cy="${fx(r() * H)}" rx="${fx(rx)}" ry="${fx(rx * between(r, 0.45, 0.8))}" transform="rotate(${fx(between(r, -30, 30))} ${fx(W / 2)} ${fx(H / 2)})" style="fill:url(#bn-lit);fill-opacity:${fx(between(r, 0.45, 0.8))}"/>`;
   }
-  art += paperStraw(W * (wide ? 0.84 : 0.87), -M * 0.02, W * (wide ? 0.72 : 0.69), H + M * 0.02, M * 0.048);
+  const straw = [W * (wide ? 0.84 : 0.87), -M * 0.02, W * (wide ? 0.72 : 0.69), H + M * 0.02, M * 0.048];
+  art += paperStraw(...straw);
   let h =
     el('bg-glow', { background: 'linear-gradient(#fffdf0, #fff4c4 42%, #f6f3b4 78%, #eef2ac)' }) +
     screen(art);
@@ -2121,7 +2128,7 @@ function citrus(r) {
     [0.99, wide ? 0.62 : 0.56, 0.44, 'grapefruit'],
     [0.1, 0.93, 0.46, 'blood'],
     [0.82, 0.97, 0.36, 'lemon'],
-    [wide ? 0.5 : 0.58, 0.035, 0.26, 'lemon', 'half'],
+    [wide ? 0.5 : 0.58, wide ? 0.1 : 0.07, 0.26, 'lemon', 'half'],
     [0.46, 0.605, 0.2, 'lime'],
     [0.3, 0.3, 0.17, 'orange', 'half'],
     ...(wide
@@ -2215,7 +2222,15 @@ function citrus(r) {
       FIZZ_GLINT
     );
   }
-  h += drinkSurface(r, W, M * 0.075);
+  const deep = M * 0.075; // (the surface)
+  h += drinkSurface(r, W, deep);
+  // the end of the straw sticks out of it, bright, and a little to the side of the rest: water bends light
+  const out = deep * 0.62;
+  const [x0, y0, x1, y1, w] = straw;
+  const box = [x0 - w * 1.6, 0, w * 3.2, out]; // (no bigger than it has to be: it's a layer of its own)
+  h += sprite('', ...box, box.map(fx).join(' '), paperStraw(x0 + w * 0.14, y0, x1 + w * 0.14, y1, w, 1), {
+    overflow: 'hidden',
+  });
   return h;
 }
 
@@ -4714,13 +4729,23 @@ function origami(r) {
   }
   // the hills (in front of the sticks' feet), with fir trees, a fox and a rabbit
   const k = M / 1000;
+  /** The shadow at the feet of one of them, folded too, `w` units long from (x, y). */
+  const under = (x, y, w, q) =>
+    put(
+      `<path d="M-3 0H${w}L${w + 20} 6L${w * 0.5} 11L8 7Z" style="fill:#2f5d34;fill-opacity:.28"/>`,
+      x,
+      y,
+      q
+    );
   h += strip(
     put(PAPER_FIR, hill * 0.6 - 24 * k, sea - high * 0.6 - 96 * k, 1.35 * k) +
       put(PAPER_FIR, W - hill * 0.62 - 30 * k, sea - high * 0.56 - 88 * k, 1.25 * k) +
       put(PAPER_FIR, W - hill * 0.76 - 22 * k, sea - high * 0.4 - 66 * k, 0.95 * k) +
       paperHill(0, sea + foot, hill, high + foot, 1) +
       paperHill(W, sea + foot, hill, high + foot, -1) +
+      under(hill * 0.4, sea - high * 0.36, 58, 1.15 * k) +
       put(PAPER_FOX, hill * 0.4, sea - high * 0.36 - 78 * k * 1.15, 1.15 * k) +
+      under(W - hill * 0.62 + 24 * k, sea - high * 0.36, 46, 0.9 * k) +
       put(PAPER_RABBIT, W - hill * 0.62, sea - high * 0.36 - 78 * k * 0.9, 0.9 * k),
     sea - high - M * 0.1,
     sea + foot
@@ -5263,15 +5288,22 @@ function canyon(r) {
     [0.52, H * 1.04, 0.17],
   ].map(([xf, y, half]) => [xf * W, y, half * M]);
   layout.canyon.river = course;
-  // a waterfall off the last ledge of the middle wall on the right: where it
-  // is, and the stream that runs from its pool to the river
-  const [back, lip, base] = walls[3].prof.slice(-3);
-  const falls = {
-    x: lip[0] + Math.min(M * 0.05, (back[0] - lip[0]) * 0.6),
-    w: M * 0.04,
-    top: lip[1] - M * 0.004,
-    foot: base[1] + M * 0.012,
-  };
+  // Water coming over the rim of the middle wall on the right, and down it from ledge to ledge: where
+  // each fall is, from the top one down, the water on the way to it, and the stream that runs from the
+  // pool under the last to the river.
+  const cliffs = walls[3].prof;
+  const cascade = [0, 2, 4].map((i, k) => {
+    // (one fall: over the edge of the cliff that begins at point i of the wall)
+    const [lip, base] = [cliffs[i], cliffs[i + 1]];
+    const w = M * [0.024, 0.031, 0.04][k];
+    // (from the foot of the fall above, or along the rim)
+    const from = i ? [cliffs[i - 1][0] + M * 0.02, cliffs[i - 1][1]] : [W + 8, lip[1] - M * 0.012];
+    return {
+      ...{ w, from, lip, x: lip[0] + w * 0.3, top: lip[1] - M * 0.007 },
+      foot: base[1] + M * (k < 2 ? 0.002 : 0.012),
+    };
+  });
+  const falls = cascade[2];
   const mouth = falls.foot + M * 0.055;
   const [mx] = riverAt(course, mouth);
   const stream = `M${fx(falls.x - M * 0.014)} ${fx(falls.foot)}C${fx(falls.x - M * 0.02)} ${fx(mouth - M * 0.014)} ${fx(mx + M * 0.1)} ${fx(mouth - M * 0.018)} ${fx(mx)} ${fx(mouth - M * 0.012)}V${fx(mouth + M * 0.016)}C${fx(mx + M * 0.12)} ${fx(mouth + M * 0.006)} ${fx(falls.x + M * 0.01)} ${fx(mouth + M * 0.014)} ${fx(falls.x + M * 0.022)} ${fx(falls.foot)}Z`;
@@ -5293,7 +5325,20 @@ function canyon(r) {
     `<rect y="${fx(hz)}" width="${fx(W)}" height="${fx(H - hz)}" style="fill:url(#bn-floor2)"/>` +
     riverPicture(course, M, stream) +
     boulders.map((spot) => boulder(...spot)).join('') +
-    walls.map((wall) => wall.svg).join('') +
+    walls
+      .map((wall, i) => {
+        // (one wall)
+        if (i !== 3) return wall.svg;
+        // (the water on the rim and the ledges goes on this one, behind the nearer walls)
+        const wet = cascade
+          .map(
+            ({ from, lip }) =>
+              `M${fx(from[0])} ${fx(from[1] - M * 0.003)}L${fx(lip[0])} ${fx(lip[1] - M * 0.003)}`
+          )
+          .join('');
+        return `${wall.svg}<path d="${wet}" style="fill:none;stroke:#58a9ad;stroke-width:${fx(M * 0.009)};stroke-linecap:round"/><path d="${wet}" style="fill:none;stroke:#cfeeea;stroke-opacity:.8;stroke-width:${fx(M * 0.003)};stroke-linecap:round"/>`;
+      })
+      .join('') +
     // on the near rims, dark against the sky: a twisted juniper and a yucca in flower
     put(JUNIPER, W * 0.968, H * 0.295 - M * 0.009, M * 0.00125) +
     put(YUCCA, W * 0.045, H * 0.2 - M * 0.006, M * 0.00135) +
@@ -5332,18 +5377,38 @@ function canyon(r) {
   }
   h += '<div class="bg-full bn-beyond"></div>'; // (the win's blaze goes here, behind the walls)
   h += stays(screen(land));
-  // a waterfall down the middle wall on the right: the water itself (streaks
-  // sliding down inside a narrow window) and the mist where it lands
+  // the falls: the water itself (streaks sliding down inside a narrow window) and the mist where it lands
   {
-    const { x, w, top, foot } = falls;
     let streaks = '';
     for (let i = 0; i < 30; i++)
       streaks += `<rect x="${fx(between(r, 0, 37))}" y="${fx(i * 6.6)}" width="${fx(between(r, 1.2, 3.4))}" height="${fx(between(r, 12, 34))}" rx="1"/>`;
-    h += el(
-      'bn-falls',
-      { left: `${fx(x - w / 2)}px`, top: `${fx(top)}px`, width: `${fx(w)}px`, height: `${fx(foot - top)}px` },
-      `<svg viewBox="0 0 40 200" preserveAspectRatio="none" style="--d:1.3s"><g style="fill:#fff;fill-opacity:.75">${streaks}${streaks.replace(/y="([\d.]+)"/g, (m, v) => `y="${fx(+v - 200)}"`)}</g></svg>`
-    );
+    const water = `<g style="fill:#fff;fill-opacity:.75">${streaks}${streaks.replace(/y="([\d.]+)"/g, (m, v) => `y="${fx(+v - 200)}"`)}</g>`;
+    cascade.forEach(({ x, w, top, foot }, i) => {
+      // (one fall, and a little mist where it lands on a ledge)
+      h += el(
+        'bn-falls',
+        {
+          left: `${fx(x - w / 2)}px`,
+          top: `${fx(top)}px`,
+          width: `${fx(w)}px`,
+          height: `${fx(foot - top)}px`,
+        },
+        `<svg viewBox="0 0 40 200" preserveAspectRatio="none" style="--d:${fx(Math.min(1.8, Math.max(0.9, (foot - top) / (M * 0.17))))}s">${water}</svg>`
+      );
+      if (i > 1) return;
+      const s = w * 2.6;
+      h += el('bn-halo', {
+        left: `${fx(x - s * 0.55)}px`,
+        top: `${fx(foot - s * 0.5)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s * 0.66)}px`,
+        background:
+          'radial-gradient(closest-side, rgba(255, 255, 255, .7), rgba(255, 224, 208, .22) 55%, transparent)',
+        '--d': '2.1s',
+        '--delay': `${-i}s`,
+      });
+    });
+    const { x, foot } = falls;
     for (let i = 0; i < 3; i++) {
       const s = M * [0.13, 0.08, 0.07][i];
       h += el('bn-halo', {
@@ -6406,8 +6471,8 @@ export const SCENE_DESIGNS = {
 };
 
 export const SCENE_WINS = {
-  // a gust: sand streams across and tumbleweeds bowl through
-  dunes: { speed: 3, draw: dunesWin },
+  // a gust: sand streams across, and tumbleweeds bowl through behind the fennec
+  dunes: { speed: 3, into: ['.bn-between', null], draw: dunesWin },
   // a flurry of leaves blows across
   autumn: { speed: 3, into: '.bn-between', draw: autumnWin },
   // rings of light from the lamp and a glittering sea (the beam sweeps faster)

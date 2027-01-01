@@ -42,6 +42,16 @@
   will-change: transform;
 }
 
+/* a still part that's in a layer of its own: `stays` in dunes.js */
+.dunes-stays {
+  will-change: transform;
+}
+
+/* (what's drawn past the sides of the window isn't kept: Midnight's globe is three windows wide) */
+.dunes svg.dunes-stays {
+  overflow: clip visible;
+}
+
 .dunes-shape > svg {
   width: 100%;
   height: 100%;

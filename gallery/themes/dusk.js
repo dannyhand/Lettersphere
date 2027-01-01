@@ -21,8 +21,8 @@
 //
 // (Open the page from a web server: browsers don't load modules from a file.)
 //
-// What's in it: background, win, observatory, planet, orrery, meteors,
-// cottageAt, village, telescope, lampPost, pineTrees, hillsAtDusk.
+// What's in it: background, win, observatory, planet, orrery, meteors, houseAt,
+// village, telescope, lampPost, pineTrees, hillsAtDusk.
 
 // ---------------- the whole background ----------------
 
@@ -180,30 +180,37 @@ function drawScene(r, W, H) {
     '#2a3048'
   );
   near += put(OBSERVATORY, ox, oy, k);
-  // the village below: a row of houses beyond, and one close by
-  near += land(line(H * 0.86, 0.03, 6, 3), W, H, '#2f3650');
-  for (let i = 0; i < Math.round(W / (M * 0.115)); i++)
+  // the village below: a row of houses beyond, with its church, and one close by, low enough not to hide their windows
+  const row = Math.min(H * 0.885, H * 0.965 - M * 0.12);
+  near += land(line(row - M * 0.012, 0.012, 6, 3), W, H, '#2f3650');
+  const lane = [ox + M * 0.02, ox + M * 0.14]; // (where the path comes down)
+  const beyond = street(r, W, ['long', 'church', 'cottage', 'tall', 'ell', 'cottage', 'long', 'tall'], [M * 0.0019, M * 0.0022], [M * 0.012, M * 0.045], lane); // prettier-ignore
+  near += pines(
+    r,
+    beyond.map(({ name, x, k }) => [x + (HOUSES[name].right + 6) * k, row + M * 0.004]).filter(([x]) => x < lane[0] - M * 0.02 || x > lane[1] + M * 0.02), // prettier-ignore
+    M * 0.075,
+    '#262d47'
+  );
+  for (const { name, x, k } of beyond)
     near += put(
-      cottage('#262c42', '#1d2236') + windows(pick(r, LAMPS), r() < 0.5),
-      M * 0.115 * (i + between(r, 0.2, 0.8)),
-      H * (0.885 + 0.012 * Math.sin(i * 2)) + M * between(r, 0, 0.02),
-      (M * between(r, 0.07, 0.1)) / 40
+      darkHouse(name, FAR_HOUSES) + lampsIn(r, name, FAR_HOUSES[5]),
+      x,
+      row + M * between(r, 0.004, 0.014),
+      k
     );
-  near += land(line(H * 0.93, 0.025, 7, 0.2), W, H, '#232941');
+  near += land(line(H * 0.93, 0.012, 7, 0.2), W, H, '#232941');
   // the close houses' lamps go on and off, a third of them at a time; one third stay lit
   const lamps = ['', '', ''];
-  layout.dusk = { hy, lamps: '' };
-  for (let i = 0; i < Math.round(W / (M * 0.19)); i++) {
-    const spot = [
-      M * 0.19 * (i + between(r, 0.15, 0.85)),
-      H * 0.965 + M * between(r, -0.02, 0.02),
-      (M * between(r, 0.11, 0.14)) / 40,
-    ];
-    near += put(cottage('#1c2135', '#141828'), ...spot);
-    const lit = put(windows(pick(r, LAMPS), r() < 0.6), ...spot);
+  const close = street(r, W, ['cottage', 'ell', 'long'], [M * 0.0028, M * 0.0032], [M * 0.03, M * 0.075]);
+  layout.dusk = { hy, lamps: '', from: H * 0.965 - M * 0.11 };
+  close.forEach(({ name, x, k }, i) => {
+    // (one house, and its lamps)
+    const y = H * 0.965 + M * between(r, -0.01, 0.015);
+    near += put(darkHouse(name, NEAR_HOUSES), x, y, k);
+    const lit = put(lampsIn(r, name, NEAR_HOUSES[5]), x, y, k);
     lamps[i % 3] += lit;
     layout.dusk.lamps += lit;
-  }
+  });
   near += lamps[0] + land(line(H * 0.99, 0.012, 8, 1.4), W, H, '#191d30');
   h += stays(strip(W, H, hills + near, Math.min(oy - M * 0.24, hy - M * 0.12)));
   for (const [i, l] of lamps.slice(1).entries())
@@ -213,7 +220,7 @@ function drawScene(r, W, H) {
       'dusk-pulse dusk-lamps',
       { '--o': 1, '--rs': 1, '--d': `${i ? 19 : 14}s`, '--delay': `${-i * 6 - 4}s` },
       l,
-      H * 0.92
+      layout.dusk.from
     );
   // the light inside the dome, brightening and dimming as the keeper moves about
   const g = M * 0.2;
@@ -306,7 +313,7 @@ function onTheBeat(animations) {
  */
 function drawWin(r, W, H) {
   const M = Math.min(W, H);
-  const { hy, lamps } = layout.dusk;
+  const { hy, lamps, from } = layout.dusk;
   const G = Math.max(W * 0.9, M * 1.3);
   let sky = el('dusk-flare dusk-afterglow', {
     left: `${fx(W * 0.5 - G / 2)}px`,
@@ -328,7 +335,7 @@ function drawWin(r, W, H) {
       '--t': `${fx(0.05 + (i / n) * 2.7)}s`,
     });
   }
-  return [sky, band(W, H, 'dusk-lampson', {}, lamps, H * 0.92)];
+  return [sky, band(W, H, 'dusk-lampson', {}, lamps, from)];
 }
 
 // ---------------- one thing at a time ----------------
@@ -437,13 +444,18 @@ export function meteors(w, h) {
   );
 }
 
-/** A cottage, `size` px across, the lamps in its windows lit. */
-export const cottageAt = (size) =>
-  box(
+/** A house, `size` px across, the lamps in its windows lit. kind: 'cottage', 'tall', 'long', 'ell' or 'church'. */
+export function houseAt(size, kind = 'cottage') {
+  const { left, right } = HOUSES[kind];
+  const high = { tall: 46, church: 69 }[kind] ?? 36;
+  const k = size / (Math.max(left + right, high) * 1.12);
+  const at = [size / 2 + ((left - right) / 2) * k, size / 2 + high * 0.49 * k, k];
+  return box(
     size,
     size,
-    screen(put(cottage('#262c42', '#141828') + windows(LAMPS[0], true), size / 2, size * 0.86, size / 44))
+    DUSK_PAINTS + screen(put(darkHouse(kind, FAR_HOUSES) + lampsIn(seeded(4), kind, FAR_HOUSES[5]), ...at))
   );
+}
 
 /** The village at night, its lamps going on and off, filling a box of `w` x `h` px. */
 export function village(w, h) {
@@ -451,11 +463,19 @@ export function village(w, h) {
   const tall = Math.min(h, w);
   let houses = '';
   const lamps = ['', '', ''];
-  // rows of them, from the far one to the near one: [how far down, their size, how far apart (parts of `tall`), the ground, walls, roofs]
-  for (const [y, s, gap, ground, wall, roof] of [
-    [0.44, 0.2, 0.27, '#2f3650', '#262c42', '#1d2236'],
-    [0.68, 0.27, 0.36, '#232941', '#1c2135', '#141828'],
-    [0.96, 0.36, 0.5, '#191d30', '#12162a', '#0c0f1e'],
+  // rows of them, from the far one to the near one: [how far down, how big a unit is and how much room there is
+  // between two (parts of `tall`), the ground, their colours, which houses]
+  for (const [y, s, gap, ground, colours, names] of [
+    [0.42, 0.0045, 0.03, '#2f3650', FAR_HOUSES, ['cottage', 'church', 'long', 'tall', 'ell']],
+    [0.68, 0.0056, 0.05, '#232941', NEAR_HOUSES, ['ell', 'cottage', 'long']],
+    [
+      0.955,
+      0.007,
+      0.08,
+      '#191d30',
+      ['#1a2036', '#141930', '#0a0d18', '#1a2036', '#0a0d18', '#0a0d18'],
+      ['cottage', 'long', 'ell'],
+    ],
   ]) {
     const foot = h - tall * (1 - y);
     houses += land(
@@ -469,21 +489,20 @@ export function village(w, h) {
       h,
       ground
     );
-    for (let i = 0; i < w / (tall * gap); i++) {
-      const at = [
-        tall * gap * (i + between(r, 0.2, 0.8)),
-        foot + tall * between(r, -0.02, 0.02),
-        (tall * s * between(r, 0.85, 1.1)) / 40,
-      ];
-      houses += put(cottage(wall, roof), ...at);
-      lamps[i % 3] += put(windows(pick(r, LAMPS), r() < 0.6), ...at);
-      houses += put(windows('#0f1322', false), ...at);
-    }
+    street(r, w, names, [tall * s * 0.92, tall * s * 1.08], [tall * gap * 0.6, tall * gap * 1.6]).forEach(
+      ({ name, x, k }, i) => {
+        // (one house, and its lamps)
+        const at = [x, foot + tall * between(r, -0.012, 0.012), k];
+        houses += put(darkHouse(name, colours), ...at);
+        lamps[i % 3] += put(lampsIn(r, name, colours[5]), ...at);
+      }
+    );
   }
   return box(
     w,
     h,
-    el('dusk-glow', { background: 'linear-gradient(#4f5a88, #8f7a96 40%, #d99a86 70%)' }) +
+    DUSK_PAINTS +
+      el('dusk-glow', { background: 'linear-gradient(#4f5a88, #8f7a96 40%, #d99a86 70%)' }) +
       screen(houses + lamps[0]) +
       lamps
         .slice(1)
@@ -595,13 +614,164 @@ const OBSERVATORY =
   `<path d="M-8 1V-20A8 8 0 0 1 8 -20V1Z" style="fill:#ffd98a"/><path d="M0 1V-28" style="stroke:#6b5a4a;stroke-width:1.6"/>` +
   `<path d="M-35 -24h11v12h-11ZM24 -24h11v12h-11Z" style="fill:#ffdf9a"/>`;
 
-/** A cottage standing on (0, 0), about 40 wide, with a chimney. wall, roof: their colours. */
-const cottage = (wall, roof) =>
-  `<path d="M-16 0V-15H16V0Z" style="fill:${wall}"/><path d="M8 -20V-31H13V-17ZM-20 -14L0 -30L20 -14Z" style="fill:${roof}"/>`;
+/**
+ * The houses of the village, each standing on (0, 0): how far it reaches to the `left` and the `right`, and
+ * paths of its walls, their `side` that's in the shade, its roof (with the chimneys), and the rows of tiles on
+ * that. panes: its windows ([left, top, width, height] each), door: the lit part of its door, and arches: a
+ * church's tall windows.
+ */
+const HOUSES = {
+  cottage: {
+    left: 20,
+    right: 20,
+    walls: 'M-16 0V-15H16V0Z',
+    side: 'M8 0V-15H16V0Z',
+    roof: 'M8 -26V-35H12.6V-26ZM7 -34.6V-36.600H13.600V-34.600ZM-20 -13.500L-15 -28.500H15L20 -13.500Z',
+    tiles: 'M-18.300 -18.500H18.300M-16.700 -23.300H16.700',
+    panes: [
+      [-12.5, -11, 7.4, 7],
+      [5.6, -11, 7.4, 7],
+    ],
+    door: [-2.6, -9.6, 5.2, 9.6],
+  },
+  tall: {
+    left: 15,
+    right: 15,
+    walls: 'M-12 0V-26L0 -38L12 -26V0Z',
+    side: 'M5 0V-33L12 -26V0Z',
+    roof: 'M6 -34V-44H10.400V-29.500ZM5 -43.600V-45.600H11.400V-43.600ZM-15.500 -22.500L0 -41.500L15.500 -22.500L13 -21.500L0 -36.500L-13 -21.500Z',
+    tiles: '',
+    panes: [
+      [-8.4, -23, 6, 7],
+      [2.4, -23, 6, 7],
+      [-8.4, -11, 6, 7],
+      [-2, -32, 4, 4.6],
+    ],
+    door: [2.6, -10, 5.4, 10],
+  },
+  long: {
+    left: 30,
+    right: 30,
+    walls: 'M-27 0V-14H27V0Z',
+    side: 'M15 0V-14H27V0Z',
+    roof: 'M-21 -24V-33H-16.600V-24ZM17 -24V-33H21.400V-24ZM-22 -32.600V-34.600H-15.600V-32.600ZM16 -32.600V-34.600H22.400V-32.600ZM-31 -12.500L-26 -26.500H26L31 -12.500Z',
+    tiles: 'M-29.300 -17.200H29.300M-27.700 -21.800H27.700',
+    // (a window in the roof)
+    dormer: 'M-5 -13V-24L0 -29L5 -24V-13Z',
+    gable: 'M-7.500 -21.500L0 -30.500L7.500 -21.500L5.800 -20.600L0 -27.600L-5.800 -20.600Z',
+    panes: [
+      [-24, -10.6, 7, 6.6],
+      [-13.6, -10.6, 7, 6.6],
+      [6.6, -10.6, 7, 6.6],
+      [17.6, -10.6, 7, 6.6],
+      [-2.7, -21, 5.4, 5.6],
+    ],
+    door: [-3, -10.4, 6, 10.4],
+  },
+  ell: {
+    left: 25,
+    right: 25,
+    walls: 'M-21 0V-15L-13 -26L-5 -15H22V0Z',
+    side: 'M13 0V-15H22V0Z',
+    roof: 'M11 -24V-33H15.400V-24ZM10 -32.600V-34.600H16.400V-32.600ZM-9 -13.500L-14 -27H21L25.500 -13.500Z',
+    tiles: 'M-8 -18H24M-6 -22.600H22.400',
+    dormer: 'M-21 -14V-17L-13 -27L-5 -17V-14Z',
+    gable: 'M-24.500 -13.500L-13 -30L-1.500 -13.500L-4 -12.600L-13 -25.500L-22 -12.600Z',
+    panes: [
+      [-17, -11.6, 8, 7.2],
+      [6, -10.8, 7, 6.6],
+      [-15, -21, 4, 4.6],
+    ],
+    door: [-1.6, -10, 5.2, 10],
+  },
+  church: {
+    left: 20,
+    right: 29,
+    walls: 'M-17 0V-35H-4V-16H26V0Z',
+    side: 'M-7.500 0V-35H-4V0ZM18 0V-16H26V0Z',
+    roof: 'M-5 -15L-3 -30H23L29 -15ZM-19.500 -34L-10.500 -62L-1.500 -34Z',
+    tiles: 'M-4 -20H26.600M-4 -25H24.700M-16.800 -42H-4.200M-14.500 -49H-6.500',
+    spire: 'M-10.500 -61V-69M-13 -66.300H-8',
+    panes: [],
+    arches: [
+      [0.4, -13, 4.6, 9.4],
+      [8.6, -13, 4.6, 9.4],
+      [16.8, -13, 4.6, 9.4],
+      [-12.6, -31, 4.2, 7],
+    ],
+    door: [-13.2, -10, 5.4, 10],
+  },
+};
 
-/** That cottage's windows (one or two), lit. */
-const windows = (lit, two) =>
-  `<path d="M-10 -11h7v7h-7Z${two ? 'M4 -11h7v7h-7Z' : ''}" style="fill:${lit}"/>`;
+// The colours of the row of houses beyond, and of those close by: wall, wall in the shade, roof, tiles, a dark window, frames.
+const FAR_HOUSES = ['#2f3757', '#272e4a', '#1b2137', '#2c3555', '#1a2034', '#1a2034'];
+
+const NEAR_HOUSES = ['#262d48', '#1e243b', '#101424', '#232a45', '#0f1322', '#101424'];
+
+/** A window or a door, with a round top if it's one of a church's, as a path. */
+const opening = ([x, y, w, h], arched) =>
+  arched
+    ? `M${x} ${y + h}V${y + w / 2}a${w / 2} ${w / 2} 0 0 1 ${w} 0V${y + h}Z`
+    : `M${x} ${y}h${w}v${h}h${-w}Z`;
+
+/** One of the HOUSES by night, in these colours, with nobody at home. */
+function darkHouse(name, [wall, side, roof, tiles, dark]) {
+  const {
+    walls,
+    side: shaded,
+    roof: top,
+    tiles: rows,
+    dormer,
+    gable,
+    spire,
+    panes,
+    arches = [],
+    door,
+  } = HOUSES[name];
+  const openings = panes.map((p) => opening(p)).join('') + arches.map((p) => opening(p, true)).join('');
+  return (
+    `<path d="${walls}" style="fill:${wall}"/><path d="${shaded}" style="fill:${side}"/><path d="${top}" style="fill:${roof}"/>` +
+    `<path d="${rows}" style="stroke:${tiles};stroke-width:1"/>` +
+    (dormer ? `<path d="${dormer}" style="fill:${wall}"/><path d="${gable}" style="fill:${roof}"/>` : '') +
+    (spire ? `<path d="${spire}" style="stroke:${roof};stroke-width:1.300"/>` : '') +
+    `<path d="${openings}${opening(door, arches.length)}" style="fill:${dark}"/>`
+  );
+}
+
+/** The lamps in that house: its windows that are lit (all but a few), the light over its door, and what falls on the ground before that. frame: the colour of the bars across the windows. */
+function lampsIn(r, name, frame) {
+  const { panes, arches = [], door } = HOUSES[name];
+  const lit = pick(r, LAMPS);
+  const on = panes.filter((_, i) => r() < 0.8 || !i);
+  const bars = on.map(([x, y, w, h]) => `M${fx(x + w / 2)} ${y}v${h}M${x} ${fx(y + h * 0.48)}h${w}`).join('');
+  const [dx, dy, dw] = door;
+  return (
+    `<ellipse cx="${fx(dx + dw / 2)}" cy="1.500" rx="15" ry="4.500" style="fill:url(#dusk-lamplight)"/>` +
+    `<path d="${on.map((p) => opening(p)).join('')}${arches.map((p) => opening(p, true)).join('')}" style="fill:${lit}"/>` +
+    `<path d="M${fx(dx + 1)} ${fx(dy + 1.2)}h${fx(dw - 2)}v2.600h${fx(2 - dw)}Z" style="fill:${lit}"/>` +
+    (bars && `<path d="${bars}" style="stroke:${frame};stroke-width:.9"/>`)
+  );
+}
+
+/**
+ * A row of houses along the window, from the left: { name, x, k: px a unit } each. names: which may be in it, by
+ * turns (but only one church); size: how many px a unit is, [least, most]; gap: how much room is between two,
+ * [least, most] px. taken: a stretch of the row that stays empty.
+ */
+function street(r, W, names, size, gap, taken = [0, 0]) {
+  const out = [];
+  let x = -between(r, 0, 20) * size[0];
+  for (let i = 0; x < W; i++) {
+    const next = names[i % names.length];
+    const name = next === 'church' && out.some((o) => o.name === next) ? 'ell' : next;
+    const k = between(r, ...size);
+    const { left, right } = HOUSES[name];
+    if (x < taken[1] && x + (left + right) * k > taken[0]) x = taken[1];
+    out.push({ name, x: x + left * k, k });
+    x += (left + right) * k + between(r, ...gap);
+  }
+  return out;
+}
 
 // What goes round in Dusk's sky, each in a 100-unit drawing about (0, 0).
 const PLANETS = {
@@ -813,7 +983,7 @@ export const items = [
     draw: (w, h) => orrery(w, h),
   },
   { id: 'moon', name: { en: 'Crescent moon', es: 'Luna creciente' }, draw: (s) => planet(s, 'moon') },
-  { id: 'cottage', name: { en: 'Cottage', es: 'Casita' }, draw: (s) => cottageAt(s) },
+  { id: 'cottage', name: { en: 'Cottage', es: 'Casita' }, draw: (s) => houseAt(s) },
   {
     id: 'meteors',
     name: { en: 'Shooting stars', es: 'Estrellas fugaces' },

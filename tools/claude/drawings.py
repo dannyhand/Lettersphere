@@ -71,9 +71,11 @@ async def main(a):
     """Give the page the file with a way in to all of its names, draw, and take the picture."""
     drawings = [part.split('|', 1) if '|' in part.split('(')[0] else ['', part] for part in a.drawings]
     drawings = [dict(box=box.strip(), code=code.strip()) for box, code in drawings]
-    async with lib.browser(size=(1200, 900), scale=a.scale, changes=lib.way_in(a.file)) as (page, problems):
+    columns = min(a.columns, len(drawings))
+    # (a window as wide as they all are: what's outside it isn't in the picture)
+    size = (max(1200, columns * (a.width + 10) + 10), 900)
+    async with lib.browser(size=size, scale=a.scale, changes=lib.way_in(a.file)) as (page, problems):
         await page.goto(lib.SITE + 'empty.html')
-        columns = min(a.columns, len(drawings))
         got = await page.evaluate(SHOW, dict(file=a.file, list=drawings, on=a.on, columns=columns, width=a.width, defs=a.defs, theme=a.theme))
         await page.wait_for_timeout(200)
         await page.locator('#bg').screenshot(path=a.out)

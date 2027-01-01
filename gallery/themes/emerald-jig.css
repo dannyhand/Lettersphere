@@ -374,6 +374,16 @@
   }
 }
 
+.emerald-jig-puff {
+  will-change: transform;
+  animation: emerald-jig-puff var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes emerald-jig-puff {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
 /* ---------- the win ---------- */
 /* its own layer, which fades in and out as a whole over the 4 seconds */
 .emerald-jig-win {

@@ -701,6 +701,28 @@
   }
 }
 
+/* the light of the projector */
+.bluegrass-beam {
+  animation: bluegrass-spill 5s step-end infinite;
+}
+@keyframes bluegrass-spill {
+  0%,
+  44% {
+    opacity: 1;
+  }
+  13%,
+  71% {
+    opacity: 0.72;
+  }
+  28%,
+  85% {
+    opacity: 0.88;
+  }
+  57% {
+    opacity: 0.6;
+  }
+}
+
 /* ---------- the win ---------- */
 /* its own layer, which fades in and out as a whole over the 4 seconds */
 .bluegrass-win {

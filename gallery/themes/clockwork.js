@@ -40,8 +40,10 @@ export function background(W, H) {
 
 /** Clockwork: the works of a great clock: brass wheels turning each other, the escapement ticking, a balance swinging, a pendulum, and a cuckoo's house. */
 function drawScene(r, W, H) {
-  const M = Math.min(W, H);
   const wide = W > H * 1.15;
+  // (how big everything is goes by the window's shorter side, and in one that's nearly square it's
+  // smaller, or there'd be no room for it all)
+  const M = Math.min(W, H, (wide ? W : H) / 1.5);
   const pitch = M * 0.03; // from one tooth to the next, on every wheel
   /** Where the teeth of a wheel of `n` teeth meet another wheel's: how far out from its middle. */
   const rp = (n) => (n * pitch) / (Math.PI * 2);
@@ -68,10 +70,42 @@ function drawScene(r, W, H) {
     art += `<path d="${grain}" style="stroke:#284742;stroke-width:1"/>`;
   }
 
+  // ---- where the rest goes: the small dial, the escapement with the balance wheel beside it, and the pendulum ----
+  const er = M * 0.085;
+  const br = M * 0.12;
+  const dr = M * 0.13;
+  const [dx, dy] = wide ? [W * 0.17, Math.max(M * 0.3, H * 0.3)] : [W * 0.22, Math.max(M * 0.3, H * 0.19)];
+  const [ex, ey] = wide
+    ? [W * 0.5, Math.max(M * 0.3, H * 0.3)]
+    : [W * 0.24, Math.max(H * 0.4, dy + dr + er * 1.8)];
+  const [bx, by] = [ex + er + br * 1.02, ey - er * 1.3];
+  const px = W * (wide ? 0.36 : 0.5);
+  const len = wide ? H * 0.46 : Math.min(H * 0.6, M * 1.05); // (the pendulum's)
+  /** Where the pendulum is `a` radians into its swing, `k` of the way down it. */
+  const swung = (a, k) => [px + Math.sin(a) * len * k, Math.cos(a) * len * k - M * 0.04];
+  // what the wheels keep clear of: [x, y, how far round it]
+  const others = [
+    [ex, ey, er * 1.25],
+    [bx, by, br],
+    [dx, dy, dr],
+    ...[-0.19, -0.1, 0, 0.1, 0.19].map((a) => [...swung(a, 1), M * 0.1]),
+  ];
+
   // ---- the trains of wheels ----
   const wheels = [];
-  /** Add a train of wheels, the first at (x, y). */
-  const add = (x, y, list) => wheels.push(...train(x, y, pitch, list));
+  /** Whether a wheel of `n` teeth at (x, y) touches nothing, and its middle can be seen. */
+  const free = (x, y, n) =>
+    x > M * 0.05 &&
+    x < W - M * 0.05 &&
+    y > M * 0.05 &&
+    y < H - M * 0.05 &&
+    others.every(([ox, oy, R]) => Math.hypot(x - ox, y - oy) > R + rp(n) + pitch) &&
+    wheels.every((g) => Math.hypot(x - g.x, y - g.y) > rp(g.n) + rp(n) + pitch * 1.6);
+  /** Add a train of wheels, the first at (x, y), or a bit to one side of that if there's something there. */
+  const add = (x, y, list) => {
+    const step = [0, 1, -1, 2, -2, 3, -3, 4, -4].find((k) => free(x + k * M * 0.06, y, list[0][0]));
+    if (step !== undefined) wheels.push(...train(x + step * M * 0.06, y, pitch, list, free));
+  };
   if (wide) {
     add(W * 0.1, H - M * 0.18, [
       [44, BRASS, -38],
@@ -108,16 +142,6 @@ function drawScene(r, W, H) {
     ]);
   }
   layout.wheels = wheels.map((g) => [g.x, g.y, rp(g.n)]);
-  // where the rest goes: the escapement and the balance wheel beside it, the
-  // small dial and the pendulum
-  const er = M * 0.085;
-  const [ex, ey] = wide ? [W * 0.5, Math.max(M * 0.3, H * 0.3)] : [W * 0.24, H * 0.4];
-  const br = M * 0.12;
-  const [bx, by] = [ex + er + br * 1.02, ey - er * 1.3];
-  const dr = M * 0.13;
-  const [dx, dy] = wide ? [W * 0.17, Math.max(M * 0.3, H * 0.3)] : [W * 0.22, Math.max(M * 0.3, H * 0.19)];
-  const px = W * (wide ? 0.36 : 0.5);
-  const len = wide ? H * 0.46 : Math.min(H * 0.6, M * 1.05); // (the pendulum's)
   // what's there: [x, y, how far round it]
   const taken = [
     ...layout.wheels.map(([x, y, R]) => [x, y, R + pitch * 0.7]),
@@ -127,13 +151,8 @@ function drawScene(r, W, H) {
   ];
   // (and the pendulum: its bob and its rod, hanging still and at each end of its swing)
   for (const a of [-0.19, 0, 0.19])
-    for (const [k, R] of [
-      [1, 0.1],
-      [0.8, 0.01],
-      [0.6, 0.01],
-      [0.4, 0.01],
-    ])
-      taken.push([px + Math.sin(a) * len * k, Math.cos(a) * len * k - M * 0.04, R * M]);
+    for (const [k, R] of [[1, 0.1], ...[0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1].map((k) => [k, 0.01])])
+      taken.push([...swung(a, k), R * M]);
   // the cuckoo's house goes in the roomiest spot left: [x, y, how big]
   {
     let best = [0, 0, -Infinity];
@@ -655,16 +674,29 @@ const SECS = 2.2;
  * turns the other way, faster or slower by the count of teeth, and stands a
  * half tooth round so its teeth fall in the other's gaps. Gives them back as
  * { x, y, n: its teeth, tone, rot: how it starts (degrees), rev: whether it
- * turns backwards }.
+ * turns backwards }. free(x, y, n): whether a wheel has room there. One that has
+ * none goes a bit further round the wheel before it, and the train ends at one
+ * that has none anywhere.
  */
-function train(x, y, pitch, list) {
+function train(x, y, pitch, list, free = () => true) {
   const out = [];
-  list.forEach(([n, tone, next], i) => {
+  /** Whether a wheel of `n` teeth at (cx, cy) keeps clear of the train's other wheels, but for the last. */
+  const clear = (cx, cy, n) =>
+    out.slice(0, -1).every((o) => Math.hypot(cx - o.x, cy - o.y) > ((o.n + n) / (Math.PI * 2) + 1.5) * pitch);
+  for (const [i, [n, tone]] of list.entries()) {
     const g = { n, tone, x, y, rot: 0, rev: false };
     if (i) {
       const prev = out[i - 1];
-      const a = (list[i - 1][2] * Math.PI) / 180;
       const d = ((prev.n + n) * pitch) / (Math.PI * 2);
+      // (as it should lie, or else 6 degrees more or less, 12, and so on)
+      const a = Array.from(
+        { length: 55 },
+        (_, k) => ((list[i - 1][2] + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 6) * Math.PI) / 180
+      ).find((b) => {
+        const [cx, cy] = [prev.x + Math.cos(b) * d, prev.y + Math.sin(b) * d];
+        return clear(cx, cy, n) && free(cx, cy, n);
+      });
+      if (a === undefined) break;
       const tA = (Math.PI * 2) / prev.n;
       const tB = (Math.PI * 2) / n;
       const rotA = (prev.rot * Math.PI) / 180;
@@ -674,7 +706,7 @@ function train(x, y, pitch, list) {
       g.rev = !prev.rev;
     }
     out.push(g);
-  });
+  }
   return out;
 }
 

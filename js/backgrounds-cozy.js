@@ -135,6 +135,69 @@ const shut = (x, y, w, colour = '#3a2618') =>
 const eye = (x, y, q, colour = '#2a1a12') =>
   disc(x, y, q, colour) + disc(x - q * 0.32, y - q * 0.38, q * 0.36, '#fff');
 
+/**
+ * An arm: from the shoulder `a` round the elbow `b` to the wrist `c` ([x, y] each), `w0` thick at the
+ * shoulder and `w1` at the wrist, its underside in `shade`. `cuff`: the colour of the sleeve's edge,
+ * if it's in one.
+ */
+function limb(a, b, c, w0, w1, colour, shade, cuff = '') {
+  // (a curve through the elbow: this is the point it bends towards)
+  const k = [0, 1].map((i) => 2 * b[i] - (a[i] + c[i]) / 2);
+  /** A line along it, as points: `off(t)` from its middle, from the shoulder (t = 0) to the wrist (1). 1 and -1 are its edges. */
+  const along = (off) =>
+    // (seven points, evenly spread from one end to the other)
+    Array.from({ length: 7 }, (_, i) => {
+      const t = i / 6;
+      const [x, y] = [0, 1].map((n) => (1 - t) ** 2 * a[n] + 2 * t * (1 - t) * k[n] + t * t * c[n]);
+      const [dx, dy] = [0, 1].map((n) => (1 - t) * (k[n] - a[n]) + t * (c[n] - k[n]));
+      const w = ((w0 + (w1 - w0) * t) / 2) * (off(t) / Math.hypot(dx, dy));
+      return [x - dy * w, y + dx * w];
+    });
+  /** A point, for a path. */
+  const at = ([x, y]) => `${tenth(x)} ${tenth(y)}`;
+  /** The rest of a path along those points, from the second on, with no corners. */
+  const curve = (pts) =>
+    pts
+      .slice(1)
+      .map((p, i) => `Q${at(p)} ${at(pts[i + 2] ? [0, 1].map((n) => (p[n] + pts[i + 2][n]) / 2) : p)}`)
+      .join('');
+  const [one, two] = [along(() => 1), along(() => -1)];
+  const back = two.slice().reverse();
+  // (the side that's lower at the elbow is the one in the shade, which begins below the shoulder)
+  const low = one[3][1] > two[3][1] ? 1 : -1;
+  const shaded = along((t) => low * (1 - 0.7 * Math.sin((Math.PI / 2) * Math.min(1, t * 1.5)))).reverse();
+  return (
+    area(
+      `M${at(one[0])}${curve(one)}A${tenth(w1 / 2)} ${tenth(w1 / 2)} 0 0 0 ${at(back[0])}${curve(back)}A${tenth(w0 / 2)} ${tenth(w0 / 2)} 0 0 0 ${at(one[0])}Z`,
+      colour
+    ) +
+    area(
+      `M${at(low > 0 ? one[0] : two[0])}${curve(low > 0 ? one : two)}L${at(shaded[0])}${curve(shaded)}Z`,
+      shade,
+      0.8
+    ) +
+    (cuff ? line(`M${at(one[6])}L${at(two[6])}`, cuff, Math.max(1.8, w1 * 0.3)) : '')
+  );
+}
+/**
+ * A hand round something it holds: its wrist at (0, 0), pointing right, 9 long, four fingers one above
+ * another. `claws`: their colour, if it has any.
+ */
+const grip = (skin, shade, claws = '') => {
+  const rows = [-3.3, -1.1, 1.1, 3.3];
+  return (
+    (claws ? line(rows.map((y) => `M7.6 ${y}H9.4`).join(''), claws, 1.3) : '') +
+    area('M-1.5-2.8C1-4.8 3.5-4.8 5-4.400V4.4C3.5 4.8 1 4.800-1.5 2.8Z', skin) +
+    line(rows.map((y) => `M4 ${y}H7.3`).join(''), skin, 2.3) +
+    line('M4.2-2.2H7M4.2 0H7.2M4.2 2.2H7', shade, 0.6)
+  );
+};
+/** An open hand, held up: its wrist at (0, 0), 9 high. `pad`: the colour of its palm. */
+const wave = (skin, pad) =>
+  line('M-2-3.5L-3.8-7.300M0-4V-8.300M2-3.500L3.8-7.300M2.400-1.200L5.200-3', skin, 2.1) +
+  area('M-2.3 1C-4-2.500-3.200-5.300 0-5.300C3.200-5.300 4-2.500 2.3 1Z', skin) +
+  disc(0, -2.5, 1.7, pad);
+
 // A badger's head, 38 wide, about its chin: it moves by itself as he reads.
 const BADGER_HEAD =
   both(disc(-13.5, -29, 5.6, '#2f2a33') + disc(-13.2, -28.4, 3, '#d9c7c0')) +
@@ -176,30 +239,24 @@ const BADGER_CHAIR =
       area('M-18 1Q-19-6-12-6Q-3-6-2.5 1Z', '#d18a3a') +
       area('M-16.5-4Q-12-7.5-5-4.5Q-9-2.5-16.5-4Z', '#f1b863')
   ) +
-  // his waistcoat, collar and arms
+  // his waistcoat and collar
   area('M-19-14V-34Q-18-46 0-46Q18-46 19-34V-14Z', '#d9a13d') +
   area('M-6-46L0-34L6-46Q0-49-6-46Z', '#f7f1e6') +
   line('M0-34V-14', '#a87322', 1.2) +
-  both(
-    area('M-14-43Q-27-39-26-24Q-25-15-14-16L-9-24Q-15-27-14-43Z', '#eab755') +
-      line('M-19-38Q-23.5-31-21-22', '#c48a2d', 1.1)
-  ) +
-  // the chair's arms over his elbows
+  // the chair's arms, and his own on them
   both(
     area('M-40-3V-27Q-40-36-32.5-36Q-25-36-25-27V-3Z', '#8d3f35') +
       area('M-38-26Q-38-34-32.5-34Q-27-34-27-26Q-32-29-38-26Z', '#c0604f') +
       disc(-32.5, -25, 5.2, '#a94f42', 5.6)
   ) +
+  both(limb([-12, -40], [-26.5, -31.5], [-21, -21.5], 10.5, 7.6, '#eab755', '#c48a2d', '#d9a13d')) +
   // the book he's holding up
   area('M-20-33Q-9-37 0-32Q9-37 20-33V-14Q9-18 0-13Q-9-18-20-14Z', '#2f6a68') +
   area('M-18.5-34.5Q-9-39 0-34Q9-39 18.5-34.5V-31.5Q9-35.5 0-30.5Q-9-35.5-18.5-31.5Z', '#fbf1d6') +
   line('M0-32V-14', '#1f4d4b', 1.6) +
   both(line('M-15.5-28.5Q-10-30.5-4.5-28.3M-15.5-18.5Q-10-20.5-4.5-18.3', '#e7b852', 1.1)) +
-  // his paws on it
-  both(
-    disc(-20, -23, 4.6, '#5a5360', 5.2) +
-      line('M-17.2-26H-15.2M-16.8-23H-14.6M-17.2-20H-15.2', '#d8cfd2', 1.3)
-  );
+  // his paws round it
+  both(turned(put(grip('#5a5360', '#3b3640', '#d8cfd2'), -21, -22.5, 0.95), -8, -21, -22.5));
 
 // Three young rabbits in bed: only their heads show, 24 wide, about the chin.
 // (Colours: coat, its shade, inside the ears.)
@@ -251,9 +308,12 @@ const COOK =
   // her cap
   area('M-6-59Q-9-68-1-69Q3-74 8-69Q15-68 11-60Q3-63.5-6-59Z', '#fffaf0') +
   area('M-6.5-58.5Q3-63.5 11.5-59.8L11-56.8Q3-60.5-6-55.8Z', '#e8d6b8');
-/** Her arm and the spoon in it, about the shoulder (0, 0): it stirs. */
+/** Her arm, its sleeve rolled up, and the spoon in her hand, about the shoulder (0, 0): it stirs. */
 const COOK_ARM =
-  line('M13 5L24 22', '#8a5a2e', 2) + line('M0 0Q5 9 12.5 5', '#6d4f93', 5) + disc(13, 5, 2.7, '#e7bfa6');
+  limb([0, 1.5], [5.2, 8.4], [12.4, 2.6], 6.2, 4.4, '#c0a08a', '#94745f') +
+  limb([-0.4, 1.8], [1.2, 5.2], [5, 8.2], 7.8, 7.4, '#8d6cb5', '#6d4f93', '#fff4e0') +
+  line('M13-2.600L31 2.200', '#8a5a2e', 2.2) +
+  turned(put(grip('#eaa79c', '#c2776f'), 12.2, 2.2, 0.72), -32, 12.2, 2.2);
 
 // A hedgehog in the bath: his head and back, about where the water cuts him off.
 const BATHER =
@@ -325,10 +385,13 @@ const STOREKEEPER =
 /** His arms round an acorn; and flung up, for when they come rolling in. */
 const STORE_ARMS =
   put(ACORN, 0, -12, 1.15) +
-  both(line('M-11-19Q-13-12-6-11', '#cf8443', 4.6) + line('M-6.5-12.5H-4.2M-6.3-10.5H-4', '#8a4a20', 0.8));
+  both(
+    limb([-10, -18], [-14.8, -11.5], [-8.6, -8.4], 6.8, 4.8, '#d98d4b', '#a85f2a') +
+      turned(put(grip('#e9a562', '#a85f2a'), -8.8, -8.8, 0.66), -22, -8.8, -8.8)
+  );
 const STORE_CHEER = both(
-  line('M-10-19Q-18-22-20-32', '#cf8443', 4.8) +
-    line('M-20-34L-22.5-37M-20.2-34L-20-38M-20-34L-17.5-37', '#cf8443', 1.8)
+  limb([-9, -17.5], [-18.6, -22], [-20.6, -33], 7, 4.6, '#d98d4b', '#a85f2a') +
+    turned(put(wave('#d98d4b', '#f0b79a'), -20.8, -33.5, 0.95), -10, -20.8, -33.5)
 );
 
 // A mole's head from the front, about its chin: 26 wide. (Moles don't see
@@ -375,13 +438,23 @@ const MINER =
   area('M-15-39.5Q0-47 16.5-42.5V-45.5Q0-50-15-42.5Z', '#c98f28') +
   slab(8, -51.5, 6.5, 7, '#59606a', 2) +
   disc(14.5, -48, 2.2, '#fff6cf', 3.2);
-/** His arm, about the shoulder (0, 0), with the pick over it. */
+// A mole's hand round something.
+const MOLE_GRIP = grip('#f0a3a0', '#cf7a7c', '#fff1e0');
+/** His arms, about the shoulder (0, 0) of the near one, and the pick in his hands. */
 const MINER_ARM =
-  line('M7-1L25-21', '#8a5a2e', 2.4) +
-  area('M12-27Q24-27.5 31-11Q23-19.5 11.5-23.5Z', '#aab4bd') +
-  area('M12-27Q24-27.5 31-11Q23-22.5 12-25.5Z', '#dfe6ea') +
-  line('M0 0Q3 5 9-1.5', '#5e546a', 5.2) +
-  put(MOLE_HAND, 10, -4, 0.6);
+  // the far arm, up along the handle
+  limb([8, -1], [15.5, -0.5], [19, -6.5], 6, 5, '#574e65', '#3f384b') +
+  put(
+    line('M7-1L25-21', '#8a5a2e', 2.6) +
+      area('M12-27Q24-27.5 31-11Q23-19.5 11.5-23.5Z', '#aab4bd') +
+      area('M12-27Q24-27.5 31-11Q23-22.5 12-25.5Z', '#dfe6ea'),
+    3.5,
+    4,
+    1
+  ) +
+  turned(put(MOLE_GRIP, 18.6, -6, 0.6), -28, 18.6, -6) +
+  limb([0, 0], [2.6, 8.6], [11, 5], 9.4, 6.4, '#7a7088', '#4a4257') +
+  turned(put(MOLE_GRIP, 10.6, 5, 0.86), -30, 10.6, 5);
 
 // The pianist, a mole from behind her shoulder, facing right, sitting: 34 wide.
 const PIANIST =
@@ -407,7 +480,15 @@ const PIANIST =
     6.5,
     1
   );
-const PIANIST_ARM = line('M0 0Q3 7 12 3', '#a93a33', 4.8) + disc(13.5, 2.6, 2.6, '#f0a3a0', 2.1);
+/** One of her arms, about the shoulder (0, 0), its fingers on the keys. `red`, `dark`: the sleeve, and its underside. */
+const pianistArm = (red, dark) =>
+  limb([0, 0], [2.6, 7.6], [10.8, 4.2], 8.4, 5.6, red, dark, '#fff1dc') +
+  line('M13.5 4V6.800M15.200 4V7.200M16.900 3.800V6.900M18.400 3.200V5.900', '#fff1e0', 1.2) +
+  area(
+    'M11.200 1.600C13.500 .200 17.500 .400 19 2.800C19.200 4.200 18.600 5 17.500 5.200L12 5.600C11 4.500 10.800 2.800 11.200 1.600Z',
+    '#f0a3a0'
+  ) +
+  line('M14.300 3V5M16 2.800V4.900M17.600 2.600V4.500', '#cf7a7c', 0.6);
 
 // The postman, a mouse in a blue cap, facing left: all but the arm with the letter.
 const POSTMAN =
@@ -442,12 +523,18 @@ const LETTER =
   slab(-6, -4, 12, 8, '#fff6e2', 1) +
   line('M-5.6-3.5L0 .8L5.6-3.5', '#cdb58c', 0.7) +
   area('M0 2.4C-2.4 .6-1.7-.9 0 .1C1.7-.9 2.4 .6 0 2.4Z', '#d9484a');
+/** His arm, about the shoulder (0, 0), holding a letter out in front of him. */
 const POSTMAN_ARM =
-  line('M0 0Q-6 4-11-2', '#3f6595', 4.6) +
-  disc(-12, -3, 2.3, '#e7bfa6') +
-  turned(put(LETTER, -15, -7, 1), -14, -15, -7);
+  limb([0, 0], [-4.2, 8.2], [-13, 4.2], 8.6, 5.8, '#5c87bc', '#37506f', '#f0c866') +
+  turned(put(LETTER, -21, 0.5, 1.05), -12, -21, 0.5) +
+  put(grip('#eaa79c', '#c2776f'), -13.4, 4, -0.72, 0.72);
 
 // The gardener, a toad in a straw hat, facing right: all but the arm with the can.
+/** One of her hands, its wrist at (0, 0), pointing down: three fingers with round tips. */
+const TOAD_HAND =
+  line('M-1.500 1L-3 4.200M0 1.500V5M1.500 1L3 4.200', '#8fae4e', 1.5) +
+  area(ring(-3.2, 4.6, 1.25) + ring(0, 5.6, 1.25) + ring(3.2, 4.6, 1.25), '#a5c463') +
+  disc(0, 0.6, 2.6, '#8fae4e', 2.2);
 const GARDENER =
   disc(0, 0.5, 18, '#120a03', 2.6, 0.45) +
   area('M-16 1C-20-4-15-9-9-8L-2 1ZM16 1C20-4 15-9 9-8L2 1Z', '#6f8c3c') +
@@ -455,6 +542,9 @@ const GARDENER =
   area('M-9-2C-11-12-7-20 1-20C9-20 13-12 11-2Z', '#dfe3a4') +
   line('M-13-24L-9-3M12-24L9-3', '#7a4a2a', 2.2) +
   area('M-11-9Q0-11.5 11-9L10-1H-10Z', '#96613a') +
+  // the arm that isn't busy, on her hip
+  limb([-11, -19.5], [-19, -14.5], [-13, -9.5], 6.8, 4.8, '#92b250', '#6f8c3c') +
+  turned(put(TOAD_HAND, -12, -9.6, 0.8), -50, -12, -9.6) +
   // a wide head, eyes on top of it
   area('M-17-32C-18-40-9-44 0-44C9-44 18-40 17-32C16-24 8-22 0-22C-8-22-16-24-17-32Z', '#92b250') +
   area('M17-31C15-24 8-22 0-22C-8-22-15-24-17-31C-9-26 9-26 17-31Z', '#dfe3a4', 0.8) +
@@ -472,19 +562,40 @@ const GARDENER =
   area('M-10-49.5Q-9-60 0-60Q9-60 10-49.5Q0-53-10-49.5Z', '#e8c26a') +
   area('M-10.3-49.5Q0-53.3 10.3-49.5L10-52.5Q0-56-10-52.5Z', '#c4473f') +
   line('M-15-46.5Q0-52 15-46.5', '#f3dc98', 0.8);
+/** Her other arm, about the shoulder (0, 0), holding a watering can up by its handle. */
 const WATERING =
   // the can: its spout tipped down to the right
-  turned(
-    area('M2-4H17V11H2Z', '#5f8fa0') +
-      area('M12-4H17V11H12Z', '#456f7e') +
-      area('M17 7L30-4L32-1.5L17 11Z', '#5f8fa0') +
-      area('M28.5-6.5L35 .5L32.5 2.5L27-4.5Z', '#7fb0c0') +
-      line('M3-4Q9-14 16-4', '#456f7e', 2) +
-      line('M1.5-1H17.5', '#8fc0ce', 1.2),
-    24,
-    2,
-    2
-  ) + line('M0 0Q3 5 9 1', '#7a9940', 4.6);
+  put(
+    turned(
+      put(
+        area('M2-4H17V11H2Z', '#5f8fa0') +
+          area('M12-4H17V11H12Z', '#456f7e') +
+          area('M17 7L30-4L32-1.5L17 11Z', '#5f8fa0') +
+          area('M28.5-6.5L35 .5L32.5 2.5L27-4.5Z', '#7fb0c0') +
+          line('M3-4Q9-15 16-4', '#456f7e', 2.2) +
+          line('M1.5-1H17.5', '#8fc0ce', 1.2),
+        6,
+        0,
+        0.92
+      ),
+      12,
+      15,
+      -8
+    ),
+    0.5,
+    -7,
+    1
+  ) +
+  limb([0, 0], [8.4, 4.6], [13.8, -10.5], 8.6, 5.8, '#92b250', '#6f8c3c') +
+  // her fingers round the handle
+  put(
+    line('M12.200-7.500L11.800-4.800M14.900-7.600V-4.400M17.500-7.500L18-4.800', '#a5c463', 2) +
+      area(ring(11.7, -4.4, 1.4) + ring(14.9, -3.9, 1.4) + ring(18.1, -4.4, 1.4), '#b5d273') +
+      disc(14.7, -8, 4.3, '#92b250', 2.5),
+    0.5,
+    -7,
+    1
+  );
 
 // The dormouse, curled up asleep in a nest of leaves: 46 wide, 30 tall.
 const NEST =
@@ -993,13 +1104,7 @@ const ROOMS = {
     moves: [
       part('bz-swish', [86, 74, 20, 18], put(COOK_TAIL, 100, 85, 1), { '--d': '3.2s' }, [100, 85]),
       part('', [92, 26, 44, 82], put(COOK, 111, 105, 1)),
-      part(
-        'bz-stir',
-        [108, 64, 40, 34],
-        put(COOK_ARM.replace('M13 5L24 22', 'M13 5L31 4'), 113, 70, 1),
-        { '--d': '2.4s' },
-        [113, 70]
-      ),
+      part('bz-stir', [108, 64, 40, 34], put(COOK_ARM, 113, 70, 1), { '--d': '2.4s' }, [113, 70]),
       part(
         '',
         [130, 66, 32, 20],
@@ -1239,6 +1344,14 @@ const ROOMS = {
         )
         .join(''),
     moves: [
+      // (her far hand, a little later than the near one)
+      part(
+        'bz-tap',
+        [88, 66, 28, 20],
+        put(pianistArm('#a93a33', '#7d2822'), 93, 72.5, 0.98),
+        { '--d': '0.6s', '--delay': '-0.6s' },
+        [93, 72.5]
+      ),
       part(
         'bz-nod',
         [68, 34, 42, 60],
@@ -1246,7 +1359,13 @@ const ROOMS = {
         { '--d': '2.4s', '--turn': '2deg' },
         [87, 93]
       ),
-      part('bz-tap', [84, 68, 26, 16], put(PIANIST_ARM, 89, 74, 0.98), { '--d': '0.6s' }, [89, 74]),
+      part(
+        'bz-tap',
+        [84, 68, 28, 20],
+        put(pianistArm('#d4564c', '#93302b'), 89, 74, 0.98),
+        { '--d': '0.6s' },
+        [89, 74]
+      ),
       part(
         'bz-bob',
         [130, 28, 22, 28],
@@ -1327,7 +1446,7 @@ const ROOMS = {
         ['M0-1.2L1.3 .3L-.3 1.3L-1.4 0Z', -4, -19, 0.06],
         ['M0-1.3L1.4 0L0 1.4L-1.2 .1Z', -12, -11, 0.1],
       ].map(([d, dx, dy, t]) =>
-        part('bz-crumb', [162, 74, 6, 6], put(area(d, '#c09a55'), 165, 77, 1.3), {
+        part('bz-crumb', [163, 88, 6, 6], put(area(d, '#c09a55'), 166, 91, 1.3), {
           '--d': '1.8s',
           '--dx': `${dx * 7}%`,
           '--dy': `${dy * 9}%`,
@@ -1385,7 +1504,7 @@ const ROOMS = {
     lit: lamplight(106, 30, 80, 0.8),
     moves: [
       part('', [96, 54, 50, 62], put(POSTMAN, 118, 114, 1.05)),
-      part('bz-sort', [92, 72, 30, 30], put(POSTMAN_ARM, 112.7, 90, 1.05), { '--d': '3.6s' }, [112.7, 90]),
+      part('bz-sort', [86, 74, 40, 34], put(POSTMAN_ARM, 119, 90, 1.05), { '--d': '3.6s' }, [119, 90]),
     ],
   },
   // the toad's mushroom beds
@@ -1441,13 +1560,13 @@ const ROOMS = {
         [60, 9]
       ),
       part('', [40, 48, 48, 68], put(GARDENER, 64, 114, 1.04)),
-      part('bz-pour', [68, 62, 46, 38], put(WATERING, 74, 84, 0.86), { '--d': '3.4s' }, [74, 84]),
+      part('bz-pour', [68, 62, 46, 48], put(WATERING, 76.5, 93.2, 0.86), { '--d': '3.4s' }, [76.5, 93.2]),
       // drops from the watering can, one after another
       ...[0, 1, 2, 3].map((i) =>
         part(
           'bz-drop',
-          [106 + (i % 2) * 4, 82, 4, 6],
-          put(area('M0-2C1.3 0 1 2 0 2C-1 2-1.3 0 0-2Z', '#a5e2f0'), 108 + (i % 2) * 4, 85, 1),
+          [104 + (i % 2) * 3, 93, 4, 6],
+          put(area('M0-2C1.3 0 1 2 0 2C-1 2-1.3 0 0-2Z', '#a5e2f0'), 106 + (i % 2) * 3, 96, 1),
           { '--d': '3.4s', '--delay': `${fx(i * 0.18)}s` }
         )
       ),
@@ -1984,9 +2103,9 @@ function root(r, x, y, a, long, thick, depth = 0) {
 const moleUp = (wears = '') =>
   area('M-13 18C-15 0-9-8 0-8C9-8 15 0 13 18Z', '#6d6379') +
   area('M-8 18C-9 4-5-3 0-3C5-3 9 4 8 18Z', '#857a93') +
+  both(limb([-9, -2.5], [-14.4, -1.4], [-13, 4], 7, 6.4, '#7a7088', '#7a7088')) +
   put(MOLE_HEAD + wears, 0, -4, 1.05) +
-  put(MOLE_HAND, -11.5, 0, 0.95) +
-  put(MOLE_HAND, 11.5, 0, 0.95);
+  both(put(MOLE_HAND, -12.3, 5, 0.95));
 // What the moles have on for the win (over MOLE_HEAD): a daisy, a hard hat, a party hat, a bobble hat, glasses.
 const MOLE_HATS = [
   put(

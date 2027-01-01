@@ -966,8 +966,8 @@ function fairground(r) {
 
   // ---- where things stand ----
   const foot = gy + G * 0.1; // the line the tents and the tower stand on
-  const R = Math.min(M * (wide ? 0.345 : 0.4), (gy - Math.max(M * 0.12, H * 0.1)) * 0.46); // the big wheel's radius
-  const hub = [wide ? W * 0.24 : W * 0.39, foot + G * 0.1 - R - M * 0.1];
+  const R = Math.min(M * (wide ? 0.345 : 0.385), (gy - Math.max(M * 0.12, H * 0.1)) * 0.46); // the big wheel's radius
+  const hub = [wide ? W * 0.24 : W * 0.435, foot + G * 0.1 - R - M * 0.1];
   const cw = M * (wide ? 0.4 : 0.42); // the roundabout's width
   const round = [wide ? W * 0.595 : Math.min(W * 0.74, W - cw * 0.52), gy + G * 0.46];
   layout.fairGround = gy;
@@ -1020,9 +1020,11 @@ function fairground(r) {
       heapedCloud(r)
     );
   }
+  // (the small one's on the left, or on the right where the big wheel would be in front of it)
+  const over = H * 0.24 + M * 0.14 < hub[1] - R;
   [
     [wide ? 0.52 : 0.76, wide ? 0.27 : 0.3, 0.13, FAIR[0], CREAM],
-    [wide ? 0.9 : 0.17, wide ? 0.27 : 0.24, 0.085, FAIR[4], FAIR[3]],
+    [wide ? 0.9 : over ? 0.17 : 0.9, wide ? 0.27 : over ? 0.24 : 0.16, 0.085, FAIR[4], FAIR[3]],
   ].forEach(([fxx, fy, s, c1, c2], i) => {
     h += el(
       'bg-shape bg-float',
@@ -1039,7 +1041,10 @@ function fairground(r) {
       hotAir(c1, c2)
     );
   });
-  h += screen(art);
+  // bunting from one side to the other, behind it all, so that no flag hangs in front of a face
+  const top = Math.max(M * 0.13, H * 0.1);
+  const n = 2 * Math.round((W * 0.5) / (M * 0.07));
+  h += screen(bunting(-M * 0.02, top, W + M * 0.02, top - M * 0.01, M * 0.09, n, M * 0.022) + art);
   h += slider(tower[0], foot + G * 0.04, tower[1], 9, 2.6);
   h += bigWheel(hub[0], hub[1], R, 90);
   let front = wheelLegs(hub[0], hub[1], R, foot + G * 0.1);
@@ -1080,14 +1085,8 @@ function fairground(r) {
     balloons(sold[2]),
     { turn: 2.6, secs: 4.4 }
   );
-  // bunting, looped across the top corners
-  const s = M * 0.022;
-  const top = Math.max(M * 0.16, H * 0.12);
-  const n = Math.round((W * 0.5) / (M * 0.07));
   h += screen(
     `<path d="${oval(sold[0], sold[1] + basket * 0.95, basket * 1.3, basket * 0.25)}" style="fill:#8f7a5e;fill-opacity:.35"/><path d="M${fx(sold[0] - basket)} ${fx(sold[1] - basket * 0.3)}H${fx(sold[0] + basket)}L${fx(sold[0] + basket * 0.75)} ${fx(sold[1] + basket)}H${fx(sold[0] - basket * 0.75)}Z" style="fill:#c98f55"/><path d="M${fx(sold[0] - basket * 1.1)} ${fx(sold[1] - basket * 0.3)}H${fx(sold[0] + basket * 1.1)}M${fx(sold[0] - basket * 0.86)} ${fx(sold[1] + basket * 0.35)}H${fx(sold[0] + basket * 0.86)}" style="stroke:#8f6440;stroke-width:${fx(basket * 0.22)};stroke-linecap:round"/>` +
-      bunting(-M * 0.02, top, W * 0.5, top - M * 0.04, M * 0.07, n, s) +
-      bunting(W * 0.5, top - M * 0.04, W + M * 0.02, top + M * 0.01, M * 0.07, n, s) +
       picketFence(W, H, M)
   );
   return h;
@@ -1304,16 +1303,29 @@ const SECS = 2.2; // how long a wheel takes to turn by one tooth
  * turns the other way, faster or slower by the count of teeth, and stands a
  * half tooth round so its teeth fall in the other's gaps. Gives them back as
  * { x, y, n: its teeth, tone, rot: how it starts (degrees), rev: whether it
- * turns backwards }.
+ * turns backwards }. free(x, y, n): whether a wheel has room there. One that has
+ * none goes a bit further round the wheel before it, and the train ends at one
+ * that has none anywhere.
  */
-function train(x, y, pitch, list) {
+function train(x, y, pitch, list, free = () => true) {
   const out = [];
-  list.forEach(([n, tone, next], i) => {
+  /** Whether a wheel of `n` teeth at (cx, cy) keeps clear of the train's other wheels, but for the last. */
+  const clear = (cx, cy, n) =>
+    out.slice(0, -1).every((o) => Math.hypot(cx - o.x, cy - o.y) > ((o.n + n) / (Math.PI * 2) + 1.5) * pitch);
+  for (const [i, [n, tone]] of list.entries()) {
     const g = { n, tone, x, y, rot: 0, rev: false };
     if (i) {
       const prev = out[i - 1];
-      const a = (list[i - 1][2] * Math.PI) / 180;
       const d = ((prev.n + n) * pitch) / (Math.PI * 2);
+      // (as it should lie, or else 6 degrees more or less, 12, and so on)
+      const a = Array.from(
+        { length: 55 },
+        (_, k) => ((list[i - 1][2] + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 6) * Math.PI) / 180
+      ).find((b) => {
+        const [cx, cy] = [prev.x + Math.cos(b) * d, prev.y + Math.sin(b) * d];
+        return clear(cx, cy, n) && free(cx, cy, n);
+      });
+      if (a === undefined) break;
       const tA = (Math.PI * 2) / prev.n;
       const tB = (Math.PI * 2) / n;
       const rotA = (prev.rot * Math.PI) / 180;
@@ -1323,7 +1335,7 @@ function train(x, y, pitch, list) {
       g.rev = !prev.rev;
     }
     out.push(g);
-  });
+  }
   return out;
 }
 
@@ -1497,7 +1509,10 @@ function dial(dx, dy, dr) {
 
 /** Clockwork: the works of a great clock: brass wheels turning each other, the escapement ticking, a balance swinging, a pendulum, and a cuckoo's house. */
 function clockwork(r) {
-  const { W, H, M, wide } = view();
+  const { W, H, wide } = view();
+  // (how big everything is goes by the window's shorter side, and in one that's nearly square it's
+  // smaller, or there'd be no room for it all)
+  const M = Math.min(W, H, (wide ? W : H) / 1.5);
   const pitch = M * 0.03; // from one tooth to the next, on every wheel
   /** Where the teeth of a wheel of `n` teeth meet another wheel's: how far out from its middle. */
   const rp = (n) => (n * pitch) / (Math.PI * 2);
@@ -1524,10 +1539,42 @@ function clockwork(r) {
     art += `<path d="${grain}" style="stroke:#284742;stroke-width:1"/>`;
   }
 
+  // ---- where the rest goes: the small dial, the escapement with the balance wheel beside it, and the pendulum ----
+  const er = M * 0.085;
+  const br = M * 0.12;
+  const dr = M * 0.13;
+  const [dx, dy] = wide ? [W * 0.17, Math.max(M * 0.3, H * 0.3)] : [W * 0.22, Math.max(M * 0.3, H * 0.19)];
+  const [ex, ey] = wide
+    ? [W * 0.5, Math.max(M * 0.3, H * 0.3)]
+    : [W * 0.24, Math.max(H * 0.4, dy + dr + er * 1.8)];
+  const [bx, by] = [ex + er + br * 1.02, ey - er * 1.3];
+  const px = W * (wide ? 0.36 : 0.5);
+  const len = wide ? H * 0.46 : Math.min(H * 0.6, M * 1.05); // (the pendulum's)
+  /** Where the pendulum is `a` radians into its swing, `k` of the way down it. */
+  const swung = (a, k) => [px + Math.sin(a) * len * k, Math.cos(a) * len * k - M * 0.04];
+  // what the wheels keep clear of: [x, y, how far round it]
+  const others = [
+    [ex, ey, er * 1.25],
+    [bx, by, br],
+    [dx, dy, dr],
+    ...[-0.19, -0.1, 0, 0.1, 0.19].map((a) => [...swung(a, 1), M * 0.1]),
+  ];
+
   // ---- the trains of wheels ----
   const wheels = [];
-  /** Add a train of wheels, the first at (x, y). */
-  const add = (x, y, list) => wheels.push(...train(x, y, pitch, list));
+  /** Whether a wheel of `n` teeth at (x, y) touches nothing, and its middle can be seen. */
+  const free = (x, y, n) =>
+    x > M * 0.05 &&
+    x < W - M * 0.05 &&
+    y > M * 0.05 &&
+    y < H - M * 0.05 &&
+    others.every(([ox, oy, R]) => Math.hypot(x - ox, y - oy) > R + rp(n) + pitch) &&
+    wheels.every((g) => Math.hypot(x - g.x, y - g.y) > rp(g.n) + rp(n) + pitch * 1.6);
+  /** Add a train of wheels, the first at (x, y), or a bit to one side of that if there's something there. */
+  const add = (x, y, list) => {
+    const step = [0, 1, -1, 2, -2, 3, -3, 4, -4].find((k) => free(x + k * M * 0.06, y, list[0][0]));
+    if (step !== undefined) wheels.push(...train(x + step * M * 0.06, y, pitch, list, free));
+  };
   if (wide) {
     add(W * 0.1, H - M * 0.18, [
       [44, BRASS, -38],
@@ -1564,16 +1611,6 @@ function clockwork(r) {
     ]);
   }
   layout.wheels = wheels.map((g) => [g.x, g.y, rp(g.n)]);
-  // where the rest goes: the escapement and the balance wheel beside it, the
-  // small dial and the pendulum
-  const er = M * 0.085;
-  const [ex, ey] = wide ? [W * 0.5, Math.max(M * 0.3, H * 0.3)] : [W * 0.24, H * 0.4];
-  const br = M * 0.12;
-  const [bx, by] = [ex + er + br * 1.02, ey - er * 1.3];
-  const dr = M * 0.13;
-  const [dx, dy] = wide ? [W * 0.17, Math.max(M * 0.3, H * 0.3)] : [W * 0.22, Math.max(M * 0.3, H * 0.19)];
-  const px = W * (wide ? 0.36 : 0.5);
-  const len = wide ? H * 0.46 : Math.min(H * 0.6, M * 1.05); // (the pendulum's)
   // what's there: [x, y, how far round it]
   const taken = [
     ...layout.wheels.map(([x, y, R]) => [x, y, R + pitch * 0.7]),
@@ -1583,13 +1620,8 @@ function clockwork(r) {
   ];
   // (and the pendulum: its bob and its rod, hanging still and at each end of its swing)
   for (const a of [-0.19, 0, 0.19])
-    for (const [k, R] of [
-      [1, 0.1],
-      [0.8, 0.01],
-      [0.6, 0.01],
-      [0.4, 0.01],
-    ])
-      taken.push([px + Math.sin(a) * len * k, Math.cos(a) * len * k - M * 0.04, R * M]);
+    for (const [k, R] of [[1, 0.1], ...[0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1].map((k) => [k, 0.01])])
+      taken.push([...swung(a, k), R * M]);
   // the cuckoo's house goes in the roomiest spot left: [x, y, how big]
   {
     let best = [0, 0, -Infinity];

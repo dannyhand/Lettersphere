@@ -148,16 +148,19 @@ function drawScene(r, W, H) {
     `<path d="${pool}" transform="translate(0 ${fx(-M * 0.008)})" style="fill:#0f2a20"/><path d="${pool}" style="fill:url(#forest-pool)"/>` +
     `<g clip-path="url(#forest-shore)"><path d="${mirrored}" transform="translate(${fx(px)} ${fx(py - pw * 0.17)}) scale(1 -.38)" style="fill:#1d4839;fill-opacity:.55"/></g>` +
     `<path d="${ripples}" style="stroke:#dffbee;stroke-opacity:.5;stroke-width:1.200;stroke-linecap:round"/>`;
-  /** A path of ferns: n of them along y, from x0 to x1, s tall. */
-  const ferns = (n, x0, x1, y, s, colour) =>
+  const short = H < M * 1.7; // (there's less room than on a phone)
+  /** A path of ferns: n of them along y, from x0 to x1, s tall, but only `low` as tall where on a short screen they'd hide the pool, or the stones and toadstools before it. */
+  const ferns = (n, x0, x1, y, s, colour, low) =>
     Array.from({ length: n }, (_, i) => {
+      // (one fern)
       const x = x0 + ((x1 - x0) * (i + between(r, 0.2, 0.8))) / n;
-      return `<path d="${fern(r, s * between(r, 0.8, 1.15))}" transform="translate(${fx(x)} ${fx(y + M * between(r, -0.01, 0.02))})" style="fill:${colour}"/>`;
+      const tall = short && Math.abs(x - W * 0.55) < pw * 1.1 + W * 0.05 ? s * low : s;
+      return `<path d="${fern(r, tall * between(r, 0.8, 1.15))}" transform="translate(${fx(x)} ${fx(y + M * between(r, -0.01, 0.02))})" style="fill:${colour}"/>`;
     }).join('');
   const across = Math.max(3, Math.round((W / M) * 3));
   // the forest floor nearer by, with ferns growing behind its edge
   const floor = wide ? 0.9 : 0.79;
-  near += ferns(Math.round(across * 1.6), 0, W, H * floor + M * 0.035, M * 0.17, '#1a4334');
+  near += ferns(Math.round(across * 1.6), 0, W, H * floor + M * 0.035, M * 0.17, '#1a4334', 0.36);
   near += land(
     Array.from({ length: 6 }, (_, i) => [(W * i) / 5, H * floor + M * 0.03 * Math.sin(i * 1.9)]),
     W,
@@ -257,7 +260,7 @@ function drawScene(r, W, H) {
     W,
     H,
     `<path d="M-5 ${fx(H - M * 0.05)}Q${fx(W / 2)} ${fx(H - M * 0.09)} ${W + 5} ${fx(H - M * 0.045)}V${H + 5}H-5Z" style="fill:#08130e"/>` +
-      ferns(Math.round(across * 1.4), -M * 0.05, W + M * 0.05, H + 2, M * 0.2, '#0a1912'),
+      ferns(Math.round(across * 1.4), -M * 0.05, W + M * 0.05, H + 2, M * 0.2, '#0a1912', 0.42),
     H - M * 0.3
   );
   // eyes that open in the dark, look about and are gone: [x, y, size]

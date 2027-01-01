@@ -129,15 +129,22 @@ function drawScene(r, W, H) {
     [0.52, H * 1.04, 0.17],
   ].map(([xf, y, half]) => [xf * W, y, half * M]);
   layout.canyon.river = course;
-  // a waterfall off the last ledge of the middle wall on the right: where it
-  // is, and the stream that runs from its pool to the river
-  const [back, lip, base] = walls[3].prof.slice(-3);
-  const falls = {
-    x: lip[0] + Math.min(M * 0.05, (back[0] - lip[0]) * 0.6),
-    w: M * 0.04,
-    top: lip[1] - M * 0.004,
-    foot: base[1] + M * 0.012,
-  };
+  // Water coming over the rim of the middle wall on the right, and down it from ledge to ledge: where
+  // each fall is, from the top one down, the water on the way to it, and the stream that runs from the
+  // pool under the last to the river.
+  const cliffs = walls[3].prof;
+  const cascade = [0, 2, 4].map((i, k) => {
+    // (one fall: over the edge of the cliff that begins at point i of the wall)
+    const [lip, base] = [cliffs[i], cliffs[i + 1]];
+    const w = M * [0.024, 0.031, 0.04][k];
+    // (from the foot of the fall above, or along the rim)
+    const from = i ? [cliffs[i - 1][0] + M * 0.02, cliffs[i - 1][1]] : [W + 8, lip[1] - M * 0.012];
+    return {
+      ...{ w, from, lip, x: lip[0] + w * 0.3, top: lip[1] - M * 0.007 },
+      foot: base[1] + M * (k < 2 ? 0.002 : 0.012),
+    };
+  });
+  const falls = cascade[2];
   const mouth = falls.foot + M * 0.055;
   const [mx] = riverAt(course, mouth);
   const stream = `M${fx(falls.x - M * 0.014)} ${fx(falls.foot)}C${fx(falls.x - M * 0.02)} ${fx(mouth - M * 0.014)} ${fx(mx + M * 0.1)} ${fx(mouth - M * 0.018)} ${fx(mx)} ${fx(mouth - M * 0.012)}V${fx(mouth + M * 0.016)}C${fx(mx + M * 0.12)} ${fx(mouth + M * 0.006)} ${fx(falls.x + M * 0.01)} ${fx(mouth + M * 0.014)} ${fx(falls.x + M * 0.022)} ${fx(falls.foot)}Z`;
@@ -159,7 +166,20 @@ function drawScene(r, W, H) {
     `<rect y="${fx(hz)}" width="${fx(W)}" height="${fx(H - hz)}" style="fill:url(#canyon-floor2)"/>` +
     riverPicture(course, M, stream) +
     boulders.map((spot) => boulder(...spot)).join('') +
-    walls.map((wall) => wall.svg).join('') +
+    walls
+      .map((wall, i) => {
+        // (one wall)
+        if (i !== 3) return wall.svg;
+        // (the water on the rim and the ledges goes on this one, behind the nearer walls)
+        const wet = cascade
+          .map(
+            ({ from, lip }) =>
+              `M${fx(from[0])} ${fx(from[1] - M * 0.003)}L${fx(lip[0])} ${fx(lip[1] - M * 0.003)}`
+          )
+          .join('');
+        return `${wall.svg}<path d="${wet}" style="fill:none;stroke:#58a9ad;stroke-width:${fx(M * 0.009)};stroke-linecap:round"/><path d="${wet}" style="fill:none;stroke:#cfeeea;stroke-opacity:.8;stroke-width:${fx(M * 0.003)};stroke-linecap:round"/>`;
+      })
+      .join('') +
     // on the near rims, dark against the sky: a twisted juniper and a yucca in flower
     put(JUNIPER, W * 0.968, H * 0.295 - M * 0.009, M * 0.00125) +
     put(YUCCA, W * 0.045, H * 0.2 - M * 0.006, M * 0.00135) +
@@ -198,18 +218,38 @@ function drawScene(r, W, H) {
   }
   h += '<div class="canyon-full canyon-beyond"></div>'; // (the win's blaze goes here, behind the walls)
   h += stays(screen(land));
-  // a waterfall down the middle wall on the right: the water itself (streaks
-  // sliding down inside a narrow window) and the mist where it lands
+  // the falls: the water itself (streaks sliding down inside a narrow window) and the mist where it lands
   {
-    const { x, w, top, foot } = falls;
     let streaks = '';
     for (let i = 0; i < 30; i++)
       streaks += `<rect x="${fx(between(r, 0, 37))}" y="${fx(i * 6.6)}" width="${fx(between(r, 1.2, 3.4))}" height="${fx(between(r, 12, 34))}" rx="1"/>`;
-    h += el(
-      'canyon-falls',
-      { left: `${fx(x - w / 2)}px`, top: `${fx(top)}px`, width: `${fx(w)}px`, height: `${fx(foot - top)}px` },
-      `<svg viewBox="0 0 40 200" preserveAspectRatio="none" style="--d:1.3s"><g style="fill:#fff;fill-opacity:.75">${streaks}${streaks.replace(/y="([\d.]+)"/g, (m, v) => `y="${fx(+v - 200)}"`)}</g></svg>`
-    );
+    const water = `<g style="fill:#fff;fill-opacity:.75">${streaks}${streaks.replace(/y="([\d.]+)"/g, (m, v) => `y="${fx(+v - 200)}"`)}</g>`;
+    cascade.forEach(({ x, w, top, foot }, i) => {
+      // (one fall, and a little mist where it lands on a ledge)
+      h += el(
+        'canyon-falls',
+        {
+          left: `${fx(x - w / 2)}px`,
+          top: `${fx(top)}px`,
+          width: `${fx(w)}px`,
+          height: `${fx(foot - top)}px`,
+        },
+        `<svg viewBox="0 0 40 200" preserveAspectRatio="none" style="--d:${fx(Math.min(1.8, Math.max(0.9, (foot - top) / (M * 0.17))))}s">${water}</svg>`
+      );
+      if (i > 1) return;
+      const s = w * 2.6;
+      h += el('canyon-halo', {
+        left: `${fx(x - s * 0.55)}px`,
+        top: `${fx(foot - s * 0.5)}px`,
+        width: `${fx(s)}px`,
+        height: `${fx(s * 0.66)}px`,
+        background:
+          'radial-gradient(closest-side, rgba(255, 255, 255, .7), rgba(255, 224, 208, .22) 55%, transparent)',
+        '--d': '2.1s',
+        '--delay': `${-i}s`,
+      });
+    });
+    const { x, foot } = falls;
     for (let i = 0; i < 3; i++) {
       const s = M * [0.13, 0.08, 0.07][i];
       h += el('canyon-halo', {

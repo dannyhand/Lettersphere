@@ -62,7 +62,7 @@ function drawScene(r, W, H) {
         [1, '#2a62a8'],
       ]) +
         lin('glacier-shaft', [
-          [0, '#ffffff', 0.45],
+          [0, '#ffffff', 0.17],
           [1, '#ffffff', 0],
         ])
     ) +
@@ -118,15 +118,17 @@ function drawScene(r, W, H) {
     [0.74, 0.11, 0.18],
     [0.94, 0.07, 0.2],
   ].forEach(([x, w, t], i) => {
-    shafts[i % 2] += poly(
-      [
-        [W * x - M * w * 0.4, wy],
-        [W * x + M * w * 0.4, wy],
-        [W * x + M * (t + w), H],
-        [W * x + M * (t - w), H],
-      ],
-      'fill:url(#glacier-shaft)'
-    );
+    // (each one is four, one inside the other, so that its edges are soft)
+    for (const k of [1.25, 0.95, 0.65, 0.35])
+      shafts[i % 2] += poly(
+        [
+          [W * x - M * w * 0.4 * k, wy],
+          [W * x + M * w * 0.4 * k, wy],
+          [W * x + M * (t + w * k), H],
+          [W * x + M * (t - w * k), H],
+        ],
+        'fill:url(#glacier-shaft)'
+      );
   });
   shafts.forEach((s, i) => {
     h += band(

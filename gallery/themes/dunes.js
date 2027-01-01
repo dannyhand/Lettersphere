@@ -196,6 +196,7 @@ function drawScene(r, W, H) {
   front += `<path d="${stones}" style="fill:#a9693a"/><path d="${tops}" style="fill:#d99f68"/>`;
   const pear = M * (wide ? 0.13 : 0.15);
   const plants = [];
+  let near = ''; // (what's nearer than the tumbleweed's way: it goes by behind this)
   const DRY = [
     ['#d9bd6b', '#a98a45'],
     ['#c9b765', '#94803f'],
@@ -209,8 +210,9 @@ function drawScene(r, W, H) {
   ]) {
     const [x, y, size] = [W * fxx, H - D * up, M * s];
     const inner = grassTuft(r, size, pick(r, DRY), 13);
-    front += `<path d="${oval(x + size * 0.2, y, size * 0.5, size * 0.07)}" style="fill:#8f5a30;fill-opacity:.3"/>`;
-    if (moves)
+    const shade = `<path d="${oval(x + size * 0.2, y, size * 0.5, size * 0.07)}" style="fill:#8f5a30;fill-opacity:.3"/>`;
+    if (moves) {
+      front += shade;
       plants.push(
         rocker(x, y, [size * 0.95, size * 1.05, size * 0.95, size * 0.06], inner, {
           turn: 3,
@@ -218,16 +220,13 @@ function drawScene(r, W, H) {
           delay: r() * 4,
         })
       );
-    else front += `<g transform="translate(${fx(x)} ${fx(y)})">${inner}</g>`;
+    } else near += `${shade}<g transform="translate(${fx(x)} ${fx(y)})">${inner}</g>`;
   }
   const cactusAt = [W * (wide ? 0.24 : 0.2), H - D * (wide ? 0.05 : 0.03)];
-  front += `<path d="${oval(cactusAt[0] + pear * 0.2, cactusAt[1], pear * 0.42, pear * 0.05)}" style="fill:#8f5a30;fill-opacity:.3"/>${put(`<g transform="translate(-30 -51)">${PRICKLY_PEAR}</g>`, ...cactusAt, pear / 60)}`;
+  near += `<path d="${oval(cactusAt[0] + pear * 0.2, cactusAt[1], pear * 0.42, pear * 0.05)}" style="fill:#8f5a30;fill-opacity:.3"/>${put(`<g transform="translate(-30 -51)">${PRICKLY_PEAR}</g>`, ...cactusAt, pear / 60)}`;
   const top = Math.min(...peaks.filter(([, , row]) => row > 1).map(([, y]) => y), oasis.y - oasis.s);
   h += strip(W, H, front, top - 4) + crowns + plants.join('');
   plumes(2, 3);
-  const fox = [W * 0.86, H - D * (wide ? 0.05 : 0.035), M * (wide ? 0.21 : 0.23)];
-  h += sitting(...fox);
-
   // a tumbleweed bowling across the foreground now and then
   h += el(
     'dunes-roll',
@@ -239,6 +238,11 @@ function drawScene(r, W, H) {
     },
     `<div class="dunes-spin" style="--sd:2.4s">${tumbleweed(r)}</div>`
   );
+  h += '<div class="dunes-full dunes-between"></div>'; // (the win's tumbleweeds go here)
+  // nearer than those: the cactus, some of the grass, and the fennec
+  h += stays(strip(W, H, near, cactusAt[1] - pear * 0.95));
+  const fox = [W * 0.86, H - D * (wide ? 0.05 : 0.035), M * (wide ? 0.21 : 0.23)];
+  h += sitting(...fox);
   // where the win's flowers don't come up, so that they hide nobody: [left, top, right, bottom]
   layout.dunes = {
     hz,
@@ -265,18 +269,22 @@ export function win(place) {
   if (!scene || 'win' in scene.dataset || still()) return false;
   scene.dataset.win = ''; // (playing)
   hurry(scene.getAnimations({ subtree: true }), 3);
-  const layer = document.createElement('div');
-  layer.className = 'dunes-win';
   Object.assign(layout, JSON.parse(scene.dataset.places)); // (where things are in this one)
-  layer.innerHTML = own(
-    drawWin(seeded(Math.random() * 1e9), scene.clientWidth, scene.clientHeight),
-    scene.dataset.n
-  );
-  scene.append(layer);
-  onTheBeat(layer.getAnimations({ subtree: true }));
+  // The win's pieces come in lots, as some go behind things in the scene. These
+  // are the places of the first ones; what's left goes on top of it all.
+  const places = ['.dunes-between'];
+  const layers = drawWin(seeded(Math.random() * 1e9), scene.clientWidth, scene.clientHeight).map((lot, i) => {
+    // (one lot, in a layer of its own at its place)
+    const layer = document.createElement('div');
+    layer.className = 'dunes-win';
+    layer.innerHTML = own(lot, scene.dataset.n);
+    (places[i] ? scene.querySelector(places[i]) : scene).append(layer);
+    onTheBeat(layer.getAnimations({ subtree: true }));
+    return layer;
+  });
   setTimeout(() => {
     // (over: the pieces come off, and the scene can play its win again)
-    layer.remove();
+    layers.forEach((layer) => layer.remove());
     delete scene.dataset.win;
   }, WIN_MS + 100);
   return true;
@@ -380,9 +388,10 @@ function drawWin(r, W, H) {
       }
     );
   }
+  let weeds = '';
   for (let i = 0; i < 3; i++) {
     const s = M * between(r, 0.06, 0.09);
-    h += el(
+    weeds += el(
       'dunes-gust',
       {
         top: `${fx(H * between(r, 0.6, 0.92) - s)}px`,
@@ -395,7 +404,8 @@ function drawWin(r, W, H) {
       `<div class="dunes-spin" style="--sd:${fx(between(r, 0.5, 0.8))}s">${tumbleweed(r)}</div>`
     );
   }
-  return h;
+  // (the tumbleweeds go behind the fennec: see SCENE_WINS)
+  return [weeds, h];
 }
 
 // ---------------- one thing at a time ----------------
@@ -1064,7 +1074,7 @@ function sitting(x, y, tall) {
       '--turn': '12deg',
       '--delay': '-5.5s',
     }) +
-    sprite('dunes-shape', ...at, FENNEC)
+    stays(sprite('dunes-shape', ...at, FENNEC))
   );
 }
 
@@ -1251,6 +1261,17 @@ const strip = (W, H, inner, top, bottom = H) => {
   const h = Math.ceil(bottom) - y;
   return `<svg style="position:absolute;left:0;top:${y}px;width:100%;height:${h}px" viewBox="0 ${y} ${fx(W)} ${h}" preserveAspectRatio="none">${inner}</svg>`;
 };
+/**
+ * A still part of a scene (one element, such as `strip` and `screen` give), in a layer of its own from the
+ * start: for the first one after a place where a win puts its pieces. Otherwise it shares a layer with what's under it, until those pieces
+ * come between them: then it gets a new one, and a phone may show a frame before it has painted that, with
+ * the part gone.
+ */
+const stays = (part) =>
+  part.replace(
+    /^<(\w+)(?: class="([^"]*)")?/,
+    (_, tag, cls) => `<${tag} class="${cls ? `${cls} ` : ''}dunes-stays"`
+  );
 /**
  * Ground right across the screen, W x H: a lumpy top edge through `pts`
  * ([x, y] from x = 0 to W), run on past both sides of the screen (or it would

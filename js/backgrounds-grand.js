@@ -425,7 +425,7 @@ function glacier(r) {
         [1, '#2a62a8'],
       ]) +
         lin('bd-shaft', [
-          [0, '#ffffff', 0.45],
+          [0, '#ffffff', 0.17],
           [1, '#ffffff', 0],
         ])
     ) +
@@ -481,15 +481,17 @@ function glacier(r) {
     [0.74, 0.11, 0.18],
     [0.94, 0.07, 0.2],
   ].forEach(([x, w, t], i) => {
-    shafts[i % 2] += poly(
-      [
-        [W * x - M * w * 0.4, wy],
-        [W * x + M * w * 0.4, wy],
-        [W * x + M * (t + w), H],
-        [W * x + M * (t - w), H],
-      ],
-      'fill:url(#bd-shaft)'
-    );
+    // (each one is four, one inside the other, so that its edges are soft)
+    for (const k of [1.25, 0.95, 0.65, 0.35])
+      shafts[i % 2] += poly(
+        [
+          [W * x - M * w * 0.4 * k, wy],
+          [W * x + M * w * 0.4 * k, wy],
+          [W * x + M * (t + w * k), H],
+          [W * x + M * (t - w * k), H],
+        ],
+        'fill:url(#bd-shaft)'
+      );
   });
   shafts.forEach((s, i) => {
     h += band('bg-pulse', { '--o': 1, '--rs': 0.8, '--d': '9s', '--delay': `${-i * 4.5}s` }, s, wy);
@@ -777,15 +779,35 @@ const PUMP_WHEEL = (() => {
 
 /** A morning cloud in a 100 x 40 box: heaped on top, flat underneath, its foot warmed by the sun. */
 function sunriseCloud(r) {
+  const foot = 34;
   const heaps = [];
   for (let i = 0; i < 7; i++) {
     const t = (i + 0.5) / 7;
-    const q = 6 + Math.sin(t * Math.PI) * (9 + r() * 4);
-    heaps.push([8 + t * 84, 30 - q * 0.55, q]);
+    const q = 6 + Math.sin(t * Math.PI) * (8 + r() * 6);
+    // (the ones at its ends stand on its foot, the others are cut off by it)
+    heaps.push([8 + t * 84, i % 6 ? 30 - q * 0.55 : foot - q, q]);
   }
-  /** All of its heaps, moved and at k of their size. */
-  const all = (dx, dy, k) => heaps.map(([x, y, q]) => ring(x + dx, y + dy, q * k)).join('');
-  return `<svg viewBox="0 0 100 40"><path d="${all(0, 0, 1)}M10 34Q50 40 90 34Q50 24 10 34Z" style="fill:#ffd9a3;fill-opacity:.9"/><path d="${all(0.4, -1.6, 0.93)}" style="fill:#fff0d2"/><path d="${all(-0.6, -3.4, 0.78)}" style="fill:#fffdf6"/></svg>`;
+  /** Heaps in one shape, with what's between them filled in, flat underneath. */
+  const row = (list) => {
+    const [first, last] = [list[0], list[list.length - 1]];
+    let d = `M${fx(first[0])} ${fx(first[1])}H${fx(last[0])}V${foot}H${fx(first[0])}Z`;
+    for (const [x, y, q] of list) {
+      const half = Math.sqrt(Math.max(0, q * q - (foot - y) ** 2)); // (half of where it's cut off)
+      d +=
+        half > 0.1
+          ? `M${fx(x - half)} ${foot}A${fx(q)} ${fx(q)} 0 1 1 ${fx(x + half)} ${foot}Z`
+          : ring(x, y, q);
+    }
+    return d;
+  };
+  /** Lower heaps in front of those, about k of their size, one in each gap; from the `from`th on, but for as many at the end. */
+  const lower = (from, k) =>
+    heaps.slice(from, 6 - from).map(([x, , q], i) => {
+      // (as big as the smaller of the two it's between)
+      const small = Math.min(q, heaps[from + i + 1][2]) * k;
+      return [x + 6 + (i % 2) * 1.6, foot - small * 0.62, small];
+    });
+  return `<svg viewBox="0 0 100 40"><path d="${row(heaps)}" style="fill:#fffdf6"/><path d="${row(lower(0, 0.74))}" style="fill:#fff0d2"/><path d="${row(lower(1, 0.42))}" style="fill:#ffdfae"/></svg>`;
 }
 
 /** A sunflower of the field, its head about (0, 0) and 12.8 q from its middle to its petals' tips: two rings of petals, its seeds and their green heart. */
@@ -1348,7 +1370,10 @@ function pumpTower(wx, foot, top, M) {
     tower += `M${leg(a, -1)}L${leg(b, 1)}M${leg(a, 1)}L${leg(b, -1)}M${leg(b, -1)}L${leg(b, 1)}`;
   }
   // (its tail streams out to the left: the wind comes from the right)
-  return `<path d="${tower}" style="fill:none;stroke:#171b22;stroke-width:${fx(M * 0.006)}"/><path d="M${fx(wx)} ${fx(top)}l${fx(-M * 0.12)} ${fx(-M * 0.012)}l${fx(-M * 0.055)} ${fx(-M * 0.03)}v${fx(M * 0.075)}l${fx(M * 0.055)} ${fx(-M * 0.026)}" style="fill:#c4473a;stroke:#171b22;stroke-width:1.4"/>`;
+  /** A block of stone under one leg. */
+  const block = (side) =>
+    `M${fx(wx + side * hw - M * 0.011)} ${fx(foot + M * 0.008)}v${fx(-M * 0.013)}h${fx(M * 0.022)}v${fx(M * 0.013)}Z`;
+  return `<path d="${block(-1)}${block(1)}" style="fill:#59594e"/><path d="${tower}" style="fill:none;stroke:#171b22;stroke-width:${fx(M * 0.006)}"/><path d="M${fx(wx)} ${fx(top)}l${fx(-M * 0.12)} ${fx(-M * 0.012)}l${fx(-M * 0.055)} ${fx(-M * 0.03)}v${fx(M * 0.075)}l${fx(M * 0.055)} ${fx(-M * 0.026)}" style="fill:#c4473a;stroke:#171b22;stroke-width:1.4"/>`;
 }
 // The wind pump's fan about (0, 0), 104 across.
 const PUMP_FAN = (() => {
@@ -1504,7 +1529,12 @@ function storm(r) {
   ).map(([x, y, s]) => [W * x, hy + M * y, M * s]);
   plain += powerLine(poles);
   plain += put(FARMHOUSE, W * (wide ? 0.55 : 0.6), hy + M * 0.015, (M * 0.13) / 40);
-  const [wx, foot, top] = [W * (wide ? 0.94 : 0.885), H * (wide ? 0.93 : 0.9), H * (wide ? 0.56 : 0.655)];
+  // (it stands just behind where the wheat begins: between the stalks its legs would only be seen in pieces)
+  const [wx, foot, top] = [
+    W * (wide ? 0.94 : 0.885),
+    H * (wide ? 0.95 : 0.93) - M * 0.116,
+    H * (wide ? 0.53 : 0.64),
+  ];
   plain += pumpTower(wx, foot, top, M);
   plain += `<rect x="0" y="${fx(H * 0.935)}" width="${fx(W)}" height="${fx(H * 0.07)}" style="fill:url(#bd-wheat);fill-opacity:.8"/>`;
   h += stays(strip(plain, Math.min(hy - M * 0.3, top - M * 0.08)));

@@ -82,8 +82,8 @@ function drawScene(r, W, H) {
 
   // ---- where things stand ----
   const foot = gy + G * 0.1; // the line the tents and the tower stand on
-  const R = Math.min(M * (wide ? 0.345 : 0.4), (gy - Math.max(M * 0.12, H * 0.1)) * 0.46); // the big wheel's radius
-  const hub = [wide ? W * 0.24 : W * 0.39, foot + G * 0.1 - R - M * 0.1];
+  const R = Math.min(M * (wide ? 0.345 : 0.385), (gy - Math.max(M * 0.12, H * 0.1)) * 0.46); // the big wheel's radius
+  const hub = [wide ? W * 0.24 : W * 0.435, foot + G * 0.1 - R - M * 0.1];
   const cw = M * (wide ? 0.4 : 0.42); // the roundabout's width
   const round = [wide ? W * 0.595 : Math.min(W * 0.74, W - cw * 0.52), gy + G * 0.46];
   layout.fairGround = gy;
@@ -136,9 +136,11 @@ function drawScene(r, W, H) {
       heapedCloud(r)
     );
   }
+  // (the small one's on the left, or on the right where the big wheel would be in front of it)
+  const over = H * 0.24 + M * 0.14 < hub[1] - R;
   [
     [wide ? 0.52 : 0.76, wide ? 0.27 : 0.3, 0.13, FAIR[0], CREAM],
-    [wide ? 0.9 : 0.17, wide ? 0.27 : 0.24, 0.085, FAIR[4], FAIR[3]],
+    [wide ? 0.9 : over ? 0.17 : 0.9, wide ? 0.27 : over ? 0.24 : 0.16, 0.085, FAIR[4], FAIR[3]],
   ].forEach(([fxx, fy, s, c1, c2], i) => {
     h += el(
       'fairground-shape fairground-float',
@@ -155,7 +157,10 @@ function drawScene(r, W, H) {
       hotAir(c1, c2)
     );
   });
-  h += screen(art);
+  // bunting from one side to the other, behind it all, so that no flag hangs in front of a face
+  const top = Math.max(M * 0.13, H * 0.1);
+  const n = 2 * Math.round((W * 0.5) / (M * 0.07));
+  h += screen(bunting(-M * 0.02, top, W + M * 0.02, top - M * 0.01, M * 0.09, n, M * 0.022) + art);
   h += slider(tower[0], foot + G * 0.04, tower[1], 9, 2.6);
   h += bigWheel(hub[0], hub[1], R, 90);
   let front = wheelLegs(hub[0], hub[1], R, foot + G * 0.1);
@@ -196,14 +201,8 @@ function drawScene(r, W, H) {
     balloons(sold[2]),
     { turn: 2.6, secs: 4.4 }
   );
-  // bunting, looped across the top corners
-  const s = M * 0.022;
-  const top = Math.max(M * 0.16, H * 0.12);
-  const n = Math.round((W * 0.5) / (M * 0.07));
   h += screen(
     `<path d="${oval(sold[0], sold[1] + basket * 0.95, basket * 1.3, basket * 0.25)}" style="fill:#8f7a5e;fill-opacity:.35"/><path d="M${fx(sold[0] - basket)} ${fx(sold[1] - basket * 0.3)}H${fx(sold[0] + basket)}L${fx(sold[0] + basket * 0.75)} ${fx(sold[1] + basket)}H${fx(sold[0] - basket * 0.75)}Z" style="fill:#c98f55"/><path d="M${fx(sold[0] - basket * 1.1)} ${fx(sold[1] - basket * 0.3)}H${fx(sold[0] + basket * 1.1)}M${fx(sold[0] - basket * 0.86)} ${fx(sold[1] + basket * 0.35)}H${fx(sold[0] + basket * 0.86)}" style="stroke:#8f6440;stroke-width:${fx(basket * 0.22)};stroke-linecap:round"/>` +
-      bunting(-M * 0.02, top, W * 0.5, top - M * 0.04, M * 0.07, n, s) +
-      bunting(W * 0.5, top - M * 0.04, W + M * 0.02, top + M * 0.01, M * 0.07, n, s) +
       picketFence(W, H, M)
   );
   return h;

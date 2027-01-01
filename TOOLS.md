@@ -1093,6 +1093,17 @@ far what a trick puts on the ground goes from the pet's middle: a letter goes 58
 each side, or 46 where the pets are big (`--big 1.4` with `--blocks`). For how smooth
 a move is, watch it in the game: 937 in the Player ID box has every pet and trick.
 
+### look.py: sheets for looking through many themes
+
+```
+python3 tools/claude/pictures.py --themes light --scene --still --sizes 1280x800 --out /tmp/wide
+python3 tools/claude/look.py /tmp/wide                          six to a sheet, two in a row
+python3 tools/claude/look.py /tmp/tall --columns 6 --rows 2     phones: twelve to a sheet
+```
+
+`pictures.py` puts all of its pictures on one sheet, where 90 themes are each too small to see what's wrong
+in them. This makes as many sheets as it takes from the same folder (`look-1.png`, `look-2.png`...).
+
 ### drawings.py: one thing of a scene, up close
 
 ```
@@ -1246,6 +1257,18 @@ Prints the styles for squares that are things, to go in `css/themes-special.css`
 a few kinds, one with a hint's letter, and what they do when a word is found. The `chocolates` are Valentine's
 Day's. The `candy-hearts` and the `love-letters` were ideas for that theme too, and are here for another one. (The
 Gallery has the candy hearts on Valentine's Day's page, spelling LETTERSPHERE.)
+
+### pieces.py: pictures side by side, enlarged or before and after
+
+```
+python3 tools/claude/pieces.py /tmp/a/coral-1280x800.png:0,900,700,700 /tmp/a/coral-412x883.png:0,1250,824,516:2
+python3 tools/claude/pieces.py --before /tmp/a --after /tmp/b --themes coral,airmail
+```
+
+Puts pieces of pictures on one sheet, each `FILE:x,y,width,height` and how many times as big (`--sharp` for
+pixel art): a small thing in a scene that looks odd is seen best like that. With `--before` and `--after` it
+shows whole themes from two folders of pictures next to each other, a row for each, to look over a change of
+many themes, and to show it to somebody. Make the folders with `pictures.py --scene --scale 2`.
 
 ### present.py: what to send someone who wants to see it
 
