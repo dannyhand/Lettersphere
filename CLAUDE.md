@@ -185,14 +185,17 @@ change, or a new one is added.
   A new kind of card or button needs a look there too. In the Gallery, their
   scenes and 3D models are played by `tools/claude/gallery-painted.js`, which
   goes into both of their files.
-- **Night Walk, Seaside Station and After the Rain** are played on such a canvas too
-  (`js/backgrounds-night-walk.js`, `-station.js`, `-after-rain.js`), but they're painted dot
-  by dot (`js/night-walk.js`, `js/station.js`, `js/after-rain.js`, with what they share in
-  `js/pixel-paint.js`), with a map of how far off each dot is. What moves is put on with its
-  distance, so it goes behind the trees and poles by itself. Their code runs 12 times a
-  second (24 in a win): `node tools/claude/painted.mjs` says what that costs, and with
-  `--against main` whether a scene still looks the same, dot for dot. In After the Rain,
-  water takes its colours from the picture above it: draw what's in the sky before that.
+- **Night Walk, Seaside Station, After the Rain and Alleycat** are played on such a canvas too
+  (`js/backgrounds-night-walk.js`, `-station.js`, `-after-rain.js`, `-alley.js`), but they're
+  painted dot by dot (`js/night-walk.js`, `js/station.js`, `js/after-rain.js`, `js/alley.js`, with
+  what they share in `js/pixel-paint.js`, and water that mirrors in `js/pixel-water.js`), with a
+  map of how far off each dot is. What moves is put on with its distance, so it goes behind the
+  trees and poles by itself. Their code runs 12 times a second (24 in a win):
+  `node tools/claude/painted.mjs` says what that costs, and with `--against main` whether a scene
+  still looks the same, dot for dot. After the Rain's water and Alleycat's wet stones take their
+  colours from the picture above them: draw what's in the sky before that. Alleycat is painted four
+  times, once for each set of lights that's on, and `lightOn` adds those up for a moment; its cats
+  are made of round parts, in any pose and coat (`js/alley-cats.js`).
   Their files have no `const [A, B] =` at the top level, as the Gallery's maker can't read those.
 - **A new theme with only a few colours** (like High contrast or Night Red)
   needs its own line in `js/pet-colours.js`, so the pets keep to them.

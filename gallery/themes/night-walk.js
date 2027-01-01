@@ -86,9 +86,10 @@ export const firefly = (size) =>
 
 /**
  * The sky of a view, onto the dots of a picture where the map has nothing: paint(dots, t) paints it if its
- * clouds have moved by a dot since the last time, and says whether it did.
+ * clouds have moved by a dot since the last time, and says whether it did. list: the sky's shades, from dark to light
+ * (Alleycat's city has another sky:.
  */
-function nightSky(v, map, drift) {
+function nightSky(v, map, drift, list = SKY) {
   const { w, line } = v;
   const [mx, my, mq] = v.moon;
   const rows = Math.min(v.h, Math.ceil(line * 1.1));
@@ -102,7 +103,7 @@ function nightSky(v, map, drift) {
       const far = Math.sqrt((i - mx) ** 2 + (j - my) ** 2) / mq;
       light[n] = 0.06 + 0.36 * Math.min(1, j / line) ** 2 + 0.3 / (1 + far ** 2 / 5);
       lit[n] = 0.55 + 1.15 / (1 + far / 3);
-      if (far <= 1 + 0.3 / mq) moon.set(n, moonAt(i - mx, j - my, mq));
+      if (far <= 1 + 0.3 / mq) moon.set(n, moonAt(i - mx, j - my, mq, list));
     }
   let last = null;
   /** Paint it, if its clouds have moved. */
@@ -117,8 +118,8 @@ function nightSky(v, map, drift) {
         if (!light[n]) continue; // (something's in front of it)
         const thick = Math.max(0, drift.dots[(row + ((i + on) % DRIFT)) * 4] / 255 + swing);
         const c = moon.has(n)
-          ? mix(moon.get(n), SKY[6], steps(0.5 * (1 - Math.exp(thick * -7)), i, j))
-          : shade(SKY, light[n] + 0.14 * (1 - Math.exp(thick * -6)) * lit[n], i, j);
+          ? mix(moon.get(n), list[6], steps(0.5 * (1 - Math.exp(thick * -7)), i, j))
+          : shade(list, light[n] + 0.14 * (1 - Math.exp(thick * -6)) * lit[n], i, j);
         dots[n * 4] = c[0];
         dots[n * 4 + 1] = c[1];
         dots[n * 4 + 2] = c[2];
@@ -128,13 +129,13 @@ function nightSky(v, map, drift) {
   };
 }
 
-/** The moon's colour, x and y dots from its middle; q: its size. It has seas, and a darker edge. */
-function moonAt(x, y, q) {
+/** The moon's colour, x and y dots from its middle; q: its size; list: the sky's shades. It has seas, and a darker edge. */
+function moonAt(x, y, q, list) {
   const seas =
     noise((x / q) * 1.7 + 9, (y / q) * 1.7 + 4, 3) * 0.6 +
     noise((x / q) * 3.6 + 19, (y / q) * 3.6 + 8, 4) * 0.4;
-  if ((x + 2) ** 2 + (y + 2) ** 2 > (q + 0.1) ** 2 && x + y > 0) return SKY[9];
-  return seas < 0.36 ? mix(SKY[9], SKY[8], 0.25) : seas < 0.47 ? SKY[9] : SKY[10];
+  if ((x + 2) ** 2 + (y + 2) ** 2 > (q + 0.1) ** 2 && x + y > 0) return list[9];
+  return seas < 0.36 ? mix(list[9], list[8], 0.25) : seas < 0.47 ? list[9] : list[10];
 }
 
 /** The stars of a view: [column, row, how bright (6, 8 or 10 in SKY), when it twinkles, is it a big one?] each. */

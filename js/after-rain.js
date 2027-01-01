@@ -26,6 +26,7 @@ import {
   shade,
   viewer,
 } from './pixel-paint.js';
+import { FIELD, LAND, PUDDLE, WET, mirrored } from './pixel-water.js';
 
 // ---------------- colours ----------------
 // each from dark to light
@@ -49,10 +50,6 @@ export const SUN = [255, 244, 204];
 
 // ---------------- the place ----------------
 
-export const LAND = 1;
-export const PUDDLE = 2; // water on the road
-export const FIELD = 3; // ...and in the rice fields
-export const WET = 4; // the wet road, which mirrors a little
 const HALF = 2.15; // half the road's width
 const CLIMBS = 36; // where it starts to climb
 export const FIELDS = -0.42; // how far below the road the water in the fields is
@@ -411,43 +408,6 @@ function flowers(s, v, r) {
   }
 }
 
-// ---------------- mirrors ----------------
-
-/**
- * What the water mirrors, as a picture: each dot of the puddles, the fields and the wet road has the number of the
- * dot that's seen in it, and 1, in its red, green and blue (a byte each, the lowest first; 0: nothing that's in the picture).
- * The line of sight goes on from the water, up. What's z metres off is seen in it as far below the horizon as it's
- * above, less twice our height there; so the search is from the nearest down to the sky.
- */
-function mirrored(s, v, map) {
-  const { w, h, line, far, eye } = v;
-  const dots = new Uint8ClampedArray(w * h * 4);
-  for (let j = line; j < h; j++)
-    for (let i = 0; i < w; i++) {
-      const k = (j * w + i) * 4;
-      const what = map[k + 1];
-      if (what !== PUDDLE && what !== FIELD && what !== WET) continue;
-      const own = s.at(i, j);
-      const sky = 2 * line - j - 1; // the row that's as far above the horizon
-      const tall = 2 * (eye.y - (what === FIELD ? FIELDS : 0)) * far;
-      let row = sky;
-      for (let shift = Math.min(h - 1 - sky, Math.ceil(tall / own)); shift > 0; shift--) {
-        if (sky + shift < 0) break;
-        const n = ((sky + shift) * w + i) * 4;
-        const z = map[n] && map[n + 1] === LAND ? s.at(i, sky + shift) : 0;
-        // (dots are coarse, so nearly as far down as it should be is enough)
-        if (z > own * 1.01 && Math.abs(tall / z - shift) < 0.8) {
-          row = sky + shift;
-          break;
-        }
-      }
-      if (row < 0) continue;
-      const n = row * w + i + 1;
-      dots.set([n & 255, (n >> 8) & 255, n >> 16, 255], k);
-    }
-  return { w, h, dots };
-}
-
 // ---------------- all of it ----------------
 
 /** The clouds: a sky full of soft heaps with gaps between them; and the few that are left when they open. */
@@ -485,5 +445,5 @@ export function rainPictures(w, h, over) {
   farm(s, v, r);
   flowers(s, v, r);
   poles(s, v);
-  return [...s.pictures, mirrored(s, v, s.pictures[2].dots), ...skies(v)];
+  return [...s.pictures, mirrored(s, v, s.pictures[2].dots, FIELDS), ...skies(v)];
 }

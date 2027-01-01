@@ -447,7 +447,7 @@ function settled(code, module) {
 function change(code) {
   if (painted)
     code = code.replace(
-      / ?\(?js\/(retro-scenes|night-walk|station|after-rain|pixel-paint|lowpoly|painting|pixel-stage|backgrounds-(retro|night-walk|station|after-rain))\.js\)?/g,
+      / ?\(?js\/(retro-scenes|night-walk|station|after-rain|alley|alley-cats|pixel-paint|pixel-water|lowpoly|painting|pixel-stage|backgrounds-(retro|night-walk|station|after-rain|alley))\.js\)?/g,
       ''
     ); // (it's all in one file here)
   for (const line of (recipe.rename ?? '').split('\n').filter(Boolean)) {
@@ -1166,6 +1166,14 @@ js.split('\n').forEach((line, i) => {
   for (const [what, sign] of Object.entries(SIGNS))
     if (sign.test(line)) notes.push(`${what}: ${line.trim().slice(0, 110)}`);
 });
+{
+  // (a name that the theme's code and the player of its pictures both have: the file wouldn't start at all)
+  const seen = new Set();
+  for (const [, name] of js.matchAll(/^(?:export )?(?:const|let|class|(?:async )?function\*?) (\w+)/gm)) {
+    if (seen.has(name)) notes.push(`"${name}" is there twice: give one of them another name`);
+    seen.add(name);
+  }
+}
 {
   // (a gradient that the win's pieces are painted with and don't bring: the scene has to have it)
   const code = winner ? change(winner.body) : '';

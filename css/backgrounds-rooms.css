@@ -1304,6 +1304,7 @@
     [data-theme='haunted'],
     [data-theme='lava-lamp'],
     [data-theme='night-walk'],
+    [data-theme='alleycat'],
     [data-theme='kayak']
   )
   .cell:not(.void):not(.filled):not(.hinted) {
@@ -1326,6 +1327,7 @@
     [data-theme='emerald-jig'],
     [data-theme='bluegrass'],
     [data-theme='night-walk'],
+    [data-theme='alleycat'],
     [data-theme='kayak']
   )
   :is(#btn-shuffle, .menu-wrap .btn:not(.btn-primary, .btn-soft)) {
@@ -1378,6 +1380,10 @@
 :root[data-theme='night-walk'] {
   --room-cell: #21405c;
   --room-edge: rgba(150, 214, 232, 0.26);
+}
+:root[data-theme='alleycat'] {
+  --room-cell: #3a3566;
+  --room-edge: rgba(206, 194, 255, 0.28);
 }
 :root[data-theme='kayak'] {
   --room-cell: #41699a;

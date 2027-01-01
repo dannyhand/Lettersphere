@@ -14,6 +14,7 @@ import { layout, frameAt, clouds } from './retro-scenes.js';
 import { nightPictures } from './night-walk.js';
 import { stationPictures } from './station.js';
 import { rainPictures } from './after-rain.js';
+import { alleyPictures } from './alley.js';
 
 /** A blank canvas: an ordinary one on the page, one without a page in a worker. */
 function newCanvas(w, h) {
@@ -565,4 +566,5 @@ export const PICTURES = {
   nightWalk: ({ w, h }) => nightPictures(w, h)[Symbol.iterator](),
   station: ({ w, h }) => stationPictures(w, h)[Symbol.iterator](), // (Seaside Station)
   afterRain: ({ w, h }) => rainPictures(w, h)[Symbol.iterator](), // (After the Rain)
+  alley: ({ w, h }) => alleyPictures(w, h)[Symbol.iterator](), // (Alleycat)
 };

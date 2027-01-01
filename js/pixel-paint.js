@@ -1,6 +1,6 @@
 // What the scenes in pixel art are painted with: Night Walk's (js/night-walk.js), Seaside
-// Station's (js/station.js) and After the Rain's (js/after-rain.js). Their places are in metres,
-// seen from a point through a camera (viewer): x to the right, y up, z ahead of us. So everything
+// Station's (js/station.js), After the Rain's (js/after-rain.js) and Alleycat's (js/alley.js).
+// Their places are in metres, seen from a point through a camera (viewer): x to the right, y up, z ahead of us. So everything
 // is in true perspective in any window.
 //
 // A scene is painted once, in a worker (js/painting.js), and then put together again and again on
@@ -131,7 +131,7 @@ export function picture(w, h, map) {
 }
 
 // ---------------- by day ----------------
-// The rest is for Seaside Station and After the Rain.
+// The rest is for Seaside Station, After the Rain and (at night) Alleycat.
 
 /**
  * How a scene is seen: what's given (w and h, the picture's size in dots; far, dots to a metre one
