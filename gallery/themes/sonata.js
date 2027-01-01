@@ -927,18 +927,32 @@ const MOUSE_BED =
   `<path d="M-1 2H80L79 51H-1Z" style="stroke:#c78f26;stroke-width:1.2;stroke-dasharray:4 3;stroke-linejoin:round"/>`;
 
 const MOUSE_ASLEEP =
-  disc(41, 33, 29, '#6b4a25', 21, 0.25) +
-  disc(40, 28, 27, FUR[0], 21) +
-  area('M15 22C20 10 36 6 50 10C40 10 26 13 15 22Z', FUR[1]) +
-  // its nose tucked in beside its tail
-  area('M66 25C68 37 58 46 44 44C35 43 32 36 37 32C46 24 58 20 66 25Z', '#c9bcb4') +
-  disc(60, 20.5, 8, FUR[2]) +
-  disc(60.3, 21.4, 5, '#f2bdb6') +
-  disc(48.5, 25, 7, FUR[2], 6) +
-  disc(48.8, 25.8, 4.2, '#f2bdb6', 3.6) +
-  line('M49 35.500Q52 38 55 35.500', '#4a3a38', 1.6) +
-  disc(37, 37.5, 2.5, '#e0787f') +
-  line('M14 34C16 49 34 55 52 52C66 50 72 41 69 33', '#e09a98', 3.6);
+  disc(45, 51, 39, '#6b4a25', 6, 0.25) +
+  // its back, round and lit from above, and its hind leg
+  area('M17 44C16 20 33 5 53 6C73 7 83 22 80 39C78 50 67 53.500 50 53.500H25C19 53 17 49 17 44Z', FUR[0]) +
+  area('M30 17C37 10 45 8 54 9C64 10 72 16 75 24C66 16 47 12 30 17Z', FUR[1]) +
+  line('M62 52.500C51 48 51 34 63 31.500', '#8f8078', 1.8) +
+  // its head, its nose on its paws: an ear behind, the face, an eye shut, and the ear in front
+  disc(20.5, 25, 7.5, FUR[2]) +
+  disc(20, 26, 4.8, '#f2bdb6') +
+  disc(12, 51, 4.2, '#efb9b3', 3) +
+  disc(20, 52, 4.2, '#efb9b3', 3) +
+  area(
+    'M1.500 44C5 36 13 27.500 24 25C36 22.500 45 30 44 40C43 49 33 53 22 51.500C13 50.500 4 48.500 1.500 44Z',
+    '#cfc3bb'
+  ) +
+  area(
+    'M1.500 44C4 48.500 13 50.500 22 51.500C31 52.700 39 50 42.500 44C32 48.500 14 48 1.500 44Z',
+    '#e4dad3'
+  ) +
+  disc(35.5, 25, 10, FUR[2]) +
+  disc(35.8, 26, 6.8, '#f2bdb6') +
+  line('M14 38Q17.500 41.800 21.500 38.600', '#4a3a38', 1.9) +
+  disc(25.5, 43.5, 3.2, '#ee9d98', 2.4, 0.7) +
+  disc(2.6, 43.6, 3, '#e0787f', 2.6) +
+  line('M8 45.500L-2 50M9 46.500L1 53', '#86776f', 0.8) +
+  // and its tail, round the front
+  line('M79 42C86 52 74 57 58 56.500C46 56 38 57.500 29 55.500', '#e09a98', 3.6);
 
 /**
  * The mouse (`inner`, one of the drawings above) in a place of its own with its middle at (x, y),

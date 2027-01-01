@@ -510,7 +510,7 @@ export function skies(v) {
   const small = [];
   for (let x = 0; x < DRIFT - 10; x += 26 + r() * 30)
     small.push({ x, base: h * (0.93 + r() * 0.05), wide: 26 + r() * 40, tall: 9 + r() * 12 });
-  return [heaped(h, small, FARCLOUD, 5), heaped(h, big, CLOUD, 8)];
+  return [heaped(h, small, FARCLOUD, 5), heaped(h, big, CLOUD, 8, 0.55)];
 }
 
 /** Seaside Station's pictures, w by h dots, each { w, h, dots }: the scene, its map, and the clouds, far and near. (over: see stationView) */
