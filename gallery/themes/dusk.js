@@ -189,6 +189,7 @@ function drawScene(r, W, H) {
   }
   near += pines(
     r,
+    // (three on each side of the observatory, each standing on the slope)
     [-0.24, -0.2, -0.155, 0.27, 0.31, 0.35].map((d) => [
       ox + M * d,
       oy + M * (d < 0 ? 0.034 + (-d - 0.15) * (wide ? 0.5 : 0.28) : 0.075 + (d - 0.27) * 1.05),
@@ -609,6 +610,7 @@ const layout = {};
 const pines = (r, spots, s, colour) =>
   `<path d="${spots
     .map(([x, y]) => {
+      // (one fir, t tall)
       const t = s * between(r, 0.65, 1.2);
       // (the right-hand side from the top down, then the left-hand one back up: [across, up], of its height)
       const edge = [

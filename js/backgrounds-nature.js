@@ -2371,6 +2371,7 @@ function lagoonWin(r, W, H) {
     [W * 0.7, sea + (H - sea) * 0.24, -1],
   ];
   leaps.forEach(([x, y, way], i) => {
+    // (one leap: its fish, and the rings they leave)
     const t = 0.2 + i * 0.42;
     const far = M * 0.2 * (0.6 + ((y - sea) / (H - sea)) * 0.7);
     // (a little shoal: one in front, a smaller one behind it, and one nearer to us. [size, how much
