@@ -2036,15 +2036,15 @@ const ICE_CUBE =
     .map(([x, y, q]) => oval(x, y, q, q))
     .join('')}" style="fill:#fff;fill-opacity:.75"/></svg>`;
 
-/** A striped paper straw standing in the drink, `w` px thick, from (x0, y0) down to (x1, y1), pale as things are in a drink. */
-function paperStraw(x0, y0, x1, y1, w) {
+/** A striped paper straw standing in the drink, `w` px thick, from (x0, y0) down to (x1, y1), pale as things are in a drink; solid: how strong its colours are (1: it's out of it, and has no shadow in it). */
+function paperStraw(x0, y0, x1, y1, w, solid = 0.72) {
   const long = Math.hypot(x1 - x0, y1 - y0);
   const turn = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI;
   let stripes = '';
   for (let x = -w; x < long + w; x += w * 1.5)
     stripes += `M${fx(x)} ${fx(-w / 2)}h${fx(w * 0.75)}l${fx(w * 0.8)} ${fx(w)}h${fx(-w * 0.75)}Z`;
   return (
-    `<g transform="translate(${fx(x0)} ${fx(y0)}) rotate(${fx(turn)})" style="opacity:.72"><path d="M0 ${fx(-w * 0.42)}H${fx(long)}V${fx(w * 0.7)}H0Z" style="fill:#b47a16;fill-opacity:.14"/>` +
+    `<g transform="translate(${fx(x0)} ${fx(y0)}) rotate(${fx(turn)})" style="opacity:${solid}">${solid < 1 ? `<path d="M0 ${fx(-w * 0.42)}H${fx(long)}V${fx(w * 0.7)}H0Z" style="fill:#b47a16;fill-opacity:.14"/>` : ''}` +
     `<path d="M0 ${fx(-w / 2)}H${fx(long)}V${fx(w / 2)}H0Z" style="fill:#fffaf0"/><path d="${stripes}" style="fill:#ff9f8a"/>` +
     `<path d="M0 ${fx(-w / 2)}H${fx(long)}V${fx(-w * 0.28)}H0Z" style="fill:#b47a16;fill-opacity:.12"/><path d="M0 ${fx(w * 0.02)}H${fx(long)}V${fx(w * 0.2)}H0Z" style="fill:#fff;fill-opacity:.55"/><path d="M0 ${fx(w * 0.36)}H${fx(long)}V${fx(w / 2)}H0Z" style="fill:#b47a16;fill-opacity:.2"/></g>`
   );
@@ -2067,7 +2067,8 @@ function citrus(r) {
     const rx = M * between(r, 0.25, 0.5);
     art += `<ellipse cx="${fx(r() * W)}" cy="${fx(r() * H)}" rx="${fx(rx)}" ry="${fx(rx * between(r, 0.45, 0.8))}" transform="rotate(${fx(between(r, -30, 30))} ${fx(W / 2)} ${fx(H / 2)})" style="fill:url(#bn-lit);fill-opacity:${fx(between(r, 0.45, 0.8))}"/>`;
   }
-  art += paperStraw(W * (wide ? 0.84 : 0.87), -M * 0.02, W * (wide ? 0.72 : 0.69), H + M * 0.02, M * 0.048);
+  const straw = [W * (wide ? 0.84 : 0.87), -M * 0.02, W * (wide ? 0.72 : 0.69), H + M * 0.02, M * 0.048];
+  art += paperStraw(...straw);
   let h =
     el('bg-glow', { background: 'linear-gradient(#fffdf0, #fff4c4 42%, #f6f3b4 78%, #eef2ac)' }) +
     screen(art);
@@ -2113,7 +2114,7 @@ function citrus(r) {
     [0.99, wide ? 0.62 : 0.56, 0.44, 'grapefruit'],
     [0.1, 0.93, 0.46, 'blood'],
     [0.82, 0.97, 0.36, 'lemon'],
-    [wide ? 0.5 : 0.58, 0.035, 0.26, 'lemon', 'half'],
+    [wide ? 0.5 : 0.58, wide ? 0.1 : 0.07, 0.26, 'lemon', 'half'],
     [0.46, 0.605, 0.2, 'lime'],
     [0.3, 0.3, 0.17, 'orange', 'half'],
     ...(wide
@@ -2207,7 +2208,15 @@ function citrus(r) {
       FIZZ_GLINT
     );
   }
-  h += drinkSurface(r, W, M * 0.075);
+  const deep = M * 0.075; // (the surface)
+  h += drinkSurface(r, W, deep);
+  // the end of the straw sticks out of it, bright, and a little to the side of the rest: water bends light
+  const out = deep * 0.62;
+  const [x0, y0, x1, y1, w] = straw;
+  const box = [x0 - w * 1.6, 0, w * 3.2, out]; // (no bigger than it has to be: it's a layer of its own)
+  h += sprite('', ...box, box.map(fx).join(' '), paperStraw(x0 + w * 0.14, y0, x1 + w * 0.14, y1, w, 1), {
+    overflow: 'hidden',
+  });
   return h;
 }
 
@@ -4685,13 +4694,23 @@ function origami(r) {
   }
   // the hills (in front of the sticks' feet), with fir trees, a fox and a rabbit
   const k = M / 1000;
+  /** The shadow at the feet of one of them, folded too, `w` units long from (x, y). */
+  const under = (x, y, w, q) =>
+    put(
+      `<path d="M-3 0H${w}L${w + 20} 6L${w * 0.5} 11L8 7Z" style="fill:#2f5d34;fill-opacity:.28"/>`,
+      x,
+      y,
+      q
+    );
   h += strip(
     put(PAPER_FIR, hill * 0.6 - 24 * k, sea - high * 0.6 - 96 * k, 1.35 * k) +
       put(PAPER_FIR, W - hill * 0.62 - 30 * k, sea - high * 0.56 - 88 * k, 1.25 * k) +
       put(PAPER_FIR, W - hill * 0.76 - 22 * k, sea - high * 0.4 - 66 * k, 0.95 * k) +
       paperHill(0, sea + foot, hill, high + foot, 1) +
       paperHill(W, sea + foot, hill, high + foot, -1) +
+      under(hill * 0.4, sea - high * 0.36, 58, 1.15 * k) +
       put(PAPER_FOX, hill * 0.4, sea - high * 0.36 - 78 * k * 1.15, 1.15 * k) +
+      under(W - hill * 0.62 + 24 * k, sea - high * 0.36, 46, 0.9 * k) +
       put(PAPER_RABBIT, W - hill * 0.62, sea - high * 0.36 - 78 * k * 0.9, 0.9 * k),
     sea - high - M * 0.1,
     sea + foot

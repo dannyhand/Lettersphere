@@ -424,14 +424,25 @@
 }
 .bm-wings {
   transform-origin: 50% 50%;
-  animation: bm-flap var(--fd) ease-in-out infinite alternate;
+  animation: bm-flap calc(var(--fd) * 7) ease-in-out infinite;
 }
+/* (three quick beats, then it glides on its wings for a moment) */
 @keyframes bm-flap {
-  from {
+  0%,
+  28%,
+  56%,
+  100% {
     transform: scaleY(1);
   }
-  to {
-    transform: scaleY(-0.55);
+  14%,
+  42% {
+    transform: scaleY(-0.6);
+  }
+  70% {
+    transform: scaleY(0.72);
+  }
+  86% {
+    transform: scaleY(0.8);
   }
 }
 .bm-swallow {
