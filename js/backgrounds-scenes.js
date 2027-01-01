@@ -1290,9 +1290,10 @@ const harbourPaint = () =>
     [1, '#b4ccf6', 0],
   ]) +
   lin('bn-puff', [
-    [0, '#7f9cca', 0.95],
-    [0.3, '#3d5784', 0.92],
-    [1, '#1b2c4e', 0.88],
+    // (no star shows through it)
+    [0, '#7b98c6'],
+    [0.3, '#3a5480'],
+    [1, '#1c2f54'],
   ]);
 
 /** A full moon, 100 from its middle to its edge, about (0, 0). (Its page needs harbourPaint.) */
@@ -1305,7 +1306,7 @@ function nightCloud(r) {
   for (let i = 0; i < 6; i++) {
     const x = 15 + i * 14 + between(r, -3, 3);
     const q = (1 - Math.abs(i - 2.5) / 4.6) * between(r, 10, 14.5);
-    d += oval(x, -4 - q * 0.62, q * 1.18, q);
+    d += oval(x, -Math.max(4 + q * 0.62, q), q * 1.18, q); // (none hangs out below the foot)
   }
   return `<path d="${d}" style="fill:url(#bn-puff)"/>`;
 }
@@ -1499,7 +1500,11 @@ function lighthouse(r) {
   ];
   // (clouds sliding across, lit by the moon, behind it: none in front of the tower)
   for (let i = 0; i < 4; i++) {
-    const cw = M * (i ? between(r, 0.34, 0.56) : 0.44);
+    // (smaller in a window about as wide as it's high, or they'd lie over each other)
+    const cw =
+      M *
+      (i ? between(r, 0.34, 0.56) : 0.44) *
+      (W < H * 1.3 ? Math.min(1, Math.max(0.66, hz / (M * 1.1))) : 1);
     const x = i ? W * [0, 0.36, 0.62, 0.86][i] : moon[0] - cw * 0.62;
     const y = i ? hz * [0, 0.42, 0.62, 0.8][i] : moon[1] + M * 0.075;
     h += sprite('bg-float', x - cw / 2, y - cw * 0.24, cw, cw * 0.28, '0 -24 100 28', nightCloud(r), {
@@ -6156,8 +6161,8 @@ function chartPlan(W, H) {
         [0.815, 0.835],
       ],
       dial: [0.5, 0.5, 0.36],
-      planet: [0.665, 0.67, 0.15],
-      moon: [0.335, 0.665, 0.12],
+      planet: [0.675, 0.677, 0.125],
+      moon: [0.322, 0.678, 0.095],
     };
   // on a wide one four at each side, and the dial between them
   const beside = 0.225 + (0.275 - 0.23 / a) / 2; // (the middle of the gap between the outer ones and the dial)

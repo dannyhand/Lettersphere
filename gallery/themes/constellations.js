@@ -1131,8 +1131,8 @@ function chartPlan(W, H) {
         [0.815, 0.835],
       ],
       dial: [0.5, 0.5, 0.36],
-      planet: [0.665, 0.67, 0.15],
-      moon: [0.335, 0.665, 0.12],
+      planet: [0.675, 0.677, 0.125],
+      moon: [0.322, 0.678, 0.095],
     };
   // on a wide one four at each side, and the dial between them
   const beside = 0.225 + (0.275 - 0.23 / a) / 2; // (the middle of the gap between the outer ones and the dial)
