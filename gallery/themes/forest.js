@@ -118,7 +118,10 @@ function drawScene(r, W, H) {
   h += screen(
     row(H * ground[2], [H * 0.36, H * 0.5], M * 0.2, '#16382c', 0.17, wide ? [0.4, 0.66] : [0.17, 0.84])
   );
-  const [dx, dy, ds] = wide ? [W * 0.485, H * 0.775, M * 0.17] : [W * 0.27, H * 0.65, M * 0.2];
+  // (on a shorter screen than a phone's further to the right, clear of the bough that hangs in there)
+  const [dx, dy, ds] = wide
+    ? [W * 0.485, H * 0.775, M * 0.17]
+    : [W * (H < M * 1.9 ? 0.46 : 0.27), H * 0.65, M * 0.2];
   layout.forest = { stag: [dx, dy, ds], glow: [gx, gy] };
   const stag = [dx - ds * 0.55, dy - ds * 1.1, ds, ds * 1.117, '0 -14 120 134']; // (its feet at (dx, dy))
   h += sprite('', ...stag, `<g style="fill:#0d231b">${STAG_BODY}</g>`);
@@ -721,7 +724,7 @@ const OWL =
 
 /** A stone 100 wide lying on y = 0, moss over its top. */
 const MOSSY_STONE =
-  '<path d="M-50 2C-52-16-40-32-22-36C-2-42 22-38 36-24C46-14 52-6 50 2Z" style="fill:#2c4d40"/><path d="M-50 2C-51-8-46-18-38-25C-30-10-10-6 12-10C28-12 40-8 50 2Z" style="fill:#1b352b"/>' +
+  '<ellipse cy="2" rx="53" ry="4.500" style="fill:#07120d;fill-opacity:.55"/><path d="M-43 4C-54 2-52-12-44-21C-38-29-31-34-22-36C-2-42 22-38 36-24C46-15 55 1 43 4Q0 7-43 4Z" style="fill:#2c4d40"/><path d="M-43 4C-54 2-50-14-38-25C-30-10-10-6 12-10C28-12 42-8 49-3Q49 3 43 4Q0 7-43 4Z" style="fill:#1b352b"/>' +
   '<path d="M-44-18C-38-30-30-34-22-36C-2-42 22-38 36-24C32-20 28-25 23-21C19-15 14-24 8-22C2-18-3-27-9-24C-14-17-20-27-26-23C-32-16-37-24-44-18Z" style="fill:#3f8a5c"/><path d="M-30-31C-14-40 12-39 27-30C14-34-12-35-30-31Z" style="fill:#74c48e"/>';
 
 /** A toadstool standing on (0, 0), about 40 tall. */
@@ -748,7 +751,11 @@ function fern(r, s) {
         const [ex, ey] = go(px, py, way + side * 62, len);
         const [wx, wy] = go(px, py, way, L * 0.055);
         const [bx, by] = go(px, py, way + side * 34, len * 0.62);
-        d += `M${fx(px)} ${fx(py)}L${fx(ex)} ${fx(ey)}Q${fx(bx)} ${fx(by)} ${fx(wx)} ${fx(wy)}Z`;
+        // (all drawn the same way round: where two that aren't lie over each other, there's a hole)
+        d +=
+          side < 0
+            ? `M${fx(px)} ${fx(py)}L${fx(ex)} ${fx(ey)}Q${fx(bx)} ${fx(by)} ${fx(wx)} ${fx(wy)}Z`
+            : `M${fx(px)} ${fx(py)}L${fx(wx)} ${fx(wy)}Q${fx(bx)} ${fx(by)} ${fx(ex)} ${fx(ey)}Z`;
       }
     }
     d += `M${fx(-L * 0.012)} 0Q${fx(mx)} ${fx(my)} ${fx(tx)} ${fx(ty)}Q${fx(mx + L * 0.02)} ${fx(my)} ${fx(L * 0.012)} 0Z`;

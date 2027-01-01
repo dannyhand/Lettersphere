@@ -161,7 +161,7 @@ function drawScene(r, W, H) {
   });
   // pillars at the two sides, their arches springing overhead, and candles at their feet
   const pw = M * (wide ? 0.085 : 0.062);
-  const by = H * (wide ? 0.93 : 0.935); // the top of the pillars' bases
+  const [by, foot] = [H * (wide ? 0.875 : 0.9), H * (wide ? 0.95 : 0.942)]; // the top and the foot of the pillars' bases
   let frame = '';
   for (const s of [-1, 1]) {
     const from = s < 0 ? 0 : W;
@@ -169,9 +169,9 @@ function drawScene(r, W, H) {
     const reach = wide ? 0.42 : 0.4;
     frame += `<path d="M${x(0)} 0V${fx(H * 0.3)}Q${x(0.02)} ${fx(H * 0.1)} ${x(reach)} 0Z" style="fill:#18142f"/><path d="M${x(0.05)} ${fx(H * 0.32)}Q${x(0.06)} ${fx(H * 0.1)} ${x(reach + 0.02)} -4" style="fill:none;stroke:#5a5190;stroke-width:${fx(M * 0.018)}"/><path d="M${x(0.056)} ${fx(H * 0.32)}Q${x(0.066)} ${fx(H * 0.1)} ${x(reach + 0.026)} -4" style="fill:none;stroke:#8f86cc;stroke-opacity:.7;stroke-width:1.4"/>`;
     const px = from - s * W * (wide ? 0.045 : 0.03);
-    frame += pillar(px, 0, by, H, pw);
+    frame += pillar(px, 0, by, foot, pw);
   }
-  // the candles: [in from the side (of M), height, width]
+  // the candles, on the floor in front of them: [in from the side (of M), height, width]
   const flames = [];
   for (const s of [-1, 1]) {
     [
@@ -181,7 +181,9 @@ function drawScene(r, W, H) {
     ].forEach(([d, t, k], i) => {
       const [x, y, w] = [(s < 0 ? 0 : W) - s * M * d, H * 0.995 - M * 0.01 * i, M * k];
       const tip = y - M * (t + (s > 0 ? 0.02 * ((i + 1) % 2) : 0));
-      frame += waxCandle(x, y, tip, w);
+      frame +=
+        `<ellipse cx="${fx(x + w * 0.15)}" cy="${fx(y - w * 0.02)}" rx="${fx(w * 1.05)}" ry="${fx(w * 0.24)}" style="fill:#0d0a22;fill-opacity:.55"/>` +
+        waxCandle(x, y, tip, w);
       flames.push([x, tip, w]);
     });
   }

@@ -647,7 +647,11 @@ function sleepingLand(r, R, M, span, far) {
   };
   let land = '';
   for (const one of lands) {
-    const edge = Array.from({ length: 90 }, (_, i) => at(...place(one, i / 90, between(r, 0.965, 1.035))));
+    // (the coast is ragged, but each point goes along with its neighbours: seen from the side, single ones look like steps)
+    const ragged = Array.from({ length: 90 }, () => between(r, 0.95, 1.05));
+    const edge = ragged.map((k, i) =>
+      at(...place(one, i / 90, (ragged[(i + 89) % 90] + k * 2 + ragged[(i + 1) % 90]) / 4))
+    );
     land += closed(edge);
   }
   let ground = `<path d="${land}" style="fill:#14233d"/>`;

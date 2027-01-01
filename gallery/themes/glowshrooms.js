@@ -111,7 +111,7 @@ function drawScene(r, W, H) {
   /** The brook at a part `t` of the way down to us: [its middle, its width]. */
   const brook = (t) => [
     W * (wide ? 0.6 : 0.53) + M * (wide ? 0.13 : 0.1) * Math.sin(t * 6.2 + 0.4) * (0.35 + t),
-    M * (0.014 + 0.27 * t ** 1.2),
+    M * (0.003 + 0.281 * t ** 1.15),
   ];
   {
     const left = [];

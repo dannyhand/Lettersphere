@@ -624,22 +624,26 @@ function coal(r, cx, cy, size, body) {
 /**
  * A log burnt black, lying along y = 0 from x = 0 to L, q thick each way: fire
  * inside it, and over that the char, split into plates. end: which end is cut
- * and glowing (1 the right one, -1 the left). Gives [the fire, the char].
+ * and glowing (1 the right one, -1 the left); the other one is turned away from
+ * us, so it's round. Gives [the fire, the char].
  */
 function burntLog(r, L, q, end) {
-  const cut = end > 0 ? L : 0;
-  const shape = `M0 ${fx(-q)}Q${fx(L * 0.3)} ${fx(-q * 1.12)} ${fx(L * 0.55)} ${fx(-q * 0.98)}T${fx(L)} ${fx(-q)}V${fx(q)}Q${fx(L * 0.7)} ${fx(q * 1.08)} ${fx(L * 0.4)} ${fx(q * 0.96)}T0 ${fx(q)}Z`;
+  const [cut, far] = end > 0 ? [L, 0] : [0, L];
+  const turn = `A${fx(q * 0.42)} ${fx(q)} 0 0 1`; // (round the far end, clockwise)
+  const shape = `M0 ${fx(-q)}Q${fx(L * 0.3)} ${fx(-q * 1.12)} ${fx(L * 0.55)} ${fx(-q * 0.98)}T${fx(L)} ${fx(-q)}${end > 0 ? '' : turn} ${end > 0 ? 'V' : `${fx(L)} `}${fx(q)}Q${fx(L * 0.7)} ${fx(q * 1.08)} ${fx(L * 0.4)} ${fx(q * 0.96)}T0 ${fx(q)}${end > 0 ? `${turn} 0 ${fx(-q)}` : ''}Z`;
   const fire = `<path d="${shape}" style="fill:url(#ember-log)"/><ellipse cx="${fx(cut)}" cy="0" rx="${fx(q * 0.42)}" ry="${fx(q)}" style="fill:#ff8a34"/>`;
   let char = '';
   // plates: along the log and round it, the ones underneath with wider gaps for the fire to show
   const rows = [-1, -0.52, 0.02, 0.5, 1];
   for (let j = 0; j < 4; j++) {
     const gap = q * (0.035 + 0.035 * j);
-    let x = end > 0 ? -q * r() : q * 0.4;
-    const last = end > 0 ? L - q * 0.3 : L;
+    const round = q * (j % 3 ? 0.17 : 0.1); // (how far this row goes on round the far end)
+    const first = end > 0 ? -round : q * 0.4;
+    let x = end > 0 ? first - q * 0.6 * r() : first;
+    const last = end > 0 ? L - q * 0.3 : L + round;
     while (x < last) {
       const w = q * between(r, 0.5, 1.5) * (j ? 1 : 1.3);
-      const [x0, x1] = [Math.max(x, -q * 0.2) + gap, Math.min(x + w, last) - gap];
+      const [x0, x1] = [Math.max(x, first) + gap, Math.min(x + w, last) - gap];
       const lean = q * between(r, -0.1, 0.1);
       if (x1 - x0 > q * 0.12) {
         const y0 = rows[j] * q + gap * (j ? 0.6 : 0.1) + (j ? q * between(r, -0.06, 0.06) : 0);
@@ -650,6 +654,8 @@ function burntLog(r, L, q, end) {
       x += w;
     }
   }
+  // the char that goes on round the far end
+  char += `<path d="M${fx(far)} ${fx(-end * -q)}${turn} ${fx(far)} ${fx(-end * q)}A${fx(q * 0.16)} ${fx(q)} 0 0 0 ${fx(far)} ${fx(-end * -q)}Z" style="fill:#2a1f1b;stroke:#2a1f1b;stroke-width:${fx(q * 0.05)};stroke-linejoin:round"/>`;
   // the cut end: rings of char with fire between them
   for (const [k, w] of [
     [0.9, 0.16],
