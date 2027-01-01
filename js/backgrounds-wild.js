@@ -355,7 +355,8 @@ const marshmallow = (x, y, L, dir, tilt) =>
  * lake and mountains under the Milky Way.
  */
 function campfire(r) {
-  const { W, H, M, wide } = view();
+  const { W, H, M } = view();
+  const wide = W > H * 1.32; // (enough for all of the camp in a row: in less the log would be behind the left-hand pine)
   // the clearing's edge, the lake behind it, and the far shore
   const gy = H - Math.max(M * 0.26, H * 0.2);
   const hz = gy - M * 0.17;

@@ -2264,8 +2264,9 @@ function driveIn(r) {
         [sx + size * 0.17, sy - sq * 0.42, gk * 1.2],
       ];
   gauges.forEach(([a, b, k], i) => (on += put(GAUGE(i ? '' : '00142'), a, b, k)));
+  // (in the middle of a wide one, or further on where the steering wheel would be in front of it)
   const radio = wide
-    ? [W * 0.5, face + (strip1 - face) * 0.5, M * 0.0024]
+    ? [Math.max(W * 0.5, sx + sq * 1.04 + M * 0.165), face + (strip1 - face) * 0.5, M * 0.0024]
     : [sx, gauges[0][1], size * 0.0015]; // (between the gauges: below them the column hides it)
   on += put(RADIO, ...radio);
   h += stays(strip(car + on, p.hood, H)) + p.frame;
