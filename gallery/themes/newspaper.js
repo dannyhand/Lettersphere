@@ -97,10 +97,12 @@ function drawScene(r, W, H) {
   let page = '';
   let live = '';
   for (const [name, c, span, down] of places) {
-    const [art, moves, tall] = printed(name, colX(c), H * down, across(span));
+    const [art, moves, tall, y] = printed(name, colX(c), H * down, across(span), last);
+    // (no room for it below the one that's there already)
+    if (busy[c].some((b) => y - 20 < b[1] && y + tall > b[0])) continue;
     page += art;
     live += moves;
-    for (let i = c; i < c + span; i++) busy[i].push([H * down - 9, H * down + tall + 7]);
+    for (let i = c; i < c + span; i++) busy[i].push([y - 9, y + tall + 7]);
   }
   for (let c = plate.c0; c <= plate.c1; c++) busy[c].push([plate.y0 - 8, plate.y1 + 10]);
   // the print, in what's left of each column, and the lines between them
@@ -159,9 +161,9 @@ function drawScene(r, W, H) {
     const [x, y, w, k] = spot;
     for (let j = 0; j < k; j++)
       live += el('newspaper-set', {
-        left: `${fx(x)}px`,
+        left: `${fx(x - 2)}px`,
         top: `${fx(y + j * 7 - 1.5)}px`,
-        width: `${fx(w + 1)}px`,
+        width: `${fx(w + 4)}px`,
         '--d': `${D}s`,
         '--delay': `${fx(j * 0.6 - D - i * 5)}s`,
       });
@@ -880,10 +882,11 @@ function setType(r, x, w, y0, y1, ink) {
   return spots;
 }
 
-/** One of PICTURES with its frame, its top left at (x, y) and w px wide: [what's still (SVG), what moves (elements), how high it is]. */
-function printed(name, x, y, w) {
+/** One of PICTURES with its frame, its top left at (x, down) and w px wide, or higher up if it would end below `last`: [what's still (SVG), what moves (elements), how high it is, its top]. */
+function printed(name, x, down, w, last = Infinity) {
   const { w: pw, h: ph, still, moving } = PICTURES[name]();
   const k = w / pw;
+  const y = Math.min(down, last - ph * k);
   const [X, Y] = [fx(x), fx(y)];
   const art = `<g transform="translate(${X} ${Y}) scale(${+k.toFixed(4)})">${still}</g>${name === 'comic' || name === 'crossword' ? '' : `<path d="M${X} ${Y}h${fx(w)}v${fx(ph * k)}h${fx(-w)}Z" style="fill:none;stroke:${INK};stroke-width:1"/>`}`;
   // (what moves is cut off at the frame)
@@ -894,7 +897,7 @@ function printed(name, x, y, w) {
         )
         .join('')}</div>`
     : '';
-  return [art, live, ph * k];
+  return [art, live, ph * k, y];
 }
 
 /** Where the paper's own name goes: the menu's sign, name and pills land in it: { c0, c1 (the first column and the last), y0, y1 }. */

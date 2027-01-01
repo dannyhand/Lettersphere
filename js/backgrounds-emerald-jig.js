@@ -211,12 +211,21 @@ const SLIDERS = [
 // ---------- the band ----------
 // They sit on the wall, which is at y = 0, about 100 high from there, facing us.
 
-/** Two legs that hang down, `long` from the wall, in boots: c the trousers' colour, x how far apart. */
-const dangling = (c, x = 8, long = 20) =>
+/**
+ * Two legs of somebody who sits: the thighs come towards us, the knees are over the wall's edge, and below them the
+ * legs hang down, `long` from the wall, in boots. c: the trousers' colour, x: how far apart the knees are (each from
+ * the middle). They go over the coat.
+ */
+const dangling = (c, x = 10, long = 22) =>
+  // (their shade on the wall)
+  `<path d="M${5 - x} 4L${4 - x} ${long + 8}M${5 + x} 4L${6 + x} ${long + 8}" ${pen('#16201c', 11, 0.3)}/>` +
   [-1, 1]
     .map(
       (s) =>
-        `<g transform="scale(${s} 1)"><path d="M${x}-4L${x + 2} ${long}" ${pen(c, 10)}/><path d="M${x - 4} ${long - 2}H${x + 8}V${long + 3}Q${x + 14} ${long + 4} ${x + 14} ${long + 9}H${x - 4}Z" ${ink(DARK)}/></g>`
+        // (the leg, with the shade of the knee on it; the boot, seen from its toe; then the thigh and the knee)
+        `<g transform="scale(${s} 1)"><path d="M${x} 2L${x + 1} ${long}" ${pen(c, 9)}/><path d="M${x - 4.5} 4h9v5q-4.500 3-9 0Z" ${ink('#10141c', 0.3)}/>` +
+        `<path d="M${x - 4.5} ${long - 4}H${x + 6.5}L${x + 8} ${long + 3}Q${x + 10} ${long + 11} ${x + 2} ${long + 11}Q${x - 6} ${long + 11} ${x - 4.5} ${long + 3}Z" ${ink(DARK)}/><path d="M${x - 2} ${long + 7}q4 2.500 7.500 0" ${pen('#6b6472', 1.6, 0.8)}/>` +
+        `<path d="M${x - 9.5}-9Q${x - 8.5}-13 ${x - 2}-12.500Q${x + 6}-12 ${x + 7.5}-2Q${x + 8} 6.500 ${x} 6.500Q${x - 7.5} 6.500 ${x - 8}-1Z" ${ink(c)}/><path d="M${x - 5}-7Q${x + 2}-10 ${x + 4}-2" ${pen('#ffffff', 2, 0.16)}/></g>`
     )
     .join('');
 /** A closed eye at (x, y): somebody who's listening. */
@@ -230,8 +239,8 @@ const open = (x, y, q = 1, dx = 0, dy = 0) =>
 const FIDDLE = `<path d="M22-2L46-1.500V1.500L22 2Z" ${ink('#3a2016')}/><path d="M45-3Q51-4 51 0Q51 3 47 2.500L44 2Z" ${ink('#6b341a')}/><path d="M0 0C-1-9 8-10 11-7Q13-5 15-7C19-9 25-7 25 0C25 7 19 9 15 7Q13 5 11 7C8 10-1 9 0 0Z" ${ink('#a8481f')}/><path d="M2-1C2-7 8-7.500 11-5Q13-3.500 15-5C19-7 23-5 23.500-1Z" ${ink('#d2703a')}/><path d="M6 0L46 0" ${pen('#ffe9c0', 0.9)}/><path d="M9-3v6M17-3v6" ${pen('#3a2016', 1)}/>`;
 /** The fox who plays it, without his head and his bow arm. */
 const fox = () =>
-  `<path d="M-10-6C-40 4-60-14-52-40C-50-50-44-56-40-60C-36-44-30-30-8-22Z" ${ink(FUR)}/><path d="M-40-60C-44-56-52-48-53-34Q-46-42-36-42Q-39-50-40-60Z" ${ink(CREAM)}/>${dangling('#3f4d68')}` +
-  `<path d="M-17-49Q-21-20-16 0H16Q21-20 17-49Q0-60-17-49Z" ${ink('#168a4c')}/><path d="M4-55Q14-24 6 0H16Q21-20 17-49Q11-53 4-55Z" ${ink('#0f6b3a')}/><path d="M-9-54L0-34L9-54Z" ${ink(CREAM)}/><path d="M0-27h.1M0-18h.1M0-9h.1" ${pen(GOLD, 3)}/><path d="M15-46Q35-30 39-34L41-40" ${pen(CREAM, 9)}/>`;
+  `<path d="M-10-6C-40 4-60-14-52-40C-50-50-44-56-40-60C-36-44-30-30-8-22Z" ${ink(FUR)}/><path d="M-40-60C-44-56-52-48-53-34Q-46-42-36-42Q-39-50-40-60Z" ${ink(CREAM)}/>` +
+  `<path d="M-17-49Q-21-20-16 0H16Q21-20 17-49Q0-60-17-49Z" ${ink('#168a4c')}/><path d="M4-55Q14-24 6 0H16Q21-20 17-49Q11-53 4-55Z" ${ink('#0f6b3a')}/><path d="M-9-54L0-34L9-54Z" ${ink(CREAM)}/><path d="M0-27h.1M0-18h.1M0-9h.1" ${pen(GOLD, 3)}/>${dangling('#3f4d68')}<path d="M15-46Q35-30 39-34L41-40" ${pen(CREAM, 9)}/>`;
 /** His head in its flat cap, on the fiddle, with the fiddle and the hand that holds it. */
 const foxHead = () =>
   `<g transform="rotate(11 0 -70)"><path d="M-19-88L-19-113L-4-98ZM19-88L19-113L4-98Z" ${ink(FUR_DARK)}/><path d="M-16-93L-16-105L-8-97ZM16-93L16-105L8-97Z" ${ink('#3a2430')}/><path d="M0-58C-7-58-22-73-22-86C-22-98-11-102 0-102C11-102 22-98 22-86C22-73 7-58 0-58Z" ${ink(FUR)}/><path d="M0-58C-7-58-22-73-22-84C-14-87-6-82 0-71C6-82 14-87 22-84C22-73 7-58 0-58Z" ${ink(CREAM)}/><path d="M-3.600-63Q0-66 3.600-63Q2-59 0-59Q-2-59-3.600-63Z" ${ink(DARK)}/>${shut(-9.5, -83)}${shut(9.5, -83)}` +
@@ -250,7 +259,7 @@ const HARE_DARK = '#99683f';
 const HARE_EARS = `<path d="M-10-86C-23-102-23-128-14-133C-4-128-2-104-3-88Z" ${ink(HARE)}/><path d="M-10-92C-17-104-17-120-13.500-125C-8-119-7-104-7-92Z" ${ink('#f0b9a4')}/><path d="M3-88C3-106 8-120 17-122C27-123 34-113 35-104C28-109 20-104 11-86Z" ${ink(HARE_DARK)}/><path d="M8-93C10-106 14-114 19-114C23-113 26-111 28-109C21-108 14-100 11-92Z" ${ink('#f0b9a4')}/>`;
 /** The hare from the neck down. */
 const hare = () =>
-  `${dangling('#6e5337')}<path d="M-16-46Q-20-20-15 0H15Q20-20 16-46Q0-57-16-46Z" ${ink('#f08a2c')}/><path d="M5-52Q13-24 6 0H15Q20-20 16-46Q11-50 5-52Z" ${ink('#c9671a')}/><path d="M-8-51L0-33L8-51Z" ${ink(CREAM)}/><path d="M0-15h.1M0-6h.1" ${pen('#fff0b8', 3)}/>`;
+  `<path d="M-16-46Q-20-20-15 0H15Q20-20 16-46Q0-57-16-46Z" ${ink('#f08a2c')}/><path d="M5-52Q13-24 6 0H15Q20-20 16-46Q11-50 5-52Z" ${ink('#c9671a')}/><path d="M-8-51L0-33L8-51Z" ${ink(CREAM)}/><path d="M0-15h.1" ${pen('#fff0b8', 3)}/>${dangling('#6e5337')}`;
 /** Its head, and the tin whistle it plays. */
 const hareHead = () =>
   `<path d="M0-54C-9-54-16-64-16-76C-16-88-9-94 0-94C9-94 16-88 16-76C16-64 9-54 0-54Z" ${ink(HARE)}/><path d="M6-93Q13-76 4-54.500Q16-60 16-76C16-86 12-92 6-93Z" ${ink(HARE_DARK, 0.55)}/><path d="${ring(-4.5, -63, 6)}${ring(4.5, -63, 6)}" ${ink('#f8e6d0')}/><path d="M-3-69.500Q0-71.500 3-69.500Q1.500-66 0-66Q-1.500-66-3-69.500Z" ${ink('#7a3f3a')}/>${open(-8.5, -78, 1.05, 0.3, -0.6)}${open(8.5, -78, 1.05, -0.3, -0.6)}<path d="M-13-85Q-9-88-6-86M13-85Q9-88 6-86" ${pen(HARE_DARK, 1.8)}/>` +
@@ -268,7 +277,7 @@ function spines(cx, cy, rx, ry, n, deep) {
 }
 /** The hedgehog, with her glasses on, without her arms. */
 const hedgehog = () =>
-  `<path d="${spines(0, -50, 32, 40, 25, 0.17)}" ${ink('#5b4033')}/><path d="${spines(-1, -51, 27, 34, 21, 0.17)}" ${ink('#7a5843')}/>${dangling('#a8805c', 8, 14)}<path d="M-17-38Q-21-16-15 0H15Q21-16 17-38Q0-48-17-38Z" ${ink('#e2a92f')}/><path d="M-8-43L0-28L8-43Z" ${ink(CREAM)}/>` +
+  `<path d="${spines(0, -50, 32, 40, 25, 0.17)}" ${ink('#5b4033')}/><path d="${spines(-1, -51, 27, 34, 21, 0.17)}" ${ink('#7a5843')}/><path d="M-17-38Q-21-16-15 0H15Q21-16 17-38Q0-48-17-38Z" ${ink('#e2a92f')}/><path d="M-8-43L0-28L8-43Z" ${ink(CREAM)}/>${dangling('#a8805c', 9.5, 14)}` +
   `<path d="${ring(-14, -74, 5.5)}${ring(14, -74, 5.5)}" ${ink('#8a6248')}/><path d="${ring(-14, -74, 3)}${ring(14, -74, 3)}" ${ink('#e8b39a')}/><path d="M0-42C-10-42-18-50-18-61C-18-72-9-77 0-73C9-77 18-72 18-61C18-50 10-42 0-42Z" ${ink('#f3d8b4')}/><path d="M-6-52Q0-60 6-52Q4-46 0-46Q-4-46-6-52Z" ${ink('#e2bd92')}/><path d="${ring(0, -54, 3.6)}" ${ink(DARK)}/><path d="M-4-47.500Q0-44.500 4-47.500" ${pen('#7a4a3a', 1.5)}/>${open(-8, -63, 0.95, 0.4, 0.6)}${open(8, -63, 0.95, -0.4, 0.6)}<path d="${ring(-8, -63, 5.6)}${ring(8, -63, 5.6)}M-2.400-63h4.800" ${pen('#c8871d', 1.4)}/>`;
 /** The folds of her concertina, which go in and out. */
 const BELLOWS = `<path d="M-15-34L-12-31L-9-34L-6-31L-3-34L0-31L3-34L6-31L9-34L12-31L15-34V-14L12-17L9-14L6-17L3-14L0-17L-3-14L-6-17L-9-14L-12-17L-15-14Z" ${ink('#b5302f')}/><path d="M-12-31V-17M-6-31V-17M0-31V-17M6-31V-17M12-31V-17" ${pen('#7a1c22', 1.6)}/><path d="M-9-33V-15M-3-33V-15M3-33V-15M9-33V-15" ${pen('#f4c64a', 1)}/>`;
@@ -279,7 +288,7 @@ const pulling = (s) =>
 const COAL = '#2e2833';
 /** The badger from the neck down. */
 const badger = () =>
-  `${dangling('#4a4150', 10)}<path d="M-22-50Q-28-20-20 0H20Q28-20 22-50Q0-64-22-50Z" ${ink('#7d3b33')}/><path d="M6-58Q18-26 9 0H20Q28-20 22-50Q15-55 6-58Z" ${ink('#5f2a28')}/><path d="M-10-56L0-34L10-56Z" ${ink(CREAM)}/><path d="M20-50Q34-40 32-26" ${pen(CREAM, 10)}/>`;
+  `<path d="M-22-50Q-28-20-20 0H20Q28-20 22-50Q0-64-22-50Z" ${ink('#7d3b33')}/><path d="M6-58Q18-26 9 0H20Q28-20 22-50Q15-55 6-58Z" ${ink('#5f2a28')}/><path d="M-10-56L0-34L10-56Z" ${ink(CREAM)}/>${dangling('#4a4150', 12)}<path d="M20-50Q34-40 32-26" ${pen(CREAM, 10)}/>`;
 /** His head. */
 const badgerHead = () =>
   `<path d="${ring(-19, -92, 6)}${ring(19, -92, 6)}" ${ink(COAL)}/><path d="${ring(-19, -92, 3)}${ring(19, -92, 3)}" ${ink('#f7f2f7')}/><path d="M0-54C-8-54-22-68-22-82C-22-96-11-102 0-102C11-102 22-96 22-82C22-68 8-54 0-54Z" ${ink('#f7f2f7')}/><path d="M-7-101C-14-99-22-93-22-82C-22-74-16-65-9-59C-8-68-7-84-7-101ZM7-101C14-99 22-93 22-82C22-74 16-65 9-59C8-68 7-84 7-101Z" ${ink(COAL)}/><path d="M0-54C-5-54-11-59-10-65Q0-70 10-65C11-59 5-54 0-54Z" ${ink('#ffffff')}/><path d="M-4-66Q0-69 4-66Q3-61 0-61Q-3-61-4-66Z" ${ink(DARK)}/><path d="M-4-57.500Q0-55 4-57.500" ${pen('#6a5a68', 1.4)}/>${open(-12, -80, 1, 0.8, 0.8)}${open(12, -80, 1, -0.4, 0.8)}`;
@@ -481,10 +490,11 @@ function gorse(r, x, y, q) {
 const BOW = ['#ff5a5f', '#ff9d3c', '#ffe05a', '#5fd672', '#45b9f0', '#6b7df0', '#a56be0'];
 /**
  * The rainbow about (x, y): its outer edge at R and all of it `w` wide, `o` how solid; `id`: its gradient's
- * name. `back`: with its colours the other way round, as a second one has them. It's one ring, whose bands
+ * name. `back`: with its colours the other way round, as a second one has them. `fade`: over how many
+ * px its left end, which is far off, gets fainter towards the ground (0: not at all). It's one ring, whose bands
  * run into each other just a little: rings of their own would show lines where they meet.
  */
-function rainbow(id, x, y, R, w, o, back = false) {
+function rainbow(id, x, y, R, w, o, back = false, fade = 0) {
   const inner = R - w;
   const stops = BOW.map((_, i) => {
     // (from the inside out)
@@ -493,7 +503,10 @@ function rainbow(id, x, y, R, w, o, back = false) {
     const at = (k) => fx(((inner + (w * (i + k)) / 7) / R) * 1000) / 1000;
     return `<stop offset="${at(0.16)}" stop-color="${c}"/><stop offset="${at(0.84)}" stop-color="${c}"/>`;
   });
-  return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${fx(x)}" cy="${fx(y)}" r="${fx(R)}">${stops.join('')}</radialGradient><path d="M${fx(x - R)} ${fx(y)}A${fx(R)} ${fx(R)} 0 0 1 ${fx(x + R)} ${fx(y)}H${fx(x + inner)}A${fx(inner)} ${fx(inner)} 0 0 0 ${fx(x - inner)} ${fx(y)}Z" style="fill:url(#${id});fill-opacity:${o}"/>`;
+  const mask = fade
+    ? `<linearGradient id="${id}-far" gradientUnits="userSpaceOnUse" x1="0" y1="${fx(y - fade)}" x2="0" y2="${fx(y)}"><stop offset="0" stop-color="#fff"/><stop offset=".72" stop-color="#000"/></linearGradient><mask id="${id}-end" maskUnits="userSpaceOnUse" x="${fx(x - R - 2)}" y="${fx(y - R - 2)}" width="${fx(R * 2 + 4)}" height="${fx(R + 4)}"><path d="M${fx(x - R - 2)} ${fx(y - R - 2)}H${fx(x)}V${fx(y + 2)}H${fx(x - R - 2)}Z" style="fill:url(#${id}-far)"/><path d="M${fx(x)} ${fx(y - R - 2)}H${fx(x + R + 2)}V${fx(y + 2)}H${fx(x)}Z" style="fill:#fff"/></mask>`
+    : '';
+  return `${mask}<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${fx(x)}" cy="${fx(y)}" r="${fx(R)}">${stops.join('')}</radialGradient><path d="M${fx(x - R)} ${fx(y)}A${fx(R)} ${fx(R)} 0 0 1 ${fx(x + R)} ${fx(y)}H${fx(x + inner)}A${fx(inner)} ${fx(inner)} 0 0 0 ${fx(x - inner)} ${fx(y)}Z" style="fill:url(#${id});fill-opacity:${o}${fade ? `;mask:url(#${id}-end)` : ''}"/>`;
 }
 
 /** A cloud about (0, 0), 100 wide. */
@@ -590,7 +603,7 @@ function theLine(who, x, y, q, apart) {
 const MUSICIANS = {
   /** The fox, on the fiddle. */
   fox: (q) =>
-    piece('', 0, 0, q, [58, 64, 48, 32], fox()) +
+    piece('', 0, 0, q, [58, 64, 48, 35], fox()) +
     piece('bp-nod', 0, -50 * q, q, [26, 72, 56, 24], put(foxHead(), 0, 50, 1), { '--delay': '0s' }) +
     piece('', 0, 0, q, [35, 52, -8, -31], FOX_ARM) +
     // (the forearm turns about the elbow, and the bow back again by as much about the hand, so it
@@ -605,7 +618,7 @@ const MUSICIANS = {
   /** The hare, on a tin whistle. */
   hare: (q) =>
     piece('bp-flop', 0, -86 * q, q, [26, 50, 38, 2], put(HARE_EARS, 0, 86, 1)) +
-    piece('', 0, 0, q, [22, 55, 22, 32], hare()) +
+    piece('', 0, 0, q, [22, 55, 22, 35], hare()) +
     piece('bp-nod', 0, -50 * q, q, [24, 46, 26, 30], put(hareHead(), 0, 50, 1), { '--delay': '-.45s' }),
   /** The hedgehog, on a concertina. */
   hedgehog: (q) =>
@@ -615,7 +628,7 @@ const MUSICIANS = {
     piece('bp-pull', 0, 0, q, [-12, 40, 32, -8], pulling(1), { '--way': '1' }),
   /** The badger, on the bodhrán, a drum. */
   badger: (q) =>
-    piece('', 0, 0, q, [28, 62, 40, 32], badger()) +
+    piece('', 0, 0, q, [28, 62, 40, 35], badger()) +
     piece('bp-nod', 0, -56 * q, q, [27, 48, 27, 6], put(badgerHead(), 0, 56, 1), { '--delay': '-.6s' }) +
     piece('', 0, 0, q, [6, 58, 46, -6], DRUM) +
     piece('bp-beat', -24 * q, -24 * q, q, [6, 26, 40, 6], put(BEATER, 24, 24, 1)) +
@@ -728,7 +741,9 @@ function emeraldJig(r) {
   const R = wide ? cy - H * 0.075 : Math.min(px + w * 0.5 - W * 0.01, cy - H * 0.1);
   const cx = px + w * 0.5 - R;
   h += '<div class="bp-sky"></div>'; // (the win's second rainbow)
-  h += stays(strip(rainbow('bp-bow', cx, cy, R, w, 0.76), cy - R - 2, cy + 1));
+  h += stays(
+    strip(rainbow('bp-bow', cx, cy, R, w, 0.76, false, cx - R > -w ? R * 0.5 : 0), cy - R - 2, cy + 1)
+  );
   h += '<div class="bp-slide"></div>'; // (the win's sliders)
   // a cloud at the top of it, that they come out of
   h += piece('bp-cloud', cx + R * 0.05, cy - R + w * 0.42, (M * 0.3) / 100, [53, 38, 53, 17], cloud('#dfeee4', '#9cc3bd'), {

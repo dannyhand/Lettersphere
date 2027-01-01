@@ -68,10 +68,16 @@ function drawScene(r, W, H) {
 
   // the restaurant, with its light on the grass before it
   // (on a tall screen it's up on a knoll, to be seen over their hats)
-  const s = wide ? Math.min(H * 0.00152, W * 0.00098) : Math.min(M * 0.00158, H * 0.00074); // (px to a unit of the band's drawings)
+  const big = wide ? Math.min(H * 0.00152, W * 0.00098) : Math.min(M * 0.00158, H * 0.00074); // (px to a unit of the drawings)
+  const post = M * (wide ? 0.034 : 0.03); // (the posts at the stage's sides)
+  const [s, feet] = places(W, H, M, wide, post, (v) => back + (front - back) * v);
   const [kx, ky, ks] = wide
-    ? [W * 0.385, back - H * 0.035, H * 0.0021]
-    : [W * 0.245, back - H * 0.088, s * 0.9];
+    ? [Math.max(W * 0.385, feet.raccoon[0] + 76 * s + H * 0.168), back - H * 0.035, H * 0.0021]
+    : [
+        W * 0.245,
+        Math.min(back - H * 0.088, feet.raccoon[1] - 320 * s + 94 * big), // (its sign is above his hat)
+        big * 0.9,
+      ];
   if (!wide) scene += `<path d="${oval(kx, ky + H * 0.06, W * 0.36, H * 0.066)}" ${ink('#1d5257')}/>`;
   scene += `<path d="${oval(kx, ky, 190 * ks, 60 * ks)}" style="fill:url(#bluegrass-warm)"/>${put(kitchen(), kx, ky, ks)}`;
   scene += wood(r, -10, W + 10, back + 4, H * 0.03, '#0d2c30');
@@ -83,14 +89,14 @@ function drawScene(r, W, H) {
   scene += railing(W, back, H * (wide ? 0.1 : 0.062), M * 0.02, wide ? 7 : 4);
 
   // what's on the stage behind the band
-  const q = s * (wide ? 0.82 : 1.2);
+  const q = big * (wide ? 0.82 : 1.2);
   /** Something on the stage, its foot at (u of the width, v of the way to its near edge), with a shadow. */
   const stand = (inner, u, v, size, wd) => {
     const [x, y] = [W * u, back + (front - back) * v];
     return `<path d="${oval(x, y, wd * size, wd * size * 0.13)}" ${ink('#2c160c', 0.4)}/>${put(inner, x, y, size)}`;
   };
   scene += wide
-    ? stand(bale(r), 0.335, 0.2, q * 1.35, 66) + stand(put(bale(r), 0, -60, 0.96), 0.318, 0.2, q * 1.35, 0) + put(wagonWheel(), W * 0.425, back - q * 34, q * 1.35) + stand(milkCan(), 0.725, 0.2, q * 1.15, 32) + stand(bale(r), 0.655, 0.2, q * 1.35, 66) + put(lantern(), W * 0.65, back + (front - back) * 0.2 - q * 70, q * 1.3)
+    ? stand(bale(r), 0.35, 0.2, q * 1.35, 66) + stand(put(bale(r), 0, -60, 0.96), 0.333, 0.2, q * 1.35, 0) + put(wagonWheel(), W * 0.438, back - q * 34, q * 1.35) + stand(milkCan(), 0.5, 0.2, q * 1.15, 32) + stand(bale(r), 0.635, 0.2, q * 1.35, 66) + put(lantern(), W * 0.63, back + (front - back) * 0.2 - q * 70, q * 1.3)
     : put(wagonWheel(), W * 0.035, back - q * 30, q * 1.25) + stand(bale(r), 0.5, 0.08, q * 1.05, 66) + put(lantern(), W * 0.44, back + (front - back) * 0.08 - q * 54, q * 1.1) + stand(milkCan(), 0.93, 0.05, q * 0.95, 32); // prettier-ignore
 
   // the front of the stage
@@ -105,24 +111,6 @@ function drawScene(r, W, H) {
   h += screen(scene);
 
   // the band, and the microphone
-  const at = wide
-    ? {
-        possum: [0.082, 0.62],
-        raccoon: [0.208, 0.3],
-        skunk: [0.795, 0.34],
-        armadillo: [0.905, 0.62],
-        mic: [0.542, 0.55],
-      }
-    : {
-        possum: [0.13, 0.47],
-        raccoon: [0.345, 0.31],
-        skunk: [0.65, 0.31],
-        armadillo: [0.855, 0.47],
-        mic: [0.497, 0.34],
-      };
-  const feet = Object.fromEntries(
-    Object.entries(at).map(([n, [u, v]]) => [n, [W * u, back + (front - back) * v]])
-  );
   let shadows = '';
   for (const [n, [x, y]] of Object.entries(feet))
     if (n !== 'possum')
@@ -143,7 +131,6 @@ function drawScene(r, W, H) {
   layout.bluegrass = { s, feet, up, top, M, wide };
 
   // the frame of the stage: its posts, its roof's edge, and the lights
-  const post = M * (wide ? 0.034 : 0.03);
   const brace = M * 0.13;
   let frame = `<path d="M0 0H${fx(W)}V${fx(top)}H0Z" style="fill:url(#bluegrass-beam)"/><path d="M0 ${fx(top)}H${fx(W)}v${fx(M * 0.005)}H0Z" ${ink('#1c0d07', 0.55)}/>`;
   frame += `<path d="M${fx(post)} ${fx(top)}V${fx(top + brace)}L${fx(post + brace)} ${fx(top)}ZM${fx(W - post)} ${fx(top)}V${fx(top + brace)}L${fx(W - post - brace)} ${fx(top)}Z" ${ink(WOOD_DARK)}/>`;
@@ -1250,6 +1237,53 @@ function theBand(feet, s, behind, up, far, hat) {
   h += shade('bluegrass-under', x - 6 * s, y + 11 * s, s * 0.62, { '--far': `${fx(-far)}px` });
   h += el('bluegrass-roll', { '--far': `${fx(-far)}px`, '--s': `${fx(s)}px`, '--turns': `${fx((-far / (54 * s) / Math.PI) * 180)}deg` }, sprite('bluegrass-ball', x - 6 * s - half, y - 150 * s - half, half * 2, half * 2, '-72 -72 144 144', BALL)); // prettier-ignore
   return h + sprite('bluegrass-toss', x - 56 * s, y - 326 * s, 110 * s, 66 * s, '-56 -326 110 66', armadillo.hat, { '--up': `${fx(hat - (y - 300 * s))}px` }); // prettier-ignore
+}
+
+/**
+ * Where the band's feet are on a stage W wide between its posts, which are `post` px wide, and the microphone's foot:
+ * [px to a unit of their drawings, { name: [x, y] }]. down(v): the height of the stage's floor, from its far edge (0)
+ * to its near one (1).
+ *
+ * All their faces are in the open, and so are the heads of their instruments. In their units: the possum's nose is 92
+ * to the right of his feet and his banjo's head 128; the raccoon's bow arm is 93 to the left of his, and his fiddle's
+ * scroll 148 to the right; the skunk's guitar goes up to 117, and the armadillo's snout is 97 to the left.
+ */
+function places(W, H, M, wide, post, down) {
+  const s = wide ? Math.min(H * 0.00142, W * 0.00083) : Math.min(M * 0.00143, H * 0.00074);
+  /** `v`, but between lo and hi. */
+  const within = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  let [possum, raccoon, skunk, armadillo] = [0, 0, 0, 0];
+  if (wide) {
+    // two at each side: next to the menu's buttons, which are 512 px wide, where there's room
+    const room = H < 500 ? 400 : (W / 2 - 256 - post) / s - 66;
+    possum = post + 66 * s;
+    raccoon = possum + within(room - 66, 176, 230) * s;
+    armadillo = W - post - 80 * s;
+    skunk = armadillo - within(room - 82, 172, 230) * s;
+  } else {
+    // all four side by side, closer to each other in pairs; where there's more room than that it goes between them
+    const more = Math.max(0, (W - post * 2) / s - 656);
+    const [a, b, c] = [
+      150 + Math.min(90, more * 0.25),
+      190 + Math.min(230, more * 0.4),
+      180 + Math.min(60, more * 0.2),
+    ];
+    possum = (W - (136 + a + b + c) * s) / 2 + 63 * s;
+    raccoon = possum + a * s;
+    skunk = raccoon + b * s;
+    armadillo = skunk + c * s;
+  }
+  const y = down(wide ? 0.64 : 0.47);
+  return [
+    s,
+    {
+      possum: [possum, y],
+      raccoon: [raccoon, y - (wide ? 80 : 128) * s],
+      skunk: [skunk, y - (wide ? 61 : 66) * s],
+      armadillo: [armadillo, y],
+      mic: wide ? [W * 0.553, down(0.55)] : [raccoon + (skunk - raccoon) * 0.5, down(0.34)],
+    },
+  ];
 }
 
 /** One thing of the win, drawn about (0, 0) with its corners (-a, -a) and (a, a), at (x, y) and q px to each of its units. */

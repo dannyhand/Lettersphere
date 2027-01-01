@@ -46,6 +46,7 @@ function drawScene(r, W, H) {
   const M = Math.min(W, H);
   const wide = W > H * 1.15;
   const small = H < 500;
+  const q = wide ? M : Math.min(M, H * 0.62); // (in a square window the camp is smaller, to see the observatory over it)
   const ground = H * (wide ? 0.86 : 0.89);
   // the sky: black, but for the last of the light behind the hills
   let h =
@@ -103,7 +104,7 @@ function drawScene(r, W, H) {
   land1 += observatory(
     W * (wide ? 0.19 : 0.24),
     ground - H * (wide ? 0.076 : 0.077),
-    M * (wide ? 0.13 : 0.17)
+    q * (wide ? 0.13 : 0.17)
   );
   let pines = '';
   const sides = wide ? [0.012, 0.042, 0.08, 0.93, 0.962, 0.992, 0.52, 0.545] : [0.01, 0.07, 0.95, 1.0, 0.86];
@@ -129,8 +130,11 @@ function drawScene(r, W, H) {
   }
   land1 += `<path d="${grass}" style="fill:none;stroke:#330a06;stroke-width:1.2;stroke-linecap:round"/>`;
   const foot = ground + H * (wide ? (small ? 0.09 : 0.075) : 0.06);
-  const [tent, fox, scope] = wide ? [W * 0.7, W * 0.795, W * 0.865] : [W * 0.34, W * 0.565, W * 0.76];
-  const size = M * (wide ? 0.2 : 0.27);
+  const size = q * (wide ? 0.2 : 0.27);
+  // (side by side, with a little room between them)
+  const scope = W * (wide ? 0.9 : 0.5) + (wide ? 0 : size * 0.96);
+  const fox = scope - size * 0.73;
+  const tent = fox - size * 0.84;
   // (the lamp's light on the grass)
   land1 += `<path d="${oval(tent, foot + size * 0.03, size * 0.62, size * 0.07)}" style="fill:#5c140d;fill-opacity:.4"/>`;
   land1 +=
