@@ -356,8 +356,8 @@ export function road(w, h) {
   );
 }
 
-/** Gates of light flying at you, one after another, filling a box of `w` x `h` px. */
-export function gates(w, h) {
+/** Gates of light flying at you, one after another, filling a box of `w` x `h` px. paused: the moment it begins at, for a picture that doesn't move. */
+export function gates(w, h, paused = false) {
   const hz = h * 0.52;
   let out = '';
   for (let i = 0; i < 6; i++)
@@ -369,7 +369,7 @@ export function gates(w, h) {
       el('neon-glow', { background: 'linear-gradient(#0c0022, #3d0a63 52%, #14002e 52%)' }) +
       gridRoad(w, h, hz, Math.min(w, h) * 0.2) +
       `<div class="neon-stream">${out}</div>`,
-    'neon-cut'
+    paused ? 'neon-cut neon-still' : 'neon-cut'
   );
 }
 
@@ -910,7 +910,7 @@ const box = (w, h, inside, cls = '') =>
 /** The colours behind its things in the Gallery. */
 export const paper = 'linear-gradient(#1c0440, #4a0d70)';
 
-/** Its things, in the Gallery's order: names in English and Spanish, and what draws each, `size` px across. fills: it's drawn edge to edge instead, `w` x `h` px; wide: its tile is two wide. */
+/** Its things, in the Gallery's order: names in English and Spanish, and what draws each, `size` px across. fills: it's drawn edge to edge instead, `w` x `h` px; wide: its tile is two wide; still: what draws it in its tile, where it doesn't move. */
 export const items = [
   { id: 'sunset', name: { en: 'Sunset', es: 'Atardecer' }, draw: (s) => sunset(s) },
   { id: 'pink-car', name: { en: 'Pink car', es: 'Coche rosa' }, draw: (s) => car(s), win: raceOff },
@@ -929,6 +929,7 @@ export const items = [
     fills: true,
     wide: true,
     draw: (w, h) => gates(w, h),
+    still: (w, h) => gates(w, h, true),
   },
   { id: 'gold-car', name: { en: 'Gold car', es: 'Coche dorado' }, draw: (s) => car(s, GOLD), win: raceOff },
   {

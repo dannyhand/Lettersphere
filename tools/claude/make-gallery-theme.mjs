@@ -30,7 +30,8 @@
 //                thing(w, h) for one that fills a space. They put it in box(w, h, html, class).
 //   @@items      the list for the Gallery page: { id, name: { en, es }, draw }, and fills: true for
 //                a thing that fills its space, wide: true for a tile two wide, win: a function that
-//                plays the thing's own win, given the element it's in (a tap on it in the big view)
+//                plays the thing's own win, given the element it's in (a tap on it in the big view),
+//                still: what draws it in its tile, for a thing that takes a phone a lot of memory to move
 //   @@paper      the colours behind the things
 //   @@css        styles that only the things need
 // and only where they're needed:
@@ -884,7 +885,7 @@ ${recipe.extras}
 /** The colours behind its things in the Gallery. */
 export const paper = '${recipe.paper ?? ''}';
 
-/** Its things, in the Gallery's order: names in English and Spanish, and what draws each, \`size\` px across. fills: it's drawn edge to edge instead, \`w\` x \`h\` px; wide: its tile is two wide. */
+/** Its things, in the Gallery's order: names in English and Spanish, and what draws each, \`size\` px across. fills: it's drawn edge to edge instead, \`w\` x \`h\` px; wide: its tile is two wide${/\bstill:/.test(recipe.items ?? '') ? "; still: what draws it in its tile, where it doesn't move" : ''}. */
 export const items = [
 ${recipe.items ?? ''}
 ];
