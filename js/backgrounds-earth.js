@@ -1329,8 +1329,9 @@ function volcano(r) {
     palmTree(r, W * (wide ? 0.13 : 0.22), H - M * 0.06, 0.6, M * (wide ? 0.32 : 0.27), 5.5, 1.3),
     palmTree(r, W * (wide ? 0.95 : 0.98), H - M * 0.07, -1, M * (wide ? 0.46 : 0.4), 6.5, 2.6),
   ];
+  // (the trunks come up from behind the rocks, which hide their feet)
   h +=
-    screen(left + right + palms.map(([trunk]) => trunk).join('')) + palms.map(([, crown]) => crown).join('');
+    screen(palms.map(([trunk]) => trunk).join('') + left + right) + palms.map(([, crown]) => crown).join('');
   // the iguana on the right-hand rocks, the middle of its feet on that corner
   const [x, y] = tops[seat];
   h += iguana(x - s * 0.5, y - s * 0.487, s);

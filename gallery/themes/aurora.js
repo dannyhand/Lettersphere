@@ -547,7 +547,11 @@ function auroraCurtain(r, id, low, high, glow = 1) {
       const x = from + Math.min(x0, x1);
       if (x > 2000 || from + Math.max(x0, x1) < 0) continue;
       const [h0, h1] = [tall(i * step) * heights[i], tall((i + 1) * step) * heights[(i + 1) % n]];
-      rays += `<path d="M${fx(from + x0)} ${fx(y0)}V${fx(y0 - h0)}L${fx(from + x1 + (x1 > x0 ? 0.5 : -0.5))} ${fx(y1 - h1)}V${fx(y1)}Z" style="fill:url(#${id});fill-opacity:${fx(Math.min(1, lights[i] * glow))}"/>`;
+      // (drawn with a level foot, then slanted to where its lower edge goes: the bright end of its
+      // light slants along. Otherwise the lower edge of them all is a stair)
+      const wide = (x1 > x0 ? 1 : -1) * Math.max(0.1, Math.abs(x1 - x0));
+      const slant = Math.max(-40, Math.min(40, (y1 - y0) / wide));
+      rays += `<path d="M0 0V${fx(-h0)}L${fx(wide + Math.sign(wide) * 0.4)} ${fx(-h1)}V0Z" transform="matrix(1 ${slant.toFixed(3)} 0 1 ${fx(from + x0)} ${fx(y0)})" style="fill:url(#${id});fill-opacity:${fx(Math.min(1, lights[i] * glow))}"/>`;
     }
   return `<svg viewBox="0 0 2000 400" preserveAspectRatio="none"><defs>${lin(id, [
     [0, high, 0],

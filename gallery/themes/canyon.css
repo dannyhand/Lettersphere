@@ -195,7 +195,8 @@
   overflow: hidden;
   /* (rounder on the side where it curls over the edge) */
   border-radius: 1.2cqmin 0.3cqmin 0 0;
-  background: linear-gradient(rgba(236, 252, 252, 0.85), rgba(190, 232, 236, 0.62));
+  /* (no dark rock shines through: that made the water grey) */
+  background: linear-gradient(#e9f8f4, #a9dcda 18%, #7cc4c6 70%, #b9e4e0);
 }
 
 .canyon .canyon-falls > svg {

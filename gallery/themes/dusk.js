@@ -147,34 +147,51 @@ function drawScene(r, W, H) {
   // (the path up to the door, from the village)
   const foot = wide ? H * 0.9 : H * 0.87;
   const bend = (foot - oy) * 0.5;
-  near += `<path d="M${fx(ox - k * 6)} ${fx(oy + 1)}Q${fx(ox - M * 0.05)} ${fx(oy + bend * 0.45)} ${fx(ox + M * 0.05)} ${fx(oy + bend * 0.85)}T${fx(ox + M * 0.03)} ${fx(foot)}H${fx(ox + M * 0.13)}Q${fx(ox + M * 0.17)} ${fx(oy + bend * 1.35)} ${fx(ox + M * 0.085)} ${fx(oy + bend * 0.8)}T${fx(ox + k * 6)} ${fx(oy + 1)}Z" style="fill:#465071"/>`;
-  // lamps along the path, on one side and then the other: [how far down it, across from its left-hand edge]
-  for (const [t, dx] of [
-    [0.3, -0.016],
-    [0.5, 0.1],
-    [0.74, -0.012],
-    [0.97, 0.1],
-    [1.25, -0.012],
-    ...(wide
-      ? []
-      : [
-          [1.55, 0.115],
-          [1.84, -0.014],
-        ]),
-  ]) {
-    // (its left-hand edge there: two curves, one after the other)
-    const u = t > 1 ? t - 1 : t;
-    /** How far a curve has got by `u` of its way from a to c, bending towards b. */
-    const curve = (a, b, c) => a * (1 - u) ** 2 + 2 * b * u * (1 - u) + c * u * u;
-    const x = t > 1 ? curve(0.05, 0.15, 0.03) : curve(-0.0138, -0.05, 0.05);
-    const y = t > 1 ? curve(0.85, 1.25, 2) : curve(0, 0.45, 0.85);
-    near += put(LAMP_POST, ox + M * (x + dx), oy + bend * y, (M * (0.026 + 0.018 * t)) / 30);
+  // its edges, from the door down: two bends one after the other. [how far to the right of the door (of M), how far down (of `bend`)]
+  const edges = [
+    [
+      [-0.0138, 0],
+      [-0.05, 0.45],
+      [0.05, 0.85],
+      [0.15, 1.25],
+      [0.03, 2],
+    ],
+    [
+      [0.0138, 0],
+      [0, 0.25],
+      [0.085, 0.8],
+      [0.17, 1.35],
+      [0.13, 2],
+    ],
+  ];
+  const [a, b] = edges.map((edge) => edge.map(([x, y]) => `${fx(ox + M * x)} ${fx(oy + 1 + bend * y)}`));
+  near += `<path d="M${a[0]}Q${a[1]} ${a[2]}Q${a[3]} ${a[4]}L${b[4]}Q${b[3]} ${b[2]}Q${b[1]} ${b[0]}Z" style="fill:#465071"/>`;
+  // lamps beside the path, on one side and then the other: how far down it each stands (of `bend`)
+  for (const [i, down] of [0.26, 0.48, 0.7, 0.92, 1.14, ...(wide ? [] : [1.42, 1.74])].entries()) {
+    const edge = edges[i % 2];
+    const bends = down > edge[2][1] ? edge.slice(2) : edge.slice(0, 3);
+    /** Where that bend is, u of its way along (0 to 1): across (n: 0) or down (n: 1). */
+    const at = (u, n) => bends[0][n] * (1 - u) ** 2 + 2 * bends[1][n] * u * (1 - u) + bends[2][n] * u * u;
+    // (how far along it is that far down: found by halving what's left, as it goes down all the way)
+    let [from, to] = [0, 1];
+    for (let n = 0; n < 12; n++) {
+      const u = (from + to) / 2;
+      if (at(u, 1) < down) from = u;
+      else to = u;
+    }
+    const size = 0.028 + 0.018 * down;
+    near += put(
+      LAMP_POST,
+      ox + M * (at(from, 0) + (i % 2 ? 1 : -1) * size * 0.28),
+      oy + bend * down,
+      (M * size) / 30
+    );
   }
   near += pines(
     r,
     [-0.24, -0.2, -0.155, 0.27, 0.31, 0.35].map((d) => [
       ox + M * d,
-      oy + M * (d < 0 ? 0.03 + (wide ? (-d - 0.15) * 0.5 : 0) : 0.075 + (d - 0.27) * 1.05),
+      oy + M * (d < 0 ? 0.034 + (-d - 0.15) * (wide ? 0.5 : 0.28) : 0.075 + (d - 0.27) * 1.05),
     ]),
     M * 0.11,
     '#2a3048'
@@ -588,27 +605,47 @@ export function hillsAtDusk(w, h, seed = 4) {
 // the scene keeps them until its win is played.
 const layout = {};
 
-/** Little pines standing at `spots` ([x, y] each), about s tall, in one shape. */
+/** Firs standing at `spots` ([x, y] each), about s tall: three tiers of branches, one above the other, on a bit of trunk. All in one shape. */
 const pines = (r, spots, s, colour) =>
   `<path d="${spots
     .map(([x, y]) => {
       const t = s * between(r, 0.65, 1.2);
-      const w = t * 0.2;
-      return `M${fx(x)} ${fx(y - t)}l${fx(w * 0.7)} ${fx(t * 0.4)}h${fx(-w * 0.3)}l${fx(w * 0.8)} ${fx(t * 0.6)}H${fx(x - w * 1.2)}l${fx(w * 0.8)} ${fx(-t * 0.6)}h${fx(-w * 0.3)}Z`;
+      // (the right-hand side from the top down, then the left-hand one back up: [across, up], of its height)
+      const edge = [
+        [0.12, 0.6],
+        [0.055, 0.625],
+        [0.17, 0.33],
+        [0.08, 0.36],
+        [0.215, 0.07],
+        [0.025, 0.1],
+        [0.025, -0.02],
+      ];
+      const points = [[0, 1], ...edge, ...edge.map(([a, b]) => [-a, b]).reverse()];
+      return `M${points.map(([a, b]) => `${fx(x + a * t)} ${fx(y - b * t)}`).join('L')}Z`;
     })
     .join('')}" style="fill:${colour}"/>`;
 
 // A telescope pointing straight up, held at (0, 0).
-const TELESCOPE = `<rect x="-6" y="-44" width="12" height="52" rx="2" style="fill:#39425f"/><rect x="-8" y="-50" width="16" height="9" rx="2" style="fill:#2a3149"/><rect x="-6" y="-44" width="4" height="52" style="fill:#5b678c"/>`;
+const TELESCOPE = `<path d="M-6 -44H6V-2H-6Z" style="fill:#39425f"/><rect x="-8" y="-50" width="16" height="9" rx="2" style="fill:#2a3149"/><path d="M-6 -41H-2V-2H-6Z" style="fill:#5b678c"/>`;
+
+// (the rest of it, inside the dome)
+const TELESCOPE_FOOT =
+  '<path d="M-6 -3H6V36H-6Z" style="fill:#2f3751"/><path d="M-6 -3H-2V36H-6Z" style="fill:#4b5577"/><path d="M-9 9H9V13H-9Z" style="fill:#232a40"/>';
+
+// The slit in the observatory's dome.
+const SLIT = 'M-32 -41A54 54 0 0 1 -6 -90A54 54 0 0 1 9 -90.4A62 62 0 0 0 -9 -41Z';
 
 // An observatory standing on (0, 0), its dome 100 across: the dome open, the
 // telescope looking out, light in the windows, and the keeper's house against
 // its right-hand side.
 const OBSERVATORY =
   `<path d="M44 1V-20H86V1Z" style="fill:#6f7b9e"/><path d="M41 -19L65 -34L90 -19Z" style="fill:#4a5474"/><path d="M60 -15h10v9h-10Z" style="fill:#ffdf9a"/>` +
+  // (the light inside, seen through the slit in the dome, and the telescope's foot in there. The walls
+  // and the dome come in front of that, and the rest of the telescope comes out of the slit)
+  `<path d="${SLIT}" style="fill:#ffcf75"/><path d="M-32 -41A54 54 0 0 1 -6 -90L1 -90.8A60 60 0 0 0 -21 -41Z" style="fill:#fff0c4"/>` +
+  `<g transform="translate(-17 -62) rotate(-32)">${TELESCOPE_FOOT}</g>` +
   `<path d="M-47 1V-34H47V1Z" style="fill:url(#dusk-wall)"/><path d="M-54 -34H54V-41H-54Z" style="fill:#8f9bbd"/><path d="M-54 -34H54V-37H-54Z" style="fill:#5c6787"/>` +
-  `<path d="M-50 -41A50 50 0 0 1 50 -41Z" style="fill:url(#dusk-dome)"/>` +
-  `<path d="M-32 -41A54 54 0 0 1 -6 -90A54 54 0 0 1 9 -90.4A62 62 0 0 0 -9 -41Z" style="fill:#ffcf75"/><path d="M-32 -41A54 54 0 0 1 -6 -90L1 -90.8A60 60 0 0 0 -21 -41Z" style="fill:#fff0c4"/>` +
+  `<path d="M-50 -41A50 50 0 0 1 50 -41Z${SLIT}" style="fill:url(#dusk-dome);fill-rule:evenodd"/><path d="${SLIT}" style="fill:none;stroke:#8c98ba;stroke-width:1.4"/>` +
   `<g transform="translate(-17 -62) rotate(-32)">${TELESCOPE}</g>` +
   `<path d="M16 -88A50 50 0 0 1 34 -41M30 -81A50 50 0 0 1 44 -41" style="fill:none;stroke:#7683a8;stroke-width:1.4"/>` +
   `<path d="M-8 1V-20A8 8 0 0 1 8 -20V1Z" style="fill:#ffd98a"/><path d="M0 1V-28" style="stroke:#6b5a4a;stroke-width:1.6"/>` +
