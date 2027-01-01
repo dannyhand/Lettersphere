@@ -82,6 +82,10 @@
     transform: scaleX(1);
   }
 }
+/* (with Reduce Motion on, every line is there already) */
+:root.reduce-motion #bg .bs-set {
+  display: none;
+}
 /* what moves in a picture, cut off at its frame */
 .bs-frame {
   overflow: hidden;

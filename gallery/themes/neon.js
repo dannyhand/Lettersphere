@@ -126,13 +126,14 @@ function drawScene(r, W, H) {
         [-0.01, 0.79, 0.82, 0.42],
         [1.01, 0.77, 0.72, -0.42],
       ];
+  const q = wide ? M : Math.min(M, H * 0.7); // (in a square window they're smaller, for their crowns to be in sight)
   h += stays(
     strip(
       W,
       H,
-      palms.map(([x, y, tall, lean]) => duskPalm(r, W * x, H * y, M * tall, lean, x < 0.5 ? 1 : -1)).join(''),
-      Math.min(...palms.map(([, y, tall]) => H * y - M * tall * 1.45)),
-      Math.max(...palms.map(([, y, tall]) => H * y + M * tall * 0.03))
+      palms.map(([x, y, tall, lean]) => duskPalm(r, W * x, H * y, q * tall, lean, x < 0.5 ? 1 : -1)).join(''),
+      Math.min(...palms.map(([, y, tall]) => H * y - q * tall * 1.45)),
+      Math.max(...palms.map(([, y, tall]) => H * y + q * tall * 0.03))
     )
   );
   // the car
