@@ -2264,11 +2264,14 @@ export const EXTRA_DESIGNS = {
     // bald cypresses: a misty row far off, then bigger, darker ones nearer
     let trees = '';
     for (let i = 0; i < 7; i++) {
+      const x = ((i + between(r, 0.2, 0.8)) / 7) * W;
+      const s = (M / 520) * between(r, 0.7, 1);
       trees += cypress(
         r,
-        ((i + between(r, 0.2, 0.8)) / 7) * W,
+        x,
         horizon,
-        (M / 520) * between(r, 0.7, 1),
+        // (one right below the moon stays clear of it)
+        Math.abs(x - mx) < M * 0.1 ? Math.min(s, (horizon - my - mr * 1.6) / 158) : s,
         '#38503f',
         'rgba(150,175,140,.3)'
       );
@@ -2339,14 +2342,21 @@ export const EXTRA_DESIGNS = {
     for (let i = 0; i < 16; i++) {
       const t = (i + r()) / 16;
       const y = horizon + M * 0.04 + Math.pow(t, 1.3) * (H - horizon - M * 0.06);
-      // (somewhere that isn't on top of another pad, if a few tries find it)
+      const w = M * (0.07 + t * 0.2);
+      // (somewhere that isn't on top of another pad: the place that's furthest from the others, of a
+      // few tries. gap: 1 is two pads that just touch)
       let x = 0;
-      for (let k = 0; k < 6; k++) {
-        x = between(r, 0.04, 0.96) * W;
-        if (!pads.some((p) => Math.abs(p.x - x) < M * 0.2 && Math.abs(p.y - y) < M * (0.05 + t * 0.09)))
-          break;
+      let gap = 0;
+      for (let k = 0; k < 24 && gap < 1.15; k++) {
+        const there = between(r, 0.04, 0.96) * W;
+        const room = pads.reduce(
+          (least, p) =>
+            Math.min(least, Math.hypot((p.x - there) / (p.w + w), (p.y - y) / ((p.w + w) * 0.42)) * 2),
+          2
+        );
+        if (room > gap) [x, gap] = [there, room];
       }
-      pads.push({ t, x, y });
+      pads.push({ t, x, y, w });
     }
     // the frog's pad: one near us and near the middle, where no reeds stand in front of it
     const sitting = pads
@@ -2354,9 +2364,10 @@ export const EXTRA_DESIGNS = {
       .reduce((best, p) => (p[1] < best[1] ? p : best))[0];
     layout.swamp = { pads: [] };
     pads.forEach((p, i) => {
-      const w = M * (0.07 + p.t * 0.2);
+      // one pad, with its flower or the frog if it has one; where it is is kept for the win
+      const { w } = p;
       const flat = 0.3 + p.t * 0.18;
-      const flower = r() < 0.35;
+      const flower = i % 3 === 1 || (i > 11 && r() < 0.4); // (so there are some far off and some near, always)
       if (i !== sitting) layout.swamp.pads.push([fx(p.x), fx(p.y), fx(w)]);
       h += el(
         // (the far pads lie still: they're small, and bobbed by a pixel or two, too little to see)
@@ -2448,18 +2459,24 @@ function auroraCurtain(r, id, low, high, glow = 1) {
     const w = (t * Math.PI) / 500;
     return 178 + 46 * Math.sin(2 * w + c) + 26 * Math.sin(5 * w + d);
   };
-  const step = 1000 / 88;
-  const heights = Array.from({ length: 88 }, () => between(r, 0.72, 1.12));
-  const lights = Array.from({ length: 88 }, () => between(r, 0.55, 1));
+  const n = 176; // (how many rays there are in a period)
+  const step = 1000 / n;
+  /** A number for each ray, from `a` to `b`: every other one is halfway between its neighbours, so that they go over into each other. */
+  const each = (a, b) => {
+    const some = Array.from({ length: n / 2 }, () => between(r, a, b));
+    return some.flatMap((v, i) => [v, (v + some[(i + 1) % some.length]) / 2]);
+  };
+  const heights = each(0.72, 1.12);
+  const lights = each(0.55, 1);
   let rays = '';
   for (const from of [-1000, 0, 1000, 2000])
-    for (let i = 0; i < 88; i++) {
+    for (let i = 0; i < n; i++) {
       const [x0, y0] = edge(i * step);
       const [x1, y1] = edge((i + 1) * step);
       const x = from + Math.min(x0, x1);
       if (x > 2000 || from + Math.max(x0, x1) < 0) continue;
-      const [h0, h1] = [tall(i * step) * heights[i], tall((i + 1) * step) * heights[(i + 1) % 88]];
-      rays += `<path d="M${fx(from + x0)} ${fx(y0)}V${fx(y0 - h0)}L${fx(from + x1 + (x1 > x0 ? 0.8 : -0.8))} ${fx(y1 - h1)}V${fx(y1)}Z" style="fill:url(#${id});fill-opacity:${fx(Math.min(1, lights[i] * glow))}"/>`;
+      const [h0, h1] = [tall(i * step) * heights[i], tall((i + 1) * step) * heights[(i + 1) % n]];
+      rays += `<path d="M${fx(from + x0)} ${fx(y0)}V${fx(y0 - h0)}L${fx(from + x1 + (x1 > x0 ? 0.5 : -0.5))} ${fx(y1 - h1)}V${fx(y1)}Z" style="fill:url(#${id});fill-opacity:${fx(Math.min(1, lights[i] * glow))}"/>`;
     }
   return `<svg viewBox="0 0 2000 400" preserveAspectRatio="none"><defs>${lin(id, [
     [0, high, 0],
@@ -2757,10 +2774,11 @@ function aurora(r) {
   const [ix, iy, ik] = wide ? [W * 0.76, H * 0.885, M * 0.0027] : [W * 0.72, H * 0.885, M * 0.0036];
   front += put(IGLOO, ix, iy, ik);
   front += `<ellipse cx="${fx(ix - 16 * ik)}" cy="${fx(iy + 9 * ik)}" rx="${fx(34 * ik)}" ry="${fx(8 * ik)}" style="fill:url(#bx-doorlight)"/>`;
+  // (on a wide screen they're as far from the igloo and from each other as they are big)
   const dogs = wide
     ? [
-        [0.6, 0.905, 0.0021, '#3c536a', '#e2685f'],
-        [0.645, 0.915, 0.0018, '#6b7f90', '#f0b84c'],
+        [(ix - M * 0.295) / W, 0.905, 0.0021, '#3c536a', '#e2685f'],
+        [(ix - M * 0.198) / W, 0.915, 0.0018, '#6b7f90', '#f0b84c'],
       ]
     : [
         [0.36, 0.905, 0.0026, '#3c536a', '#e2685f'],
@@ -3080,7 +3098,10 @@ function cosmos(r) {
     height: `${fx(heart)}px`,
   });
   // the planet, and its moon
-  const [px, py, q, a] = wide ? [W * 0.085, H * 0.77, M * 0.095, -18] : [W * 0.15, H * 0.115, M * 0.085, -20];
+  // (all of its ring is on the screen)
+  const [px, py, q, a] = wide
+    ? [M * 0.235, H * 0.77, M * 0.095, -18]
+    : [M * 0.21, Math.max(H * 0.115, M * 0.146), M * 0.085, -20];
   const [back, globe, front] = ringedPlanet();
   h += sprite(
     'bx-hang',
@@ -3150,9 +3171,11 @@ function cosmosWin(r, W, H) {
  * it from piece i0 to i1 and from f0 to f1 across, as path commands (f0 and f1
  * can each be a function of i), and line() a line along it.
  */
-function ringRibbon({ cx, cy, rx, ry, rot }, M) {
+function ringRibbon({ cx, cy, rx, ry, rot, low = 0.03 }, M) {
   const N = 360;
-  const [A0, A1] = [-0.03 * Math.PI, 1.03 * Math.PI]; // (the legs end off the screen: further round, they'd come back)
+  // (low: how much further than half round it goes on the right. The legs end off the screen, or behind
+  // the planet: further round, they'd come back)
+  const [A0, A1] = [-low * Math.PI, 1.03 * Math.PI];
   const [cos, sin] = [Math.cos((rot * Math.PI) / 180), Math.sin((rot * Math.PI) / 180)];
   /** Its angle at piece i (0 is to the right, a quarter turn is the top). */
   const angle = (i) => A0 + (i / N) * (A1 - A0);
@@ -3497,7 +3520,9 @@ function ringworld(r) {
   const q = Math.max(W, H) * 1.6;
   const planet = { x: W / 2, y: horizon + q, r: q };
   const sun = { x: W * 0.82, y: planet.y - Math.sqrt(q * q - (W * 0.32) ** 2) - 2 };
-  const ring = { cx: W * 0.52, cy: H * 0.84, rx: W * 0.62, ry: H * 0.62, rot: -6 };
+  // (in a window about as wide as it's high, its right leg comes down in view, all the way to the planet)
+  const low = W > H * 0.6 && W < H * 1.4 ? 0.075 : 0.03;
+  const ring = { cx: W * 0.52, cy: H * 0.84, rx: W * 0.62, ry: H * 0.62, rot: -6, low };
   // the sky: a faint band of the galaxy, and stars, thicker along it
   let h = el('bg-glow', { background: 'linear-gradient(#040a12, #061220 60%, #0a1a28)' });
   /** A place t (0 to 1) of the way along the band, which crosses the sky at a slant. */
@@ -3850,7 +3875,8 @@ function paintNight(r, { w, fill }, bottom, [mx, my], q) {
   for (let i = 0; i < Math.round(w / 22); i++) {
     const long = Math.round(between(r, 14, 34));
     const x = i ? Math.round(between(r, -10, w - 10)) : mx - Math.round(long * 0.35);
-    const y = i ? Math.round(between(r, 0.04, 0.5) * bottom) : my + Math.round(q * 0.5);
+    // (the first lies across the moon's foot, and leaves no sliver of it below)
+    const y = i ? Math.round(between(r, 0.04, 0.5) * bottom) : my + q - 3;
     [0.42, 0.86, 1, 0.7].forEach((part, j) => {
       const n = Math.round(long * part);
       fill(x + Math.round((long - n) * between(r, 0.2, 0.8)), y + j, n, 1, j ? '#3b2f63' : '#6d619c', 0.72);
@@ -4359,11 +4385,14 @@ function alleycat(r) {
     }
     return row;
   };
-  const [top, sag] = [Math.round(GH * (wide ? 0.13 : 0.085)), Math.round(GH * (wide ? 0.06 : 0.032))];
+  // (in a low window the top one hangs further down, or there's no room for the cat that walks on it)
+  const high = Math.round(GH * (wide ? 0.13 : 0.085));
+  const lower = Math.max(0, 15 - high);
+  const [top, sag] = [high + lower, Math.round(GH * (wide ? 0.06 : 0.032))];
   cable(top, top, sag);
   cable(GH * 0.3, GH * 0.24, GH * 0.05);
   const bulbs = [];
-  const string = cable(GH * (wide ? 0.24 : 0.16), GH * (wide ? 0.2 : 0.19), GH * 0.07);
+  const string = cable(GH * (wide ? 0.24 : 0.16) + lower, GH * (wide ? 0.2 : 0.19) + lower, GH * 0.07);
   for (let x = side + 4; x < GW - side - 3; x += 7) {
     const y = string(x);
     fill(x - 1, y + 1, 3, 4, '#ffb45a', 0.16);
@@ -4729,6 +4758,8 @@ const PARTS = {
       [1, 2],
     ],
     draw: () =>
+      // (its two legs, bent down onto the pads)
+      '<path d="M-10 8V19M10 8V19" style="stroke:#8b9791;stroke-width:3.4;stroke-linecap:round"/><path d="M-10.600 8V18M9.400 8V18" style="stroke:#dfe6e2;stroke-width:1.100;stroke-linecap:round"/>' +
       '<rect x="-27" y="-11" width="54" height="22" rx="11" style="fill:#8b9791"/><rect x="-24" y="-8.500" width="48" height="17" rx="8.500" style="fill:#c2ccc6"/><path d="M-14-5.500H13" style="stroke:#fff;stroke-opacity:.8;stroke-width:2;stroke-linecap:round"/>' +
       print('16.000', 7, 0, 1.6, '#4c5752'),
   },

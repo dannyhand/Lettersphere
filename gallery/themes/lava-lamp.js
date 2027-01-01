@@ -626,7 +626,9 @@ function lampPlan(W, H) {
 /** What's in front of the wax: the wallpaper with a hole for each lamp's glass, the shelf and what's on it, and the lamps. It goes past the window's edges a little, as it shakes in the win. */
 function room({ W, H, M, wide, shelf, lamps }) {
   const past = 12;
-  const k = M * (wide ? 0.0011 : 0.00165); // px a unit of the wallpaper
+  // px a unit of the wallpaper: rounded as it is where it's written, or the holes in it would be a little
+  // out of place, more so with every lamp
+  const k = Number(fx(M * (wide ? 0.0011 : 0.00165)));
   const holes = lamps.map(glassOf).join('');
   const wall = `M${-past} ${-past}H${fx(W + past)}V${fx(H + past)}H${-past}Z${holes}`;
   let h =

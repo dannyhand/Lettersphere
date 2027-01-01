@@ -77,13 +77,14 @@ function drawScene(r, W, H) {
         'fill:#3c3833;fill-opacity:.35'
       );
   }
-  // the gate at the back of the court, golden light inside it
-  const y0 = H * (wide ? 0.72 : 0.7); // where the court's floor begins
+  // the gate at the back of the court, golden light inside it, standing across its second row of stones
+  const y0 = H * (wide ? 0.72 : 0.7) - v * 2; // where the court's floor begins
   const gx = W / 2;
-  const gy = y0 - v * 0.5;
+  const gy = y0 + v;
   const [gw, gh, gd] = [u * 1.55, u * 3.74, u * 0.5]; // half its width, its height, how deep it looks
   // the ruin: columns of blocks, high at the two sides, low in the middle
   let near = '';
+  let gate = ''; // (the gate, with the floor behind it)
   const glows = [];
   const tops = [];
   const pools = [];
@@ -97,12 +98,13 @@ function drawScene(r, W, H) {
       const climb = Math.max(0, side - (wide ? 0.5 : 0.55)) / (wide ? 0.5 : 0.45);
       heights.set(
         `${i} ${j}`,
-        Math.round(climb * (wide ? 6.4 : 6) * (j < 9 ? 1 : 0.7)) + (climb > 0.1 && r() < 0.22 ? 1 : 0)
+        Math.round(climb * (wide ? 6.4 : 6) * (j < 11 ? 1 : 0.7)) + (climb > 0.1 && r() < 0.22 ? 1 : 0)
       );
     }
   /** How many blocks high the column at (i, j) is. */
   const height = (i, j) => heights.get(`${i} ${j}`) ?? 0;
   for (let j = 0; j < rows; j++) {
+    if (j === 2) [gate, near] = [near + stoneGate(gx, gy, gw, gh, gd), ''];
     for (let i = -half; i <= half; i++) {
       if ((i + j) % 2) continue;
       const x = gx + i * u;
@@ -111,14 +113,15 @@ function drawScene(r, W, H) {
       const high = height(i, j);
       const y = ground - high * z;
       if (y - v > H + 4) continue;
-      // a pool in the middle of the court
+      // a pool in the middle of the court, its water a little lower than the stones round it
       if (
         !high &&
         side < (wide ? 0.3 : 0.42) &&
         Math.abs(ground - (wide ? H * 0.9 : H * 0.93)) / v + Math.abs(i) * 0.6 < 3.6
       ) {
-        pools.push([x, y]);
-        near += poly(rhombus(x, y, u, v), `fill:${pick(r, POOL)}`);
+        const water = y + z * 0.3;
+        pools.push([x, water]);
+        near += poly(rhombus(x, water, u, v), `fill:${pick(r, POOL)}`);
         continue;
       }
       const roll = r();
@@ -139,7 +142,7 @@ function drawScene(r, W, H) {
     }
   }
   const from = Math.min(gy - gh * 1.4, y0 - z * 8.5);
-  h += strip(W, H, far + stoneGate(gx, gy, gw, gh, gd) + near, from);
+  h += strip(W, H, far + gate + near, from);
   layout.stone = { u, v, tops, gate: [gx, gy - gh * 0.4, gw] };
   // the gate's light swelling
   h += el('stone-pulse stone-gatelight', {
@@ -183,7 +186,8 @@ function drawScene(r, W, H) {
     }
   }
   h += '<div class="stone-full stone-ruin"></div>'; // (the win's light goes here: behind what hangs in the air)
-  // blocks that hang in the air, rising and sinking: [x, y, size, kind]
+  // blocks that hang in the air, rising and sinking: [x, y, size, kind]. (In a window about as wide as
+  // it's tall, there's no room for the small one below the stair)
   const islands = wide
     ? [
         [0.25, 0.24, 0.9, 'stair'],
@@ -193,7 +197,7 @@ function drawScene(r, W, H) {
     : [
         [0.16, 0.12, 0.85, 'stair'],
         [0.85, 0.2, 0.75, 'tree'],
-        [0.3, 0.37, 0.55, 'tree'],
+        [...(H < W * 1.3 ? [0.52, 0.17] : [0.3, 0.37]), 0.55, 'tree'],
       ];
   for (const [x, y, k, kind] of islands) {
     const S = u * 4 * k;

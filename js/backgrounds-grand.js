@@ -1635,7 +1635,7 @@ const BOAT =
   '<path d="M-10 -4.8L-58 14.6" style="stroke:#3a2146;stroke-width:1.9;stroke-linecap:round"/><path d="M-55 11.4Q-66 14 -72 21.4Q-62 22 -53.6 16Z" style="fill:#3a2146"/><circle cx="-16" cy="-2.2" r="2.1" style="fill:#2c1a35"/>' +
   '<path d="M-36 -26Q0 -52 36 -26Q0 -34 -36 -26Z" style="fill:#3a2146"/>';
 
-// The paints of Lantern's drawings: lit paper, the light round it, and the lake.
+// The paints of Lantern's drawings: lit paper, the light round it, the shore's shade on the water, and the lake.
 const LANTERN_PAINT = defs(
   lin('bd-paper', [
     [0, '#e8762c'],
@@ -1648,6 +1648,10 @@ const LANTERN_PAINT = defs(
       [0.5, '#ff8f3c', 0.2],
       [1, '#ff8f3c', 0],
     ]) +
+    lin('bd-shade', [
+      [0, '#2c1a35', 0.8],
+      [1, '#2c1a35', 0],
+    ]) +
     lin('bd-lake', [
       [0, '#d58a6a'],
       [0.12, '#8d5f7c'],
@@ -1659,7 +1663,10 @@ const LANTERN_PAINT = defs(
 function rollingHills(r, W, base, amp, step) {
   const pts = [];
   for (let x = 0; x < W; x += step * between(r, 0.6, 1.3)) pts.push([x, base - amp * between(r, 0.15, 1)]);
-  pts.push([W, base - amp * 0.4]);
+  // (a top close to the window's edge goes all the way to it: there's no room to come down)
+  const last = pts[pts.length - 1];
+  if (W - last[0] < step * 0.7) last[0] = W;
+  else pts.push([W, base - amp * 0.4]);
   return pts;
 }
 
@@ -1687,22 +1694,30 @@ function lantern(r) {
     land(rollingHills(r, W, wy - M * 0.02, M * 0.12, M * 0.16), W, H, '#5f3f63');
   h += screen(sky) + '<div class="bg-full bd-nightfall"></div>'; // (the win warms the sky here, behind the shore)
   sky = '';
-  // pagodas and houses on the shore: [x, roofs, width, size]
+  // lanterns far off, behind the shore, that stay where they are (others climb, below)
+  for (let i = 0; i < Math.round(wide ? 26 : 16); i++) {
+    const y = r() ** 0.8;
+    sky += farLantern(r() * W, wy * (0.04 + y * 0.8), M * (0.012 + 0.03 * r() * (1 - y * 0.5)));
+  }
+  // pagodas and houses on the shore: [x, roofs, width, size]. The tall one comes first
+  let shore = '';
+  const tall = wide ? 0.58 : 0.24;
   for (const [x, n, w, s] of wide
     ? [
-        [0.58, 5, 64, 0.36],
-        [0.58 + (M / W) * 0.17, 1, 60, 0.24],
+        [tall, 5, 64, 0.36],
+        [tall + (M / W) * 0.17, 1, 60, 0.24],
         [0.97, 2, 50, 0.27],
         [0.12, 2, 50, 0.24],
         [0.3, 1, 60, 0.2],
       ]
     : [
-        [0.24, 5, 64, 0.36],
+        [tall, 5, 64, 0.36],
         [0.41, 1, 60, 0.24],
         [0.86, 2, 50, 0.27],
         [0.72, 1, 60, 0.2],
       ])
-    sky += put(pagoda(n, w), W * x, wy, (M * s) / 140);
+    shore += put(pagoda(n, w), W * x, wy, (M * s) / 140);
+  sky += shore;
   sky += land(
     [
       [0, wy - M * 0.012],
@@ -1719,7 +1734,7 @@ function lantern(r) {
     ? [
         [0.08, 0.3, 0.2],
         [0.9, 0.22, 0.17],
-        [0.96, 0.56, 0.12],
+        [0.96, 0.5, 0.12],
         [0.3, 0.14, 0.1],
         [0.45, 0.34, 0.1],
       ]
@@ -1731,13 +1746,12 @@ function lantern(r) {
         [0.42, 0.6, 0.075],
         [0.07, 0.42, 0.1],
       ];
-  // ...and far off, some of them still, some climbing (below)
-  for (let i = 0; i < Math.round(wide ? 26 : 16); i++) {
-    const y = r() ** 0.8;
-    sky += farLantern(r() * W, wy * (0.04 + y * 0.8), M * (0.012 + 0.03 * r() * (1 - y * 0.5)));
-  }
-  // the lake over the foot of all that, and every light in it: two sets of glints taking turns
-  sky += `<rect x="0" y="${fx(wy)}" width="${fx(W)}" height="${fx(H - wy)}" style="fill:url(#bd-lake)"/><rect x="0" y="${fx(wy)}" width="${fx(W)}" height="${fx(M * 0.02)}" style="fill:#2c1a35;fill-opacity:.55"/>`;
+  // the lake over the foot of all that, with the shore upside down in it, and every light: two sets of
+  // glints taking turns
+  sky +=
+    `<rect x="0" y="${fx(wy)}" width="${fx(W)}" height="${fx(H - wy)}" style="fill:url(#bd-lake)"/>` +
+    `<g transform="translate(0 ${fx(wy * 1.62)}) scale(1 -.62)" style="opacity:.34">${shore}</g>` +
+    `<rect x="0" y="${fx(wy)}" width="${fx(W)}" height="${fx(M * 0.05)}" style="fill:url(#bd-shade)"/>`;
   const lights = big.map(([x, , s]) => [W * x, s]);
   for (let i = 0; i < 26; i++) lights.push([r() * W, between(r, 0.02, 0.07)]);
   const glints = ['', '', '']; // (the third set stays as it is)
@@ -1751,13 +1765,16 @@ function lantern(r) {
   }
   h += stays(screen(sky + glints[2])) + '<div class="bg-full bd-onlake"></div>'; // (and the lake here, behind the boat)
   for (let k = 0; k < 2; k++) h += band('bv-shimmer', { '--delay': `${-k * 1.7}s` }, glints[k], wy);
-  // small ones climbing from the far shore
+  // small ones climbing from the far shore, on either side of the tall pagoda
+  const clear = (M / W) * 12 + 3; // (how far from it, in % of the window)
   for (let i = 0; i < 9; i++) {
     const s = between(r, 5, 9);
+    const x = between(r, 2, 94);
+    const away = x + 1 - tall * 100;
     h += drifter(
       r,
       {
-        x: between(r, 2, 94),
+        x: Math.abs(away) < clear ? x - away + (away < 0 ? -clear : clear) : x,
         size: s,
         y0: `${fx(wy - M * 0.06)}px`,
         y1: '-14vh',
@@ -1787,14 +1804,15 @@ function lantern(r) {
     );
   }
   // the boat, and the lanterns let go on the water, each with its reflection
+  const boat = `${BOAT}${put(PAPER, 40, -40, 0.32)}`;
   h += sprite(
     'bg-float',
     W * (wide ? 0.52 : 0.4) - M * 0.152,
     wy + M * (wide ? 0.05 : 0.012),
     M * 0.282,
-    M * 0.1736,
-    '-76 -55 141 86.8',
-    `${BOAT}${put(PAPER, 40, -40, 0.32)}`,
+    M * 0.22,
+    '-76 -55 141 110',
+    `<g transform="translate(0 27) scale(1 -.5)" style="opacity:.3">${boat}</g>${boat}`,
     {
       '--dx': `${fx(M * 0.16)}px`,
       '--dy': `${fx(M * 0.004)}px`,
@@ -2231,7 +2249,12 @@ function pillar(px, top, by, foot, pw) {
 }
 /** A candle standing on (x, y), its top at `tip`, w wide. */
 const waxCandle = (x, y, tip, w) =>
-  `<path d="M${fx(x - w / 2)} ${fx(y)}V${fx(tip)}Q${fx(x)} ${fx(tip - w * 0.3)} ${fx(x + w / 2)} ${fx(tip)}V${fx(y)}Z" style="fill:#efe4cf"/><path d="M${fx(x + w * 0.1)} ${fx(y)}V${fx(tip - w * 0.1)}L${fx(x + w / 2)} ${fx(tip)}V${fx(y)}Z" style="fill:#b9a7b8;fill-opacity:.7"/>`;
+  `<path d="M${fx(x - w / 2)} ${fx(y)}V${fx(tip)}Q${fx(x)} ${fx(tip - w * 0.3)} ${fx(x + w / 2)} ${fx(tip)}V${fx(y)}Z" style="fill:#efe4cf"/>` +
+  // its far side in shade, the glow of the flame in the wax, the wax that ran down it, the wick
+  `<path d="M${fx(x + w * 0.1)} ${fx(y)}V${fx(tip - w * 0.1)}L${fx(x + w / 2)} ${fx(tip)}V${fx(y)}Z" style="fill:#b9a7b8;fill-opacity:.7"/>` +
+  `<path d="M${fx(x - w * 0.5)} ${fx(tip + w)}V${fx(tip)}Q${fx(x)} ${fx(tip - w * 0.3)} ${fx(x + w * 0.5)} ${fx(tip)}V${fx(tip + w * 0.7)}Q${fx(x)} ${fx(tip + w * 1.7)} ${fx(x - w * 0.5)} ${fx(tip + w)}Z" style="fill:#ffd9a0;fill-opacity:.75"/>` +
+  `<path d="M${fx(x - w * 0.58)} ${fx(tip + w * 0.02)}Q${fx(x)} ${fx(tip - w * 0.36)} ${fx(x + w * 0.58)} ${fx(tip + w * 0.02)}Q${fx(x + w * 0.62)} ${fx(tip + w * 0.3)} ${fx(x + w * 0.44)} ${fx(tip + w * 0.26)}V${fx(tip + w * 0.92)}a${fx(w * 0.09)} ${fx(w * 0.11)} 0 0 1 ${fx(-w * 0.18)} 0V${fx(tip + w * 0.3)}Q${fx(x)} ${fx(tip + w * 0.42)} ${fx(x - w * 0.16)} ${fx(tip + w * 0.3)}V${fx(tip + w * 1.5)}a${fx(w * 0.1)} ${fx(w * 0.13)} 0 0 1 ${fx(-w * 0.2)} 0V${fx(tip + w * 0.28)}Q${fx(x - w * 0.64)} ${fx(tip + w * 0.32)} ${fx(x - w * 0.58)} ${fx(tip + w * 0.02)}Z" style="fill:#fff6e2"/>` +
+  `<path d="M${fx(x)} ${fx(tip - w * 0.08)}v${fx(-w * 0.3)}" style="stroke:#3a2a30;stroke-width:${fx(w * 0.09)};stroke-linecap:round"/>`;
 /** The flame of a candle w wide with its top at (x, y), and its light, flickering: once in so many seconds, that far into it. */
 const candleFlame = (x, y, w, secs, into) =>
   el(
@@ -2266,18 +2289,19 @@ function temple(r) {
   }
   let wall = `<path d="${joints}" style="fill:none;stroke:#0d0a22;stroke-opacity:.35;stroke-width:1.2"/>`;
   // the windows. The tall ones, in two sets of colours, are drawn once each and used again: [x, height]
-  const [rx, ry, rr] = wide ? [vx, H * 0.27, H * 0.24] : [vx, H * 0.195, W * 0.36];
+  // (the rose stays clear of the arch overhead: in a wider window it's no bigger than that leaves)
+  const [rx, ry, rr] = wide ? [vx, H * 0.27, H * 0.24] : [vx, H * 0.2, Math.min(W * 0.335, H * 0.185)];
   wall += `<circle cx="${fx(rx)}" cy="${fx(ry)}" r="${fx(rr * 1.7)}" style="fill:url(#bd-roseglow)"/>`;
   const tall = wide
     ? [
-        [-0.62, 0.36],
-        [-0.4, 0.42],
+        [-0.585, 0.36],
+        [-0.39, 0.42],
         [-0.13, 0.22],
         [0, 0.25],
         [0.13, 0.22],
-        [0.4, 0.42],
-        [0.62, 0.36],
-      ]
+        [0.39, 0.42],
+        [0.585, 0.36],
+      ].filter(([x]) => W / 2 - H * (Math.abs(x) + 0.04) > W * 0.045 + M * 0.08) // (none half behind a pillar)
     : [
         [-0.28, 0.19],
         [-0.14, 0.215],

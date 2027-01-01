@@ -56,13 +56,13 @@ export function nightSky(v, map, drift) {
       if (map?.[n * 4]) continue;
       const far = Math.sqrt((i - mx) ** 2 + (j - my) ** 2) / mq;
       light[n] = 0.06 + 0.36 * Math.min(1, j / line) ** 2 + 0.3 / (1 + far ** 2 / 5);
-      lit[n] = 0.55 + 1.5 / (1 + far / 3);
+      lit[n] = 0.55 + 1.15 / (1 + far / 3);
       if (far <= 1 + 0.3 / mq) moon.set(n, moonAt(i - mx, j - my, mq));
     }
   let last = null;
   /** Paint it, if its clouds have moved. */
   return (dots, t) => {
-    const on = Math.floor(t * 0.9) + 140; // how far the clouds have drifted (140: it begins with good ones)
+    const on = Math.floor(t * 0.9) + 194; // how far the clouds have drifted (194: it begins with good ones)
     if (on === last) return false;
     last = on;
     for (let n = 0, j = 0; j < rows; j++) {
@@ -72,8 +72,8 @@ export function nightSky(v, map, drift) {
         if (!light[n]) continue; // (something's in front of it)
         const thick = Math.max(0, drift.dots[(row + ((i + on) % DRIFT)) * 4] / 255 + swing);
         const c = moon.has(n)
-          ? mix(moon.get(n), SKY[6], steps(Math.min(0.55, thick * 3), i, j))
-          : shade(SKY, light[n] + Math.min(0.13, thick * 1.1) * lit[n], i, j);
+          ? mix(moon.get(n), SKY[6], steps(0.5 * (1 - Math.exp(thick * -7)), i, j))
+          : shade(SKY, light[n] + 0.14 * (1 - Math.exp(thick * -6)) * lit[n], i, j);
         dots[n * 4] = c[0];
         dots[n * 4 + 1] = c[1];
         dots[n * 4 + 2] = c[2];
@@ -184,36 +184,42 @@ export function lampAt(t) {
 }
 
 // ---------------- the deer ----------------
-// Rows of dots: x its coat, l its tail, e an eye that shines. It faces left.
-const LEGS = ['..x.x..x.x..', '..x.x..x.x..', '..x.x..x.x..'];
-const BODY = ['..xxxxxxxx..', '..xxxxxxxxl.', '..xxxxxxxx..'];
+// Rows of dots: x its coat, h its back in the lamp's light, l its tail, e an eye that shines. It faces left.
+const ANTLERS = ['x..x..x.........', 'x..x..x.........', '.xxx.xx.........', '...xxx..........'];
+const HEAD = [...ANTLERS, '..xxxxx.........', 'xxxxx...........', '.xxxxx..........', '....xxx.........'];
+const BODY = ['....xxxhhhhhh...', '.....xxxxxxxxxl.', '.....xxxxxxxxxl.', '......xxxxxxxx..'];
+const LEGS = ['......xx...xxx..', '......x.x..x.x..', '......x.x..x.x..', '......x.x..x.x..'];
+const NONE = '................';
+// prettier-ignore
 const DEER = {
-  stand: ['x...x.......', 'xx.xx.......', '..xx........', '.xxx........', 'xxxx........', ...BODY, ...LEGS],
-  ear: ['x...x.......', 'xx.xx.......', '..xxx.......', '.xxx........', 'xxxx........', ...BODY, ...LEGS],
-  tail: [
-    ...['x...x.......', 'xx.xx.......', '..xx........', '.xxx......l.', 'xxxx......l.'],
-    ...['..xxxxxxxxl.', '..xxxxxxxx..', '..xxxxxxxx..', ...LEGS],
+  stand: [...HEAD, ...BODY, ...LEGS],
+  ear: [...HEAD.slice(0, 3), '...xxx.x........', '..xxxxx.........', ...HEAD.slice(5), ...BODY, ...LEGS],
+  tail: [...HEAD.slice(0, 7), '....xxx......l..', '....xxxhhhhhhl..', '.....xxxxxxxxx..', ...BODY.slice(2), ...LEGS],
+  look: [
+    '.x.....x........', '.x.x.x.x........', '..xx.xx.........', '...xxx..........',
+    '.xxxxxxx........', '...exe..........', '...xxx..........', '....xxx.........',
+    ...BODY, ...LEGS,
   ],
-  look: ['x...x.......', '.x.x........', 'xxxxx.......', '.exe........', '.xxx........', ...BODY, ...LEGS],
   graze: [
-    ...['............', '............', '............', '............', '............'],
-    ...['..xxxxxxxx..', '.xxxxxxxxxl.', 'xx.xxxxxxx..', 'xxx.x..x.x..', 'xxx.x..x.x..', '.xx.x..x.x..'],
+    ...Array(8).fill(NONE),
+    '.......hhhhhh...', 'x..x.xxxxxxxxxl.', 'xx.xxxxxxxxxxxl.', '.xxxxxxxxxxxxx..',
+    '..xxx.xx...xxx..', '.xxxx.x.x..x.x..', 'xxx...x.x..x.x..', 'xx....x.x..x.x..',
   ],
   chew: [
-    ...['............', '............', '............', '............', '............'],
-    ...['..xxxxxxxx..', 'xxxxxxxxxxl.', 'xxxxxxxxxx..', 'xxx.x..x.x..', '..x.x..x.x..', '..x.x..x.x..'],
+    ...Array(5).fill(NONE),
+    'x..x............', 'x..x............', '.xxx............',
+    '..xxxxxhhhhhh...', 'xxxxxxxxxxxxxxl.', '.xxxxxxxxxxxxxl.', '......xxxxxxxx..',
+    ...LEGS,
   ],
-  step: [
-    ...['x...x.......', 'xx.xx.......', '..xx........', '.xxx........', 'xxxx........', ...BODY],
-    ...['..xx...xxx..', '.x..x..x..x.', '.x..x.x...x.'],
-  ],
+  step: [...HEAD, ...BODY, '......xx...xxx..', '.....x..x.x...x.', '.....x..x.x...x.', '....x..x..x..x..'],
   gather: [
-    ...['x...x.......', 'xx.xx.......', '..xx........', '.xxx......l.', 'xxxxxxxxxx..'],
-    ...['..xxxxxxxx..', '..xxxxxxxx..', '...xx..xx...', '...x.xx.x...'],
+    ...HEAD.slice(0, 6), '.xxxxx.......l..', '....xxxhhhhh.l..', '....xxxxxxxxxx..', '.....xxxxxxxxx..',
+    '......xxxxxxxx..', '.......xx.xxx...', '......x.xxx.x...', '......x.x.x.x...',
   ],
   leap: [
-    ...['x...x.........', 'xx.xx.........', '..xx..........', '.xxx.......l..', 'xxxxxxxxxxxx..'],
-    ...['..xxxxxxxxxx..', '.xxxxxxxxxxx..', 'xx........xxx.', 'x...........xx'],
+    'x..x..x...........', 'x..x..x...........', '.xxx.xx...........', '...xxx............',
+    '..xxxxx.......l...', 'xxxxx.........l...', '.xxxxxhhhhhhhxx...', '....xxxxxxxxxxxx..',
+    '...xxxxxxxxxxxxx..', '..xx.xxxxxx..xxxx.', 'xx.xx..........xxx', 'x.x..............x',
   ],
 };
 /**
@@ -223,13 +229,15 @@ const DEER = {
 export function drawDeer(pic, pose, i, j, z, { flip = false, light = 0, a = 1 } = {}) {
   const rows = DEER[pose];
   const wide = rows[0].length;
-  const [left, top] = [Math.round(i - 6), Math.round(j) - rows.length];
+  const [left, top] = [Math.round(i - 9), Math.round(j) - rows.length];
   for (let y = 0; y < rows.length; y++)
     for (let x = 0; x < wide; x++) {
       const what = rows[y][flip ? wide - 1 - x : x];
       if (what === '.') continue;
-      const own = what === 'l' ? LIT[1] : what === 'e' ? LIT[light ? 3 : 2] : NEAR[0];
-      const lit = what === 'x' ? mix(BEAM[0], BEAM[1], y < 6 ? 0.45 : 0) : BEAM[3];
+      const own = what === 'l' ? LIT[1] : what === 'e' ? LIT[light ? 3 : 2] : what === 'h' ? LIT[0] : NEAR[0];
+      const lit = 'xh'.includes(what)
+        ? mix(BEAM[0], BEAM[1], y < 8 ? 0.45 : what === 'h' ? 0.7 : 0)
+        : BEAM[3];
       pic.put(left + x, top + y, z, mix(own, lit, Math.min(0.9, light)), a);
     }
 }

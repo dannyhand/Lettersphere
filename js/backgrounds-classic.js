@@ -1821,7 +1821,12 @@ function sage(r) {
   h += sprite('bc-drip', dx - drop / 2, dy + cs * 0.98, drop, drop * 1.6, '-10 -20 20 32', HONEY_DROP, {
     '--fall': `${fx(H * 0.62)}px`,
   });
-  // sage in flower: [x, y, size, lean, bend]
+  // sage in flower: [x, y, size, lean, bend], the tallest one first. That one ends below the piece of
+  // comb over it, and the others stay shorter than it is
+  const under = (x) =>
+    Math.sqrt(Math.max(0, (M * 0.37) ** 2 - ((x - W * (wide ? 1 : 1.02)) * 0.8) ** 2)) / 1.05 + cs;
+  const [sx, tallest] = wide ? [W * 0.95 - M * 0.17, M * 0.7] : [W * 0.93 - M * 0.16, M * 0.98];
+  const tall = Math.min(tallest, H * 1.01 - under(sx) - M * 0.05);
   const sprigs = wide
     ? [
         [0.95, 1.02, 0.7, -9, -0.1],
@@ -1836,7 +1841,7 @@ function sage(r) {
         [0.16, 1.03, 0.5, 12, 0.08],
       ];
   for (const [x, y, k, a, b] of sprigs) {
-    const S = M * k;
+    const S = Math.min(M * k, k * M === tallest ? tall : tall * 0.76);
     const lean = ((a + b * 60) * Math.PI) / 180;
     h += rocker(
       W * x,
@@ -2077,8 +2082,9 @@ function clay(r) {
   let h = CLAY_PAINT + el('bg-glow', { background: 'linear-gradient(#4b3734, #5f4843 45%, #7a5a50)' });
   // the rainbow, rolled in coils, standing behind the hills, with thumbprints on the wall behind
   const [cx, cy] = wide ? [W * 0.5, H * 1.02] : [W * 0.5, H * 0.79];
-  const w = wide ? H * 0.075 : W * 0.066;
-  const R0 = wide ? H * 0.52 : W * 0.42;
+  // (in a window about as wide as it's tall, it leaves room for the sun)
+  const w = wide ? H * 0.075 : Math.min(W * 0.066, H * 0.052);
+  const R0 = wide ? H * 0.52 : Math.min(W * 0.42, H * 0.36);
   let back = '';
   for (let i = 0; i < 11; i++)
     back += thumb(r() * W, r() * H * 0.5, M * between(r, 0.045, 0.065), between(r, -50, 50));
@@ -2133,8 +2139,12 @@ function clay(r) {
    */
   const slab = (base, amp, n, ph, c) => claySlab(W, H, base, M * amp, n, ph, c, M * 0.012);
   h += strip(slab(H * 0.845, 0.055, 4, 0.6, C.teal), H * 0.845 - M * 0.08);
-  // trees, rocking on the spot: [x (of M), y, size, colour]
+  // trees, rocking on the spot, with cactuses between them (below): the same few again and again, side by
+  // side, as often as they fit
   const spots = Math.max(1, Math.round(W / M));
+  const part = W / spots;
+  /** Where the top of that hill is, `x` px from the left. */
+  const hill = (x) => H * 0.845 + M * 0.055 * Math.sin((x / W) * 4 * 1.9 + 0.6);
   // a tree or a flower standing at (x, y), rocking `turn` degrees; box: how
   // far its drawing reaches: [left, up, right, down], in parts of s
   const rock = (x, y, s, box, inner, turn) => {
@@ -2156,23 +2166,25 @@ function clay(r) {
     );
   };
   for (let k = 0; k < spots; k++) {
-    for (const [x, y, s, c] of [
-      [0.07, 0.83, 0.2, C.coral],
-      [0.92, 0.835, 0.23, C.rose],
-      [0.79, 0.86, 0.14, C.sand],
+    // [where it stands (of its part of the window), size, colour]; the first one further from the edge
+    // when there are others next to it
+    for (const [at, s, c] of [
+      [k ? 0.32 : 0.07, 0.2, C.coral],
+      [0.92, 0.23, C.rose],
+      [0.79, 0.14, C.sand],
     ]) {
       const q = M * s;
-      h += rock((W * k) / spots + M * x, H * y, q, [0.5, 1.2, 0.5, 0.1], clayTree(q, c), 1.6);
+      const x = part * (k + at);
+      h += rock(x, hill(x) + M * 0.006, q, [0.5, 1.2, 0.5, 0.1], clayTree(q, c), 1.6);
     }
   }
   let front = slab(H * 0.915, 0.04, 5, 2.4, C.terra);
-  for (let k = 0; k < spots; k++)
-    front +=
-      cactus((W * k) / spots + M * 0.2, H * 0.925, M * 0.13) +
-      cactus((W * k) / spots + M * 0.66, H * 0.92, M * 0.09);
-  front += slab(H * 0.965, 0.022, 6, 0.9, C.sand);
+  // (fingerprints on that slab, half under the next one)
   for (let i = 0; i < 6; i++)
-    front += thumb(r() * W, H * between(r, 0.86, 0.96), M * 0.055, between(r, -60, 60));
+    front += thumb(r() * W, H * between(r, 0.95, 0.965), M * 0.045, between(r, -60, 60));
+  for (let k = 0; k < spots; k++)
+    front += cactus(part * (k + 0.2), H * 0.925, M * 0.13) + cactus(part * (k + 0.6), H * 0.92, M * 0.09);
+  front += slab(H * 0.965, 0.022, 6, 0.9, C.sand);
   h += strip(front, H * 0.915 - M * 0.18);
   for (let i = 0; i < Math.round((W / M) * 8); i++) {
     const s = M * between(r, 0.09, 0.13);
@@ -2409,13 +2421,14 @@ function stone(r) {
         'fill:#3c3833;fill-opacity:.35'
       );
   }
-  // the gate at the back of the court, golden light inside it
-  const y0 = H * (wide ? 0.72 : 0.7); // where the court's floor begins
+  // the gate at the back of the court, golden light inside it, standing across its second row of stones
+  const y0 = H * (wide ? 0.72 : 0.7) - v * 2; // where the court's floor begins
   const gx = W / 2;
-  const gy = y0 - v * 0.5;
+  const gy = y0 + v;
   const [gw, gh, gd] = [u * 1.55, u * 3.74, u * 0.5]; // half its width, its height, how deep it looks
   // the ruin: columns of blocks, high at the two sides, low in the middle
   let near = '';
+  let gate = ''; // (the gate, with the floor behind it)
   const glows = [];
   const tops = [];
   const pools = [];
@@ -2429,12 +2442,13 @@ function stone(r) {
       const climb = Math.max(0, side - (wide ? 0.5 : 0.55)) / (wide ? 0.5 : 0.45);
       heights.set(
         `${i} ${j}`,
-        Math.round(climb * (wide ? 6.4 : 6) * (j < 9 ? 1 : 0.7)) + (climb > 0.1 && r() < 0.22 ? 1 : 0)
+        Math.round(climb * (wide ? 6.4 : 6) * (j < 11 ? 1 : 0.7)) + (climb > 0.1 && r() < 0.22 ? 1 : 0)
       );
     }
   /** How many blocks high the column at (i, j) is. */
   const height = (i, j) => heights.get(`${i} ${j}`) ?? 0;
   for (let j = 0; j < rows; j++) {
+    if (j === 2) [gate, near] = [near + stoneGate(gx, gy, gw, gh, gd), ''];
     for (let i = -half; i <= half; i++) {
       if ((i + j) % 2) continue;
       const x = gx + i * u;
@@ -2443,14 +2457,15 @@ function stone(r) {
       const high = height(i, j);
       const y = ground - high * z;
       if (y - v > H + 4) continue;
-      // a pool in the middle of the court
+      // a pool in the middle of the court, its water a little lower than the stones round it
       if (
         !high &&
         side < (wide ? 0.3 : 0.42) &&
         Math.abs(ground - (wide ? H * 0.9 : H * 0.93)) / v + Math.abs(i) * 0.6 < 3.6
       ) {
-        pools.push([x, y]);
-        near += poly(rhombus(x, y, u, v), `fill:${pick(r, POOL)}`);
+        const water = y + z * 0.3;
+        pools.push([x, water]);
+        near += poly(rhombus(x, water, u, v), `fill:${pick(r, POOL)}`);
         continue;
       }
       const roll = r();
@@ -2471,7 +2486,7 @@ function stone(r) {
     }
   }
   const from = Math.min(gy - gh * 1.4, y0 - z * 8.5);
-  h += strip(far + stoneGate(gx, gy, gw, gh, gd) + near, from);
+  h += strip(far + gate + near, from);
   layout.stone = { u, v, tops, gate: [gx, gy - gh * 0.4, gw] };
   // the gate's light swelling
   h += el('bg-pulse bc-gatelight', {
@@ -2515,7 +2530,8 @@ function stone(r) {
     }
   }
   h += '<div class="bg-full bc-ruin"></div>'; // (the win's light goes here: behind what hangs in the air)
-  // blocks that hang in the air, rising and sinking: [x, y, size, kind]
+  // blocks that hang in the air, rising and sinking: [x, y, size, kind]. (In a window about as wide as
+  // it's tall, there's no room for the small one below the stair)
   const islands = wide
     ? [
         [0.25, 0.24, 0.9, 'stair'],
@@ -2525,7 +2541,7 @@ function stone(r) {
     : [
         [0.16, 0.12, 0.85, 'stair'],
         [0.85, 0.2, 0.75, 'tree'],
-        [0.3, 0.37, 0.55, 'tree'],
+        [...(H < W * 1.3 ? [0.52, 0.17] : [0.3, 0.37]), 0.55, 'tree'],
       ];
   for (const [x, y, k, kind] of islands) {
     const S = u * 4 * k;
@@ -2897,6 +2913,10 @@ function graphite(r) {
   const about = `${fx(-Q)} ${fx(-Q)} ${fx(Q * 2)} ${fx(Q * 2)}`;
   h += sprite('bg-spin-rev', cx - Q, cy - Q, Q * 2, Q * 2, about, sketch(ticks, 0.8, 0.4), { '--d': '200s' });
   // the solids, redrawn all the time, never quite the same: they jump a hair to and fro
+  // (the less high a window that isn't wide, the smaller they are, and the cone stays left of the pencil:
+  // tall is 0 for a square one and 1 for a phone's)
+  const tall = Math.min(1, Math.max(0, H / M - 1) / 1.1);
+  const part = 0.68 + 0.32 * tall;
   const solids = wide
     ? [
         ['ball', 0.08, 0.24, 0.11],
@@ -2905,10 +2925,10 @@ function graphite(r) {
         ['gem', 0.545, 0.76, 0.075],
       ]
     : [
-        ['ball', 0.15, 0.1, 0.125],
-        ['box', 0.85, 0.19, 0.12],
-        ['cone', 0.13, 0.545, 0.105],
-        ['gem', 0.86, 0.53, 0.105],
+        ['ball', 0.15, 0.1, 0.125 * part],
+        ['box', 0.85, 0.19, 0.12 * part],
+        ['cone', 0.08 + 0.035 * tall, 0.36 + 0.17 * tall, 0.105 * part],
+        ['gem', 0.86, 0.53, 0.105 * part],
       ];
   solids.forEach(([kind, x, y, s], i) => {
     const q = M * s;
@@ -3163,12 +3183,15 @@ const plumCloud = (o) =>
 /** A round-headed tree, s tall, its foot at (x, y). side: 1 if the moon is to its right, -1 to its left; fruit: whether it has any. */
 function plumTree(r, x, y, s, side, [dark, lit], fruit) {
   let h = `<path d="M${fx(x - s * 0.05)} ${fx(y)}L${fx(x - s * 0.03)} ${fx(y - s * 0.5)}H${fx(x + s * 0.03)}L${fx(x + s * 0.05)} ${fx(y)}Z" style="fill:${dark}"/>`;
-  for (const [a, b, k] of [
+  const head = [
     [-0.25, -0.58, 0.24],
     [0.26, -0.6, 0.25],
     [0, -0.75, 0.32],
     [0.05, -0.5, 0.26],
-  ])
+  ];
+  // (a faint edge all round, so that it stands out from a tree behind it)
+  h += `<path d="${head.map(([a, b, k]) => ring(x + a * s, y + b * s, k * s + s * 0.008)).join('')}" style="fill:${mix(dark, lit, 0.42)}"/>`;
+  for (const [a, b, k] of head)
     h += `<path d="${ring(x + a * s, y + b * s, k * s)}" style="fill:${lit}"/><path d="${ring(x + a * s - side * s * 0.02, y + b * s + s * 0.018, k * s)}" style="fill:${dark}"/>`;
   if (fruit)
     for (let i = 0; i < 9; i++) {
@@ -3211,8 +3234,9 @@ const PLUM_LANTERN =
  */
 function plum(r) {
   const { W, H, M, wide } = view();
-  const [mx, my] = wide ? [W * 0.575, H * 0.36] : [W * 0.68, H * 0.53];
   const mr = M * (wide ? 0.15 : 0.2);
+  // (it's clear of the ground behind the trees)
+  const [mx, my] = wide ? [W * 0.575, H * 0.36] : [W * 0.68, Math.min(H * 0.53, H * 0.68 - mr * 1.05)];
   layout.plum = { mx, my, mr };
   let h = el('bg-glow', {
     background: `radial-gradient(circle at ${fx(mx)}px ${fx(my)}px, rgba(255, 190, 225, 0.42), rgba(170, 100, 220, 0.22) ${fx(mr * 2.1)}px, transparent ${fx(mr * 4.4)}px), linear-gradient(#1a1130, #2a1b45 50%, #3a2350 78%, #22132f)`,
@@ -3243,13 +3267,15 @@ function plum(r) {
   // the orchard, two rows of it
   /**
    * n trees along y, between s0 and s1 tall (of the screen's shorter side), in `colours` ([dark,
-   * lit]); fruit: with plums on them.
+   * lit]); fruit: with plums on them; clear: [from, to] in px, where none of them stands.
    */
-  const row = (n, y, s0, s1, colours, fruit) =>
+  const row = (n, y, s0, s1, colours, fruit, clear = [0, 0]) =>
+    // (each somewhere in its own n-th part of the width)
     Array.from({ length: n }, (_, i) => {
       const s = M * between(r, s0, s1);
       const x = (W * (i + between(r, 0.2, 0.8))) / n;
-      return plumTree(r, x, y + M * between(r, 0, 0.03), s, x < mx ? 1 : -1, colours, fruit);
+      const tree = plumTree(r, x, y + M * between(r, 0, 0.03), s, x < mx ? 1 : -1, colours, fruit);
+      return x > clear[0] && x < clear[1] ? '' : tree;
     }).join('');
   /** Grass along a rise of the ground: tufts of blades standing up from y. */
   const grass = (y, tall, c) => {
@@ -3272,9 +3298,9 @@ function plum(r) {
     H,
     '#2b1a42'
   );
-  trees += row(Math.round((W / M) * 4), H * 0.81, 0.3, 0.4, near, true);
   // where someone was picking: a ladder up into a tree of its own, a crate of plums, and a lantern
   const [px, py, ps] = wide ? [W * 0.665, H * 0.812, M * 0.36] : [W * 0.2, H * 0.808, M * 0.42];
+  trees += row(Math.round((W / M) * 4), H * 0.81, 0.3, 0.4, near, true, [px - ps * 0.6, px + ps * 0.6]);
   trees +=
     plumTree(r, px, py, ps, px < mx ? 1 : -1, near, true) +
     plumLadder([px + ps * 0.34, py + ps * 0.03], [px + ps * 0.12, py - ps * 0.62], ps * 0.11) +
@@ -3548,12 +3574,14 @@ function noir(r) {
   let masts = '';
   let tanks = '';
   let sign = null; // the roof the hotel's sign stands on, over the letters: [x, y]
+  let first = null; // the roof of the house on the left, where the café is
   const lit = ['', '', ''];
   const all = []; // every window, for the win: [x, y]
   const g = M * 0.028; // a window's size, about
   for (let x = -M * 0.02; x < W + 10;) {
     const w = M * between(r, 0.12, 0.22);
     const top = gy - M * between(r, 0.42, wide ? 0.62 : 0.78);
+    first ??= top;
     const step = r() < 0.4 ? w * 0.22 : 0; // some are stepped at the top
     edges += `M${fx(x)} ${fx(gy)}V${fx(top + step)}${step ? `H${fx(x + step)}V${fx(top)}H${fx(x + w - step)}V${fx(top + step)}` : ''}H${fx(x + w)}V${fx(gy)}`;
     const roof = r();
@@ -3695,7 +3723,8 @@ function noir(r) {
     });
   }
   // the café's neon sign, which flickers now and then
-  const [nx, ny, ns] = [W * (wide ? 0.06 : 0.13), H * (wide ? 0.5 : 0.56), M * 0.19];
+  const [nx, ns] = [W * (wide ? 0.06 : 0.13), M * 0.19];
+  const ny = Math.max(H * (wide ? 0.5 : 0.56), first + M * 0.14); // (on the house, not over its roof)
   h += sprite('bc-neon', nx - ns / 2, ny - ns * 0.58, ns, ns, '-32 -41 64 74', neon(CUP, '#4dd0e1', 1.9), {
     '--delay': '0s',
   });

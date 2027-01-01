@@ -945,12 +945,7 @@ function autumn(r) {
     ) + el('bg-glow', { background: 'linear-gradient(#8a4b28, #7a4026 35%, #5e3122 70%, #45241b)' });
   /** A trunk with the sun on the side of it that faces it. */
   const tree = (t) => trunk(r, { lean: between(r, -t.w, t.w), side: t.x < sun[0] ? 1 : -1, ...t });
-  // trees far back, faint in the haze
-  let far = `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bn-low)"/>`;
-  for (let x = between(r, 0, M * 0.08); x < W; x += M * between(r, 0.07, 0.15)) {
-    far += tree({ x, w: M * between(r, 0.012, 0.028), foot: H * 0.86, fill: '#8a5236', lit: '#a8683f' });
-  }
-  // the forest floor, rising a little to each side, and the sun on it
+  // the forest floor rises a little to each side
   const floorY = H * 0.84;
   /** How far down the floor begins at x. */
   const ground = (x) => {
@@ -959,13 +954,32 @@ function autumn(r) {
       (1 - t) ** 2 * (floorY - M * 0.04) + 2 * t * (1 - t) * (floorY + M * 0.05) + t * t * (floorY - M * 0.05)
     );
   };
+  // trees far back, faint in the haze, their roots just over the edge of it
+  let far = `<rect width="${fx(W)}" height="${fx(H)}" style="fill:url(#bn-low)"/>`;
+  for (let x = between(r, 0, M * 0.08); x < W; x += M * between(r, 0.07, 0.15)) {
+    const w = M * between(r, 0.012, 0.028);
+    far += tree({ x, w, foot: ground(x) - w * 0.1, fill: '#8a5236', lit: '#a8683f' });
+  }
+  // the floor, and the sun on it
   let art =
     `<path d="M0 ${fx(floorY - M * 0.04)}Q${fx(W * 0.5)} ${fx(floorY + M * 0.05)} ${fx(W)} ${fx(floorY - M * 0.05)}V${fx(H)}H0Z" style="fill:url(#bn-floor)"/>` +
     `<ellipse cx="${fx(sun[0] - M * 0.08)}" cy="${fx(ground(sun[0]) + M * 0.035)}" rx="${fx(M * 0.42)}" ry="${fx(M * 0.05)}" style="fill:url(#bn-sunpatch)"/>`;
-  // trees in the middle distance, their shadows reaching away from the sun
+  // trees in the middle distance, two to the left and three to the right, far enough apart that they
+  // don't lean into each other; their shadows reach away from the sun
   const middle = [];
   for (let i = 0; i < 5; i++)
     middle.push([W * (i < 2 ? between(r, 0.14, 0.34) : between(r, 0.6, 0.9)), M * between(r, 0.035, 0.055)]);
+  for (const [group, end] of [
+    [middle.slice(0, 2), W * 0.34],
+    [middle.slice(2), W * 0.9],
+  ]) {
+    const [room, last] = [M * 0.12, group.length - 1];
+    group.sort((a, b) => a[0] - b[0]);
+    for (let i = 1; i <= last; i++) group[i][0] = Math.max(group[i][0], group[i - 1][0] + room);
+    const over = Math.max(0, group[last][0] - end); // (pushed too far: back again, all that are in the way)
+    group[last][0] -= over;
+    for (let i = last - 1; i >= 0; i--) group[i][0] = Math.min(group[i][0], group[i + 1][0] - room);
+  }
   for (const [x, w] of middle) {
     const foot = ground(x) + M * 0.03 + w * 0.2;
     const away = (x - sun[0]) / W + (x < sun[0] ? -0.25 : 0.25);
@@ -1290,9 +1304,10 @@ const harbourPaint = () =>
     [1, '#b4ccf6', 0],
   ]) +
   lin('bn-puff', [
-    [0, '#7f9cca', 0.95],
-    [0.3, '#3d5784', 0.92],
-    [1, '#1b2c4e', 0.88],
+    // (no star shows through it)
+    [0, '#7b98c6'],
+    [0.3, '#3a5480'],
+    [1, '#1c2f54'],
   ]);
 
 /** A full moon, 100 from its middle to its edge, about (0, 0). (Its page needs harbourPaint.) */
@@ -1305,7 +1320,7 @@ function nightCloud(r) {
   for (let i = 0; i < 6; i++) {
     const x = 15 + i * 14 + between(r, -3, 3);
     const q = (1 - Math.abs(i - 2.5) / 4.6) * between(r, 10, 14.5);
-    d += oval(x, -4 - q * 0.62, q * 1.18, q);
+    d += oval(x, -Math.max(4 + q * 0.62, q), q * 1.18, q); // (none hangs out below the foot)
   }
   return `<path d="${d}" style="fill:url(#bn-puff)"/>`;
 }
@@ -1499,7 +1514,11 @@ function lighthouse(r) {
   ];
   // (clouds sliding across, lit by the moon, behind it: none in front of the tower)
   for (let i = 0; i < 4; i++) {
-    const cw = M * (i ? between(r, 0.34, 0.56) : 0.44);
+    // (smaller in a window about as wide as it's high, or they'd lie over each other)
+    const cw =
+      M *
+      (i ? between(r, 0.34, 0.56) : 0.44) *
+      (W < H * 1.3 ? Math.min(1, Math.max(0.66, hz / (M * 1.1))) : 1);
     const x = i ? W * [0, 0.36, 0.62, 0.86][i] : moon[0] - cw * 0.62;
     const y = i ? hz * [0, 0.42, 0.62, 0.8][i] : moon[1] + M * 0.075;
     h += sprite('bg-float', x - cw / 2, y - cw * 0.24, cw, cw * 0.28, '0 -24 100 28', nightCloud(r), {
@@ -2517,7 +2536,8 @@ const WORLD = LANDS.map((land) => {
 
 // Things kept on the shelves among the books. Each is drawn standing on
 // `base` around `cx`, sized to a shelf `s` high, and takes `w` shelf-heights
-// of room. A moving part is pushed onto `live` (HTML put over the picture).
+// of room. A moving part is pushed onto `live` (HTML put over the picture, and over the wall's
+// shade: `dark` is how dark that is there).
 const ORNAMENTS = {
   // a bracket clock, its pendulum swinging behind a little window
   clock: {
@@ -2627,10 +2647,12 @@ const ORNAMENTS = {
   // ivy in a clay pot, trailing down over the shelf below
   ivy: {
     w: 0.5,
-    draw(r, cx, base, s, live) {
+    draw(r, cx, base, s, live, dark = 0) {
       // one ivy leaf at (x, y), turned `a` degrees and `k` times its size
       const leaf = (x, y, a, k) =>
         `<path transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(a)}) scale(${fx(k)})" d="M0 0C-5-3-6-9 0-13C6-9 5-3 0 0Z"/>`;
+      /** `colour` as dark as the wall is there, for the part that trails. */
+      const shade = (colour) => mix(colour, '#0e0608', dark * 0.85);
       let vines = '';
       let leaves = '';
       for (let v = 0; v < 4; v++) {
@@ -2668,21 +2690,25 @@ const ORNAMENTS = {
             '--delay': `${fx(-r() * 6)}s`,
             '--a': '2deg',
           },
-          `<svg viewBox="0 0 60 100" style="overflow:visible"><path d="${vines}" style="fill:none;stroke:#3c6b3a;stroke-width:1.2;stroke-linecap:round"/><g style="fill:#5b9a53">${leaves}</g></svg>`
+          `<svg viewBox="0 0 60 100" style="overflow:visible"><path d="${vines}" style="fill:none;stroke:${shade('#3c6b3a')};stroke-width:1.2;stroke-linecap:round"/><g style="fill:${shade('#5b9a53')}">${leaves}</g></svg>`
         )
       );
-      // the pot, and the leaves standing up out of it
-      let up = '';
+      // the pot, and the leaves standing up out of it: side by side like a fan, taller and darker ones
+      // between them at the back, each with a vein down its middle
+      const [behind, front] = [[], []];
+      /** One that stands `t` of the way from the middle (-0.5: left, 0.5: right), `k` times its size. */
+      const upright = (t, k, colour) =>
+        `<g transform="translate(${fx(cx + t * s * 0.2)} ${fx(base - s * 0.24)}) rotate(${fx(t * 118)}) scale(${fx((k * s) / 100)})">` +
+        `<path d="M0 0C-5-3-6-9 0-13C6-9 5-3 0 0Z" style="fill:${colour}"/>` +
+        `<path d="M0 0V-10" style="stroke:#24482a;stroke-width:.6;stroke-opacity:.6"/></g>`;
       for (let i = 0; i < 7; i++) {
-        up += leaf(
-          cx + between(r, -0.11, 0.11) * s,
-          base - s * 0.25,
-          between(r, -50, 50),
-          (s / 100) * between(r, 0.9, 1.5)
-        );
+        const t = (i + between(r, 0.3, 0.7)) / 7 - 0.5;
+        front.push(upright(t, between(r, 1, 1.4), r() < 0.5 ? '#4a8446' : '#5b9a53'));
+        if (i) behind.push(upright(i / 7 - 0.5, i % 2 ? 1.55 : 1.85, i % 2 ? '#386b39' : '#2f5c31'));
       }
+      const up = behind.join('') + front.join('');
       return (
-        `<g style="fill:#4a8446">${up}</g>` +
+        up +
         `<path d="M${fx(cx - s * 0.14)} ${fx(base - s * 0.24)}H${fx(cx + s * 0.14)}L${fx(cx + s * 0.1)} ${fx(base)}H${fx(cx - s * 0.1)}Z" style="fill:#b5653a"/>` +
         `<rect x="${fx(cx - s * 0.155)}" y="${fx(base - s * 0.27)}" width="${fx(s * 0.31)}" height="${fx(s * 0.05)}" rx="1.5" style="fill:#c9774a"/>` +
         `<path d="M${fx(cx + s * 0.03)} ${fx(base - s * 0.22)}H${fx(cx + s * 0.14)}L${fx(cx + s * 0.1)} ${fx(base)}H${fx(cx + s * 0.05)}Z" style="fill:#000;fill-opacity:.18"/>`
@@ -2817,9 +2843,9 @@ const SMALL_ORNAMENTS = ['hourglass', 'frame', 'inkwell'];
  * leaning on its neighbours), piles lying flat, small things, gaps.
  * `special` is an ornament that must be there (at the `side` end); `plain`
  * keeps other ornaments off the shelf, and `behind` ([from, to]) out of the
- * way of the ladder, which would hide them.
+ * way of the ladder, which would hide them. `dark`: how dark the wall's shade is there (0-1).
  */
-function shelfRun(r, x0, x1, base, clear, M, live, special, side, plain = false, behind = [0, 0]) {
+function shelfRun(r, x0, x1, base, clear, M, live, special, side, plain = false, behind = [0, 0], dark = 0) {
   let g = '';
   let x = x0 + M * 0.005;
   let end = x1 - M * 0.005;
@@ -2827,10 +2853,10 @@ function shelfRun(r, x0, x1, base, clear, M, live, special, side, plain = false,
   if (special) {
     const w = ORNAMENTS[special].w * clear;
     if (side === 'start') {
-      g += ORNAMENTS[special].draw(r, x + w / 2, base, clear, live);
+      g += ORNAMENTS[special].draw(r, x + w / 2, base, clear, live, dark);
       x += w + gap;
     } else {
-      g += ORNAMENTS[special].draw(r, end - w / 2, base, clear, live);
+      g += ORNAMENTS[special].draw(r, end - w / 2, base, clear, live, dark);
       end -= w + gap;
     }
   }
@@ -2974,10 +3000,24 @@ function library(r) {
       const what = special.get(`${b},${row}`);
       // (only books on a shelf that has a wall lamp in front of it)
       const lit = row === lampRow && (b === 0 || b === bays - 1);
-      art += shelfRun(r, x0, x0 + bw, base, clear, M, live, what, b === 0 ? 'start' : 'end', lit, [
-        lx - wb * 0.6,
-        lx + wb * 0.6,
-      ]);
+      // (as dark as bn-dim, below, is just under this shelf)
+      const down = Math.min(1, (base + clear * 0.2) / H);
+      const dark = Math.max(0, 0.6 * (1 - down / 0.24), 0.66 * ((down - 0.72) / 0.28));
+      const behind = [lx - wb * 0.6, lx + wb * 0.6];
+      art += shelfRun(
+        r,
+        x0,
+        x0 + bw,
+        base,
+        clear,
+        M,
+        live,
+        what,
+        b === 0 ? 'start' : 'end',
+        lit,
+        behind,
+        dark
+      );
       shades += `<rect x="${fx(x0)}" y="${fx(base - clear)}" width="${fx(bw)}" height="${fx(clear * 0.42)}"/>`;
     }
   }
@@ -6156,8 +6196,8 @@ function chartPlan(W, H) {
         [0.815, 0.835],
       ],
       dial: [0.5, 0.5, 0.36],
-      planet: [0.665, 0.67, 0.15],
-      moon: [0.335, 0.665, 0.12],
+      planet: [0.675, 0.677, 0.125],
+      moon: [0.322, 0.678, 0.095],
     };
   // on a wide one four at each side, and the dial between them
   const beside = 0.225 + (0.275 - 0.23 / a) / 2; // (the middle of the gap between the outer ones and the dial)

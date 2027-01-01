@@ -258,6 +258,7 @@
     rgba(125, 255, 90, 0.3) 52%,
     transparent
   );
+  opacity: 0; /* (its steps show it: without them, with less motion, they'd all lie in the corner) */
   will-change: transform, opacity;
 }
 /* a light on the board blinking */

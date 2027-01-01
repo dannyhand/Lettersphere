@@ -111,6 +111,10 @@ function drawScene(r, W, H) {
     '--d': '200s',
   });
   // the solids, redrawn all the time, never quite the same: they jump a hair to and fro
+  // (the less high a window that isn't wide, the smaller they are, and the cone stays left of the pencil:
+  // tall is 0 for a square one and 1 for a phone's)
+  const tall = Math.min(1, Math.max(0, H / M - 1) / 1.1);
+  const part = 0.68 + 0.32 * tall;
   const solids = wide
     ? [
         ['ball', 0.08, 0.24, 0.11],
@@ -119,10 +123,10 @@ function drawScene(r, W, H) {
         ['gem', 0.545, 0.76, 0.075],
       ]
     : [
-        ['ball', 0.15, 0.1, 0.125],
-        ['box', 0.85, 0.19, 0.12],
-        ['cone', 0.13, 0.545, 0.105],
-        ['gem', 0.86, 0.53, 0.105],
+        ['ball', 0.15, 0.1, 0.125 * part],
+        ['box', 0.85, 0.19, 0.12 * part],
+        ['cone', 0.08 + 0.035 * tall, 0.36 + 0.17 * tall, 0.105 * part],
+        ['gem', 0.86, 0.53, 0.105 * part],
       ];
   solids.forEach(([kind, x, y, s], i) => {
     const q = M * s;

@@ -142,11 +142,14 @@ function drawScene(r, W, H) {
     }
     return row;
   };
-  const [top, sag] = [Math.round(GH * (wide ? 0.13 : 0.085)), Math.round(GH * (wide ? 0.06 : 0.032))];
+  // (in a low window the top one hangs further down, or there's no room for the cat that walks on it)
+  const high = Math.round(GH * (wide ? 0.13 : 0.085));
+  const lower = Math.max(0, 15 - high);
+  const [top, sag] = [high + lower, Math.round(GH * (wide ? 0.06 : 0.032))];
   cable(top, top, sag);
   cable(GH * 0.3, GH * 0.24, GH * 0.05);
   const bulbs = [];
-  const string = cable(GH * (wide ? 0.24 : 0.16), GH * (wide ? 0.2 : 0.19), GH * 0.07);
+  const string = cable(GH * (wide ? 0.24 : 0.16) + lower, GH * (wide ? 0.2 : 0.19) + lower, GH * 0.07);
   for (let x = side + 4; x < GW - side - 3; x += 7) {
     const y = string(x);
     fill(x - 1, y + 1, 3, 4, '#ffb45a', 0.16);
@@ -986,7 +989,8 @@ function paintNight(r, { w, fill }, bottom, [mx, my], q) {
   for (let i = 0; i < Math.round(w / 22); i++) {
     const long = Math.round(between(r, 14, 34));
     const x = i ? Math.round(between(r, -10, w - 10)) : mx - Math.round(long * 0.35);
-    const y = i ? Math.round(between(r, 0.04, 0.5) * bottom) : my + Math.round(q * 0.5);
+    // (the first lies across the moon's foot, and leaves no sliver of it below)
+    const y = i ? Math.round(between(r, 0.04, 0.5) * bottom) : my + q - 3;
     [0.42, 0.86, 1, 0.7].forEach((part, j) => {
       const n = Math.round(long * part);
       fill(x + Math.round((long - n) * between(r, 0.2, 0.8)), y + j, n, 1, j ? '#3b2f63' : '#6d619c', 0.72);

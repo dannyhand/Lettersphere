@@ -48,7 +48,9 @@ function drawScene(r, W, H) {
   const q = Math.max(W, H) * 1.6;
   const planet = { x: W / 2, y: horizon + q, r: q };
   const sun = { x: W * 0.82, y: planet.y - Math.sqrt(q * q - (W * 0.32) ** 2) - 2 };
-  const ring = { cx: W * 0.52, cy: H * 0.84, rx: W * 0.62, ry: H * 0.62, rot: -6 };
+  // (in a window about as wide as it's high, its right leg comes down in view, all the way to the planet)
+  const low = W > H * 0.6 && W < H * 1.4 ? 0.075 : 0.03;
+  const ring = { cx: W * 0.52, cy: H * 0.84, rx: W * 0.62, ry: H * 0.62, rot: -6, low };
   // the sky: a faint band of the galaxy, and stars, thicker along it
   let h = el('ringworld-glow', { background: 'linear-gradient(#040a12, #061220 60%, #0a1a28)' });
   /** A place t (0 to 1) of the way along the band, which crosses the sky at a slant. */
@@ -657,9 +659,11 @@ const layout = {};
  * it from piece i0 to i1 and from f0 to f1 across, as path commands (f0 and f1
  * can each be a function of i), and line() a line along it.
  */
-function ringRibbon({ cx, cy, rx, ry, rot }, M) {
+function ringRibbon({ cx, cy, rx, ry, rot, low = 0.03 }, M) {
   const N = 360;
-  const [A0, A1] = [-0.03 * Math.PI, 1.03 * Math.PI]; // (the legs end off the screen: further round, they'd come back)
+  // (low: how much further than half round it goes on the right. The legs end off the screen, or behind
+  // the planet: further round, they'd come back)
+  const [A0, A1] = [-low * Math.PI, 1.03 * Math.PI];
   const [cos, sin] = [Math.cos((rot * Math.PI) / 180), Math.sin((rot * Math.PI) / 180)];
   /** Its angle at piece i (0 is to the right, a quarter turn is the top). */
   const angle = (i) => A0 + (i / N) * (A1 - A0);

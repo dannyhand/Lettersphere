@@ -122,7 +122,12 @@ function drawScene(r, W, H) {
   h += sprite('sage-drip', dx - drop / 2, dy + cs * 0.98, drop, drop * 1.6, '-10 -20 20 32', HONEY_DROP, {
     '--fall': `${fx(H * 0.62)}px`,
   });
-  // sage in flower: [x, y, size, lean, bend]
+  // sage in flower: [x, y, size, lean, bend], the tallest one first. That one ends below the piece of
+  // comb over it, and the others stay shorter than it is
+  const under = (x) =>
+    Math.sqrt(Math.max(0, (M * 0.37) ** 2 - ((x - W * (wide ? 1 : 1.02)) * 0.8) ** 2)) / 1.05 + cs;
+  const [sx, tallest] = wide ? [W * 0.95 - M * 0.17, M * 0.7] : [W * 0.93 - M * 0.16, M * 0.98];
+  const tall = Math.min(tallest, H * 1.01 - under(sx) - M * 0.05);
   const sprigs = wide
     ? [
         [0.95, 1.02, 0.7, -9, -0.1],
@@ -137,7 +142,7 @@ function drawScene(r, W, H) {
         [0.16, 1.03, 0.5, 12, 0.08],
       ];
   for (const [x, y, k, a, b] of sprigs) {
-    const S = M * k;
+    const S = Math.min(M * k, k * M === tallest ? tall : tall * 0.76);
     const lean = ((a + b * 60) * Math.PI) / 180;
     h += rocker(
       W * x,

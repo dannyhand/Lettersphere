@@ -83,12 +83,14 @@ function drawScene(r, W, H) {
   let masts = '';
   let tanks = '';
   let sign = null; // the roof the hotel's sign stands on, over the letters: [x, y]
+  let first = null; // the roof of the house on the left, where the café is
   const lit = ['', '', ''];
   const all = []; // every window, for the win: [x, y]
   const g = M * 0.028; // a window's size, about
   for (let x = -M * 0.02; x < W + 10;) {
     const w = M * between(r, 0.12, 0.22);
     const top = gy - M * between(r, 0.42, wide ? 0.62 : 0.78);
+    first ??= top;
     const step = r() < 0.4 ? w * 0.22 : 0; // some are stepped at the top
     edges += `M${fx(x)} ${fx(gy)}V${fx(top + step)}${step ? `H${fx(x + step)}V${fx(top)}H${fx(x + w - step)}V${fx(top + step)}` : ''}H${fx(x + w)}V${fx(gy)}`;
     const roof = r();
@@ -236,7 +238,8 @@ function drawScene(r, W, H) {
     });
   }
   // the café's neon sign, which flickers now and then
-  const [nx, ny, ns] = [W * (wide ? 0.06 : 0.13), H * (wide ? 0.5 : 0.56), M * 0.19];
+  const [nx, ns] = [W * (wide ? 0.06 : 0.13), M * 0.19];
+  const ny = Math.max(H * (wide ? 0.5 : 0.56), first + M * 0.14); // (on the house, not over its roof)
   h += sprite('noir-neon', nx - ns / 2, ny - ns * 0.58, ns, ns, '-32 -41 64 74', neon(CUP, '#4dd0e1', 1.9), {
     '--delay': '0s',
   });

@@ -1036,19 +1036,21 @@ const iguana = (x, y, s) =>
 
 /**
  * Black rock standing on the line `foot` from x0 to x1, about `top` high, its
- * upper edges catching the fire's light. Gives back [the drawing, the corners
+ * upper edges catching the fire's light. ledge: the corner in the middle of a
+ * flat place on it, if somebody sits there. Gives back [the drawing, the corners
  * along its top].
  */
-function rocks(r, x0, x1, foot, top) {
+function rocks(r, x0, x1, foot, top, ledge) {
   const n = 7;
   const pts = [];
   for (let i = 0; i <= n; i++) {
-    const hill = Math.sin((Math.PI * (i + 0.35)) / (n + 0.7)) ** 0.7;
+    const hill = Math.sin((Math.PI * i) / n) ** 0.7; // (it comes up out of the water)
     pts.push([
       x0 + ((x1 - x0) * (i + (i && i < n ? between(r, -0.2, 0.2) : 0))) / n,
       foot - top * hill * between(r, 0.86, 1.08),
     ]);
   }
+  if (ledge) pts[ledge - 1][1] = pts[ledge + 1][1] = pts[ledge][1];
   let art = `<path d="M${fx(x0)} ${fx(foot + 4)}L${corners(pts)}L${fx(x1)} ${fx(foot + 4)}Z" style="fill:#130f26"/>`;
   // (each top a paler face, sloping down towards us)
   for (let i = 0; i < n; i++) {
@@ -1299,13 +1301,14 @@ function volcano(r) {
       });
     }
   });
-  // a boat with its lamp lit, making for somewhere safer
+  // a boat with its lamp lit, making for somewhere safer: far enough out to pass above the iguana's back
+  const s = M * (wide ? 0.24 : 0.28); // (the iguana, below)
   {
     const bw = M * 0.11;
     h += el(
       'bw-swim',
       {
-        top: `${fx(sea + (H - sea) * 0.3 - bw * 0.62)}px`,
+        top: `${fx(Math.min(sea + (H - sea) * 0.3, H - M * 0.12 - s * 0.46) - bw * 0.62)}px`,
         width: `${fx(bw)}px`,
         height: `${fx(bw * 0.75)}px`,
         '--w': `${fx(bw)}px`,
@@ -1319,7 +1322,8 @@ function volcano(r) {
 
   // ---- the near shore ----
   const [left] = rocks(r, -M * 0.06, W * (wide ? 0.25 : 0.42), H, M * 0.13);
-  const [right, tops] = rocks(r, W * (wide ? 0.72 : 0.58), W + M * 0.06, H, M * 0.12);
+  const seat = 3; // (the corner of the rock that the iguana sits on)
+  const [right, tops] = rocks(r, W * (wide ? 0.72 : 0.58), W + M * 0.06, H, M * 0.12, seat);
   const palms = [
     palmTree(r, W * (wide ? 0.05 : 0.06), H - M * 0.07, 1, M * (wide ? 0.5 : 0.46), 4.5, 0),
     palmTree(r, W * (wide ? 0.13 : 0.22), H - M * 0.06, 0.6, M * (wide ? 0.32 : 0.27), 5.5, 1.3),
@@ -1327,10 +1331,9 @@ function volcano(r) {
   ];
   h +=
     screen(left + right + palms.map(([trunk]) => trunk).join('')) + palms.map(([, crown]) => crown).join('');
-  // the iguana on the right-hand rocks
-  const s = M * (wide ? 0.24 : 0.28);
-  const [x, y] = tops[wide ? 2 : 3];
-  h += iguana(x - s * 0.3, y - s * 0.49, s);
+  // the iguana on the right-hand rocks, the middle of its feet on that corner
+  const [x, y] = tops[seat];
+  h += iguana(x - s * 0.5, y - s * 0.487, s);
   return h;
 }
 
@@ -1712,6 +1715,7 @@ function glowWorms(r, x, w, y, long, M) {
 
 /** Where each cluster of crystals grows in a cave W x H: { x, y, n: how many great ones, h: how long, gem, turn: which way up }, with `floor` where the floor begins and `roof` how far down the roof comes. */
 function gemPlaces(W, H, M, wide, floor, roof) {
+  const part = wide ? 1 : Math.min(1, H / (M * 1.4)); // (smaller where they'd reach each other: in a square window)
   return wide
     ? [
         { x: W * 0.15, y: floor + M * 0.07, n: 7, h: M * 0.46, gem: 'amethyst', turn: 7 },
@@ -1724,13 +1728,20 @@ function gemPlaces(W, H, M, wide, floor, roof) {
         { x: W * 0.31, y: floor + M * 0.04, n: 4, h: M * 0.19, gem: 'rose', turn: -8 },
       ]
     : [
-        { x: W * 0.14, y: floor + M * 0.07, n: 7, h: M * 0.47, gem: 'amethyst', turn: 9 },
-        { x: M * 0.035, y: H * 0.45, n: 4, h: M * 0.25, gem: 'aqua', turn: 84 },
-        { x: W * 0.24, y: roof + M * 0.02, n: 5, h: M * 0.29, gem: 'rose', turn: 182 },
-        { x: W * 0.8, y: roof + M * 0.02, n: 5, h: M * 0.27, gem: 'amethyst', turn: 175 },
-        { x: W - M * 0.03, y: H * 0.355, n: 4, h: M * 0.23, gem: 'rose', turn: -84 },
-        { x: W * 0.88, y: floor + M * 0.08, n: 6, h: M * 0.42, gem: 'aqua', turn: -10 },
-        { x: W * 0.57, y: floor + M * 0.03, n: 3, h: M * 0.15, gem: 'citrine', turn: 4 },
+        { x: W * 0.14, y: floor + M * 0.07, n: 7, h: M * 0.47 * part, gem: 'amethyst', turn: 9 },
+        { x: M * 0.035, y: H * (0.45 - 0.12 * (1 - part)), n: 4, h: M * 0.25 * part, gem: 'aqua', turn: 84 },
+        { x: W * 0.24, y: roof + M * 0.02, n: 5, h: M * 0.29 * part, gem: 'rose', turn: 182 },
+        { x: W * 0.8, y: roof + M * 0.02, n: 5, h: M * 0.27 * part, gem: 'amethyst', turn: 175 },
+        {
+          x: W - M * 0.03,
+          y: H * (0.355 + 0.25 * (1 - part)),
+          n: 4,
+          h: M * 0.23 * part,
+          gem: 'rose',
+          turn: -84,
+        },
+        { x: W * 0.88, y: floor + M * 0.08, n: 6, h: M * 0.42 * part, gem: 'aqua', turn: -10 },
+        { x: W * 0.57, y: floor + M * 0.03, n: 3, h: M * 0.15 * part, gem: 'citrine', turn: 4 },
       ];
 }
 
@@ -2048,7 +2059,7 @@ function crystalCave(r) {
   // the axolotl, going up and down its pool
   {
     const w = M * 0.12;
-    const far = Math.min(pool.rx * 1.1, M * 0.6);
+    const far = Math.min(pool.rx * (wide ? 1.1 : 0.72), M * 0.6); // (clear of the rocks at the pool's ends)
     h += el(
       'be-paddle',
       {

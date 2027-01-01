@@ -185,10 +185,11 @@ function drawScene(r, W, H) {
   const [ix, iy, ik] = wide ? [W * 0.76, H * 0.885, M * 0.0027] : [W * 0.72, H * 0.885, M * 0.0036];
   front += put(IGLOO, ix, iy, ik);
   front += `<ellipse cx="${fx(ix - 16 * ik)}" cy="${fx(iy + 9 * ik)}" rx="${fx(34 * ik)}" ry="${fx(8 * ik)}" style="fill:url(#aurora-doorlight)"/>`;
+  // (on a wide screen they're as far from the igloo and from each other as they are big)
   const dogs = wide
     ? [
-        [0.6, 0.905, 0.0021, '#3c536a', '#e2685f'],
-        [0.645, 0.915, 0.0018, '#6b7f90', '#f0b84c'],
+        [(ix - M * 0.295) / W, 0.905, 0.0021, '#3c536a', '#e2685f'],
+        [(ix - M * 0.198) / W, 0.915, 0.0018, '#6b7f90', '#f0b84c'],
       ]
     : [
         [0.36, 0.905, 0.0026, '#3c536a', '#e2685f'],
@@ -529,18 +530,24 @@ function auroraCurtain(r, id, low, high, glow = 1) {
     const w = (t * Math.PI) / 500;
     return 178 + 46 * Math.sin(2 * w + c) + 26 * Math.sin(5 * w + d);
   };
-  const step = 1000 / 88;
-  const heights = Array.from({ length: 88 }, () => between(r, 0.72, 1.12));
-  const lights = Array.from({ length: 88 }, () => between(r, 0.55, 1));
+  const n = 176; // (how many rays there are in a period)
+  const step = 1000 / n;
+  /** A number for each ray, from `a` to `b`: every other one is halfway between its neighbours, so that they go over into each other. */
+  const each = (a, b) => {
+    const some = Array.from({ length: n / 2 }, () => between(r, a, b));
+    return some.flatMap((v, i) => [v, (v + some[(i + 1) % some.length]) / 2]);
+  };
+  const heights = each(0.72, 1.12);
+  const lights = each(0.55, 1);
   let rays = '';
   for (const from of [-1000, 0, 1000, 2000])
-    for (let i = 0; i < 88; i++) {
+    for (let i = 0; i < n; i++) {
       const [x0, y0] = edge(i * step);
       const [x1, y1] = edge((i + 1) * step);
       const x = from + Math.min(x0, x1);
       if (x > 2000 || from + Math.max(x0, x1) < 0) continue;
-      const [h0, h1] = [tall(i * step) * heights[i], tall((i + 1) * step) * heights[(i + 1) % 88]];
-      rays += `<path d="M${fx(from + x0)} ${fx(y0)}V${fx(y0 - h0)}L${fx(from + x1 + (x1 > x0 ? 0.8 : -0.8))} ${fx(y1 - h1)}V${fx(y1)}Z" style="fill:url(#${id});fill-opacity:${fx(Math.min(1, lights[i] * glow))}"/>`;
+      const [h0, h1] = [tall(i * step) * heights[i], tall((i + 1) * step) * heights[(i + 1) % n]];
+      rays += `<path d="M${fx(from + x0)} ${fx(y0)}V${fx(y0 - h0)}L${fx(from + x1 + (x1 > x0 ? 0.5 : -0.5))} ${fx(y1 - h1)}V${fx(y1)}Z" style="fill:url(#${id});fill-opacity:${fx(Math.min(1, lights[i] * glow))}"/>`;
     }
   return `<svg viewBox="0 0 2000 400" preserveAspectRatio="none"><defs>${lin(id, [
     [0, high, 0],

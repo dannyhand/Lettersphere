@@ -684,7 +684,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | A merge with another new theme in it | `both.py`, then `counts.mjs --fix` and the row for a new theme |
 | A new theme, or its colours | `readable.py` for it, `busy.py --unseen`, and `counts.mjs --fix` |
 | How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
-| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `wins.py --end`, `wins.py --start`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
+| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `wins.py --end`, `wins.py --start`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `seams.py`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `clashes.py` and `keyframes.py` |
 | A background's code, but not how it looks | `same-scene.mjs` |
 | What's on Neon Yellow's pinball table | `pinball.mjs`, besides those for a background |
 | The code that all the wins share (`js/backgrounds.js`) | `wins.py`: every theme's win should be the same as on main |
@@ -955,6 +955,22 @@ seconds a theme: run it for a new theme.
 
 `--seconds` is for a scene in which a script does something now and then (Pop-Up Book's
 page turns every 13 seconds): it should be 0 in all the other seconds.
+
+### seams.py: thin lines across a scene that nobody drew
+
+```
+python3 tools/claude/seams.py --themes pharaoh                      on a phone and a tablet
+python3 tools/claude/seams.py --themes all --out /tmp/seams         and the pictures in which there are some
+python3 tools/claude/seams.py --themes pharaoh --dots 1.5,2.75      at other densities (2.625 and 1.25)
+```
+
+Most phones have 2.625 dots of the screen to a CSS pixel, so where two pieces of a scene
+meet at a whole pixel, that's often halfway a dot, and what's behind them shines through:
+a hairline from side to side. Pictures at 1, 2 or 3 dots never show it. This looks for
+those lines at the densities that phones and laptops have, and says nothing about what's
+there at 3 dots too. "-" is right. A thin edge that was drawn can be named as well: look at
+the picture. The top of the file says what to do about a seam. Run it for a scene that's
+made of slices, or of pieces side by side.
 
 ### same-scene.mjs: is a scene still the same after its code was rearranged?
 

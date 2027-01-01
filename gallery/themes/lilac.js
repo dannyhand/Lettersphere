@@ -1045,13 +1045,14 @@ function hillLine(r, W, y, apart, rough) {
 }
 
 /**
- * The part of a path that goes up over one hill: from (x0, y0), w0 wide, to where it goes
- * over the top (as hillLine's) at x1, w1 wide, swinging `aside` px on the way. Returns
+ * The part of a path that goes up over one hill: from x0, w0 wide, where it comes out from
+ * behind what's in front of it (foot(x): how far down that is), to where it goes over the top
+ * (as hillLine's) at x1, w1 wide, swinging `aside` px on the way. Returns
  * { art: its shape, as a path's d; under(x, y, s): whether a bush at (x, y), s tall, would
  * stand on it }.
  */
-function pathOver([x0, y0, w0], [x1, w1], top, aside) {
-  const y1 = top(x1);
+function pathOver([x0, foot, w0], [x1, w1], top, aside) {
+  const [y0, y1] = [foot(x0), top(x1)];
   /** Its middle and how wide it is, `t` of the way up (more of the way when it's further off). */
   const at = (t) => {
     const up = t ** 0.8;
@@ -1066,9 +1067,13 @@ function pathOver([x0, y0, w0], [x1, w1], top, aside) {
   const right = [];
   for (let i = 0; i <= 20; i++) {
     const [x, y, w] = at(i / 20);
-    left.push([x - w / 2, Math.max(y, top(x - w / 2))]);
-    right.unshift([x + w / 2, Math.max(y, top(x + w / 2))]);
+    for (const [side, edge] of [
+      [left, x - w / 2],
+      [right, x + w / 2],
+    ])
+      side.push([edge, i ? Math.max(Math.min(y, foot(edge)), top(edge)) : foot(edge)]);
   }
+  right.reverse();
   const over = [0, 1, 2, 3, 4].map((i) => x1 + w1 * (i / 4 - 0.5));
   /** A line through `pts`, going on from where the outline has got to. */
   const goOn = (pts) => lumps(pts).replace('M', 'L');
@@ -1233,11 +1238,11 @@ function lilacValley({ W, H, M, wide }) {
         [0.55, 0.69, 0.098, 0.058, -0.06],
         [0.685, gx / W, 0.058, 0.042, 0.03],
       ];
-  // (each piece starts a little below the edge of the hill in front of it)
+  // (each piece starts right behind the edge of the hill in front of it, where the piece on that one ends)
   way.forEach(([x0, x1, w0, w1, aside], i) => {
     const hill = hills[3 - i];
     const next = hills[4 - i];
-    const foot = next ? next.top(W * x0) + M * 0.03 : H + 4;
+    const foot = next ? (x) => next.top(x) + M * 0.006 : () => H + 4;
     hill.path = pathOver([W * x0, foot, M * w0], [W * x1, M * w1], hill.top, M * aside);
   });
   const [mx, my, mr] = [W * (wide ? 0.36 : 0.33), H * HILLS[0].y[tall] - M * 0.045, M * 0.082];

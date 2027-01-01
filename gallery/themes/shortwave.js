@@ -827,7 +827,8 @@ const TAIL = 'M4-7C-9-8-11 6-9 20C-7 36-14 44-8 56';
 
 const CAT_TAIL =
   line(TAIL, CAT_FUR[0], 9.5) +
-  `<path d="${TAIL}" style="stroke:${CAT_FUR[2]};stroke-width:9.5;stroke-opacity:.85;stroke-dasharray:4.5 8"/>` +
+  // (flat ends, or its rings look like beads on a string)
+  `<path d="${TAIL}" style="stroke:${CAT_FUR[2]};stroke-width:9.5;stroke-opacity:.85;stroke-linecap:butt;stroke-dasharray:5 7.5"/>` +
   line('M-10 49C-9.5 52-9 54-8 56', CAT_FUR[2], 9.5);
 
 // Each picture is 42 x 26 about (0, 0).
@@ -1093,7 +1094,14 @@ function meter(numbers, unit, cls) {
       line(marks(0, 28, angles, 46, 51), '#3a2a14', 1.2) +
       line(arc(0, 28, 43.5, 15, 38), '#c23a26', 3) +
       line(
-        numbers.map((n, i) => lettered(n, ...go(0, 30.5, angles[i], 56.5), 5, 0.5)).join(''),
+        // (long ones a little smaller and further in, clear of the frame)
+        numbers
+          .map((n, i) =>
+            n.length > 2
+              ? lettered(n, ...go(0, 30.5, angles[i] * 0.95, 56), 4.2, 0.3)
+              : lettered(n, ...go(0, 30.5, angles[i], 56.5), 5, 0.5)
+          )
+          .join(''),
         '#3a2a14',
         0.9
       ) +
@@ -1623,17 +1631,33 @@ function setTop(r, { u, w, shelf, wide }) {
     1.6,
     0.55
   );
-  // the cards
+  // the cards, each where the tall valves hide it least, near its place in the row; one that would be
+  // mostly behind them isn't there
   const cards = Math.max(3, Math.round(w / 118));
+  const half = wide ? 25 : 22.5; // (half a card's width)
   let pictures = '';
-  for (let i = 0; i < cards; i++)
-    pictures += pinned(
-      i,
-      ((i + 0.5) * w) / cards + between(r, -12, 12),
-      between(r, 24, 44),
-      between(r, -8, 8),
-      wide ? 1 : 0.9
-    );
+  let end = 0; // (where the last one ends)
+  for (let i = 0; i < cards; i++) {
+    const place = ((i + 0.5) * w) / cards + between(r, -12, 12);
+    const [down, tilt] = [between(r, 24, 44), between(r, -8, 8)];
+    /** How much of a card at `at` is behind the valves (px), and a little for how far it is from its place. */
+    const cost = (at) =>
+      spots.reduce(
+        (sum, [kind, vx]) => sum + (kind === 'small' ? 0 : Math.max(0, half + 13 - Math.abs(at - vx))),
+        0
+      ) +
+      Math.abs(at - place) * 0.06;
+    let best = null;
+    for (
+      let at = Math.max(end + half + 5, half + 6, place - 62);
+      at < Math.min(w - half - 6, place + 62);
+      at += 3
+    )
+      if (best === null || cost(at) < cost(best)) best = at;
+    if (best === null || cost(best) > half * 0.9) continue;
+    end = best + half;
+    pictures += pinned(i, best, down, tilt, wide ? 1 : 0.9);
+  }
   still += `<g style="opacity:.8">${pictures}</g>`;
   // the light of the valves on it
   for (const [kind, vx] of spots)

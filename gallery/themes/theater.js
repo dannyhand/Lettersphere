@@ -1321,14 +1321,15 @@ function theaterHouse(r, p) {
     stars += ring(cx + Math.cos(t) * dw * q, Math.sin(t) * dh * q, M * between(r, 0.0015, 0.0034));
   }
   back += area(stars, '#f6dc92', 0.85);
-  // the boxes, tier above tier, out to the edges of the window
-  const bw = wide ? Math.min(M * 0.36, side * 0.98) : side * 1.5;
-  const k = bw / 100;
+  // the boxes, tier above tier, out to the edges of the window (each a little taller than it's wide: on a
+  // wide window they're small enough for the two tiers to stay clear of each other)
   const tiers = wide ? [H * 0.115, H * 0.455] : [];
+  const bw = wide ? Math.min(M * 0.36, side * 0.98, (tiers[1] - tiers[0]) / 1.2) : side * 1.5;
+  const k = bw / 100;
   if (!wide) for (let y = stage - bw * 1.75; y > top * 0.7; y -= bw * 1.62) tiers.push(y);
   const [lamps, fans] = [[], []];
   let boxes = '';
-  const columns = wide ? Math.ceil(side / (bw * 1.08)) : 1;
+  const columns = wide ? Math.max(1, Math.round(side / (bw * 1.08))) : 1;
   tiers.forEach((y, j) => {
     // a gold ledge along the wall, under each tier
     for (const [a, w] of [
