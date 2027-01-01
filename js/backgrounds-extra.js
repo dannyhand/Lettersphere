@@ -2473,6 +2473,9 @@ function auroraCurtain(r, id, low, high, glow = 1) {
   };
   const heights = each(0.72, 1.12);
   const lights = each(0.55, 1);
+  // (how far a ray's foot may climb before it's drawn slanted, below: those take longer to draw, and
+  // the win's curtains all come at once, and move too fast to look at closely)
+  const level = glow > 1 ? 3 : 1;
   let rays = '';
   for (const from of [-1000, 0, 1000, 2000])
     for (let i = 0; i < n; i++) {
@@ -2481,11 +2484,16 @@ function auroraCurtain(r, id, low, high, glow = 1) {
       const x = from + Math.min(x0, x1);
       if (x > 2000 || from + Math.max(x0, x1) < 0) continue;
       const [h0, h1] = [tall(i * step) * heights[i], tall((i + 1) * step) * heights[(i + 1) % n]];
-      // (drawn with a level foot, then slanted to where its lower edge goes: the bright end of its
-      // light slants along. Otherwise the lower edge of them all is a stair)
+      const style = `fill:url(#${id});fill-opacity:${fx(Math.min(1, lights[i] * glow))}`;
+      if (Math.abs(y1 - y0) < level) {
+        rays += `<path d="M${fx(from + x0)} ${fx(y0)}V${fx(y0 - h0)}L${fx(from + x1 + (x1 > x0 ? 0.5 : -0.5))} ${fx(y1 - h1)}V${fx(y1)}Z" style="${style}"/>`;
+        continue;
+      }
+      // (where the lower edge climbs, a ray is drawn with a level foot and then slanted, so that the
+      // bright end of its light slants along with it: otherwise the edge looks like a stair)
       const wide = (x1 > x0 ? 1 : -1) * Math.max(0.1, Math.abs(x1 - x0));
       const slant = Math.max(-40, Math.min(40, (y1 - y0) / wide));
-      rays += `<path d="M0 0V${fx(-h0)}L${fx(wide + Math.sign(wide) * 0.4)} ${fx(-h1)}V0Z" transform="matrix(1 ${slant.toFixed(3)} 0 1 ${fx(from + x0)} ${fx(y0)})" style="fill:url(#${id});fill-opacity:${fx(Math.min(1, lights[i] * glow))}"/>`;
+      rays += `<path d="M0 0V${fx(-h0)}L${fx(wide + Math.sign(wide) * 0.4)} ${fx(-h1)}V0Z" transform="matrix(1 ${slant.toFixed(2)} 0 1 ${fx(from + x0)} ${fx(y0)})" style="${style}"/>`;
     }
   return `<svg viewBox="0 0 2000 400" preserveAspectRatio="none"><defs>${lin(id, [
     [0, high, 0],
