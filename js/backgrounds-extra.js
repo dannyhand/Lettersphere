@@ -818,7 +818,8 @@ function blob(r, cx, cy, rx, ry, n = 12, jitter = 0.25) {
 /**
  * A bald cypress standing in water (px, base at y0): a buttressed trunk,
  * crooked branches holding flat clumps of feathery foliage, Spanish moss
- * hanging in drapes, and a few knees poking out of the water.
+ * hanging in ragged beards from under those, and a few knees poking out of the
+ * water.
  */
 function cypress(r, x, y0, s, color, moss) {
   const lean = between(r, -6, 6) * s;
@@ -861,23 +862,27 @@ function cypress(r, x, y0, s, color, moss) {
       const ly = ey + between(r, -5, 2) * s;
       const rx = between(r, 9, 15) * s;
       leaves += blob(r, lx, ly, rx, rx * 0.42, 12, 0.3);
-      // moss hanging from it in thin wavy strands
+      // moss hanging from it: beards, broad where they hang and ending in a point, the long ones the broadest
       const strands = Math.floor(between(r, 0, 4));
       for (let m = 0; m < strands; m++) {
         const mx = lx + between(r, -rx * 0.7, rx * 0.7);
-        const my = ly + rx * 0.2;
+        const my = ly; // (they begin behind the leaves)
         const ml = between(r, 6, 34) * s;
         const wv = between(r, 0.8, 2) * s * (r() < 0.5 ? -1 : 1);
-        drapes += `M${fx(mx)} ${fx(my)}q${fx(wv)} ${fx(ml / 4)} 0 ${fx(ml / 2)}t0 ${fx(ml / 2)}`;
+        const half = s * 1.1 + ml * 0.06;
+        const end = my + rx * 0.3 + ml;
+        drapes +=
+          `M${fx(mx - half)} ${fx(my)}Q${fx(mx - half * 1.1 + wv)} ${fx(my + (end - my) * 0.5)} ${fx(mx + wv * 0.7)} ${fx(end)}` +
+          `Q${fx(mx + half * 0.2 + wv)} ${fx(my + (end - my) * 0.72)} ${fx(mx + half * 0.5 + wv * 0.6)} ${fx(my + (end - my) * 0.74)}` +
+          `Q${fx(mx + half * 1.2 + wv)} ${fx(my + (end - my) * 0.4)} ${fx(mx + half)} ${fx(my)}Z`;
       }
     }
   }
   // a crown at the top
   leaves += blob(r, at(1), y0 - H - 2 * s, 14 * s, 6 * s, 12, 0.3);
   return (
-    `<g style="fill:${color}">${g}<path d="${leaves}"/></g>` +
     `<path d="${branches}" style="fill:none;stroke:${color};stroke-width:${fx(2.4 * s)};stroke-linecap:round"/>` +
-    `<path d="${drapes}" style="fill:none;stroke:${moss};stroke-width:${fx(1.3 * s)};stroke-linecap:round"/>`
+    `<g style="fill:${color}">${g}<path d="${drapes}" style="fill:${moss}"/><path d="${leaves}"/></g>`
   );
 }
 
@@ -2272,8 +2277,8 @@ export const EXTRA_DESIGNS = {
         horizon,
         // (one right below the moon stays clear of it)
         Math.abs(x - mx) < M * 0.1 ? Math.min(s, (horizon - my - mr * 1.6) / 158) : s,
-        '#38503f',
-        'rgba(150,175,140,.3)'
+        '#2d4336',
+        '#48614f'
       );
     }
     for (const t of [0.04, 0.3, 0.7, 0.96]) {
@@ -2283,7 +2288,7 @@ export const EXTRA_DESIGNS = {
         horizon,
         (M / 330) * between(r, 0.85, 1.15),
         '#17241c',
-        'rgba(130,158,120,.5)'
+        '#4f644f'
       );
     }
     // the moon's light on the water: dashes below it, wider and fainter nearer to us
@@ -2468,6 +2473,9 @@ function auroraCurtain(r, id, low, high, glow = 1) {
   };
   const heights = each(0.72, 1.12);
   const lights = each(0.55, 1);
+  // (how far a ray's foot may climb before it's drawn slanted, below: those take longer to draw, and
+  // the win's curtains all come at once, and move too fast to look at closely)
+  const level = glow > 1 ? 3 : 1;
   let rays = '';
   for (const from of [-1000, 0, 1000, 2000])
     for (let i = 0; i < n; i++) {
@@ -2476,7 +2484,16 @@ function auroraCurtain(r, id, low, high, glow = 1) {
       const x = from + Math.min(x0, x1);
       if (x > 2000 || from + Math.max(x0, x1) < 0) continue;
       const [h0, h1] = [tall(i * step) * heights[i], tall((i + 1) * step) * heights[(i + 1) % n]];
-      rays += `<path d="M${fx(from + x0)} ${fx(y0)}V${fx(y0 - h0)}L${fx(from + x1 + (x1 > x0 ? 0.5 : -0.5))} ${fx(y1 - h1)}V${fx(y1)}Z" style="fill:url(#${id});fill-opacity:${fx(Math.min(1, lights[i] * glow))}"/>`;
+      const style = `fill:url(#${id});fill-opacity:${fx(Math.min(1, lights[i] * glow))}`;
+      if (Math.abs(y1 - y0) < level) {
+        rays += `<path d="M${fx(from + x0)} ${fx(y0)}V${fx(y0 - h0)}L${fx(from + x1 + (x1 > x0 ? 0.5 : -0.5))} ${fx(y1 - h1)}V${fx(y1)}Z" style="${style}"/>`;
+        continue;
+      }
+      // (where the lower edge climbs, a ray is drawn with a level foot and then slanted, so that the
+      // bright end of its light slants along with it: otherwise the edge looks like a stair)
+      const wide = (x1 > x0 ? 1 : -1) * Math.max(0.1, Math.abs(x1 - x0));
+      const slant = Math.max(-40, Math.min(40, (y1 - y0) / wide));
+      rays += `<path d="M0 0V${fx(-h0)}L${fx(wide + Math.sign(wide) * 0.4)} ${fx(-h1)}V0Z" transform="matrix(1 ${slant.toFixed(2)} 0 1 ${fx(from + x0)} ${fx(y0)})" style="${style}"/>`;
     }
   return `<svg viewBox="0 0 2000 400" preserveAspectRatio="none"><defs>${lin(id, [
     [0, high, 0],

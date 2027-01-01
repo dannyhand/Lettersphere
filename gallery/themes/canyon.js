@@ -122,7 +122,8 @@ function drawScene(r, W, H) {
   const perch = walls[4].prof.slice(1, 3); // the ledge the ram stands on
   // the river winding down the floor towards us: [x, y, half its width], far to near
   const course = [
-    [0.515, hz + (H - hz) * 0.03, 0.006],
+    [0.522, hz, 0.0008],
+    [0.515, hz + (H - hz) * 0.05, 0.005],
     [0.47, hz + (H - hz) * 0.2, 0.022],
     [0.55, hz + (H - hz) * 0.42, 0.05],
     [0.45, hz + (H - hz) * 0.7, 0.1],
@@ -283,9 +284,10 @@ function drawScene(r, W, H) {
     const y = river[k - 1][1] + (river[k][1] - river[k - 1][1]) * t;
     const half = river[k - 1][2] + (river[k][2] - river[k - 1][2]) * t;
     if (y > H) continue;
-    const s = between(r, 0.7, 1.5);
+    // (never wider than the river is there)
+    const s = Math.min(between(r, 0.7, 1.5), (half / M) * 50);
     h += el('canyon-shape canyon-twinkle', {
-      left: `${fx(x + between(r, -0.7, 0.7) * half)}px`,
+      left: `${fx(x + between(r, -0.7, 0.7) * half - s * M * 0.012)}px`,
       top: `${fx(y)}px`,
       width: `${fx(s * 2.4)}cqmin`,
       height: `${fx(s * 0.5)}cqmin`,
@@ -526,7 +528,8 @@ export function sunsetCanyon(w, h, seed = 12) {
     canyonWall(r, i, w, h, m, dir, [rim[0] * w, rim[1] * h], [foot[0] * w, foot[1] * h], steps, depth)
   );
   const course = [
-    [0.51, hz + (h - hz) * 0.04, 0.012],
+    [0.53, hz, 0.0015],
+    [0.515, hz + (h - hz) * 0.07, 0.009],
     [0.46, hz + (h - hz) * 0.3, 0.035],
     [0.54, hz + (h - hz) * 0.62, 0.075],
     [0.48, h * 1.06, 0.15],

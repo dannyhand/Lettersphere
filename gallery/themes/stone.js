@@ -81,7 +81,7 @@ function drawScene(r, W, H) {
   const y0 = H * (wide ? 0.72 : 0.7) - v * 2; // where the court's floor begins
   const gx = W / 2;
   const gy = y0 + v;
-  const [gw, gh, gd] = [u * 1.55, u * 3.74, u * 0.5]; // half its width, its height, how deep it looks
+  const [gw, gh, gd] = [u * 1.55, u * 3.74, v * 0.7]; // half its width, its height, how deep it looks
   // the ruin: columns of blocks, high at the two sides, low in the middle
   let near = '';
   let gate = ''; // (the gate, with the floor behind it)
@@ -187,7 +187,7 @@ function drawScene(r, W, H) {
   }
   h += '<div class="stone-full stone-ruin"></div>'; // (the win's light goes here: behind what hangs in the air)
   // blocks that hang in the air, rising and sinking: [x, y, size, kind]. (In a window about as wide as
-  // it's tall, there's no room for the small one below the stair)
+  // it's tall, there's no room for the small one below the stair, and they keep clear of the gate)
   const islands = wide
     ? [
         [0.25, 0.24, 0.9, 'stair'],
@@ -195,9 +195,9 @@ function drawScene(r, W, H) {
         [0.62, 0.16, 0.55, 'tree'],
       ]
     : [
-        [0.16, 0.12, 0.85, 'stair'],
+        [H < W * 1.3 ? 0.11 : 0.16, 0.12, 0.85, 'stair'],
         [0.85, 0.2, 0.75, 'tree'],
-        [...(H < W * 1.3 ? [0.52, 0.17] : [0.3, 0.37]), 0.55, 'tree'],
+        [...(H < W * 1.3 ? [0.55, 0.12] : [0.3, 0.37]), 0.55, 'tree'],
       ];
   for (const [x, y, k, kind] of islands) {
     const S = u * 4 * k;
@@ -347,8 +347,8 @@ export const floatingStair = (size) => hanging(size, 'stair', '-32 -49 104 104')
 
 /** The gate, `size` px tall, its golden light swelling. */
 export function gate(size) {
-  const [gw, gh, gd] = [size * 0.31, size * 0.8, size * 0.1];
-  const [x, y] = [size * 0.5 - gd / 2, size * 0.94];
+  const [gw, gh, gd] = [size * 0.34, size * 0.8, size * 0.08];
+  const [x, y] = [size * 0.5, size * 0.95];
   return box(
     size,
     size,
@@ -582,31 +582,35 @@ const STONE_PAINT = defs(
   ])
 );
 
-/** The gate, standing on (gx, gy) with golden light in it: gw half its width, gh its height, gd how deep it looks. */
+/**
+ * The gate, standing on (gx, gy) with golden light in it: gw half its width, gh its height, gd how deep it
+ * looks. It faces us squarely, so of the rest of it only its top can be seen, straight above its front
+ * (the blocks stand with a corner towards us, and show two sides).
+ */
 function stoneGate(gx, gy, gw, gh, gd) {
-  const arch = `V${fx(gy - gh * 0.42)}A${fx(gw * 0.55)} ${fx(gw * 0.6)} 0 0 0 ${fx(gx - gw * 0.55)} ${fx(gy - gh * 0.42)}V${fx(gy)}`;
+  const [aw, spring] = [gw * 0.55, gy - gh * 0.42]; // the arch: half its width, and where it begins to bend
+  const arch = `V${fx(spring)}A${fx(aw)} ${fx(gw * 0.6)} 0 0 0 ${fx(gx - aw)} ${fx(spring)}V${fx(gy)}`;
+  // the joints between its stones: those round the arch point to its middle
+  let joints = `M${fx(gx - gw * 0.76)} ${fx(spring)}A${fx(gw * 0.76)} ${fx(gw * 0.84)} 0 0 1 ${fx(gx + gw * 0.76)} ${fx(spring)}`;
+  for (let i = 0; i <= 7; i++) {
+    const a = (i / 7) * Math.PI;
+    const [c, d] = [Math.cos(a), Math.sin(a)];
+    joints += `M${fx(gx + c * aw)} ${fx(spring - d * gw * 0.6)}L${fx(gx + c * gw * 0.76)} ${fx(spring - d * gw * 0.84)}`;
+  }
+  // (the rest lie in rows, as far as the arch's own stones)
+  for (const side of [-1, 1]) {
+    joints += `M${fx(gx + side * gw)} ${fx(gy - gh * 0.21)}H${fx(gx + side * aw)}`;
+    joints += `M${fx(gx + side * gw)} ${fx(spring)}H${fx(gx + side * gw * 0.76)}`;
+    joints += `M${fx(gx + side * gw)} ${fx(gy - gh * 0.7)}H${fx(gx + side * gw * 0.42)}V${fx(gy - gh - gd)}`;
+    joints += `M${fx(gx + side * gw * 0.78)} ${fx(gy - gh * 0.21)}V${fx(gy)}`;
+  }
   return (
-    poly(
-      [
-        [gx + gw, gy],
-        [gx + gw, gy - gh],
-        [gx + gw + gd, gy - gh - gd * 0.5],
-        [gx + gw + gd, gy - gd * 0.5],
-      ],
-      'fill:#565047'
-    ) +
-    poly(
-      [
-        [gx - gw, gy - gh],
-        [gx + gw, gy - gh],
-        [gx + gw + gd, gy - gh - gd * 0.5],
-        [gx - gw + gd, gy - gh - gd * 0.5],
-      ],
-      'fill:#b8b0a1'
-    ) +
-    `<path d="M${fx(gx - gw)} ${fx(gy)}V${fx(gy - gh)}H${fx(gx + gw)}V${fx(gy)}H${fx(gx + gw * 0.55)}${arch}Z" style="fill:#8b8477"/><path d="M${fx(gx + gw * 0.55)} ${fx(gy)}${arch}Z" style="fill:url(#stone-gold2)"/>` +
-    `<path d="M${fx(gx - gw)} ${fx(gy - gh * 0.33)}h${fx(gw * 0.45)}M${fx(gx - gw)} ${fx(gy - gh * 0.66)}h${fx(gw * 0.5)}M${fx(gx + gw * 0.55)} ${fx(gy - gh * 0.33)}h${fx(gw * 0.45)}M${fx(gx + gw * 0.5)} ${fx(gy - gh * 0.66)}h${fx(gw * 0.5)}M${fx(gx - gw * 0.5)} ${fx(gy - gh)}v${fx(gh * 0.28)}M${fx(gx + gw * 0.5)} ${fx(gy - gh)}v${fx(gh * 0.28)}" style="stroke:#3a352f;stroke-opacity:.5;stroke-width:1.1"/>` +
-    put(carved(CARVINGS[1]), gx - gw * 0.24, gy - gh * 0.96, (gw * 0.48) / 20)
+    `<path d="M${fx(gx - gw)} ${fx(gy - gh)}v${fx(-gd)}h${fx(gw * 2)}v${fx(gd)}Z" style="fill:#b8b0a1"/>` +
+    `<path d="M${fx(gx - gw)} ${fx(gy)}V${fx(gy - gh)}H${fx(gx + gw)}V${fx(gy)}H${fx(gx + aw)}${arch}Z" style="fill:#8b8477"/><path d="M${fx(gx + aw)} ${fx(gy)}${arch}Z" style="fill:url(#stone-gold2)"/>` +
+    // (the thickness of the wall inside the arch, catching the light)
+    `<path d="M${fx(gx + aw)} ${fx(gy)}${arch}" style="fill:none;stroke:#fff3cf;stroke-opacity:.8;stroke-linecap:butt;stroke-width:${fx(Math.max(1.5, gw * 0.05))}"/>` +
+    `<path d="${joints}" style="fill:none;stroke:#3a352f;stroke-opacity:.45;stroke-width:1.1"/>` +
+    put(carved(CARVINGS[1]), gx - gw * 0.24, gy - gh * 0.97, (gw * 0.48) / 20)
   );
 }
 

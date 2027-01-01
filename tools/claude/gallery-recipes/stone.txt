@@ -12,8 +12,8 @@ export const floatingStair = (size) => hanging(size, 'stair', '-32 -49 104 104')
 
 /** The gate, `size` px tall, its golden light swelling. */
 export function gate(size) {
-  const [gw, gh, gd] = [size * 0.31, size * 0.8, size * 0.1];
-  const [x, y] = [size * 0.5 - gd / 2, size * 0.94];
+  const [gw, gh, gd] = [size * 0.34, size * 0.8, size * 0.08];
+  const [x, y] = [size * 0.5, size * 0.95];
   return box(
     size,
     size,

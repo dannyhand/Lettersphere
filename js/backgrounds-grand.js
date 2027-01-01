@@ -1435,22 +1435,27 @@ function storm(r) {
     el('bg-glow', {
       background: `linear-gradient(#262c38, #333b49 ${at(base * 0.8)}%, #4d5a68 ${at(base * 1.04)}%, #8d9a96 ${at(hy * 0.88)}%, #d8cb9a ${at(hy * 0.97)}%, #e9d69a ${at(hy)}%)`,
     });
-  // rain coming down far off, in curtains: [x, width, how far the wind carries it]
+  // rain coming down far off, in curtains: [x, width, how far the wind carries it]. Each is eight thin
+  // ones, one narrower than the other, so that it has soft sides
   let curtains = '';
   for (const [x, w, s] of [
-    [0.02, 0.3, 0.1],
-    [0.24, 0.2, 0.08],
-    [0.93, 0.22, 0.09],
+    [0.02, 0.34, 0.1],
+    [0.24, 0.24, 0.08],
+    [0.93, 0.26, 0.09],
   ])
-    curtains += poly(
-      [
-        [W * x - M * w * 0.5, base],
-        [W * x + M * w * 0.5, base],
-        [W * x + M * (w * 0.5 - s), hy],
-        [W * x - M * (w * 0.5 + s), hy],
-      ],
-      'fill:url(#bd-rain)'
-    );
+    for (let k = 0; k < 8; k++) {
+      const half = w * (0.5 - k * 0.052);
+      const mid = W * x + M * w * 0.035 * Math.sin(k * 2.4);
+      curtains += poly(
+        [
+          [mid - M * half, base],
+          [mid + M * half, base],
+          [mid + M * (half * 1.12 - s), hy],
+          [mid - M * (half * 1.12 + s), hy],
+        ],
+        'fill:url(#bd-rain);fill-opacity:.17'
+      );
+    }
   h += strip(curtains, base - 2, hy);
   // two bolts, taking turns, and the light of the first inside the cloud above it
   const bx = W * 0.7;
@@ -1547,11 +1552,8 @@ function storm(r) {
   plain += powerLine(poles);
   plain += put(FARMHOUSE, W * (wide ? 0.55 : 0.6), hy + M * 0.015, (M * 0.13) / 40);
   // (it stands just behind where the wheat begins: between the stalks its legs would only be seen in pieces)
-  const [wx, foot, top] = [
-    W * (wide ? 0.94 : 0.885),
-    H * (wide ? 0.95 : 0.93) - M * 0.116,
-    H * (wide ? 0.53 : 0.64),
-  ];
+  const [wx, foot] = [W * (wide ? 0.94 : 0.885), H * (wide ? 0.95 : 0.93) - M * 0.14];
+  const top = Math.min(H * (wide ? 0.53 : 0.64), foot - M * 0.27); // (never a stump: in a window that's nearly square, it reaches up before the cloud)
   plain += pumpTower(wx, foot, top, M);
   plain += `<rect x="0" y="${fx(H * 0.935)}" width="${fx(W)}" height="${fx(H * 0.07)}" style="fill:url(#bd-wheat);fill-opacity:.8"/>`;
   h += stays(strip(plain, Math.min(hy - M * 0.3, top - M * 0.08)));

@@ -62,8 +62,8 @@ function drawScene(r, W, H) {
       horizon,
       // (one right below the moon stays clear of it)
       Math.abs(x - mx) < M * 0.1 ? Math.min(s, (horizon - my - mr * 1.6) / 158) : s,
-      '#38503f',
-      'rgba(150,175,140,.3)'
+      '#2d4336',
+      '#48614f'
     );
   }
   for (const t of [0.04, 0.3, 0.7, 0.96]) {
@@ -73,7 +73,7 @@ function drawScene(r, W, H) {
       horizon,
       (M / 330) * between(r, 0.85, 1.15),
       '#17241c',
-      'rgba(130,158,120,.5)'
+      '#4f644f'
     );
   }
   // the moon's light on the water: dashes below it, wider and fainter nearer to us
@@ -427,7 +427,7 @@ export function cypressTree(size, seed = 6) {
     size,
     screen(
       `<ellipse cx="${fx(size / 2)}" cy="${fx(y)}" rx="${fx(size * 0.34)}" ry="${fx(size * 0.045)}" style="fill:#1f3027"/>` +
-        cypress(seeded(seed), size / 2, y, size / 186, '#17241c', 'rgba(150,178,138,.7)')
+        cypress(seeded(seed), size / 2, y, size / 186, '#17241c', '#7b9274')
     )
   );
 }
@@ -468,11 +468,11 @@ export function moonlitSwamp(w, h, seed = 9) {
       ((i + between(r, 0.2, 0.8)) / n) * w,
       y,
       (m / 330) * between(r, 0.75, 1.05),
-      '#38503f',
-      'rgba(150,175,140,.3)'
+      '#2d4336',
+      '#48614f'
     );
   for (const t of w > h * 1.3 ? [0.08, 0.36, 0.88] : [0.14, 0.9])
-    trees += cypress(r, t * w, y, (m / 230) * between(r, 0.9, 1.1), '#17241c', 'rgba(130,158,120,.5)');
+    trees += cypress(r, t * w, y, (m / 230) * between(r, 0.9, 1.1), '#17241c', '#4f644f');
   let glade = '';
   for (let i = 0; i < 9; i++) {
     const t = i / 9;
@@ -688,7 +688,8 @@ function blob(r, cx, cy, rx, ry, n = 12, jitter = 0.25) {
 /**
  * A bald cypress standing in water (px, base at y0): a buttressed trunk,
  * crooked branches holding flat clumps of feathery foliage, Spanish moss
- * hanging in drapes, and a few knees poking out of the water.
+ * hanging in ragged beards from under those, and a few knees poking out of the
+ * water.
  */
 function cypress(r, x, y0, s, color, moss) {
   const lean = between(r, -6, 6) * s;
@@ -731,23 +732,27 @@ function cypress(r, x, y0, s, color, moss) {
       const ly = ey + between(r, -5, 2) * s;
       const rx = between(r, 9, 15) * s;
       leaves += blob(r, lx, ly, rx, rx * 0.42, 12, 0.3);
-      // moss hanging from it in thin wavy strands
+      // moss hanging from it: beards, broad where they hang and ending in a point, the long ones the broadest
       const strands = Math.floor(between(r, 0, 4));
       for (let m = 0; m < strands; m++) {
         const mx = lx + between(r, -rx * 0.7, rx * 0.7);
-        const my = ly + rx * 0.2;
+        const my = ly; // (they begin behind the leaves)
         const ml = between(r, 6, 34) * s;
         const wv = between(r, 0.8, 2) * s * (r() < 0.5 ? -1 : 1);
-        drapes += `M${fx(mx)} ${fx(my)}q${fx(wv)} ${fx(ml / 4)} 0 ${fx(ml / 2)}t0 ${fx(ml / 2)}`;
+        const half = s * 1.1 + ml * 0.06;
+        const end = my + rx * 0.3 + ml;
+        drapes +=
+          `M${fx(mx - half)} ${fx(my)}Q${fx(mx - half * 1.1 + wv)} ${fx(my + (end - my) * 0.5)} ${fx(mx + wv * 0.7)} ${fx(end)}` +
+          `Q${fx(mx + half * 0.2 + wv)} ${fx(my + (end - my) * 0.72)} ${fx(mx + half * 0.5 + wv * 0.6)} ${fx(my + (end - my) * 0.74)}` +
+          `Q${fx(mx + half * 1.2 + wv)} ${fx(my + (end - my) * 0.4)} ${fx(mx + half)} ${fx(my)}Z`;
       }
     }
   }
   // a crown at the top
   leaves += blob(r, at(1), y0 - H - 2 * s, 14 * s, 6 * s, 12, 0.3);
   return (
-    `<g style="fill:${color}">${g}<path d="${leaves}"/></g>` +
     `<path d="${branches}" style="fill:none;stroke:${color};stroke-width:${fx(2.4 * s)};stroke-linecap:round"/>` +
-    `<path d="${drapes}" style="fill:none;stroke:${moss};stroke-width:${fx(1.3 * s)};stroke-linecap:round"/>`
+    `<g style="fill:${color}">${g}<path d="${drapes}" style="fill:${moss}"/><path d="${leaves}"/></g>`
   );
 }
 
