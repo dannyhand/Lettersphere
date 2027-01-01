@@ -348,8 +348,10 @@ const SHOWS = {
 { id: 'reflector', name: { en: 'Roadside reflector', es: 'Reflector de carretera' }, draw: (s) => reflectorPost(s), win },
 @@edit js
 <<<
+/** Something that fills a box of `w` x `h` px. */
 const filling = (what, w, h) => box(w, h, view(what, w, h, clamp(Math.round(h / LINES), 2, 8)), 'night-walk-cut');
 ===
+/** Something that fills a box of `w` x `h` px, painted about `rows` dots high. */
 const filling = (what, w, h, rows = LINES) =>
   box(w, h, view(what, w, h, clamp(Math.round(h / rows), 2, 8)), 'night-walk-cut');
 >>>

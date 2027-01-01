@@ -1326,7 +1326,9 @@ async def from_google_play(page):
 
 
 async def android(o, check):
-    """What only the Android app has: reminders, the Shop, and Play Games."""
+    """What only the Android app has: reminders, the Shop, and Play Games; and what Google Play's version leaves
+    out: links that lead to a page with a way to donate.
+    """
     nine = datetime.datetime(2026, 12, 27, 9, tzinfo=datetime.timezone(datetime.timedelta(hours=-6)))
     async with lib.browser(o.engine, app='android', now=nine, zone='America/Chicago') as (page, problems):
         await from_google_play(page)

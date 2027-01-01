@@ -1784,6 +1784,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('castle-view'))
 
 // In the worker, this file paints what it's asked for.
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope)
+  /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
   globalThis.onmessage = ({ data: { n, what, w, h } }) => {
     const pics = Array.from(SHOWS[what].paint(w, h), (pic) => ({ w: pic.w, h: pic.h, dots: pic.dots }));
     postMessage(

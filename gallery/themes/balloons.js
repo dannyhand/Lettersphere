@@ -36,7 +36,10 @@ export function background(W, H) {
   );
 }
 
-/** Balloons. */
+/**
+ * Balloons: a sunrise seen from the basket of a hot-air balloon: our burner and ropes, balloons
+ * rising and sinking all round with animals in them, clouds going by, and the fields far below.
+ */
 function drawScene(r, W, H) {
   const p = balloonPlan(W, H);
   layout.balloons = p;
@@ -53,7 +56,8 @@ function drawScene(r, W, H) {
   // light over the fields from the sun
   sky += oval(sun[0], hz, W * 0.75, 'url(#balloons-hdawn)', (H - hz) * 0.55, 0.6);
   h += strip(W, H, sky, 0, H);
-  // ---- clouds that drift, long and soft
+  // ---- clouds that drift
+  /** One of them, `w` px wide: long and soft. */
   const cloud = (w) => {
     let s = '';
     for (let i = 0; i < 9; i++) {

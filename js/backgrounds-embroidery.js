@@ -141,7 +141,7 @@ const petal = (n, from, to, foot, wide, dome = 0, nick = 0) =>
 /** The same stitches `m` times, all the way round (0, 0). */
 const around = (m, stitches, turn = 0) =>
   Array.from({ length: m }, (_, i) => turned(stitches, (360 / m) * i + turn)).flat();
-/** A knot of silk, or many: little round ones, `q` across to each side, at each of `spots` ([x, y]). */
+/** A knot of silk, or many: little round ones, `q` from their middle to their edge, at each of `spots` ([x, y]). */
 const knots = (spots, q, silk) =>
   area(spots.map(([x, y]) => ring(x, y, q)).join(''), silk[1]) +
   area(spots.map(([x, y]) => ring(x - q * 0.14, y - q * 0.18, q * 0.68)).join(''), silk[2]) +

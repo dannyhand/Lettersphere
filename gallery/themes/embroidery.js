@@ -562,7 +562,7 @@ function around(m, stitches, turn = 0) {
   return Array.from({ length: m }, (_, i) => turned(stitches, (360 / m) * i + turn)).flat();
 }
 
-/** A knot of silk, or many: little round ones, `q` across to each side, at each of `spots` ([x, y]). */
+/** A knot of silk, or many: little round ones, `q` from their middle to their edge, at each of `spots` ([x, y]). */
 function knots(spots, q, silk) {
   return (
     area(spots.map(([x, y]) => ring(x, y, q)).join(''), silk[1]) +

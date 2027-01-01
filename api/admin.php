@@ -705,6 +705,7 @@ try {
         // (names are looked through here, not by the database: they're inside each save's summary)
         $q = trim(text($in['q'] ?? ''));
         if ($q !== '') {
+            // is what was asked for in this name?
             $has = fn(string $name) => function_exists('mb_stripos') ? mb_stripos($name, $q) !== false : stripos($name, $q) !== false;
             $rows = array_values(array_filter($rows, fn($r) => $has($r['name'])));
         }

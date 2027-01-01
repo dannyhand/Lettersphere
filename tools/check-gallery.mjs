@@ -182,6 +182,7 @@ async function checkTheme(id) {
   const taken = new Set();
   // (the win reads where things are from the page, where they're kept as JSON: a function would be lost)
   const asText = JSON.stringify;
+  /** The same as ever, but it complains when there's a function in what it's given. */
   JSON.stringify = (value) =>
     asText(value, (key, one) => {
       if (typeof one === 'function')

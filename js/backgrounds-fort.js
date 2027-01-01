@@ -696,7 +696,7 @@ function quilt(cols, rows, word, from, first, flip) {
     for (let row = 0; row < rows; row++) {
       const [x0, x1, y] = [-(c + 1) * 40, -c * 40, row * 40];
       const mid = (x0 + x1) / 2;
-      /** One side of the patch, from x = a to b at the height h, curved as the quilt hangs. n: how far inside the patch. */
+      /** One side of the patch, from x = a to b at the height h, curved as the quilt hangs. */
       const seam = (a, b, h) => {
         const [ya, yb] = [h + dip(a), h + dip(b)];
         return `${fx(a)} ${fx(ya)}Q${fx(mid)} ${fx(2 * (h + dip(mid)) - (ya + yb) / 2)} ${fx(b)} ${fx(yb)}`;
@@ -848,7 +848,10 @@ function fairyLights({ W, M, g, pins, droop, edge, side, fy, wide }) {
 
 const TURN = 6.4; // how long each shadow stays, in seconds
 
-/** Blanket Fort. */
+/**
+ * Blanket Fort: a den of quilts and fairy lights, where shadow animals take turns in a flashlight's
+ * circle on the sheet at the back, and a mouse is after the popcorn.
+ */
 function fort(r) {
   const p = fortPlan();
   const { W, H, M, wide, fy, g, u, size, side, spot } = p;

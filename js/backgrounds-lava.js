@@ -457,7 +457,7 @@ function waxOf(r, { cx, y0, y1, hw }, i, wide) {
   return h;
 }
 
-/** Lava Lamp. */
+/** Lava Lamp: wax rising, merging and sinking in one big lamp, or in a row of them on a shelf where the window is wide. */
 function lava(r) {
   const p = lampPlan();
   layout.lava = p;

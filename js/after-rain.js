@@ -209,9 +209,9 @@ export function hills(s, v, r) {
   // hills covered in trees: row after row of clumps, the lower ones nearer
   /** How high the hill at a distance is, x metres to the right. */
   const tops = {
-    // (the valley is open on the left, so that the fields there mirror the sky)
+    // (the far one: the valley is open on the left, so that the fields there mirror the sky)
     150: (x) => 7 + 16 * clamp((x + 30) / 50) * clamp((95 - x) / 90) + noise(x / 15, 1, 43) * 5,
-    // (the near one)
+    // (the near one, higher on the right of the road)
     106: (x) => 5.8 + 18 * clamp((x - 2) / 40) + noise(x / 9, 2, 44) * (x < -6 ? 2.6 : 6),
   };
   for (const [z, list, size] of [

@@ -1,13 +1,15 @@
 #!/usr/bin/env node
-// Three things about the code's comments that a computer can tell. (Whether they're clear, and all
+// Four things about the code's comments that a computer can tell. (Whether they're clear, and all
 // true, only reading them says.)
 //
 //   node tools/claude/comments.mjs missing              functions that this branch added or changed, without one
 //   node tools/claude/comments.mjs missing js/clues.js  all of them in these files (scripts, or pages with a script)
 //   node tools/claude/comments.mjs names                names in the comments that the code doesn't have
 //   node tools/claude/comments.mjs names js/game.js     only in these files
+//   node tools/claude/comments.mjs stale                functions whose code changed while their comment didn't
+//   node tools/claude/comments.mjs stale js/game.js     only in these files
 //   node tools/claude/comments.mjs only                 has this branch changed nothing but comments?
-//   (--since REF, after `missing` or `only`: since another branch, a tag or a commit, not main)
+//   (--since REF, after `missing`, `stale` or `only`: since another branch, a tag or a commit, not main)
 //
 // `missing` is stricter than uncommented.py, which only asks for one above a function with a name.
 // This also lists those that are returned, are in a list, or are handed to another function
@@ -20,6 +22,11 @@
 // ("size: in px"), or calls by a letter or two ("n of them, about (x0, y0)") and isn't in the
 // function; and any function() or CONSTANT that a comment names and no file has. Not all of it is
 // wrong: look at each. For the scripts only: PHP and Python aren't looked at.
+//
+// `stale` goes through the commits since then, one by one. It prints each function whose code was changed
+// in one of them but whose comment is still the same, with that comment and what its code lost (-) and
+// gained (+): read whether the one still fits the other. Other numbers and colours don't count as a
+// change. Scripts only, and not the Gallery's themes, which a tool makes.
 //
 // `only` is for a change that's meant to leave the code as it is. It compares what the browser, PHP
 // or Python makes of each file, before and after, and names the ones where that's not the same.
@@ -284,6 +291,94 @@ function missing(files, since) {
   process.exitCode = told ? 1 : 0;
 }
 
+// ---------------- stale ----------------
+
+/** The functions with a name in a script, by that name (the second `at` is "at 2"): { line, comment, code } each. */
+function commented(text) {
+  const rows = text.split('\n');
+  const found = new Map();
+  eachFunction(parse(text).program, (node, [parent]) => {
+    // one function: the lines of it, and of the comment right above
+    const key = node.id ?? node.key ?? parent.id ?? parent.key ?? parent.left;
+    if (!key) return;
+    const begins = Math.min(node.loc.start.line, key.loc.start.line) - 1;
+    let top = begins;
+    while (top > 0 && /^\s*(\/\/|\/?\*)/.test(rows[top - 1])) top--;
+    const own = text.slice(key.start, key.end);
+    let name = own;
+    for (let n = 2; found.has(name); n++) name = `${own} ${n}`;
+    const comment = rows.slice(top, begins).join('\n');
+    found.set(name, { line: begins + 1, comment, code: rows.slice(begins, node.loc.end.line) });
+  });
+  return found;
+}
+
+/** Code without its comments, and with every number and colour the same: has more than those changed? */
+const roughly = (rows) =>
+  rows
+    .join('\n')
+    .replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/[^\n]*/g, '')
+    .replace(/#[\da-f]{3,8}\b|-?\d*\.?\d+/gi, '0')
+    .replace(/\s+/g, '');
+
+/** List the functions whose code changed in some commit since the branch left `since`, or since that commit, and whose comment didn't. */
+function stale(files, since) {
+  const { from } = sinceThen(since);
+  /** Is it one of the scripts to look at? */
+  const own = (f) =>
+    files.length
+      ? files.includes(f)
+      : /\.(m?js|html)$/.test(f) && !/^js\/(i18n\/|name-filter-data)|^gallery\/themes\//.test(f);
+  const known = new Map(); // what's been worked out already, by git's own name for a file's contents
+  /** The functions that a file had at a commit (none: it wasn't there, or can't be read). */
+  const at = (commit, file) => {
+    try {
+      const [blob] = git('rev-parse', `${commit}:${file}`);
+      if (!known.has(blob)) {
+        const all = scriptsOf(file, ask('git', ['cat-file', '-p', blob])).flatMap((t) => [...commented(t)]);
+        known.set(blob, new Map(all));
+      }
+      return known.get(blob);
+    } catch {
+      return new Map();
+    }
+  };
+  const changed = new Map(); // "file name" -> what it lost and gained, commit by commit
+  for (const commit of git('rev-list', '--no-merges', '--reverse', `${from}..HEAD`))
+    for (const file of git('diff-tree', '--no-commit-id', '--name-only', '-r', '--diff-filter=M', commit)) {
+      if (!own(file)) continue;
+      const before = at(`${commit}^`, file);
+      for (const [name, now] of at(commit, file)) {
+        const was = before.get(name);
+        if (!was || was.comment !== now.comment || roughly(was.code) === roughly(now.code)) continue;
+        const place = `${file} ${name}`;
+        /** The lines of one that the other doesn't have, as one line. */
+        const only = (one, other) =>
+          one.code
+            .map((row) => row.trim())
+            .filter((row) => row && !other.code.some((r) => r.trim() === row))
+            .join(' ')
+            .slice(0, 400);
+        const told = `  ${commit.slice(0, 7)} - ${only(was, now)}\n          + ${only(now, was)}`;
+        changed.set(place, { comment: now.comment, told: [...(changed.get(place)?.told ?? []), told] });
+      }
+    }
+  // those that still have that same comment (the others have been looked at since)
+  let count = 0;
+  for (const [place, { comment, told }] of [...changed].sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const [file, name] = [place.slice(0, place.indexOf(' ')), place.slice(place.indexOf(' ') + 1)];
+    if (!fs.existsSync(path.join(REPO, file))) continue;
+    const now = new Map(scriptsOf(file, read(file)).flatMap((t) => [...commented(t)])).get(name);
+    if (!now || now.comment !== comment) continue;
+    count++;
+    const said = comment.replace(/^\s*(\/\*\*?|\*\/|\*|\/\/)|\*\/\s*$/gm, '').replace(/\s+/g, ' ');
+    console.log(
+      `${file}:${now.line} ${name}\n    ${said.trim() || '(no comment of its own)'}\n${told.join('\n')}`
+    );
+  }
+  console.log(`${count} functions to look at: other code since ${from.slice(0, 7)}, and the same comment`);
+}
+
 // ---------------- only ----------------
 
 /** A piece of a tree without the places and the comments: what the code is. */
@@ -356,5 +451,6 @@ const [job, ...rest] = process.argv.slice(2);
 const since = rest[0] === '--since' ? rest.splice(0, 2)[1] : 'main';
 if (job === 'missing') missing(rest, since);
 else if (job === 'names') names(rest);
+else if (job === 'stale') stale(rest, since);
 else if (job === 'only') only(since);
-else console.log('comments.mjs missing, names or only: see the top of this file');
+else console.log('comments.mjs missing, names, stale or only: see the top of this file');

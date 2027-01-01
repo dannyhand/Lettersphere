@@ -516,7 +516,10 @@ const NEONS = {
 
 // ---------- the room ----------
 
-/** What's outside: the last of the sun, hills, the drive-in and its sign. Between `y0` and `y1`; hz is the horizon. */
+/**
+ * What's outside, between the top of the window (`pane`) and its foot (`sill`): the last of the sun, clouds and
+ * hills. Returns { h: its HTML, hz: how far down the horizon is, sun: how far across the sun, tall: the window's height }.
+ */
 function outside(r, { W, H, M, wide, pane, sill }) {
   const tall = sill - pane;
   const hz = sill - tall * 0.27;
@@ -538,7 +541,8 @@ function outside(r, { W, H, M, wide, pane, sill }) {
       0.62
     );
   }
-  // hills, two rows
+  // the hills
+  /** A row of them, one every `step` px, about `up` of the window's height high. */
   const row = (up, colour, step) => {
     let d = `M-5 ${fx(hz + 3)}`;
     for (let x = 0; x <= W + step; x += step)
@@ -954,7 +958,10 @@ function lampSways(x, y, k, i) {
   );
 }
 
-/** The diner. */
+/**
+ * Diner: a roadside diner as the sun goes down: a bear frying pancakes behind the counter, guests with
+ * their backs to us, the drive-in through the window, and the jukebox playing in front.
+ */
 function diner(r) {
   const p = dinerPlan();
   layout.diner = p;
@@ -1986,6 +1993,7 @@ function ourCar(p) {
   const bar = area(`M0 0H${W}V${fx(M * 0.035)}Q${fx(W / 2)} ${fx(M * 0.065)} 0 ${fx(M * 0.035)}Z`, '#0c0e20');
   const posts = [1, -1].map((s) => {
     // (one side of it)
+    /** How far across something is that's `x` px in from this side. */
     const at = (x) => fx(s > 0 ? x : W - x);
     return (
       area(
@@ -2089,7 +2097,10 @@ function mirrorSwings(x, y, k) {
     sprite('', x - 68 * k, y - 42 * k, 136 * k, 66 * k, '-68 -42 136 66', MIRROR_FRONT);
   return h;
 }
-/** The drive-in. */
+/**
+ * Drive-In: that drive-in by night, from behind the wheel of a car: the film on the big screen over the
+ * rows of cars, the diner across the road, and our own dashboard, mirror and popcorn.
+ */
 function driveIn(r) {
   const p = drivePlan();
   layout.drive = p;

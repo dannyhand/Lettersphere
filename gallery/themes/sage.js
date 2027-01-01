@@ -85,6 +85,7 @@ function drawScene(r, W, H) {
     h += lit(spots.splice(Math.floor(r() * spots.length), 1)[0], s, 0.2, '#f6c26b', 6, 11);
   h += '<div class="sage-full sage-behindcomb"></div>'; // (the win lights that faint comb here)
   // the comb: along the bottom, climbing the left side, and a piece in the top right corner
+  /** How far down its upper edge is at x (px): it waves a little, and goes up at the left. */
   const top = (x) =>
     H * (wide ? 0.86 : 0.845) +
     M * (0.05 * Math.sin((x / M) * 5.2 + 0.6) + 0.03 * Math.sin((x / M) * 11 + 2)) -

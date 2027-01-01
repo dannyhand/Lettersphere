@@ -293,8 +293,10 @@ const ROCK = colours('#737f88 #8d979b #a7aeac #bfc2ba #d5d5c9 #e7e5d8');
 { id: 'sign', name: { en: 'Station sign', es: 'Letrero de la estación' }, draw: (s) => stationSign(s) },
 @@edit js
 <<<
+/** Something that fills a box of `w` x `h` px. */
 const filling = (what, w, h) => box(w, h, view(what, w, h, clamp(Math.round(h / LINES), 2, 8)), 'seaside-station-cut');
 ===
+/** Something that fills a box of `w` x `h` px, painted about `rows` dots high. */
 const filling = (what, w, h, rows = LINES) =>
   box(w, h, view(what, w, h, clamp(Math.round(h / rows), 2, 8)), 'seaside-station-cut');
 >>>

@@ -187,6 +187,7 @@ function confirmBox(
 ) {
   answerQuestion?.(false); // (another one is still up: this one takes its place, and that one is a no)
   return new Promise((resolve) => {
+    // (put the question up; `done`, below, takes it down again and gives the answer)
     $('confirm-yes').classList.toggle('btn-danger', !calm);
     $('confirm-yes').classList.toggle('btn-primary', calm);
     $('confirm-alt').classList.toggle('btn-primary', !calm);
@@ -214,9 +215,9 @@ function confirmBox(
       resolve(v);
     };
     answerQuestion = done;
-    $('confirm-yes').onclick = () => done(true);
-    $('confirm-alt').onclick = () => done('alt');
-    $('confirm-no').onclick = () => done(false);
+    $('confirm-yes').onclick = () => done(true); // (each button: its own answer)
+    $('confirm-alt').onclick = () => done('alt'); // (the third one, when it's there)
+    $('confirm-no').onclick = () => done(false); // (also what Esc and Back do)
     // (the dark area around the card, not the card or anything on it)
     $('confirm-overlay').onclick = dismiss ? (e) => e.target === $('confirm-overlay') && done(false) : null;
   });
@@ -1101,16 +1102,16 @@ $('def-overlay').addEventListener('click', (e) => {
 // open over the bonus list), and how Esc and Android's Back close it. Not the
 // win card: what comes after it is the player's choice.
 const POPUPS = {
-  'confirm-overlay': () => $('confirm-no').click(),
+  'confirm-overlay': () => $('confirm-no').click(), // (the same as answering no)
   'feedback-overlay': () => Feedback.close(), // (what's written on it is kept)
-  'pad-overlay': () => closePadCard(),
-  'event-overlay': () => Events.close(),
-  'rank-overlay': () => ($('rank-overlay').hidden = true),
-  'pet-overlay': () => closePetCard(),
+  'pad-overlay': () => closePadCard(), // (the controller's buttons)
+  'event-overlay': () => Events.close(), // (an event's message and gift)
+  'rank-overlay': () => ($('rank-overlay').hidden = true), // (a new star rank)
+  'pet-overlay': () => closePetCard(), // (a new pet, or its new thing)
   'help-overlay': () => closeHelp(),
-  'def-overlay': () => closeDefinitions(),
-  'bonus-overlay': () => ($('bonus-overlay').hidden = true),
-  'cal-overlay': () => closeCalendar(),
+  'def-overlay': () => closeDefinitions(), // (a word's meaning, or a clue)
+  'bonus-overlay': () => ($('bonus-overlay').hidden = true), // (the bonus words found)
+  'cal-overlay': () => closeCalendar(), // (the Daily Puzzle's calendar)
   'win-overlay': null,
 };
 /**
@@ -1773,8 +1774,8 @@ $('pet-card-page').addEventListener('click', () => {
 
 // ---------------- menu ----------------
 /**
- * The main menu: level to play, name, stars, rank, tokens, pets, the Daily Puzzle button and
- * streak. It's also where a new version that was installed while playing takes over, and where the
+ * The main menu: level to play, name, stars, rank, the theme's playing card, tokens, pets, the
+ * Daily Puzzle button and streak. It's also where a new version that was installed while playing takes over, and where the
  * card for a new pet or rank can come up.
  */
 function renderMenu() {

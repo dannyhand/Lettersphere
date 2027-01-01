@@ -1817,7 +1817,7 @@ function view(what, w, h, dot) {
 }
 /** One thing from the scene, `size` px across. */
 const model = (what, size) => box(size, size, view(what, size, size, clamp(Math.round(size / 90), 2, 6)));
-/** Something that fills a box of `w` x `h` px. */
+/** Something that fills a box of `w` x `h` px, painted about `rows` dots high. */
 const filling = (what, w, h, rows = LINES) =>
   box(w, h, view(what, w, h, clamp(Math.round(h / rows), 2, 8)), 'night-walk-cut');
 
@@ -1953,6 +1953,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('night-walk-vie
 
 // In the worker, this file paints what it's asked for.
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope)
+  /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
   globalThis.onmessage = ({ data: { n, what, w, h } }) => {
     const pics = Array.from(SHOWS[what].paint(w, h), (pic) => ({ w: pic.w, h: pic.h, dots: pic.dots }));
     postMessage(

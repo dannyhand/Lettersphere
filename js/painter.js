@@ -80,6 +80,7 @@ export function pictureKeeper(kind) {
   /** Put a picture that's ready where it goes. */
   const show = (place, url, img = pictureOf(url)) =>
     typeof place === 'function' ? place(url) : place.isConnected && place.replaceWith(img);
+  /** Put the pictures in `places`: those it has, or freshly painted ones if `key` is another than last time (see above). */
   return function fill(places, key, makeJob) {
     if (key === madeFor && places.every((_, i) => urls[i])) {
       places.forEach((place, i) => show(place, urls[i]));

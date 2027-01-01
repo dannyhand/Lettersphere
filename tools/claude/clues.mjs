@@ -20,6 +20,7 @@ globalThis.window = globalThis;
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} }; // (nothing is saved)
 globalThis.document = { documentElement: { dataset: {} }, addEventListener() {} }; // (an empty page)
 globalThis.addEventListener = () => {}; // (a window where nothing happens)
+/** Get one of the game's files from the folder instead of the website. */
 globalThis.fetch = async (url) => {
   // (its address on the website is its place in the folder)
   const file = path.join(ROOT, url.split('?')[0]);

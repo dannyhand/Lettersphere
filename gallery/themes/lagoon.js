@@ -244,7 +244,7 @@ function onTheBeat(animations) {
   }
 }
 
-/** Win: the sun flares up, rings run out across the water, and fish leap. */
+/** Win: the sun flares up, rings run out across the water, and little shoals of fish leap out of it. */
 function drawWin(r, W, H) {
   const M = Math.min(W, H);
   const { sea, sun, spots } = layout.lagoon;

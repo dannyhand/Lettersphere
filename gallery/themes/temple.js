@@ -638,7 +638,7 @@ function glazing(r) {
       const panes = levels[level];
       panes.set(c, (panes.get(c) || '') + d);
     },
-    // the window so far
+    // the window, once all its pieces are in: a path for each colour on each layer, leaded with lines `w` thick
     done(w) {
       let s = '';
       for (const panes of levels) for (const [c, d] of panes) s += `<path d="${d}" style="fill:${c}"/>`;

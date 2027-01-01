@@ -1856,8 +1856,9 @@ function tavernTable(r, { W, H, M, table: [t0, t1], wide }) {
 /**
  * The faces of a twenty-sided die that we see, as it lies on another of them: worked out in three
  * dimensions, once. `from`: how far round it is turned, and from how high we look, in degrees. Each is
- * { corners: on the screen, about its middle, `size` to an edge; light: how much falls on it, 0 to 1;
- * at: the matrix that lays a number on it, upright, with 1 to an edge }. The first is the one on top.
+ * { corners: on the screen, about its middle, `size` to an edge; front: how squarely it's turned to us
+ * (1: we look straight at it); light: how much falls on it, 0 to 1; at: the matrix that lays a number
+ * on it, upright, with 1 to an edge }. The first is the one on top.
  */
 function twentyFaces(size, [round, high]) {
   const g = (1 + Math.sqrt(5)) / 2;

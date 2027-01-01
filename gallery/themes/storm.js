@@ -688,7 +688,10 @@ function powerLine(poles) {
 const FARMHOUSE =
   '<path d="M-20 0V-15H12V0Z" style="fill:#2a303b"/><path d="M-24 -14L-4 -27L16 -14Z" style="fill:#1b2029"/><path d="M-14 -11h6v6h-6ZM0 -11h6v6h-6Z" style="fill:#ffd84d"/><path d="M12 0V-9H24V0Z" style="fill:#232933"/>';
 
-/** The wind pump's tower, standing on (wx, foot) with its top at `top`, and the tail that turns it to the wind. */
+/**
+ * The wind pump's tower, standing on two blocks of stone at (wx, foot) with its top at `top`, and the
+ * tail that turns it to the wind.
+ */
 function pumpTower(wx, foot, top, M) {
   const hw = M * 0.05; // (half its width at the foot)
   const STAGES = 6;

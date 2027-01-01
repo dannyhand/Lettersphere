@@ -3169,7 +3169,7 @@ export const TRICKS = {
       floor: 'both',
       ms: 5600,
       parts: (() => {
-        /** Where the otter is with its back at (x, y), turned by `turn` degrees, as small as it is there. */
+        /** Where the otter is with its underside at (x, y), turned by `turn` degrees, `size` times as big as usual. */
         const on = ([x, y], turn = 0, size = 0.54) =>
           `translate(${n2(x - 64)}px,${n2(y - 118)}px) rotate(${n2(turn)}deg) scale(${size})`;
         /** A hop from one place to another, from `a` to `b`, that many times as big at the start and the end. */

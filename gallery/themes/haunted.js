@@ -38,7 +38,10 @@ export function background(W, H) {
   );
 }
 
-/** Haunted. */
+/**
+ * Haunted: an old mansion by moonlight: ghosts drifting out through its walls, a candle going from
+ * window to window, others that float about, eyes in the dark, and the iron gate in front.
+ */
 function drawScene(r, W, H) {
   const p = hauntedPlan(W, H);
   const { M, wide, ground, hx, s, moon, snug, u } = p;
@@ -1249,11 +1252,9 @@ const HALL =
   area('M-19.6-102.4H-10.4V-115.6H-19.6Z', '#f7d99a') +
   oval(-15, -108, 2.8, '#5c3212', 3.6);
 
-/**
- * What's seen in a lit window, about the middle of its foot. cat, witch, plant and cage (with a bat in
- * it): dark shapes against the light. candles: three in a stand. waving: a ghost.
- */
+/** What's seen in a lit window, about the middle of its foot: dark shapes against the light, but for the ghost. */
 const INSIDE = {
+  /** A cat sitting on the sill. */
   cat: () =>
     area(
       'M-13 0C-14-10-11-20-5-25C-8-30-8-36-7.4-41L-2.6-36.6Q0-37.4 2.6-36.6L7.4-41C8-36 8-30 5-25C11-20 14-10 13 0Z',
@@ -1262,6 +1263,7 @@ const INSIDE = {
     line('M12-2C19-3 20-12 15-17', '#2b1408', 3.4) +
     oval(-3, -31.6, 1.4, '#ffd98a') +
     oval(3, -31.6, 1.4, '#ffd98a'),
+  /** Three candles in a stand. */
   candles: () =>
     area('M-1.6 0H1.6V-20H-1.6ZM-7 0H7V-3H-7Z', '#2b1408') +
     line('M-12-26C-12-16 12-16 12-26M0-18V-30', '#2b1408', 2.6) +
@@ -1270,17 +1272,20 @@ const INSIDE = {
       'M-12-37C-15-41-12-45-12-47C-12-45-9-41-12-37ZM0-41C-3-45 0-49 0-51C0-49 3-45 0-41ZM12-37C9-41 12-45 12-47C12-45 15-41 12-37Z',
       '#fffbe6'
     ),
+  /** A witch in her hat. */
   witch: () =>
     area(
       'M-15 0C-15-14-11-21-6-24C-9-28-9-31-8-34L-13-31L-8-37.6L-19-39Q-19-43-8-43C-4-52 0-62 9-65C7-61 9-59 12-58C7-56 6-50 7-44Q17-45 18-41L7-38.4C8-32 6-27 4-24.6C12-22 15-14 15 0Z',
       '#2b1408'
     ) + oval(-3.6, -34.6, 1.2, '#ffd98a'),
+  /** A ghost that waves. */
   waving: () =>
     area('M-10 0V-22C-10-34-6-40 0-40C6-40 10-34 10-22V0L6-4L3 0L0-4L-3 0L-6-4Z', '#fff3d2') +
     line('M9-20C15-22 16-30 14-36', '#fff3d2', 5) +
     oval(-3.6, -28, 1.8, '#2b1408', 2.6) +
     oval(3.6, -28, 1.8, '#2b1408', 2.6) +
     oval(0, -21.6, 1.8, '#2b1408', 2.2),
+  /** A plant in a pot. */
   plant: () =>
     area('M-8 0L-10-10H10L8 0Z', '#2b1408') +
     line('M0-10C-2-20-10-22-9-31M0-10C2-20 9-20 9-27', '#2b1408', 2.4) +
@@ -1288,6 +1293,7 @@ const INSIDE = {
     area('M-17-31C-14-26-5-26-3-32L-8-30L-10-32L-13-30Z', '#2b1408') +
     area('M2-32C3-39 15-39 17-31L13-33L10-29L7-33L5-29Z', '#2b1408') +
     area('M3-27C6-23 13-23 16-28L11-26L9-28Z', '#2b1408'),
+  /** A bird's cage with a bat in it. */
   cage: () =>
     line(
       'M0-66V-50M-10-14V-34C-10-54 10-54 10-34V-14M-5-14V-46M0-14V-49M5-14V-46M-12-14H12M-11-34H11',
@@ -1690,7 +1696,10 @@ function branch(r, x, y, a, long, thick, depth, bend = 0) {
   return `M${[...left, ...right].map(([p, q]) => `${fx(p)} ${fx(q)}`).join('L')}Z${more}`;
 }
 
-/** Where everything goes, in px. */
+/**
+ * Where everything goes, in px: the ground, the house (hx: the middle of its front door; s: px a unit of it),
+ * the moon ([x, y, its radius]), and u: px a unit of all the rest. snug: how much smaller than usual that is.
+ */
 function hauntedPlan(W, H) {
   const M = Math.min(W, H);
   const wide = W > H * 1.15;

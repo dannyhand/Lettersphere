@@ -38,7 +38,10 @@ export function background(W, H) {
   );
 }
 
-/** Kayak. */
+/**
+ * Kayak: a lake at first light, seen from a wooden kayak: its deck running ahead to the bow, the rod
+ * over the water, a tent on a sand bar, and spruces behind it.
+ */
 function drawScene(r, W, H) {
   const p = seat(W, H);
   const { M, wide, hy, eye } = p;

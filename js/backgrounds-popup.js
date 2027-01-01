@@ -140,17 +140,19 @@ const FISH_CUT =
 
 /** Trees of three kinds, their feet at (0, 0): a pointed one in tiers, a round one, and a tall leaf. */
 const TREES = {
-  /** `a` and `b`: the colours of its tiers, by turns. */
+  /** Pointed, in tiers. `a` and `b`: their colours, by turns. */
   pine: (a, b) =>
     cut('M-2.500 0V-12H2.500V0Z', '#9a6a4a', 0.6) +
     cut('M-14-9L0-30L14-9Z', a, 0.8) +
     cut('M-11.500-21L0-40L11.500-21Z', b, 0.8) +
     cut('M-9-32L0-50L9-32Z', a, 0.8) +
     line('M-7-12.500L-4.500-15M0-12V-15.500M7-12.500L4.500-15M-5-24L-3-26M5-24L3-26', EDGE, 0.8, 0.6),
+  /** Round. `a`: its colour; `b`: its branches'. */
   round: (a, b) =>
     cut('M-2 0V-22H2V0Z', '#9a6a4a', 0.6) +
     cut(ring(0, -30, 14), a, 0.8) +
     line('M0-18V-40M0-24L-7-31M0-24L7-31M0-31L-5-37M0-31L5-37', b, 1.1),
+  /** One tall leaf. `a`: its colour; `b`: its veins'. */
   leaf: (a, b) =>
     cut('M0 0C-14-14-13-34 0-50C13-34 14-14 0 0Z', a, 0.8) +
     line('M0 6V-44M0-10L-7-18M0-10L7-18M0-20L-7.500-28M0-20L7.500-28M0-30L-5-36M0-30L5-36', b, 1.1),
@@ -369,15 +371,15 @@ const AUTUMNAL = [
 ];
 const LANDS = [
   {
-    // (w and h: how big the page is, in the units of the drawings)
+    // what's printed on the upper page (w and h: how big it is, in the units of the drawings)
     sky: (w, h) =>
       box(0, 0, w, h, '#c9ebee') +
       rayPrint(w, h, '#fffaf0', 0.42) +
       allOver(w, h * 0.8, 21, 'M-3 0Q-1.500-2.500 0 0T3 0', '#ffffff', 1, 0.75),
-    // (as above)
+    // the lower page (w and h: as above)
     floor: (w, h) =>
       box(0, 0, w, h, '#4fb3bf') + allOver(w, h, 14, 'M-4 0Q-2-2.500 0 0T4 0', '#bfe9ec', 1, 0.8),
-    // (w: how wide the page is; r: random numbers)
+    // what stands on it, from the back to the front (w: how wide the page is; r: random numbers)
     pieces: (r, w) => [
       {
         t: 0.02,
@@ -441,12 +443,12 @@ const LANDS = [
     ],
   },
   {
-    // (as above)
+    // the upper page (w and h: as above)
     sky: (w, h) =>
       box(0, 0, w, h, '#ffe3bd') +
       rayPrint(w, h, '#fff6df', 0.55) +
       allOver(w, h * 0.8, 23, 'M0 3V-3M0 0L-2.500-2.500M0 0L2.500-2.500', '#f2a663', 1, 0.55),
-    // (as above)
+    // the lower page (w and h: as above)
     floor: (w, h) =>
       box(0, 0, w, h, '#a9cf7a') +
       allOver(w, h, 13, 'M-2 1.500L-1-1.500M0 1.500V-2.500M2 1.500L1-1.500', '#7ab55c', 1, 0.9) +
@@ -454,7 +456,7 @@ const LANDS = [
         `M${fx(w * 0.47)} 0Q${fx(w * 0.6)} ${fx(h * 0.3)} ${fx(w * 0.44)} ${fx(h * 0.6)}T${fx(w * 0.4)} ${fx(h)}H${fx(w * 0.62)}Q${fx(w * 0.56)} ${fx(h * 0.8)} ${fx(w * 0.6)} ${fx(h * 0.58)}T${fx(w * 0.52)} 0Z`,
         '#fbe8c4'
       ),
-    // (as above)
+    // what stands on it, from the back to the front (w and r: as above)
     pieces: (r, w) => [
       {
         t: 0.02,
@@ -533,12 +535,12 @@ const LANDS = [
     ],
   },
   {
-    // (as above)
+    // the upper page (w and h: as above)
     sky: (w, h) =>
       box(0, 0, w, h, '#e6dcf5') +
       rayPrint(w, h, '#fff8ea', 0.5) +
       allOver(w, h * 0.8, 23, 'M0-3L.8-.8L3 0L.8 .8L0 3L-.8 .8L-3 0L-.8-.8Z', '#b79fe0', 0.9, 0.6),
-    // (as above)
+    // the lower page (w and h: as above)
     floor: (w, h) =>
       box(0, 0, w, h, '#bfdc88') +
       allOver(w, h, 14, 'M-1.500 0H1.500M0-1.500V1.500', '#f7f3c9', 1.1, 0.9) +
@@ -546,7 +548,7 @@ const LANDS = [
         `M${fx(w * 0.68)} 0Q${fx(w * 0.62)} ${fx(h * 0.35)} ${fx(w * 0.4)} ${fx(h * 0.5)}T${fx(w * 0.3)} ${fx(h)}H${fx(w * 0.5)}Q${fx(w * 0.5)} ${fx(h * 0.7)} ${fx(w * 0.66)} ${fx(h * 0.5)}T${fx(w * 0.73)} 0Z`,
         '#fbe8c4'
       ),
-    // (as above)
+    // what stands on it, from the back to the front (w and r: as above)
     pieces: (r, w) => [
       {
         t: 0.02,
@@ -929,7 +931,10 @@ const blankPages = ({ W, M, fold, top, lip, x0, x1, flare }, colour = '#fff8e8')
         area(d, 'url(#bi-pcrease)', 0.5),
     ]);
 
-/** Pop-Up Book. */
+/**
+ * Pop-Up Book: a picture book standing open on a desk: each of its lands in turn folds up out of the
+ * pages, stands there for a while, and folds down again as the page is turned.
+ */
 function popup(r) {
   const p = bookPlan();
   layout.popup = p;

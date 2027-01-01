@@ -195,7 +195,7 @@ const ridge = (x, n) =>
     : 23 * clamp((x + 45) / 48) ** 0.85 + noise(x / 9, 2, 52) * 5 - 1.6;
 const TIP = { x: -40, z: 118 }; // where the lighthouse stands
 
-/** Paint islands, the headland with the tunnel in it, and its trees. */
+/** Paint islands, the headland with the tunnel in it, its trees, and the lighthouse on its tip. */
 function headland(s, v, r) {
   // far islands, pale
   for (const [at, wide, tall, tone] of [

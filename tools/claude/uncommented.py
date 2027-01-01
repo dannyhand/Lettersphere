@@ -9,6 +9,9 @@ have a plain-English comment saying what it's for.
 What counts as a comment: one on the lines right above (attributes such as @Override may be in
 between), one at the end of its own line, or a Python docstring. A method in a table's entry, such
 as draw() in a win's, may have its comment above the entry instead.
+
+A lambda or a closure that's given a name counts as a function. The code in the Gallery's recipes and in
+the workflows is looked at too, but of a recipe's "@@edit" only what it puts in, not what it takes out.
 """
 import argparse, pathlib, re, subprocess
 
@@ -25,12 +28,14 @@ JS = [re.compile(p) for p in (
     r"""^\s+['"]([^'"]+)['"]\s*\([^)]*\)\s*\{\s*$""",
     r'^\s+([A-Za-z_$][\w$]*)\s*:\s*(?:async\s*)?(?:\([^()]*\)|[A-Za-z_$][\w$]*)\s*=>',
     r'^\s+([A-Za-z_$][\w$]*)\s*:\s*(?:async\s+)?function',
+    r'^\s*(?:globalThis|self|window|JSON)\.([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:\([^()]*(?:\([^()]*\)[^()]*)*\)|[A-Za-z_$][\w$]*)\s*=>',
 )]
 STARTS = {
     'js': JS,
     'mjs': JS,
-    'php': [re.compile(r'^\s*(?:(?:public|private|protected|static|final)\s+)*function\s+&?([A-Za-z_]\w*)\s*\(')],
-    'py': [re.compile(r'^\s*(?:async\s+)?def\s+([A-Za-z_]\w*)\s*\(')],
+    'php': [re.compile(r'^\s*(?:(?:public|private|protected|static|final)\s+)*function\s+&?([A-Za-z_]\w*)\s*\('),
+            re.compile(r'^\s*\$([A-Za-z_]\w*)\s*=\s*(?:static\s+)?(?:fn|function)\s*&?\(')],
+    'py': [re.compile(r'^\s*(?:async\s+)?def\s+([A-Za-z_]\w*)\s*\('), re.compile(r'^\s*([A-Za-z_]\w*)\s*=\s*lambda\b')],
     'sh': [re.compile(r'^\s*(?:function\s+)?([A-Za-z_][\w-]*)\s*\(\)\s*\{')],
     'java': [
         re.compile(r'^\s*(?:(?:public|private|protected|static|final|synchronized|abstract)\s+)+(?:<[^>]+>\s+)?[\w<>\[\], .?]+\s+([A-Za-z_]\w*)\s*\([^;]*$'),
@@ -39,6 +44,8 @@ STARTS = {
     'swift': [re.compile(r'^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|private|fileprivate|internal|open|static|class|override|final|mutating)\s+)*func\s+([A-Za-z_]\w*)')],
     'rs': [re.compile(r'^\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?(?:unsafe\s+)?fn\s+([A-Za-z_]\w*)')],
 }
+RECIPES = 'tools/claude/gallery-recipes/'  # (JavaScript, among lines of their own kind: see make-gallery-theme.mjs)
+WORKFLOWS = '.github/workflows/'  # (the scripts in them can be in any of these)
 PLAIN = re.compile(r"""^\s*['"]?[\w$-]+['"]?\s*:\s*[^{]*,\s*(?://.*)?$""")  # a table's plain line (speed: 2,)
 OPENS = re.compile(r"""^\s*['"]?[\w$-]+['"]?\s*:\s*\{\s*(?://.*)?$|^\s*(?:export\s+)?(?:const|let|var)\s+[\w$]+\s*=\s*\{\s*(?://.*)?$""")  # a table's entry (key: {)
 ATTRIBUTE = re.compile(r'^\s*(@\w+|#\[)')
@@ -105,12 +112,28 @@ def scripts(lines):
     return found
 
 
-def missing(file):
-    """The functions in a file that have no comment: [(line number, the line), ...]."""
-    kind = file.suffix[1:]
+def put_in(lines):
+    """The parts of a recipe whose code goes into the theme's file: all but what an "@@edit" takes out (from <<< to ===)."""
+    found = []
+    start = 0
+    for i, line in enumerate(lines):
+        if line == '<<<':
+            found.append((start, i))
+        elif line == '===':
+            start = i + 1
+    return [*found, (start, len(lines))]
+
+
+def missing(file, kind=None):
+    """The functions in a file that have no comment: [(line number, the line), ...]. kind: its language, if its name doesn't say."""
     lines = file.read_text(encoding='utf8').split('\n')
-    parts = [(0, len(lines))] if kind in STARTS else scripts(lines)
-    kind = kind if kind in STARTS else 'js'
+    kind = kind or file.suffix[1:]
+    if kind == 'html':
+        kind, parts = 'js', scripts(lines)
+    elif kind == 'txt':
+        kind, parts = 'js', put_in(lines)
+    else:
+        parts = [(0, len(lines))]
     found = []
     for first, last in parts:
         inside = False  # (in a comment that takes several lines)
@@ -143,9 +166,14 @@ names = asked.files or subprocess.run(
 total = 0
 for name in names:
     file = REPO / name
-    if file.suffix[1:] not in (*STARTS, 'html') or name.startswith(SKIP) or not file.is_file():
+    if name.startswith(SKIP) or not file.is_file():
         continue
-    found = missing(file)
+    if name.startswith(WORKFLOWS):
+        found = sorted(one for kind in ('sh', 'py', 'java') for one in missing(file, kind))
+    elif file.suffix[1:] in (*STARTS, 'html') or name.startswith(RECIPES):
+        found = missing(file)
+    else:
+        continue
     total += len(found)
     if found:
         print(f'{name}: {len(found)}')

@@ -1103,7 +1103,7 @@ const BOAT =
 /**
  * Volcano: an island volcano at dusk: lava running down to the sea from the
  * lake of it in the crater, ash climbing away on the wind with lightning in
- * it, and palms and an iguana on the near shore.
+ * it, a boat out on the water, and palms and an iguana on the near shore.
  */
 function volcano(r) {
   const { W, H, M, wide } = view();
@@ -1116,7 +1116,8 @@ function volcano(r) {
   layout.volcano = { crater: peak, sea, middles, cone };
 
   // ---- the sky ----
-  const pct = (y) => fx((y / H) * 100); // (a height in px as a share of the screen, for the gradient)
+  /** A height in px as a percentage of the screen's, for the gradient. */
+  const pct = (y) => fx((y / H) * 100);
   let h = el('bg-glow', {
     // (the last of the sunset, low behind the island)
     background: `linear-gradient(#1b1c40, #2f2a56 ${pct(sea * 0.45)}%, #5a3a6a ${pct(sea * 0.76)}%, #a65464 ${pct(sea * 0.93)}%, #dd865c ${pct(sea)}%, #1b1838 ${pct(sea + H * 0.01)}%)`,

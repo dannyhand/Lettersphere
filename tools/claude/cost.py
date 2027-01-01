@@ -49,6 +49,7 @@ async def measure(theme, css, a, root):
         await page.wait_for_timeout(300)
         cdp = await page.context.new_cdp_session(page)
         kinds = 'devtools.timeline,disabled-by-default-devtools.timeline,blink.animations,blink'
+        # what's measured without --swiping: the frames of a win
         win = lambda: lib.frames(page, 4000, lambda: lib.play_win(page, theme))
         events = await lib.traced(cdp, kinds, (lambda: lib.round_and_round(page, 4)) if a.swiping else win)
     thread = {(e['pid'], e['tid']): e['args']['name'] for e in events if e.get('name') == 'thread_name'}
