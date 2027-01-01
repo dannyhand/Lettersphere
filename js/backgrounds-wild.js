@@ -121,8 +121,9 @@ function mountains(r, w, y, amp, peaks) {
     let ridge = '';
     for (let t = 0.94, side = 1; t > 0.06; t -= 0.15, side = -side)
       ridge += `L${fx(px + span * (0.06 * t + side * between(r, 0.015, 0.04) * (0.4 + t)))} ${fx(py + (foot - py) * t)}`;
-    const right = down[4][0];
-    lit += `M${fx(px)} ${fx(py)}${along(down)}L${fx(right + span * 0.09)} ${foot}H${fx(px + span * 0.06)}${ridge}Z`;
+    // (from the valley on, its slope goes on down in front of the next mountain's side in the shade)
+    const [right, low] = down[4];
+    lit += `M${fx(px)} ${fx(py)}${along(down)}L${fx(right + span * 0.13)} ${fx(low + (foot - low) * 0.42)}L${fx(right + span * 0.2)} ${fx(low + (foot - low) * 0.55)}L${fx(right + span * 0.38)} ${foot}H${fx(px + span * 0.06)}${ridge}Z`;
     if (y - py < amp * 0.62) continue;
     // a cap of snow: down each slope to its second knock, with a ragged lower edge
     const [left, end] = [up.slice(2).reverse(), down.slice(0, 3)];

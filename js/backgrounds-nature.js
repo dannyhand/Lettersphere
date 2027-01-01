@@ -2526,7 +2526,7 @@ const OWL =
 
 /** A stone 100 wide lying on y = 0, moss over its top. */
 const MOSSY_STONE =
-  '<path d="M-50 2C-52-16-40-32-22-36C-2-42 22-38 36-24C46-14 52-6 50 2Z" style="fill:#2c4d40"/><path d="M-50 2C-51-8-46-18-38-25C-30-10-10-6 12-10C28-12 40-8 50 2Z" style="fill:#1b352b"/>' +
+  '<ellipse cy="2" rx="53" ry="4.500" style="fill:#07120d;fill-opacity:.55"/><path d="M-43 4C-54 2-52-12-44-21C-38-29-31-34-22-36C-2-42 22-38 36-24C46-15 55 1 43 4Q0 7-43 4Z" style="fill:#2c4d40"/><path d="M-43 4C-54 2-50-14-38-25C-30-10-10-6 12-10C28-12 42-8 49-3Q49 3 43 4Q0 7-43 4Z" style="fill:#1b352b"/>' +
   '<path d="M-44-18C-38-30-30-34-22-36C-2-42 22-38 36-24C32-20 28-25 23-21C19-15 14-24 8-22C2-18-3-27-9-24C-14-17-20-27-26-23C-32-16-37-24-44-18Z" style="fill:#3f8a5c"/><path d="M-30-31C-14-40 12-39 27-30C14-34-12-35-30-31Z" style="fill:#74c48e"/>';
 /** A toadstool standing on (0, 0), about 40 tall. */
 const TOADSTOOL =

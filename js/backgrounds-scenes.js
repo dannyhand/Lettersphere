@@ -1669,7 +1669,9 @@ function lighthouse(r) {
   for (const [x, y] of edge.slice(1, 7)) turf += `L${fx(x)} ${fx(y - M * 0.002)}`;
   for (let t = 0.86; t > 0; t -= 0.035) {
     const [x, y] = along(edge, t);
-    turf += `L${fx(x)} ${fx(y + M * between(r, 0.008, 0.03) * (1.1 - t * 0.7))}`;
+    // (thinner and thinner towards its end, down the slope)
+    const thin = Math.min(1, (0.89 - t) / 0.3);
+    turf += `L${fx(x)} ${fx(y + M * between(r, 0.008, 0.03) * (1.1 - t * 0.7) * thin)}`;
   }
   land += `<path d="${turf}Z" style="fill:#1c3b47"/><path d="${path(edge.slice(0, 7))}" style="fill:none;stroke:#7fa6b8;stroke-opacity:.75;stroke-width:${fx(M * 0.0032)};stroke-linejoin:round"/>`;
   let tufts = '';
@@ -1717,7 +1719,10 @@ function lighthouse(r) {
       ];
       const [q, out] = [M * between(r, 0.002, 0.008), M * between(r, -0.002, 0.014)]; // (how thick, and how far out)
       const [mx, my] = [(x0 + x1) / 2, (y0 + y1) / 2 + out];
-      d += `M${fx(x0)} ${fx(y0 + out)}Q${fx(mx)} ${fx(my - q)} ${fx(x1)} ${fx(y1 + out)}Q${fx(mx)} ${fx(my + q * 1.6)} ${fx(x0)} ${fx(y0 + out)}Z`;
+      // (not over the landing stage: it stands in front of the rocks there)
+      const over = x1 > jx - M * 0.025 && x0 < jx + M * 0.112 && Math.abs(my - jy) < M * 0.016;
+      if (!over)
+        d += `M${fx(x0)} ${fx(y0 + out)}Q${fx(mx)} ${fx(my - q)} ${fx(x1)} ${fx(y1 + out)}Q${fx(mx)} ${fx(my + q * 1.6)} ${fx(x0)} ${fx(y0 + out)}Z`;
       if (r() < 0.5)
         d += oval(mx + M * between(r, -0.02, 0.02), my + M * between(r, 0.008, 0.02), M * 0.0022, M * 0.0014);
     }
@@ -3672,7 +3677,7 @@ function glowshrooms(r) {
   /** The brook at a part `t` of the way down to us: [its middle, its width]. */
   const brook = (t) => [
     W * (wide ? 0.6 : 0.53) + M * (wide ? 0.13 : 0.1) * Math.sin(t * 6.2 + 0.4) * (0.35 + t),
-    M * (0.014 + 0.27 * t ** 1.2),
+    M * (0.003 + 0.281 * t ** 1.15),
   ];
   {
     const left = [];

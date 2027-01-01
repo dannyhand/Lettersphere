@@ -4407,6 +4407,8 @@ function alleycat(r) {
   const free = perches.filter(
     (q) =>
       q.y > 21 + GH * 0.03 &&
+      // (not in front of the lamp's head)
+      (q.x > lamp + 9 || q.x + 20 < lamp || q.y < ground - 47 || q.y - 15 > ground - 43) &&
       !signs.some((s) => q.y > s.y && q.y - 19 < s.y + 23 && Math.abs(q.x + 9 - s.x - 4) < 15)
   );
   const cats = [];
@@ -4479,6 +4481,17 @@ function alleycat(r) {
     const cat = cats.find((c) => x < c.x + 21 && x + n > c.x - 1 && y < c.y && y + 9 > c.y - 19);
     if (cat) {
       x = cat.x + 21;
+      continue;
+    }
+    // (nor the lamp's head)
+    if (x < lamp + 10 && x + n > lamp - 1 && y < ground - 43 && y + 10 > ground - 48) {
+      x = lamp + 10;
+      continue;
+    }
+    // (nor behind a sign)
+    const sign = signs.find((s) => x < s.x + 10 && x + n > s.x - 1 && y < s.y + 23 && y + 10 > s.y);
+    if (sign) {
+      x = sign.x + 10;
       continue;
     }
     washing[k++ % 2].push([rows, colours, x, y]);
