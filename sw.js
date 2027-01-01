@@ -28,9 +28,15 @@
 // one (js/app.js). The page decides when to load itself again.
 
 const VERSION = new URL(self.location).searchParams.get('v') || 'dev';
-const CACHE = `lettersphere-${VERSION}`;
+// The browser keeps the caches of a whole website together, so those of a game in
+// a folder (the beta, in /beta/) have the folder in their names: "lettersphere-1.0.9",
+// and "lettersphere/beta/1.0.9". Each only ever deletes its own.
+// (js/offline-dictionary.js does the same.)
+const FOLDER = new URL('./', self.location).pathname;
+const OURS = FOLDER === '/' ? 'lettersphere-' : `lettersphere${FOLDER}`;
+const CACHE = OURS + VERSION;
 const v = (path) => `${path}?v=${VERSION}`; // data files are requested with ?v=, match exactly
-const DICTIONARY = 'lettersphere-dictionary-'; // the Offline dictionary's cache (js/offline-dictionary.js)
+const DICTIONARY = `${OURS}dictionary-`; // the Offline dictionary's cache (js/offline-dictionary.js)
 
 // When you add a file the game needs offline, list it here.
 // Pages are cached by their folder address ('./', 'solutions/'): some servers
@@ -238,21 +244,22 @@ self.addEventListener('install', (event) => {
       await self.skipWaiting(); // take over right away; the page reloads itself at a safe moment
     })().catch(async (error) => {
       // A file couldn't be had: half a copy is no use, so the next try starts afresh.
-      // (In Safari's engine no later try worked otherwise: files that were saved
-      // again still weren't there.) But not the copy that's in use, when only this
-      // file changed and not the version.
+      // (In a private window of Safari's engine no later try worked otherwise: files
+      // that were saved again still weren't there.) But not the copy that's in use,
+      // when only this file changed and not the version.
       if (self.registration.active?.scriptURL !== self.location.href) await caches.delete(CACHE);
       throw error;
     })
   );
 });
 
+// This version takes over.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
+    // (clear away the older versions' copies, and look after the pages that are open)
     (async () => {
       for (const key of await caches.keys()) {
-        if (key.startsWith('lettersphere-') && key !== CACHE && !key.startsWith(DICTIONARY))
-          await caches.delete(key);
+        if (key.startsWith(OURS) && key !== CACHE && !key.startsWith(DICTIONARY)) await caches.delete(key);
       }
       await self.clients.claim();
     })()
@@ -285,6 +292,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // e.g. Wiktionary links
   if (url.pathname.includes('/admin/')) return; // the moderation page isn't part of the game
+  // the beta, before its own worker is there: its files don't belong in the game's copy
+  if (FOLDER === '/' && url.pathname.startsWith('/beta/')) return;
   // the Offline dictionary's download: saved by the page in its own cache, not here too
   if (url.searchParams.has('offline-dictionary')) return;
   // a page that looks for a new version (js/app.js): that one's files don't belong in this version's copy

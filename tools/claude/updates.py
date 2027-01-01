@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Do new versions reach players on the website, whole, at the right moment, and can they still play offline?
 
-    python3 tools/claude/updates.py                          everything, in Chromium, Firefox and WebKit (ten minutes)
+    python3 tools/claude/updates.py                          everything, in Chromium, Firefox and WebKit (fifteen minutes)
     python3 tools/claude/updates.py stays --browser webkit   one part, in one of them
     python3 tools/claude/updates.py --code main              the same with the code of a branch, tag or commit
     python3 tools/claude/updates.py --from v1.0.9            players have that version, and get the one that's here
@@ -10,6 +10,7 @@
              page (by its button, its address or from a script), or opens it in a new tab? And offline after that?
   stays      a tab that stays open: the player comes back to it on the menu, in a level, and with a pop-up open
   offline    a tab that goes offline while it waits to start the new version, and uploads that go wrong
+  beta       the game and its beta, in a folder of the same website: does either one's update touch what the other has saved?
   preloaded  not a test of the game: what Safari would do if index.html listed the scripts with modulepreload.
              (It has to be asked for by name.) There it keeps using the old ones when a page is reloaded
 
@@ -72,34 +73,37 @@ class Site:
         self.up()
         atexit.register(self.down)
 
-    def put(self, root, version):
-        """Upload the game from a folder: as this version, and with the script that changes its name called after it."""
+    def put(self, root, version, place=''):
+        """Upload the game from a folder: as this version, and with the script that changes its name called after it.
+        place: to this folder of the website ('beta/')."""
+        html = self.html / place
+        html.mkdir(exist_ok=True)
         for name in OURS:
             if (root / name).is_dir():
-                shutil.copytree(root / name, self.html / name, dirs_exist_ok=True)
+                shutil.copytree(root / name, html / name, dirs_exist_ok=True)
             else:
-                self.html.mkdir(exist_ok=True)
-                shutil.copy(root / name, self.html / name)
-        for old in (self.html / 'js').glob(f'{MOVED}-*.js'):
+                shutil.copy(root / name, html / name)
+        for old in (html / 'js').glob(f'{MOVED}-*.js'):
             old.unlink()
         moved = f'{MOVED}-{version}'
-        (self.html / f'js/{MOVED}.js').rename(self.html / f'js/{moved}.js')
-        self.change('js/app.js', f"'./{MOVED}.js'", f"'./{moved}.js'")
-        self.change('sw.js', f"'{MOVED}'", f"'{moved}'")
-        self.change('js/config.js', r"VERSION: '[^']*'", f"VERSION: '{version}'")
-        for script in (self.html / 'js').rglob('*.js'):
+        (html / f'js/{MOVED}.js').rename(html / f'js/{moved}.js')
+        self.change(f'{place}js/app.js', f"'./{MOVED}.js'", f"'./{moved}.js'")
+        self.change(f'{place}sw.js', f"'{MOVED}'", f"'{moved}'")
+        self.change(f'{place}js/config.js', r"VERSION: '[^']*'", f"VERSION: '{version}'")
+        for script in (html / 'js').rglob('*.js'):
             # (one that has changed says so; the others are the same in both versions)
             mine = version if script.stem in ('app', 'config', moved) else 'any'
-            name = script.relative_to(self.html / 'js')
+            name = script.relative_to(html / 'js')
             with script.open('a') as file:
                 file.write(f"\n(globalThis.scriptsOf ??= {{}})['{name}'] = '{mine}';\n")
         if self.preloaded:
-            links = ''.join(f'<link rel="modulepreload" href="js/{s.name}" />' for s in sorted((self.html / 'js').glob('*.js')) if s.stem != 'paint-worker')
-            self.change('index.html', '</title>', f'</title>{links}')
+            links = ''.join(f'<link rel="modulepreload" href="js/{s.name}" />' for s in sorted((html / 'js').glob('*.js')) if s.stem != 'paint-worker')
+            self.change(f'{place}index.html', '</title>', f'</title>{links}')
         # (unzipping gives every file the time of the version, and the server only knows whole seconds)
         self.time += 30
-        for file in self.html.rglob('*'):
-            os.utime(file, (self.time, self.time))
+        for name in OURS:
+            for file in [html / name, *(html / name).rglob('*')]:
+                os.utime(file, (self.time, self.time))
 
     def change(self, name, old, new):
         """Change something in a file that's there. old: a regular expression, which has to be in it."""
@@ -166,6 +170,13 @@ COPIES = """(async () => {
     for (const name of await caches.keys()) found[name] = (await (await caches.open(name)).keys()).length;
     return found;
 })()"""
+# The copies that have all the levels of the game in this folder ('/' or '/beta/')
+WHOLE = """(async () => {
+    const found = [];
+    for (const name of await caches.keys())
+        if (await (await caches.open(name)).match('%sdata/levels/pack-040.json', { ignoreSearch: true })) found.push(name);
+    return found;
+})()"""
 WORDS = "(async () => !!(await caches.match('data/words/words-12.txt?v=%s')))()"  # is the last list of long words saved?
 
 
@@ -173,12 +184,15 @@ class Player:
     """Somebody with the game open in a tab."""
 
     def __init__(self, browser, site):
-        """In this browser, on this website."""
+        """In this browser (Playwright's BrowserType), on this website."""
         self.browser, self.site = browser, site
 
     async def arrive(self):
         """Play for the first time, until all of the game is saved on the device, and come again."""
-        self.context = await self.browser.new_context(viewport=dict(width=412, height=883))
+        # (with a profile on disk. Without one it's like a private window, where Safari's engine loses saved files)
+        profile = tempfile.mkdtemp(prefix='lettersphere-profile-')
+        atexit.register(shutil.rmtree, profile, ignore_errors=True)
+        self.context = await self.browser.launch_persistent_context(profile, viewport=dict(width=412, height=883))
         data = {f'lettersphere:{k}': json.dumps(v) for k, v in lib.save().items()}
         fill = f'if (!localStorage.length) for (const [k, v] of Object.entries({json.dumps(data)})) localStorage.setItem(k, v);'
         await self.context.add_init_script(fill + NOTES)
@@ -393,6 +407,80 @@ async def offline(browser, roots, check):
     await player.leave()
 
 
+async def beta(browser, roots, check):
+    """The game at the top of the website and its beta in a folder, both open in one browser."""
+    site = Site(roots[0])
+    player = await Player(browser, site).arrive()
+
+    async def both(what, main, beta):
+        """After this happened: is there one whole copy of each, and do they start offline, as these versions?"""
+        for folder in ('/', '/beta/'):
+            await player.until(f'{WHOLE % folder}.then((names) => names.length === 1)', 15)
+        copies = [await player.page.evaluate(WHOLE % folder) for folder in ('/', '/beta/')]
+        check(f'{what}: one copy of each is on the device', all(len(names) == 1 for names in copies), copies)
+        site.down()
+        for name, folder, version in (('game', '', main), ('beta', 'beta/', beta)):
+            await player.page.close()
+            with contextlib.suppress(Error):  # (the browser's own page, when there's nothing to show)
+                await player.new_tab(folder)
+            await player.page.wait_for_timeout(1500)
+            level = "import('%s').then(({ Levels }) => Levels.get(1900)).then((level) => !!level, () => false)" % f'/{folder}js/levels.js'
+            plays = False
+            with contextlib.suppress(Error):
+                plays = await player.version() == version and await player.page.evaluate(level)
+            check(f'   and the {name} can be played offline', plays, await player.loads())
+        site.up()
+
+    async def visit(folder):
+        """Open one of the two, and give it the time to save itself."""
+        with contextlib.suppress(Error):
+            await player.page.close()
+        await player.new_tab(folder)
+        await player.page.wait_for_timeout(8000)
+
+    site.put(roots[1], NEW, 'beta/')
+    await visit('beta/')
+    await both('the beta was opened', OLD, NEW)
+    strays = """(async () => {
+        let found = 0;
+        for (const name of await caches.keys()) {
+            const files = (await (await caches.open(name)).keys()).map(({ url }) => new URL(url).pathname);
+            const own = files.filter((file) => file.startsWith('/beta/')).length;
+            found += Math.min(own, files.length - own);
+        }
+        return found;
+    })()"""
+    check("   and no copy has files of the other's", await player.page.evaluate(strays) == 0, await player.page.evaluate(strays))
+    site.put(roots[1], NEW)
+    await visit('')
+    await both('the game got the same version', NEW, NEW)
+    site.put(roots[1], NEWER, 'beta/')
+    await visit('beta/')
+    await both('the beta got a new one', NEW, NEWER)
+
+    # the Offline dictionary (with only two files, and another version of it on the beta)
+    definitions = "import('%sjs/offline-dictionary.js').then(({ OfflineDictionary: d }) => %s)"
+    for place, version in (('', 'one'), ('beta/', 'two')):
+        (site.html / place / 'data/definitions/manifest.json').write_text(json.dumps({'version': version, 'bytes': 9, 'files': ['aa', 'ab']}))
+        await visit(place)
+        await player.page.evaluate(definitions % (f'/{place}', 'd.download().then(() => {})'))
+        check(f"the Offline dictionary is saved on {'the beta' if place else 'the game'}", await player.page.evaluate(definitions % (f'/{place}', 'd.savedVersion()')) == version, await player.page.evaluate(COPIES))
+    await visit('')
+    check("   and that doesn't take the game's", await player.page.evaluate(definitions % ('/', 'd.savedVersion()')) == 'one', await player.page.evaluate(COPIES))
+    await visit('beta/')
+    await player.page.evaluate(definitions % ('/beta/', 'd.remove()'))
+    await visit('')
+    check('   and nor does deleting it there', await player.page.evaluate(definitions % ('/', 'd.savedVersion()')) == 'one', await player.page.evaluate(COPIES))
+    site.put(roots[1], NEWER)
+    (site.html / 'data/definitions/manifest.json').write_text(json.dumps({'version': 'one', 'bytes': 9, 'files': ['aa', 'ab']}))
+    await visit('')
+    check("the game's own update keeps its dictionary", await player.page.evaluate(definitions % ('/', 'd.savedVersion()')) == 'one', await player.page.evaluate(COPIES))
+    await player.leave()
+
+
+PARTS = {'opened': opened, 'stays': stays, 'offline': offline, 'beta': beta}
+
+
 async def main(a):
     """The parts asked for, in every browser asked for."""
     here = lib.old_copy(a.code) if a.code else lib.REPO
@@ -400,20 +488,19 @@ async def main(a):
     check = lib.Checks()
     async with async_playwright() as p:
         for name in a.browser.split(','):
-            browser = await getattr(p, name).launch()
-            for part in a.parts or ['opened', 'stays', 'offline']:
+            browser = getattr(p, name)
+            for part in a.parts or PARTS:
                 print(f'\n{name}: {part}', flush=True)
                 if part == 'preloaded':
                     await opened(browser, roots, check, preloaded=True)
                 else:
-                    await {'opened': opened, 'stays': stays, 'offline': offline}[part](browser, roots, check)
-            await browser.close()
+                    await PARTS[part](browser, roots, check)
     check.end()
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('parts', nargs='*', metavar='part', help='opened, stays, offline or preloaded (without any: the first three)')
+    parser.add_argument('parts', nargs='*', metavar='part', help='opened, stays, offline, beta or preloaded (without any: all but the last)')
     parser.add_argument('--browser', default='chromium,firefox,webkit', help='one or more of these')
     parser.add_argument('--code', metavar='REF', help='with the code of this branch, tag or commit')
     parser.add_argument('--from', dest='before', metavar='REF', help="players have this version's code at first")
