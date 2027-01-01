@@ -22,6 +22,10 @@
 //   data files           cache first (fast, works offline), network if missing;
 //                        they're requested with ?v=<version>, so a new release
 //                        never gets old ones
+//
+// A new version comes when a page registers this file with its number: the page
+// itself when it's loaded, or one that stayed open and found that there's a new
+// one (js/app.js). The page decides when to load itself again.
 
 const VERSION = new URL(self.location).searchParams.get('v') || 'dev';
 const CACHE = `lettersphere-${VERSION}`;
@@ -209,8 +213,10 @@ const EXTRAS = [
 const SMALL_WORDS = [3, 4, 5, 6, 7].map((n) => v(`data/words/words-${String(n).padStart(2, '0')}.txt`));
 const BIG_WORDS = [8, 9, 10, 11, 12].map((n) => v(`data/words/words-${String(n).padStart(2, '0')}.txt`));
 
+// A new version: save all that it needs to be played offline, then take over from the old one's worker.
 self.addEventListener('install', (event) => {
   event.waitUntil(
+    // (the saving: it throws when a file can't be had, and then the old version stays)
     (async () => {
       const cache = await caches.open(CACHE);
       // Fetch these files and keep them: every one, or it throws.
@@ -230,7 +236,14 @@ self.addEventListener('install', (event) => {
       const index = await (await cache.match('data/levels/index.json')).json();
       await add(index.packs.map((p) => v(`data/levels/${p.file}`)));
       await self.skipWaiting(); // take over right away; the page reloads itself at a safe moment
-    })()
+    })().catch(async (error) => {
+      // A file couldn't be had: half a copy is no use, so the next try starts afresh.
+      // (In Safari's engine no later try worked otherwise: files that were saved
+      // again still weren't there.) But not the copy that's in use, when only this
+      // file changed and not the version.
+      if (self.registration.active?.scriptURL !== self.location.href) await caches.delete(CACHE);
+      throw error;
+    })
   );
 });
 
@@ -265,6 +278,7 @@ self.addEventListener('message', (event) => {
   );
 });
 
+// A page asks for a file: from the server or from the copy, as it says at the top.
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -273,6 +287,8 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.includes('/admin/')) return; // the moderation page isn't part of the game
   // the Offline dictionary's download: saved by the page in its own cache, not here too
   if (url.searchParams.has('offline-dictionary')) return;
+  // a page that looks for a new version (js/app.js): that one's files don't belong in this version's copy
+  if (url.searchParams.has('newest')) return;
 
   const networkFirst =
     req.mode === 'navigate' ||
@@ -323,6 +339,8 @@ async function clean(res) {
  * Cache first (levels, word lists, definitions, images, sounds): the saved
  * copy, else fetched and saved. The game asks for data files with ?v=VERSION,
  * so a new release's files have new addresses and are fetched fresh.
+ * Offline, a data file of another version will do: a tab that stayed open may
+ * still play the last one, whose copy went when this one took over.
  */
 async function fromCache(req) {
   const cache = await caches.open(CACHE);
@@ -333,6 +351,7 @@ async function fromCache(req) {
     if (res.ok) cache.put(req, await clean(res.clone()));
     return res;
   } catch {
-    return Response.error();
+    const other = req.url.includes('/data/') && (await cache.match(req, { ignoreSearch: true }));
+    return other || Response.error();
   }
 }

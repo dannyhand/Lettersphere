@@ -21,6 +21,7 @@ measure it and check its own work: see [Tools for Claude](#tools-for-claude).
   `pip install playwright pillow && playwright install chromium` for the images
   and screenshots; `pip install numpy` as well for `tools/claude/`.
 - **PHP** with SQLite, only to try the server here (`tools/claude/server.py`).
+- **Apache**, only to try updates here (`tools/claude/updates.py`).
 
 ## Common jobs
 
@@ -696,6 +697,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | Something new to tap, or a page or pop-up laid out in another way | `reach.py`, so that a controller gets to all of it |
 | `js/controller.js` | `situations.py controller`, in all three browsers, `reach.py`, and `monkey.py --controller` |
 | The server (`api/`) or the moderation page | `server.py` |
+| `sw.js`, the end of `js/app.js`, `.htaccess`, or how `index.html` loads the scripts | `updates.py`, which tries it in all three browsers |
 | The star times (`STARS` in `js/config.js`) | `star-times.mjs --against main` |
 | The feedback card (`js/feedback.js`) | `situations.py feedback`, `pictures.py --screens feedback,report,report-clue`, and `server.py moderation` for its tab |
 | What the apps do differently, or which files they get | `apps.py`, and `situations.py android` for reminders, the Shop and Play Games |
@@ -885,6 +887,26 @@ python3 tools/claude/server.py codes                   the themes' codes (after 
 
 Starts PHP's own web server with an empty database in a folder that's thrown
 away. The real server is never asked anything.
+
+### updates.py: do new versions reach players on the website?
+
+```
+python3 tools/claude/updates.py                        everything, in Chromium, Firefox and WebKit (ten minutes)
+python3 tools/claude/updates.py opened                 who loads the page after an update, and plays offline then
+python3 tools/claude/updates.py stays                  a tab that stays open: on the menu, in a level, under a pop-up
+python3 tools/claude/updates.py offline                a tab that goes offline meanwhile, and uploads that go wrong
+python3 tools/claude/updates.py --browser webkit       in one of the browsers
+python3 tools/claude/updates.py --code main            with the code of a branch, tag or commit
+python3 tools/claude/updates.py --from v1.0.9 opened   from that version to the one that's here
+```
+
+Starts an Apache of its own with a copy of the website and its `.htaccess`, as what a browser keeps
+depends on what that says. Then it puts a new version over it, which has a script with another name.
+Each script says which version it's of, so it shows when a page has some of both.
+
+`updates.py preloaded --browser webkit` isn't a test of the game: it shows what Safari's engine does
+when `index.html` lists the scripts with `modulepreload`. It keeps using the old ones then, whenever
+a page that was open is loaded again. That's why ours doesn't.
 
 ### speed.py: how smoothly it runs on a slow phone
 

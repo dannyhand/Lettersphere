@@ -514,6 +514,8 @@ goes away.
 
 - Website as an installable PWA that works offline, with link previews
   (`sw.js`, `manifest.webmanifest`).
+- New versions show as soon as the website is opened. A tab that stays open looks for one
+  when the player comes back to it, and starts it on the main menu.
 - Search: every copy names lettersphere.net as the original (canonical link);
   structured data, `robots.txt` and `sitemap.xml`; the beta, solutions, Gallery
   and moderation pages are kept out of search. dannyhand.us/lettersphere/
