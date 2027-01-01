@@ -775,9 +775,9 @@ leaderboard and cloud save use lettersphere.net, like the Android app.
   opens full screen.
 - **Offline:** `sw.js` saves the game's files, every level pack and the 3 to 7
   letter word lists straight away, then the 8 to 12 letter lists in the
-  background. When `VERSION` changes, the new version installs in the
-  background and loads the next time the main menu shows. Service workers only
-  run over HTTPS (or localhost).
+  background. When `VERSION` changes, whoever opens the game gets the new version. A
+  tab that was open looks for it when the player comes back, and loads it on the main
+  menu. Service workers only run over HTTPS (or localhost).
 - **Images are in `img/`, not `icons/`:** Apache on Debian serves its own icons
   at `/icons/` on every site, which hid the game's.
 - **Link previews** use the Open Graph tags in `index.html` and

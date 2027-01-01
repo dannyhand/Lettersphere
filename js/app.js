@@ -4512,36 +4512,86 @@ $('opt-swap').addEventListener('change', async (e) => {
 
 // ---------------- offline / install (PWA) ----------------
 // sw.js caches the game so it runs offline and can be installed as an app.
-// When a new version is published, the new worker takes over in the
-// background; the page reloads itself the next time the main menu is shown,
-// so nobody gets reloaded in the middle of a level.
+// The page and its code come from the server whenever the page is loaded, so
+// whoever opens the game has the newest version. A tab that stays open (on a
+// phone, for days) asks for it when the player comes back to it. The new
+// version is then saved in the background by a worker of its own, which takes
+// over; the page reloads itself the next time the main menu is shown, so nobody
+// gets reloaded in the middle of a level.
+// (tools/claude/updates.py tries all of this in three browsers.)
 let updateReady = false;
+const LOOK_MS = 60 * 1000; // from one look for a new version to the next, at least
+let lookedAt = Date.now(); // (loading the page was one, and the first)
+const loadedAt = lookedAt;
 /**
  * The new version is in place: start it, if the menu is up (else the menu does,
  * the next time it comes up). An event's message, or the card for a new rank or
  * pet, is shown only once, so any of those is waited for: it would be lost.
+ * Not within a minute of loading the page: that came from the server too, so if
+ * it's an old version all the same (a company's proxy can hold on to files),
+ * the next one would be as well, and the page would reload again and again.
  */
 async function startNewVersion() {
+  if (Date.now() - loadedAt < LOOK_MS) return;
   await Events.settled();
   await noPopups();
   if (document.querySelector('[data-screen="menu"].active')) location.reload();
 }
+
+/** The number of the version that's on the website now, or undefined if it can't be asked (offline). */
+async function newestVersion() {
+  try {
+    // (sw.js keeps out of this one: the copy for offline play stays as it is)
+    const config = await fetch('js/config.js?newest', { cache: 'no-cache' });
+    return /\bVERSION: '([^']+)'/.exec(await config.text())?.[1];
+  } catch {
+    return undefined;
+  }
+}
+
 // (Not in the Android app: its files are already on the phone.)
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !Native.isApp) {
-  const hadWorker = !!navigator.serviceWorker.controller; // false on the very first visit
-  navigator.serviceWorker
-    .register(`sw.js?v=${CONFIG.VERSION}`)
-    .then(async () => {
-      const reg = await navigator.serviceWorker.ready;
-      // once things are quiet, fetch the big word lists for offline play
-      const warm = () => reg.active?.postMessage('warm');
-      'requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 5000 }) : setTimeout(warm, 3000);
-    })
+  const { serviceWorker } = navigator;
+  let warmed; // the worker that was asked for the big word lists
+  /** Save this version of the game on the device, with a worker of its own. */
+  const save = (version) => serviceWorker.register(`sw.js?v=${version}`);
+  /** Once things are quiet, have the worker that's in charge fetch the big word lists for offline play. */
+  const warm = async () => {
+    const reg = await serviceWorker.ready;
+    /** Ask it, unless it was asked before. */
+    const ask = () => {
+      if (reg.active !== warmed) reg.active.postMessage('warm');
+      warmed = reg.active;
+    };
+    'requestIdleCallback' in window ? requestIdleCallback(ask, { timeout: 5000 }) : setTimeout(ask, 3000);
+  };
+  save(CONFIG.VERSION)
+    .then(warm)
     .catch(() => {}); // e.g. private browsing: the game still works online
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadWorker) return; // first install, nothing to reload
-    updateReady = true;
-    startNewVersion();
+
+  // Another worker took over.
+  serviceWorker.addEventListener('controllerchange', async () => {
+    warm();
+    const newest = await newestVersion();
+    // The page is the newest version already: it was opened for the first time, or after an update
+    if (newest === CONFIG.VERSION) return;
+    const saved = new URL(serviceWorker.controller.scriptURL).searchParams.get('v');
+    if (saved !== CONFIG.VERSION) {
+      updateReady = true;
+      startNewVersion();
+    }
+    // The browser looks at sw.js now and then by itself, still under this version's number, and found another one
+    else if (newest) save(newest).catch(() => {});
+  });
+
+  // The player came back to the tab: is there a new version?
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden) return;
+    if (updateReady) return startNewVersion();
+    if (Date.now() - lookedAt < LOOK_MS) return;
+    lookedAt = Date.now();
+    const newest = await newestVersion();
+    if (newest && newest !== CONFIG.VERSION) save(newest).catch(() => {});
   });
 }
 

@@ -90,6 +90,9 @@ change, or a new one is added.
 
 - **A new JS file** must be added to the list in `sw.js`, or it won't work
   offline.
+- **Don't list scripts in `index.html` with `modulepreload`**: after an update, Safari's engine would go on
+  using the old ones in a tab that was open, also when the player reloads it. After a change to how new versions
+  reach players (`sw.js`, the end of `js/app.js`), run `tools/claude/updates.py`.
 - **A new pop-up** (an `.overlay` in `index.html`) must be added in two places
   in `js/app.js`: `POPUPS` (for the keyboard, controllers, and Android's Back button) and
   `noPopups()` (cards wait for it).
