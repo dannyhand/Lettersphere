@@ -174,18 +174,18 @@ function drawScene(r, W, H) {
   // the candles, on the floor in front of them: [in from the side (of M), height, width]
   const flames = [];
   for (const s of [-1, 1]) {
-    [
+    for (const [i, [d, t, k]] of [
       [0.05, 0.13, 0.03],
       [0.105, 0.09, 0.026],
       [0.155, 0.055, 0.028],
-    ].forEach(([d, t, k], i) => {
+    ].entries()) {
       const [x, y, w] = [(s < 0 ? 0 : W) - s * M * d, H * 0.995 - M * 0.01 * i, M * k];
       const tip = y - M * (t + (s > 0 ? 0.02 * ((i + 1) % 2) : 0));
       frame +=
         `<ellipse cx="${fx(x + w * 0.15)}" cy="${fx(y - w * 0.02)}" rx="${fx(w * 1.05)}" ry="${fx(w * 0.24)}" style="fill:#0d0a22;fill-opacity:.55"/>` +
         waxCandle(x, y, tip, w);
       flames.push([x, tip, w]);
-    });
+    }
   }
   h += screen(frame);
   for (const [x, y, w] of flames) h += candleFlame(x, y, w, between(r, 1.3, 2.2), r() * 2);

@@ -161,10 +161,12 @@ function drawScene(r, W, H) {
   // cats: on the landings, the roofs, an air conditioner and the big bin
   for (const [x1, y, n] of flats.roofs)
     if (y < ground - 20) perches.push({ x: x1 + Math.floor(r() * (n - 18)), y, flip: r() < 0.5 });
+  // (the free ones: below the top of the window, and clear of the lamp and the signs)
   const free = perches.filter(
+    /** Whether a cat on this perch would be in plain sight. */
     (q) =>
       q.y > 21 + GH * 0.03 &&
-      // (not in front of the lamp's head)
+      // (the lamp's head is ten dots wide and four high)
       (q.x > lamp + 9 || q.x + 20 < lamp || q.y < ground - 47 || q.y - 15 > ground - 43) &&
       !signs.some((s) => q.y > s.y && q.y - 19 < s.y + 23 && Math.abs(q.x + 9 - s.x - 4) < 15)
   );
