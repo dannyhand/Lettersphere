@@ -87,6 +87,13 @@ function drawScene(r, W, H) {
     const [px, s0] = [town[0] + town[2] * k, town[2] * s * 2.4];
     art += `<path d="M${fx(px)} ${fx(town[1])}Q${fx(px + s0 * 0.06)} ${fx(town[1] - s0 * 0.5)} ${fx(px + s0 * 0.12)} ${fx(town[1] - s0 * 0.7)}" style="fill:none;stroke:#c9a583;stroke-width:${fx(s0 * 0.07)}"/><g transform="translate(${fx(px + s0 * 0.12)} ${fx(town[1] - s0 * 0.7)})">${palmCrown(r, s0 * 0.42, 0.3, '#b9b98a', '#a5aa7c')}</g>`;
   }
+  // (sand that lies up against the foot of it all, where the dune in front dips)
+  {
+    const [tx, ty, tw] = town;
+    /** A place in it: across in parts of the town's width, and up in parts of the same. */
+    const at = (a, b) => `${fx(tx + tw * a)} ${fx(ty - tw * b)}`;
+    art += `<path d="M${at(-0.95, -0.03)}C${at(-0.8, 0.02)} ${at(-0.62, 0.045)} ${at(-0.48, 0.03)}S${at(-0.2, 0.015)} ${at(-0.06, 0.035)}S${at(0.24, 0.01)} ${at(0.36, 0.03)}S${at(0.62, 0.05)} ${at(0.74, 0.03)}S${at(0.9, 0)} ${at(1.05, -0.03)}V${fx(ty + tw * 0.3)}H${fx(tx - tw * 0.95)}Z" style="fill:#ecceb1"/>`;
+  }
   const { rows, peaks } = duneRows(r, W, H, hz, 'sand-dune');
   // the caravan walks between the second row and the third
   const path = hz + D * 0.36;
@@ -138,7 +145,12 @@ function drawScene(r, W, H) {
 
   // ---- close by: the oasis, the near dunes, and what grows on them ----
   let front = rows[2];
-  const oasis = { x: W * (wide ? 0.2 : 0.27), y: hz + D * (wide ? 0.62 : 0.6), s: M * (wide ? 0.34 : 0.4) };
+  // (smaller on a tablet and in a square window, or its palms and tents would hide the caravan)
+  const oasis = {
+    x: W * (wide ? 0.2 : 0.27),
+    y: hz + D * (wide ? 0.63 : 0.6),
+    s: M * (wide ? 0.3 : 0.4 * Math.max(0.6, Math.min(1, H / W / 2))),
+  };
   let crowns = '';
   /** Plant a palm at the oasis: where (in parts of its size), how tall, which way it leans. */
   const palm = (dx, dy, tall, lean, secs) => {

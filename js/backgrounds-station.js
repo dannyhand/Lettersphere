@@ -130,10 +130,11 @@ const GULL = {
       'ggs....sgg',
     ],
   ],
+  // (in the shade, or all that's seen of one in front of a cloud is its wing tips)
   small: [
-    ['g...g', '.s.s.', '.www.', '.....'],
-    ['.....', 'gs.sg', '.www.', '.....'],
-    ['.....', '.....', '.www.', 'gs.sg'],
+    ['g...g', 'ss.ss', '.sws.', '.....'],
+    ['.....', 'gsssg', '.sws.', '.....'],
+    ['.....', '.....', 'ssssg', 'g....'],
   ],
   // sitting: looking about, and pecking at its feathers
   sit: [

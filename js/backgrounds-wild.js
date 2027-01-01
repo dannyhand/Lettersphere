@@ -2482,15 +2482,17 @@ function greenhouse(r) {
     width: `${fx(M * 0.4)}px`,
     '--run': `${fx(W * 0.45 + M * 0.2)}px`,
   });
-  // palms at the sides: fronds arching in over the bench
+  // palms at the sides: fronds arching in over the bench, and only as far up as the hanging baskets
+  const room = (sill - eaves) / M;
+  const tall = M * Math.min(0.5, room * (wide ? 0.9 : 0.76));
   const palms = wide
     ? [
-        [-M * 0.02, sill + M * 0.02, 1, M * 0.62],
-        [W + M * 0.02, sill + M * 0.02, -1, M * 0.58],
+        [-M * 0.02, sill + M * 0.02, 1, tall],
+        [W + M * 0.02, sill + M * 0.02, -1, tall * 0.94],
       ]
     : [
-        [-M * 0.03, sill - M * 0.02, 1, M * 0.5],
-        [W + M * 0.03, sill - M * 0.06, -1, M * 0.46],
+        [-M * 0.03, sill - M * 0.02, 1, tall],
+        [W + M * 0.03, sill - M * 0.06, -1, tall * 0.92],
       ];
   palms.forEach(([x, y, dir, len]) => {
     for (let i = 0; i < 3; i++) {
@@ -2517,7 +2519,9 @@ function greenhouse(r) {
     }
   });
   // hanging baskets, swinging a little on their chains
-  const hung = wide ? [0.2, 0.4, 0.62, 0.82] : [0.2, 0.8];
+  // (further in where there's less height, to hang clear of the palms)
+  const inward = 0.2 + Math.max(0, 0.8 - room) * 0.35;
+  const hung = wide ? [0.22, 0.4, 0.61, 0.79] : [inward, 1 - inward];
   layout.baskets = [];
   hung.forEach((f, i) => {
     const rb = M * between(r, 0.07, 0.085);

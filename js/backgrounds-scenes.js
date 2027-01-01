@@ -521,6 +521,13 @@ function dunes(r) {
     const [px, s0] = [town[0] + town[2] * k, town[2] * s * 2.4];
     art += `<path d="M${fx(px)} ${fx(town[1])}Q${fx(px + s0 * 0.06)} ${fx(town[1] - s0 * 0.5)} ${fx(px + s0 * 0.12)} ${fx(town[1] - s0 * 0.7)}" style="fill:none;stroke:#c9a583;stroke-width:${fx(s0 * 0.07)}"/><g transform="translate(${fx(px + s0 * 0.12)} ${fx(town[1] - s0 * 0.7)})">${palmCrown(r, s0 * 0.42, 0.3, '#b9b98a', '#a5aa7c')}</g>`;
   }
+  // (sand that lies up against the foot of it all, where the dune in front dips)
+  {
+    const [tx, ty, tw] = town;
+    /** A place in it: across in parts of the town's width, and up in parts of the same. */
+    const at = (a, b) => `${fx(tx + tw * a)} ${fx(ty - tw * b)}`;
+    art += `<path d="M${at(-0.95, -0.03)}C${at(-0.8, 0.02)} ${at(-0.62, 0.045)} ${at(-0.48, 0.03)}S${at(-0.2, 0.015)} ${at(-0.06, 0.035)}S${at(0.24, 0.01)} ${at(0.36, 0.03)}S${at(0.62, 0.05)} ${at(0.74, 0.03)}S${at(0.9, 0)} ${at(1.05, -0.03)}V${fx(ty + tw * 0.3)}H${fx(tx - tw * 0.95)}Z" style="fill:#ecceb1"/>`;
+  }
   const { rows, peaks } = duneRows(r, W, H, hz, 'sand-dune');
   // the caravan walks between the second row and the third
   const path = hz + D * 0.36;
@@ -572,7 +579,12 @@ function dunes(r) {
 
   // ---- close by: the oasis, the near dunes, and what grows on them ----
   let front = rows[2];
-  const oasis = { x: W * (wide ? 0.2 : 0.27), y: hz + D * (wide ? 0.62 : 0.6), s: M * (wide ? 0.34 : 0.4) };
+  // (smaller on a tablet and in a square window, or its palms and tents would hide the caravan)
+  const oasis = {
+    x: W * (wide ? 0.2 : 0.27),
+    y: hz + D * (wide ? 0.63 : 0.6),
+    s: M * (wide ? 0.3 : 0.4 * Math.max(0.6, Math.min(1, H / W / 2))),
+  };
   let crowns = '';
   /** Plant a palm at the oasis: where (in parts of its size), how tall, which way it leans. */
   const palm = (dx, dy, tall, lean, secs) => {
@@ -2147,8 +2159,11 @@ function citrus(r) {
       : []),
   ];
   layout.citrus = [];
+  // (smaller in a square window, where those at the edges would lie one over another)
+  const fit = wide ? 1 : Math.max(0.78, Math.min(1, H / W / 1.4));
+  /** One slice, or half of one, drifting and turning. */
   slices.forEach(([x, y, size, kind, form], i) => {
-    const s = M * size;
+    const s = M * size * fit;
     layout.citrus.push({ x: x * W, y: y * H, s, kind });
     const svg = citrusSlice(r, kind);
     // (one piece that drifts and turns at once: .bn-drift in css/backgrounds-scenes.css)
@@ -2166,8 +2181,10 @@ function citrus(r) {
         '--sd': `${fx(between(r, 70, 150))}s`,
         '--sdelay': `${fx(-r() * 150)}s`,
       },
-      // (a half slice is the top half of a whole one)
-      form === 'half' ? `<div class="bn-half">${svg}</div>` : svg
+      // (a half slice is the top half of a whole one, tipped, so that they don't all lie level with Less motion)
+      form === 'half'
+        ? `<div class="bn-half" style="transform:rotate(${((i * 37) % 61) - 30}deg)">${svg}</div>`
+        : svg
     );
   });
   // mint leaves drifting among them
@@ -4583,7 +4600,7 @@ const PAPER_CLOUD = (() => {
     shadow += `<polygon points="${rim.map(([x, y]) => `${fx(x + 1.4)},${fx(y + 2.2)}`).join(' ')}"/>`;
     fans += faces(rim.slice(1).map((p, i) => [`${cx},40 ${rim[i]} ${p}`, i % 2 ? '#dfe8f6' : '#fdfeff']));
   }
-  return `<svg viewBox="0 0 100 48"><g style="fill:#6b5a3c;fill-opacity:.13">${shadow}</g>${fans}</svg>`;
+  return `<svg viewBox="0 0 100 48"><g style="fill:#6b5a3c;opacity:.13">${shadow}</g>${fans}</svg>`;
 })();
 
 /** A hill folded from green paper, `w` px wide and `t` tall, its foot at y: from the left edge x going right (way 1), or from the right edge going left (-1). */
@@ -4810,10 +4827,12 @@ function origami(r) {
         [0.3, 0.2],
         [0.94, 0.43],
       ];
+  /** One string of them. */
   hang.forEach(([xf, lf]) => {
     const cw = M * between(r, 0.13, 0.16);
     const w = cw * 1.2;
-    const len = Math.min(H * lf, sea - M * 0.2);
+    // (clear of the sea, and one at the edge clear of the pinwheel that stands under it)
+    const len = Math.min(H * lf, sea - M * (xf < 0.1 ? 0.46 : xf > 0.9 ? 0.4 : 0.2));
     h += el(
       'bn-vine',
       {
