@@ -556,8 +556,8 @@ js/
   bg-kit.js             helpers the background files share
   pixel-stage.js        plays Castle's, Treasure's and the pixel-art backgrounds on a small canvas
   retro-scenes.js, lowpoly.js  Castle's and Treasure's 3D scenes, and what draws them
-  night-walk.js, station.js, after-rain.js  the scenes in pixel art
-  pixel-paint.js        ...and what they're painted with
+  night-walk.js, station.js, after-rain.js, alley.js, alley-cats.js  the scenes in pixel art
+  pixel-paint.js, pixel-water.js  ...and what they're painted with
   painting.js           Plumage's, Castle's, Treasure's and the pixel-art scenes' pictures, painted by...
   painter.js, paint-worker.js  ...a background thread, so the game doesn't wait
   motion.js             reduced motion

@@ -152,6 +152,13 @@ goes away.
   fall from the wires and send rings over the water, and a heron stands in the field (win:
   the clouds open, a rainbow comes out, in the puddles too, and a fox in a yellow raincoat
   cycles through them; `js/after-rain.js`, `js/backgrounds-after-rain.js`).
+  Alleycat is painted this way too: a narrow alley on a rainy night, between a pink and a
+  green neon sign, with a fish shop still open at its end and all of it mirrored in the wet
+  stones. Rain falls, steam comes out of a drain, washing hangs over the street, and nine
+  cats sit, sleep, look out of a box and walk along a line in front of the moon (win: a big
+  neon cat on a roof stutters, lights up and winks, windows come on, and neon fish and
+  hearts swim out of it and down the alley, where the cats sit up and paw at them;
+  `js/alley.js`, `js/alley-cats.js`, `js/backgrounds-alley.js`).
   Three are aboard one big wooden ship
   (`js/backgrounds-ship.js`): Starboard Serenity (the deck by day, swells rolling by
   and an island whose treetops sway; win: the sail fills and dolphins leap),

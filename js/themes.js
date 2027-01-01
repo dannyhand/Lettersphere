@@ -908,18 +908,18 @@ export const THEMES = [
     accent2: '#ff9a3c',
     cellEmpty: '#11222f',
   }),
-  // stray cats in a rainy derelict city, in pixel art
+  // cats in an alley on a rainy night, full of neon, in pixel art (js/backgrounds-alley.js)
   theme('alleycat', 'Alleycat', 'dark', {
     premium: true,
-    bg: '#0b0d13',
-    surface: '#161a24',
-    surface2: '#232938',
-    text: '#e6ecf5',
-    muted: '#8b96aa',
+    bg: '#0b0b18',
+    surface: '#17172a',
+    surface2: '#272744',
+    text: '#ebeafa',
+    muted: '#9a98bd',
     accent: '#ff4f9a',
     accentText: '#1a0410',
     accent2: '#3fe0d0',
-    cellEmpty: '#222939',
+    cellEmpty: '#3a3566',
   }),
   // rain on a window at night, the city's lights blurred behind it
   theme('rainy-window', 'Rainy Window', 'dark', {

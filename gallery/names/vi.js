@@ -45,7 +45,8 @@ export default {
   'Washing on a line': 'Quần áo trên dây phơi',
   'Loafing cat': 'Mèo nằm cuộn',
   'Neon sign': 'Biển hiệu neon',
-  'Paw prints': 'Dấu chân mèo',
+  'Fish shop': 'Tiệm cá',
+  'Neon fish': 'Cá neon',
 
   // aurora
   Husky: 'Chó husky',

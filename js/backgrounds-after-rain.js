@@ -13,87 +13,14 @@ import { seeded } from './bg-kit.js';
 import { pixelStage, pixelWin } from './pixel-stage.js';
 import { daySky } from './backgrounds-station.js';
 import { clamp, colours, eased, picture, steps, swell, unpacked } from './pixel-paint.js';
-import {
-  BLUE,
-  FIELD,
-  FIELDS,
-  PUDDLE,
-  SKY,
-  SPANS,
-  WET,
-  bend,
-  puddleAt,
-  rainView,
-  rise,
-  wireAt,
-} from './after-rain.js';
+import { BLUE, FIELDS, SKY, SPANS, bend, puddleAt, rainView, rise, wireAt } from './after-rain.js';
+import { FIELD, PUDDLE, WET, ringsOn, waterIn } from './pixel-water.js';
 
 // ---------------- the water ----------------
 
 /** How much of what's above is seen in water: in puddles, in the fields, and on the wet road (more, the further off). */
 const mirrors = (what, z) => (what === PUDDLE ? 0.84 : what === FIELD ? 0.88 : clamp(0.1 + z / 80, 0, 0.42));
 const TINT = [70, 98, 128]; // (the water's own colour, which is seen in the rest)
-
-/**
- * The water of a view: for each dot of it its place (k), the place it mirrors (from; -4: nothing in the picture), its
- * column and row, what it is, and how strong a mirror. mirror: the picture that says so (see js/after-rain.js).
- */
-function waterIn(v, map, mirror) {
-  const places = [];
-  for (let k = 0; k < map.length; k += 4) if ([PUDDLE, FIELD, WET].includes(map[k + 1])) places.push(k);
-  const n = places.length;
-  const water = {
-    n,
-    k: Int32Array.from(places),
-    from: new Int32Array(n),
-    i: new Int16Array(n),
-    j: new Int16Array(n),
-    what: new Uint8Array(n),
-    strong: new Float32Array(n),
-    at: new Int32Array(map.length / 4).fill(-1), // the number that a dot of the picture has here
-  };
-  // what's known of each dot
-  places.forEach((k, m) => {
-    water.from[m] = (mirror[k] + mirror[k + 1] * 256 + mirror[k + 2] * 65536 - 1) * 4;
-    water.what[m] = map[k + 1];
-    water.strong[m] = mirrors(map[k + 1], unpacked(map[k]));
-    water.i[m] = (k / 4) % v.w;
-    water.j[m] = Math.floor(k / 4 / v.w);
-    water.at[k / 4] = m;
-  });
-  return water;
-}
-
-/**
- * Rings on the water, from what fell in at (x, z) `age` seconds ago: bend is where each dot of water looks a bit
- * to the side (rows), bright where a ring catches the light. big: how far they go, in metres.
- */
-function ringsOn(v, water, off, bright, { x, z, age, big = 0.5, level = 0 }) {
-  const out = 0.06 + big * Math.min(1, age / 1.1) ** 0.75;
-  const fades = clamp(1 - age / 1.15);
-  if (!fades || z < 1.2) return;
-  const one = v.far / z;
-  const flat = ((v.eye.y - level) * v.far) / (z * z); // rows to a metre of z
-  const [i0, j0] = [v.sx(x, z), v.sy(level, z)];
-  const [rx, ry] = [out * one + 1, out * flat + 1];
-  for (let j = Math.floor(j0 - ry); j <= j0 + ry; j++)
-    for (let i = Math.floor(i0 - rx); i <= i0 + rx; i++) {
-      if (i < 0 || j < 0 || i >= v.w || j >= v.h) continue;
-      const m = water.at[j * v.w + i];
-      if (m < 0) continue;
-      const d = Math.hypot((i + 0.5 - i0) / one, (j + 0.5 - j0) / flat);
-      const wide = Math.max(0.035, 0.6 / one, 0.5 / flat);
-      for (const [ring, part] of [
-        [out, 1],
-        [out * 0.55, 0.6],
-      ]) {
-        const near = 1 - Math.abs(d - ring) / wide;
-        if (near <= 0) continue;
-        off[m] += (d < ring ? 2 : -2) * fades * part;
-        bright[m] = Math.max(bright[m], near * fades * part * (water.what[m] === WET ? 0.35 : 0.75));
-      }
-    }
-}
 
 // ---------------- drops ----------------
 
@@ -439,7 +366,7 @@ export function rainPlay(w, h, [now, sunlit, { dots: map }, mirror, full, few], 
         scene[k + c] = now.dots[k + c];
         bright[k + c] = sunlit.dots[k + c];
       }
-  const water = waterIn(v, map, mirror.dots);
+  const water = waterIn(v, map, mirror.dots, mirrors);
   const [off, shines] = [new Float32Array(water.n), new Float32Array(water.n)];
   const drops = dropsIn(v);
   const rice = riceIn(v, map);

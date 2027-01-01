@@ -620,7 +620,7 @@ export const DRIFT = 800; // how many dots wide the clouds and the mist are, bef
  * What drifts, as a picture DRIFT dots wide: the clouds in its red, and three lots of mist in the others,
  * from 0 (none) to 255.
  */
-function drifting(h) {
+export function drifting(h) {
   const dots = new Uint8ClampedArray(DRIFT * h * 4);
   /** Noise with finer noise on it, as `cloudy`, that comes round again after DRIFT dots. */
   const round = (i, y, s, many) => {

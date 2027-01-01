@@ -405,7 +405,7 @@
   --veil: 15%; /* dark brown over gold: a little goes a long way */
 }
 :root[data-theme='alleycat'] {
-  --veil: 48%; /* enough for the empty squares to show against the buildings and cats */
+  --veil: 40%; /* enough for the empty squares to show against the walls and cats */
 }
 :root[data-theme='blossom'],
 :root[data-theme='dunes'],

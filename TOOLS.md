@@ -1040,9 +1040,9 @@ node tools/claude/painted.mjs seaside-station 412x883 --save /tmp --at 1,20:0.9,
 node tools/claude/painted.mjs --against main                    is every dot the same as it is there?
 ```
 
-Night Walk, Seaside Station and After the Rain are painted dot by dot by the game's own
-code (`js/night-walk.js`, `js/station.js`, `js/after-rain.js`, and a `js/backgrounds-*.js`
-each), so their speed is that of the code. This runs it without a browser. A phone of
+Night Walk, Seaside Station, After the Rain and Alleycat are painted dot by dot by the
+game's own code (`js/night-walk.js`, `js/station.js`, `js/after-rain.js`, `js/alley.js`, and
+a `js/backgrounds-*.js` each), so their speed is that of the code. This runs it without a browser. A phone of
 2020 takes about 4 times as long as it says, and has 83 ms for each picture, or 42 in a
 win. `--against` takes any branch or commit: use it after tidying that code, or making
 it faster, to be sure that nothing looks different.
@@ -1254,7 +1254,8 @@ script says what goes in a recipe. The notes it prints are worth a glance, but
 most are fine ("two names met" only means that one was changed; a class of the
 recipe's own that has the name of one of the game's isn't: call it something else, and
 so is '"oval" comes from' two files: a line `oval ring bg-kit.js` in the recipe's `@@rename`
-gives the one from that file another name).
+gives the one from that file another name). '"idle" is there twice' has to be put right, in the
+game's file or in the recipe: the Gallery can't open such a theme.
 
 It reads names, and doesn't work anything out. So a scene's class names are written whole in
 its code (`'bv-nearlit0', 'bv-nearlit1'`, not `` `bv-nearlit${i}` ``), and its styles have no

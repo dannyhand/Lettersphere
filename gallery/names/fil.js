@@ -45,7 +45,8 @@ export default {
   'Washing on a line': 'Sinampay',
   'Loafing cat': 'Nakahigang pusa',
   'Neon sign': 'Karatulang neon',
-  'Paw prints': 'Mga bakas ng paa ng pusa',
+  'Fish shop': 'Tindahan ng isda',
+  'Neon fish': 'Isdang neon',
 
   // aurora
   Husky: 'Husky',

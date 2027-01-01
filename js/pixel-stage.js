@@ -1,8 +1,8 @@
 // Plays a theme's background that's made of big square dots: Castle's and
 // Treasure's (js/backgrounds-retro.js), Night Walk's
 // (js/backgrounds-night-walk.js), Seaside Station's
-// (js/backgrounds-station.js) and After the Rain's
-// (js/backgrounds-after-rain.js).
+// (js/backgrounds-station.js), After the Rain's
+// (js/backgrounds-after-rain.js) and Alleycat's (js/backgrounds-alley.js).
 //
 // Such a scene is painted once, off the game's own thread, as a few small
 // pictures (js/painting.js). Then it's put together from those on one canvas of

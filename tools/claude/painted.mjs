@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// What the scenes in pixel art cost (Night Walk, Seaside Station, After the Rain), and the pictures they're made
-// of. Such a scene is painted once (js/night-walk.js, js/station.js, js/after-rain.js), and then put together dot
-// by dot, 12 times a second (24 in a win: js/backgrounds-*.js). This runs both without a browser.
+// What the scenes in pixel art cost (Night Walk, Seaside Station, After the Rain, Alleycat), and the pictures
+// they're made of. Such a scene is painted once (js/night-walk.js, js/station.js, js/after-rain.js, js/alley.js),
+// and then put together dot by dot, 12 times a second (24 in a win: js/backgrounds-*.js). This runs both without
+// a browser.
 //
 //   node tools/claude/painted.mjs                       how long each part takes, at four sizes of window
 //   node tools/claude/painted.mjs after-the-rain 412x883 1280x800      one theme (or more), at these sizes
@@ -42,6 +43,7 @@ async function scenesIn(js) {
   for (const [theme, painter, pictures, player, play, names] of [
     ['night-walk', 'night-walk.js', 'nightPictures', 'backgrounds-night-walk.js', 'nightPlay', ['scene', 'lamp-off', 'headlights', 'map', 'branches', 'drifting']], // prettier-ignore
     ['seaside-station', 'station.js', 'stationPictures', 'backgrounds-station.js', 'stationPlay', ['scene', 'map', 'far-clouds', 'clouds']], // prettier-ignore
+    ['alleycat', 'alley.js', 'alleyPictures', 'backgrounds-alley.js', 'alleyPlay', ['signs-off', 'pink', 'green', 'neon-cat', 'map', 'mirrored', 'drifting']], // prettier-ignore
     ['after-the-rain', 'after-rain.js', 'rainPictures', 'backgrounds-after-rain.js', 'rainPlay', ['scene', 'in-the-sun', 'map', 'mirrored', 'clouds', 'clouds-open']], // prettier-ignore
   ])
     if (fs.existsSync(new URL(painter, js)))
