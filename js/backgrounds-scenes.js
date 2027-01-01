@@ -3742,7 +3742,7 @@ function glowshrooms(r) {
   const level = H - ridge > M * 0.47 && H - ridge < M * 0.61;
   // mushrooms along the ridge, each with its own patch of light
   const along = wide ? [0.2, 0.3, 0.37, 0.47, 0.56, 0.63, 0.72, 0.8] : [0.2, 0.32, 0.44, 0.58, 0.7, 0.8];
-  along.forEach((f, i) => {
+  for (const [i, f] of along.entries()) {
     const x = W * (f + between(r, -0.025, 0.025));
     const hue = ['aqua', 'lime', 'violet'][i % 3];
     const h = M * between(r, 0.05, 0.1);
@@ -3757,10 +3757,10 @@ function glowshrooms(r) {
         : parasol(r, x, ry(x), h, cw, hue, lean)) +
       button(x + cw * 0.8, ry(x + cw * 0.8), cw * 0.42, hue, between(r, -12, 12)) +
       button(x - cw * 0.7, ry(x - cw * 0.7), cw * 0.3, hue, between(r, -12, 12));
-    if (i === 0 && level) return; // (it would be the frog's hat)
+    if (i === 0 && level) continue; // (it would be the frog's hat)
     mid += drawn;
     caps.push({ x: cx, y: cy, R: cw * 1.5, hue, small: true });
-  });
+  }
   // more of them scattered down the slope towards us, bigger as they come nearer
   {
     const slope = [];
