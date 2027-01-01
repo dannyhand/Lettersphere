@@ -2734,6 +2734,10 @@ function graphite(r) {
   const about = `${fx(-Q)} ${fx(-Q)} ${fx(Q * 2)} ${fx(Q * 2)}`;
   h += sprite('bg-spin-rev', cx - Q, cy - Q, Q * 2, Q * 2, about, sketch(ticks, 0.8, 0.4), { '--d': '200s' });
   // the solids, redrawn all the time, never quite the same: they jump a hair to and fro
+  // (the less high a window that isn't wide, the smaller they are, and the cone stays left of the pencil:
+  // tall is 0 for a square one and 1 for a phone's)
+  const tall = Math.min(1, Math.max(0, H / M - 1) / 1.1);
+  const part = 0.68 + 0.32 * tall;
   const solids = wide
     ? [
         ['ball', 0.08, 0.24, 0.11],
@@ -2742,10 +2746,10 @@ function graphite(r) {
         ['gem', 0.545, 0.76, 0.075],
       ]
     : [
-        ['ball', 0.15, 0.1, 0.125],
-        ['box', 0.85, 0.19, 0.12],
-        ['cone', 0.13, 0.545, 0.105],
-        ['gem', 0.86, 0.53, 0.105],
+        ['ball', 0.15, 0.1, 0.125 * part],
+        ['box', 0.85, 0.19, 0.12 * part],
+        ['cone', 0.08 + 0.035 * tall, 0.36 + 0.17 * tall, 0.105 * part],
+        ['gem', 0.86, 0.53, 0.105 * part],
       ];
   solids.forEach(([kind, x, y, s], i) => {
     const q = M * s;
@@ -3000,12 +3004,15 @@ const plumCloud = (o) =>
 /** A round-headed tree, s tall, its foot at (x, y). side: 1 if the moon is to its right, -1 to its left; fruit: whether it has any. */
 function plumTree(r, x, y, s, side, [dark, lit], fruit) {
   let h = `<path d="M${fx(x - s * 0.05)} ${fx(y)}L${fx(x - s * 0.03)} ${fx(y - s * 0.5)}H${fx(x + s * 0.03)}L${fx(x + s * 0.05)} ${fx(y)}Z" style="fill:${dark}"/>`;
-  for (const [a, b, k] of [
+  const head = [
     [-0.25, -0.58, 0.24],
     [0.26, -0.6, 0.25],
     [0, -0.75, 0.32],
     [0.05, -0.5, 0.26],
-  ])
+  ];
+  // (a faint edge all round, so that it stands out from a tree behind it)
+  h += `<path d="${head.map(([a, b, k]) => ring(x + a * s, y + b * s, k * s + s * 0.008)).join('')}" style="fill:${mix(dark, lit, 0.42)}"/>`;
+  for (const [a, b, k] of head)
     h += `<path d="${ring(x + a * s, y + b * s, k * s)}" style="fill:${lit}"/><path d="${ring(x + a * s - side * s * 0.02, y + b * s + s * 0.018, k * s)}" style="fill:${dark}"/>`;
   if (fruit)
     for (let i = 0; i < 9; i++) {
@@ -3048,8 +3055,9 @@ const PLUM_LANTERN =
  */
 function plum(r) {
   const { W, H, M, wide } = view();
-  const [mx, my] = wide ? [W * 0.575, H * 0.36] : [W * 0.68, H * 0.53];
   const mr = M * (wide ? 0.15 : 0.2);
+  // (it's clear of the ground behind the trees)
+  const [mx, my] = wide ? [W * 0.575, H * 0.36] : [W * 0.68, Math.min(H * 0.53, H * 0.68 - mr * 1.05)];
   layout.plum = { mx, my, mr };
   let h = el('bg-glow', {
     background: `radial-gradient(circle at ${fx(mx)}px ${fx(my)}px, rgba(255, 190, 225, 0.42), rgba(170, 100, 220, 0.22) ${fx(mr * 2.1)}px, transparent ${fx(mr * 4.4)}px), linear-gradient(#1a1130, #2a1b45 50%, #3a2350 78%, #22132f)`,
@@ -3080,13 +3088,15 @@ function plum(r) {
   // the orchard, two rows of it
   /**
    * n trees along y, between s0 and s1 tall (of the screen's shorter side), in `colours` ([dark,
-   * lit]); fruit: with plums on them.
+   * lit]); fruit: with plums on them; clear: [from, to] in px, where none of them stands.
    */
-  const row = (n, y, s0, s1, colours, fruit) =>
+  const row = (n, y, s0, s1, colours, fruit, clear = [0, 0]) =>
+    // (each somewhere in its own n-th part of the width)
     Array.from({ length: n }, (_, i) => {
       const s = M * between(r, s0, s1);
       const x = (W * (i + between(r, 0.2, 0.8))) / n;
-      return plumTree(r, x, y + M * between(r, 0, 0.03), s, x < mx ? 1 : -1, colours, fruit);
+      const tree = plumTree(r, x, y + M * between(r, 0, 0.03), s, x < mx ? 1 : -1, colours, fruit);
+      return x > clear[0] && x < clear[1] ? '' : tree;
     }).join('');
   /** Grass along a rise of the ground: tufts of blades standing up from y. */
   const grass = (y, tall, c) => {
@@ -3109,9 +3119,9 @@ function plum(r) {
     H,
     '#2b1a42'
   );
-  trees += row(Math.round((W / M) * 4), H * 0.81, 0.3, 0.4, near, true);
   // where someone was picking: a ladder up into a tree of its own, a crate of plums, and a lantern
   const [px, py, ps] = wide ? [W * 0.665, H * 0.812, M * 0.36] : [W * 0.2, H * 0.808, M * 0.42];
+  trees += row(Math.round((W / M) * 4), H * 0.81, 0.3, 0.4, near, true, [px - ps * 0.6, px + ps * 0.6]);
   trees +=
     plumTree(r, px, py, ps, px < mx ? 1 : -1, near, true) +
     plumLadder([px + ps * 0.34, py + ps * 0.03], [px + ps * 0.12, py - ps * 0.62], ps * 0.11) +
@@ -3385,12 +3395,14 @@ function noir(r) {
   let masts = '';
   let tanks = '';
   let sign = null; // the roof the hotel's sign stands on, over the letters: [x, y]
+  let first = null; // the roof of the house on the left, where the café is
   const lit = ['', '', ''];
   const all = []; // every window, for the win: [x, y]
   const g = M * 0.028; // a window's size, about
   for (let x = -M * 0.02; x < W + 10;) {
     const w = M * between(r, 0.12, 0.22);
     const top = gy - M * between(r, 0.42, wide ? 0.62 : 0.78);
+    first ??= top;
     const step = r() < 0.4 ? w * 0.22 : 0; // some are stepped at the top
     edges += `M${fx(x)} ${fx(gy)}V${fx(top + step)}${step ? `H${fx(x + step)}V${fx(top)}H${fx(x + w - step)}V${fx(top + step)}` : ''}H${fx(x + w)}V${fx(gy)}`;
     const roof = r();
@@ -3532,7 +3544,8 @@ function noir(r) {
     });
   }
   // the café's neon sign, which flickers now and then
-  const [nx, ny, ns] = [W * (wide ? 0.06 : 0.13), H * (wide ? 0.5 : 0.56), M * 0.19];
+  const [nx, ns] = [W * (wide ? 0.06 : 0.13), M * 0.19];
+  const ny = Math.max(H * (wide ? 0.5 : 0.56), first + M * 0.14); // (on the house, not over its roof)
   h += sprite('bc-neon', nx - ns / 2, ny - ns * 0.58, ns, ns, '-32 -41 64 74', neon(CUP, '#4dd0e1', 1.9), {
     '--delay': '0s',
   });

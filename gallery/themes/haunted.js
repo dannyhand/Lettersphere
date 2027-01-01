@@ -169,9 +169,10 @@ function drawScene(r, W, H) {
       'haunted-bat',
       {
         left: `${fx(moon[0] + moon[2] * 2.1)}px`,
-        top: `${fx(moon[1] + between(r, -0.5, 0.7) * moon[2])}px`,
+        // (each at a height of its own, or one flies right behind another)
+        top: `${fx(moon[1] + (((i * 3) % 5) * 0.26 - 0.48 + between(r, -0.06, 0.06)) * moon[2])}px`,
         '--dx': `${fx(-moon[2] * between(r, 3.6, 5))}px`,
-        '--dy': `${fx(-moon[2] * between(r, -0.3, 0.9))}px`,
+        '--dy': `${fx(-moon[2] * between(r, 0.1, 0.45))}px`,
         '--d': `${fx(between(r, 11, 15))}s`,
         '--delay': `${fx(-i * 2.9)}s`,
         '--rest': fx(0.2 + i * 0.13),
@@ -184,8 +185,8 @@ function drawScene(r, W, H) {
     ? [
         [0.4, 0.2, 0.8],
         [0.6, 0.33, 0.62],
-        [0.52, 0.72, 0.9],
-        [0.715, 0.62, 0.72],
+        [0.51, 0.47, 0.9],
+        [0.645, 0.6, 0.72],
         [0.045, 0.4, 0.7],
       ]
     : [

@@ -170,7 +170,7 @@ function drawScene(r, W, H) {
       ],
       [0, 0, 1, 0]
     )}</defs>` +
-    `<path d="${pine(r, lp[0], lp[1], ph * 0.92, (pw * 0.47) / ph)}" style="fill:#04090c"/><path d="${pine(r, rp[0], rp[1], ph, (pw * 0.47) / ph)}" style="fill:#04090c"/>` +
+    `<path d="${firSide(r, lp[0], lp[1], ph * 0.92, (pw * 0.47) / ph, 1)}${firSide(r, rp[0], rp[1], ph, (pw * 0.47) / ph, -1)}" style="fill:#04090c"/>` +
     // the owl's branch, bare, reaching out of the right-hand pine
     `<path d="${branch([rp[0], perch[1] + M * 0.045], [perch[0] + M * 0.06, perch[1] + M * 0.012], [perch[0] - M * 0.085, perch[1] - M * 0.012], q)}${branch([perch[0] - M * 0.02, perch[1] + M * 0.002], [perch[0] - M * 0.045, perch[1] - M * 0.012], [perch[0] - M * 0.055, perch[1] - M * 0.045], q * 0.42)}${branch([perch[0] + M * 0.07, perch[1] + M * 0.014], [perch[0] + M * 0.05, perch[1] + M * 0.03], [perch[0] + M * 0.045, perch[1] + M * 0.055], q * 0.42)}" style="fill:#04090c"/>` +
     `<path d="${branch([-M * 0.04, hook[1] + M * 0.05], [M * 0.07, hook[1] - M * 0.008], [hook[0] + M * 0.055, hook[1] - M * 0.006], q)}${branch([hook[0] - M * 0.05, hook[1] + M * 0.002], [hook[0] - M * 0.03, hook[1] - M * 0.02], [hook[0] - M * 0.005, hook[1] - M * 0.045], q * 0.4)}" style="fill:url(#campfire-lantern-branch)"/>`;
@@ -736,6 +736,44 @@ const fireOf = (i, colours = FIRE_COLOURS) =>
 const layout = {};
 
 /**
+ * One side of a big fir close by, as part of a path: its trunk stands on (x, y), h high, and its boughs
+ * reach to the right (way 1) or the left (-1), `fat` of h at the bottom. Each droops and turns up again at
+ * its tip, with needles hanging from it.
+ */
+function firSide(r, x, y, h, fat, way) {
+  let d = `M${fx(x)} ${fx(y)}V${fx(y - h)}`;
+  const n = 32;
+  // (the dark heart of it, behind the boughs)
+  for (let i = 0; i <= 8; i++)
+    d += `L${fx(x + way * h * fat * 0.4 * (i / 8) ** 0.9)} ${fx(y - h + (h * i) / 8)}`;
+  d += 'Z';
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.6) / n; // how far down the trunk it grows
+    const [x0, y0] = [x, y - h + h * t * 0.95];
+    const long = h * fat * (0.1 + 0.9 * t ** 0.92) * between(r, 0.7, 1.16);
+    const drop = long * between(r, 0.3, 0.52);
+    const thick = h * 0.0045 * (0.5 + t);
+    /** The place k of the way along the bough (0 at the trunk, 1 its tip). */
+    const at = (k) => [x0 + way * long * k, y0 + drop * (1.5 * k - 0.62 * k ** 3)];
+    // out along its upper side, with short needles, and back underneath with long ones
+    const m = Math.max(7, Math.round(long / (h * 0.0135)));
+    let [over, under] = ['', ''];
+    for (let j = 1; j <= m; j++) {
+      const k = j / m;
+      const [px, py] = at(k);
+      const [qx, qy] = at(k - 0.5 / m);
+      const needle =
+        h * 0.021 * (0.55 + 0.75 * Math.sin(Math.PI * Math.min(1, k * 0.86 + 0.1))) * between(r, 0.75, 1.25);
+      over += `L${fx(qx + way * needle * 0.35)} ${fx(qy - thick - needle * 0.3)}L${fx(px)} ${fx(py - thick)}`;
+      under = `L${fx(px)} ${fx(py + thick)}L${fx(qx + way * needle * 0.62)} ${fx(qy + thick + needle)}${under}`;
+    }
+    const [tx, ty] = at(1);
+    d += `M${fx(x0)} ${fx(y0 - thick)}${over}L${fx(tx + way * h * 0.013)} ${fx(ty - h * 0.004)}${under}L${fx(x0)} ${fx(y0 + thick)}Z`;
+  }
+  return d;
+}
+
+/**
  * A line of mountains across w, its valleys along y and its peaks up to amp
  * above: { line, lit, snow } as SVG paths: their outline, the sides of the
  * peaks that face the moon (on the right), and the snow on the tall ones.
@@ -748,12 +786,15 @@ function mountains(r, w, y, amp, peaks) {
     const high = i % 2 ? between(r, 0.5, 1) : between(r, 0.08, 0.3);
     turns.push([(i * span) / 2 + between(r, -0.18, 0.18) * span, y - amp * high]);
   }
-  // the slopes between them, each with a few knocks in it
+  // the slopes between them, each with a few knocks in it, and steepest at the peak
   const slopes = turns.slice(1).map(([x1, y1], i) => {
     const [x0, y0] = turns[i];
+    // (its two ends, and the knocks t of the way along)
     return [0, 0.22, 0.47, 0.74, 1].map((t) => [
       x0 + (x1 - x0) * t,
-      y0 + (y1 - y0) * t + (t % 1 ? amp * between(r, -0.035, 0.035) : 0),
+      y0 +
+        (y1 - y0) * (y1 > y0 ? 1 - (1 - t) ** 1.75 : t ** 1.75) +
+        (t % 1 ? amp * between(r, -0.03, 0.03) : 0),
     ]);
   });
   /** Points as the middle of a path. */

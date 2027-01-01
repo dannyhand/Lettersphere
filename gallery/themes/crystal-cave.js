@@ -354,7 +354,7 @@ function drawScene(r, W, H) {
   // the axolotl, going up and down its pool
   {
     const w = M * 0.12;
-    const far = Math.min(pool.rx * 1.1, M * 0.6);
+    const far = Math.min(pool.rx * (wide ? 1.1 : 0.72), M * 0.6); // (clear of the rocks at the pool's ends)
     h += el(
       'crystal-cave-paddle',
       {
@@ -1163,6 +1163,7 @@ function glowWorms(r, x, w, y, long, M) {
 
 /** Where each cluster of crystals grows in a cave W x H: { x, y, n: how many great ones, h: how long, gem, turn: which way up }, with `floor` where the floor begins and `roof` how far down the roof comes. */
 function gemPlaces(W, H, M, wide, floor, roof) {
+  const part = wide ? 1 : Math.min(1, H / (M * 1.4)); // (smaller where they'd reach each other: in a square window)
   return wide
     ? [
         { x: W * 0.15, y: floor + M * 0.07, n: 7, h: M * 0.46, gem: 'amethyst', turn: 7 },
@@ -1175,13 +1176,20 @@ function gemPlaces(W, H, M, wide, floor, roof) {
         { x: W * 0.31, y: floor + M * 0.04, n: 4, h: M * 0.19, gem: 'rose', turn: -8 },
       ]
     : [
-        { x: W * 0.14, y: floor + M * 0.07, n: 7, h: M * 0.47, gem: 'amethyst', turn: 9 },
-        { x: M * 0.035, y: H * 0.45, n: 4, h: M * 0.25, gem: 'aqua', turn: 84 },
-        { x: W * 0.24, y: roof + M * 0.02, n: 5, h: M * 0.29, gem: 'rose', turn: 182 },
-        { x: W * 0.8, y: roof + M * 0.02, n: 5, h: M * 0.27, gem: 'amethyst', turn: 175 },
-        { x: W - M * 0.03, y: H * 0.355, n: 4, h: M * 0.23, gem: 'rose', turn: -84 },
-        { x: W * 0.88, y: floor + M * 0.08, n: 6, h: M * 0.42, gem: 'aqua', turn: -10 },
-        { x: W * 0.57, y: floor + M * 0.03, n: 3, h: M * 0.15, gem: 'citrine', turn: 4 },
+        { x: W * 0.14, y: floor + M * 0.07, n: 7, h: M * 0.47 * part, gem: 'amethyst', turn: 9 },
+        { x: M * 0.035, y: H * (0.45 - 0.12 * (1 - part)), n: 4, h: M * 0.25 * part, gem: 'aqua', turn: 84 },
+        { x: W * 0.24, y: roof + M * 0.02, n: 5, h: M * 0.29 * part, gem: 'rose', turn: 182 },
+        { x: W * 0.8, y: roof + M * 0.02, n: 5, h: M * 0.27 * part, gem: 'amethyst', turn: 175 },
+        {
+          x: W - M * 0.03,
+          y: H * (0.355 + 0.25 * (1 - part)),
+          n: 4,
+          h: M * 0.23 * part,
+          gem: 'rose',
+          turn: -84,
+        },
+        { x: W * 0.88, y: floor + M * 0.08, n: 6, h: M * 0.42 * part, gem: 'aqua', turn: -10 },
+        { x: W * 0.57, y: floor + M * 0.03, n: 3, h: M * 0.15 * part, gem: 'citrine', turn: 4 },
       ];
 }
 

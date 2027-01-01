@@ -2946,7 +2946,7 @@ const sillPaint = () =>
 
 /** A mug of cocoa in a knitted cosy, 96 across. */
 const MUG =
-  '<path d="M33-60C54-64 60-50 56-37C53-26 42-20 29-20L30-30C38-31 45-35 47-42C49-50 43-54 33-51Z" style="fill:#8d7a70"/><path d="M-35-78H35L31-9Q30 0 21 0H-21Q-30 0-31-9Z" style="fill:url(#bm-cup)"/>' +
+  '<path d="M31-62C56-67 62-51 58-37C54-24 42-18 27-18L29-30C38-31 45-35 47-42C49-50 43-54 32-51Z" style="fill:#cdb79c"/><path d="M31-62C56-67 62-51 58-37C54-24 42-18 27-18L27.500-21C41-21 51-27 55-38C58-50 53-62 31-58.500Z" style="fill:#8f7a68"/><path d="M-35-78H35L31-9Q30 0 21 0H-21Q-30 0-31-9Z" style="fill:url(#bm-cup)"/>' +
   '<path d="M-34-60L34-60L31.500-18L-31.500-18Z" style="fill:url(#bm-cosy)"/>' +
   `<path d="${[0, 1, 2, 3].map((row) => Array.from({ length: 9 }, (_, i) => `M${-31.5 + i * 7} ${-57 + row * 10}l3.200 7l3.200-7`).join('')).join('')}" style="fill:none;stroke:#f3c9b0;stroke-opacity:.5;stroke-width:1.800;stroke-linejoin:round;stroke-linecap:round"/>` +
   '<path d="M-34-60H34M-31.500-18H31.500" style="stroke:#5a2630;stroke-opacity:.5;stroke-width:2.500"/><ellipse cy="-78" rx="35" ry="7" style="fill:#fff3df"/><ellipse cy="-77" rx="31" ry="5.200" style="fill:#4a2a1e"/><path d="M-14-80a6 3.400 0 1 0 12 0a6 3.400 0 1 0-12 0ZM2-76.500a6 3.200 0 1 0 12 0a6 3.200 0 1 0-12 0ZM8-81a5 2.800 0 1 0 10 0a5 2.800 0 1 0-10 0Z" style="fill:#fff6ea"/>';

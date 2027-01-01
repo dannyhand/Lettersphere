@@ -634,7 +634,9 @@ function drifting(h) {
   for (let j = 0; j < h; j++)
     for (let i = 0; i < DRIFT; i++) {
       const k = (j * DRIFT + i) * 4;
-      dots[k] = 255 * round(i, (j * 3) / 34, 5, 16);
+      // (a cloud's edges wander up and down, or they'd follow the noise's own squares)
+      const up = (noise((i / DRIFT) * 44, j / 9, 61, 44) - 0.5) * 1.5;
+      dots[k] = 255 * round(i, (j * 3) / 34 + up, 5, 16);
       if (j >= MISTY) continue;
       for (let n = 0; n < 3; n++) dots[k + 1 + n] = 255 * round(i, j / 5, 21 + n * 4, 22);
     }

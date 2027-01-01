@@ -144,7 +144,10 @@ function drawScene(r, W, H) {
     height: `${fx(heart)}px`,
   });
   // the planet, and its moon
-  const [px, py, q, a] = wide ? [W * 0.085, H * 0.77, M * 0.095, -18] : [W * 0.15, H * 0.115, M * 0.085, -20];
+  // (all of its ring is on the screen)
+  const [px, py, q, a] = wide
+    ? [M * 0.235, H * 0.77, M * 0.095, -18]
+    : [M * 0.21, Math.max(H * 0.115, M * 0.146), M * 0.085, -20];
   const [back, globe, front] = ringedPlanet();
   h += sprite(
     'cosmos-hang',
