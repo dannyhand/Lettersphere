@@ -3098,7 +3098,10 @@ function cosmos(r) {
     height: `${fx(heart)}px`,
   });
   // the planet, and its moon
-  const [px, py, q, a] = wide ? [W * 0.085, H * 0.77, M * 0.095, -18] : [W * 0.15, H * 0.115, M * 0.085, -20];
+  // (all of its ring is on the screen)
+  const [px, py, q, a] = wide
+    ? [M * 0.235, H * 0.77, M * 0.095, -18]
+    : [M * 0.21, Math.max(H * 0.115, M * 0.146), M * 0.085, -20];
   const [back, globe, front] = ringedPlanet();
   h += sprite(
     'bx-hang',
@@ -3168,9 +3171,11 @@ function cosmosWin(r, W, H) {
  * it from piece i0 to i1 and from f0 to f1 across, as path commands (f0 and f1
  * can each be a function of i), and line() a line along it.
  */
-function ringRibbon({ cx, cy, rx, ry, rot }, M) {
+function ringRibbon({ cx, cy, rx, ry, rot, low = 0.03 }, M) {
   const N = 360;
-  const [A0, A1] = [-0.03 * Math.PI, 1.03 * Math.PI]; // (the legs end off the screen: further round, they'd come back)
+  // (low: how much further than half round it goes on the right. The legs end off the screen, or behind
+  // the planet: further round, they'd come back)
+  const [A0, A1] = [-low * Math.PI, 1.03 * Math.PI];
   const [cos, sin] = [Math.cos((rot * Math.PI) / 180), Math.sin((rot * Math.PI) / 180)];
   /** Its angle at piece i (0 is to the right, a quarter turn is the top). */
   const angle = (i) => A0 + (i / N) * (A1 - A0);
@@ -3515,7 +3520,9 @@ function ringworld(r) {
   const q = Math.max(W, H) * 1.6;
   const planet = { x: W / 2, y: horizon + q, r: q };
   const sun = { x: W * 0.82, y: planet.y - Math.sqrt(q * q - (W * 0.32) ** 2) - 2 };
-  const ring = { cx: W * 0.52, cy: H * 0.84, rx: W * 0.62, ry: H * 0.62, rot: -6 };
+  // (in a window about as wide as it's high, its right leg comes down in view, all the way to the planet)
+  const low = W > H * 0.6 && W < H * 1.4 ? 0.075 : 0.03;
+  const ring = { cx: W * 0.52, cy: H * 0.84, rx: W * 0.62, ry: H * 0.62, rot: -6, low };
   // the sky: a faint band of the galaxy, and stars, thicker along it
   let h = el('bg-glow', { background: 'linear-gradient(#040a12, #061220 60%, #0a1a28)' });
   /** A place t (0 to 1) of the way along the band, which crosses the sky at a slant. */
@@ -3868,7 +3875,8 @@ function paintNight(r, { w, fill }, bottom, [mx, my], q) {
   for (let i = 0; i < Math.round(w / 22); i++) {
     const long = Math.round(between(r, 14, 34));
     const x = i ? Math.round(between(r, -10, w - 10)) : mx - Math.round(long * 0.35);
-    const y = i ? Math.round(between(r, 0.04, 0.5) * bottom) : my + Math.round(q * 0.5);
+    // (the first lies across the moon's foot, and leaves no sliver of it below)
+    const y = i ? Math.round(between(r, 0.04, 0.5) * bottom) : my + q - 3;
     [0.42, 0.86, 1, 0.7].forEach((part, j) => {
       const n = Math.round(long * part);
       fill(x + Math.round((long - n) * between(r, 0.2, 0.8)), y + j, n, 1, j ? '#3b2f63' : '#6d619c', 0.72);
@@ -4377,11 +4385,14 @@ function alleycat(r) {
     }
     return row;
   };
-  const [top, sag] = [Math.round(GH * (wide ? 0.13 : 0.085)), Math.round(GH * (wide ? 0.06 : 0.032))];
+  // (in a low window the top one hangs further down, or there's no room for the cat that walks on it)
+  const high = Math.round(GH * (wide ? 0.13 : 0.085));
+  const lower = Math.max(0, 15 - high);
+  const [top, sag] = [high + lower, Math.round(GH * (wide ? 0.06 : 0.032))];
   cable(top, top, sag);
   cable(GH * 0.3, GH * 0.24, GH * 0.05);
   const bulbs = [];
-  const string = cable(GH * (wide ? 0.24 : 0.16), GH * (wide ? 0.2 : 0.19), GH * 0.07);
+  const string = cable(GH * (wide ? 0.24 : 0.16) + lower, GH * (wide ? 0.2 : 0.19) + lower, GH * 0.07);
   for (let x = side + 4; x < GW - side - 3; x += 7) {
     const y = string(x);
     fill(x - 1, y + 1, 3, 4, '#ffb45a', 0.16);
@@ -4747,6 +4758,8 @@ const PARTS = {
       [1, 2],
     ],
     draw: () =>
+      // (its two legs, bent down onto the pads)
+      '<path d="M-10 8V19M10 8V19" style="stroke:#8b9791;stroke-width:3.4;stroke-linecap:round"/><path d="M-10.600 8V18M9.400 8V18" style="stroke:#dfe6e2;stroke-width:1.100;stroke-linecap:round"/>' +
       '<rect x="-27" y="-11" width="54" height="22" rx="11" style="fill:#8b9791"/><rect x="-24" y="-8.500" width="48" height="17" rx="8.500" style="fill:#c2ccc6"/><path d="M-14-5.500H13" style="stroke:#fff;stroke-opacity:.8;stroke-width:2;stroke-linecap:round"/>' +
       print('16.000', 7, 0, 1.6, '#4c5752'),
   },

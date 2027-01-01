@@ -2437,7 +2437,7 @@ function chartTable(r) {
   if (wide)
     things += stand(ROLLED, [-0.86, 0.6], u * 0.95, -14) + stand(SPYGLASS, [0.5, 0.93], u * 0.95, -12);
   else things += stand(ROLLED, [-0.49, 0.98], u * 0.9, -7) + stand(SPYGLASS, [0.02, 0.93], u * 0.86, -9);
-  things += stand(COMPASS.bowl, ...put3[2]) + stand(DIVIDERS, ...(wide ? [[-0.36, 0.72], u * 0.72, 24] : [[0.2, 0.76], u * 0.62, 24])); // prettier-ignore
+  things += stand(COMPASS.bowl, ...put3[2]) + stand(DIVIDERS, ...(wide ? [[0.14, 0.86], u * 0.6, 24] : [[upright ? 0.09 : 0.2, 0.76], u * 0.62, 24])); // prettier-ignore
   const [candle, well, bowl] = put3.map((p) => spotOf(...p));
   h += screen(wall + top + things);
   // the ship on the map, which leaves it in a win

@@ -63,6 +63,8 @@ function drawScene(r, W, H) {
       [0, V * 0.3, [36, V]],
       [U, V * 0.3, [36, V]]
     );
+    // (where the border comes near the birds, as on a tablet, there's no room for quilting between them)
+    if (foot - row < 340) taken.push([mid, (row + foot) / 2, [U * 3, (foot - row) / 2]]);
   }
   let h =
     defs(patterns()) +
@@ -1199,7 +1201,7 @@ function clothPlan(W, H) {
     u,
     U,
     V,
-    row: wide ? V - 25 : V * 0.565, // the middle of the border
+    row: wide ? V - 25 : Math.min(V * 0.565, V - 198), // the middle of the border (clear of the birds' crests)
     foot: wide ? V - 52 : V - 5, // where the birds' heart stands
     // a tree of flowers either side of a wide screen: how far from the middle, and how big
     tree: wide && { x: Math.max(U * 0.315, U / 2 - 235), k: Math.min(1.12, (U / 2 - 142) / 330) },

@@ -558,6 +558,8 @@ const PARTS = {
       [1, 2],
     ],
     draw: () =>
+      // (its two legs, bent down onto the pads)
+      '<path d="M-10 8V19M10 8V19" style="stroke:#8b9791;stroke-width:3.4;stroke-linecap:round"/><path d="M-10.600 8V18M9.400 8V18" style="stroke:#dfe6e2;stroke-width:1.100;stroke-linecap:round"/>' +
       '<rect x="-27" y="-11" width="54" height="22" rx="11" style="fill:#8b9791"/><rect x="-24" y="-8.500" width="48" height="17" rx="8.500" style="fill:#c2ccc6"/><path d="M-14-5.500H13" style="stroke:#fff;stroke-opacity:.8;stroke-width:2;stroke-linecap:round"/>' +
       print('16.000', 7, 0, 1.6, '#4c5752'),
   },

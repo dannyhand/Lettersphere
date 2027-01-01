@@ -56,18 +56,19 @@ function drawScene(r, W, H) {
   }
   let wall = `<path d="${joints}" style="fill:none;stroke:#0d0a22;stroke-opacity:.35;stroke-width:1.2"/>`;
   // the windows. The tall ones, in two sets of colours, are drawn once each and used again: [x, height]
-  const [rx, ry, rr] = wide ? [vx, H * 0.27, H * 0.24] : [vx, H * 0.195, W * 0.36];
+  // (the rose stays clear of the arch overhead: in a wider window it's no bigger than that leaves)
+  const [rx, ry, rr] = wide ? [vx, H * 0.27, H * 0.24] : [vx, H * 0.2, Math.min(W * 0.335, H * 0.185)];
   wall += `<circle cx="${fx(rx)}" cy="${fx(ry)}" r="${fx(rr * 1.7)}" style="fill:url(#temple-roseglow)"/>`;
   const tall = wide
     ? [
-        [-0.62, 0.36],
-        [-0.4, 0.42],
+        [-0.585, 0.36],
+        [-0.39, 0.42],
         [-0.13, 0.22],
         [0, 0.25],
         [0.13, 0.22],
-        [0.4, 0.42],
-        [0.62, 0.36],
-      ]
+        [0.39, 0.42],
+        [0.585, 0.36],
+      ].filter(([x]) => W / 2 - H * (Math.abs(x) + 0.04) > W * 0.045 + M * 0.08) // (none half behind a pillar)
     : [
         [-0.28, 0.19],
         [-0.14, 0.215],
@@ -941,7 +942,12 @@ function pillar(px, top, by, foot, pw) {
 
 /** A candle standing on (x, y), its top at `tip`, w wide. */
 const waxCandle = (x, y, tip, w) =>
-  `<path d="M${fx(x - w / 2)} ${fx(y)}V${fx(tip)}Q${fx(x)} ${fx(tip - w * 0.3)} ${fx(x + w / 2)} ${fx(tip)}V${fx(y)}Z" style="fill:#efe4cf"/><path d="M${fx(x + w * 0.1)} ${fx(y)}V${fx(tip - w * 0.1)}L${fx(x + w / 2)} ${fx(tip)}V${fx(y)}Z" style="fill:#b9a7b8;fill-opacity:.7"/>`;
+  `<path d="M${fx(x - w / 2)} ${fx(y)}V${fx(tip)}Q${fx(x)} ${fx(tip - w * 0.3)} ${fx(x + w / 2)} ${fx(tip)}V${fx(y)}Z" style="fill:#efe4cf"/>` +
+  // its far side in shade, the glow of the flame in the wax, the wax that ran down it, the wick
+  `<path d="M${fx(x + w * 0.1)} ${fx(y)}V${fx(tip - w * 0.1)}L${fx(x + w / 2)} ${fx(tip)}V${fx(y)}Z" style="fill:#b9a7b8;fill-opacity:.7"/>` +
+  `<path d="M${fx(x - w * 0.5)} ${fx(tip + w)}V${fx(tip)}Q${fx(x)} ${fx(tip - w * 0.3)} ${fx(x + w * 0.5)} ${fx(tip)}V${fx(tip + w * 0.7)}Q${fx(x)} ${fx(tip + w * 1.7)} ${fx(x - w * 0.5)} ${fx(tip + w)}Z" style="fill:#ffd9a0;fill-opacity:.75"/>` +
+  `<path d="M${fx(x - w * 0.58)} ${fx(tip + w * 0.02)}Q${fx(x)} ${fx(tip - w * 0.36)} ${fx(x + w * 0.58)} ${fx(tip + w * 0.02)}Q${fx(x + w * 0.62)} ${fx(tip + w * 0.3)} ${fx(x + w * 0.44)} ${fx(tip + w * 0.26)}V${fx(tip + w * 0.92)}a${fx(w * 0.09)} ${fx(w * 0.11)} 0 0 1 ${fx(-w * 0.18)} 0V${fx(tip + w * 0.3)}Q${fx(x)} ${fx(tip + w * 0.42)} ${fx(x - w * 0.16)} ${fx(tip + w * 0.3)}V${fx(tip + w * 1.5)}a${fx(w * 0.1)} ${fx(w * 0.13)} 0 0 1 ${fx(-w * 0.2)} 0V${fx(tip + w * 0.28)}Q${fx(x - w * 0.64)} ${fx(tip + w * 0.32)} ${fx(x - w * 0.58)} ${fx(tip + w * 0.02)}Z" style="fill:#fff6e2"/>` +
+  `<path d="M${fx(x)} ${fx(tip - w * 0.08)}v${fx(-w * 0.3)}" style="stroke:#3a2a30;stroke-width:${fx(w * 0.09)};stroke-linecap:round"/>`;
 
 /** The flame of a candle w wide with its top at (x, y), and its light, flickering: once in so many seconds, that far into it. */
 const candleFlame = (x, y, w, secs, into) =>

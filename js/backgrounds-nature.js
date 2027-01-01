@@ -3825,9 +3825,21 @@ function deepSea(r) {
   }
   h += strip(rocks, Math.min(...near.map((p) => p[1])) - M * 0.05);
   // tube worms on the ridge
+  /** The heap of rock that a clump s tall grows out of, about (x, y). It's in front of them, and doesn't sway. */
+  const heap = (x, y, s) => {
+    /** A place in it, in parts of their height. */
+    const at = (a, b) => `${fx(x + s * a)} ${fx(y + s * b)}`;
+    return (
+      `<path d="M${at(-0.36, 0.1)}C${at(-0.33, -0.02)} ${at(-0.2, -0.03)} ${at(-0.15, -0.1)}C${at(-0.07, -0.18)} ${at(0.05, -0.17)} ${at(0.11, -0.11)}C${at(0.17, -0.05)} ${at(0.31, -0.03)} ${at(0.36, 0.1)}Z" style="fill:#0c2f3e"/>` +
+      `<path d="M${at(-0.29, 0.005)}C${at(-0.22, -0.03)} ${at(-0.19, -0.06)} ${at(-0.15, -0.1)}C${at(-0.07, -0.18)} ${at(0.05, -0.17)} ${at(0.11, -0.11)}" style="fill:none;stroke:#1d5566;stroke-width:${fx(s * 0.025)};stroke-linecap:round"/>` +
+      `<path d="M${at(-0.05, -0.02)}Q${at(0.01, -0.07)} ${at(0.08, -0.03)}M${at(0.15, 0.03)}Q${at(0.2, 0)} ${at(0.25, 0.03)}" style="fill:none;stroke:#174656;stroke-width:${fx(s * 0.02)};stroke-linecap:round"/>`
+    );
+  };
+  let heaps = '';
   /** A clump of them at x. */
   const worms = (x, n, s) => {
     const y = heightAt(near, x) + M * 0.02;
+    heaps += heap(x, y, s);
     return rocker(x, y, [s * 0.75, s * 1.4, s * 0.75, s * 0.1], tubeWorms(r, n, s), {
       turn: 2.5,
       secs: between(r, 4, 6),
@@ -3847,6 +3859,7 @@ function deepSea(r) {
         [0.8, 9, 0.13],
       ])
     h += worms(W * x, n, M * s);
+  h += strip(heaps, Math.min(...near.map((p) => p[1])) - M * 0.02);
 
   // ---- the anglerfish, over the rocks at the bottom
   const A = M * (wide ? 0.24 : 0.3);

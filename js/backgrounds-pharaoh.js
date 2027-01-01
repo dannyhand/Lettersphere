@@ -1525,7 +1525,15 @@ function cracks(r, { W, M, top, foot, left, right }) {
  * lift one after another, from the floor up (--i).
  */
 function gloom(W, H, lights, cuts) {
-  const edges = [0, ...cuts.map(Math.round), H];
+  const dots = globalThis.devicePixelRatio || 1; // the screen's own dots in a CSS px: 2.625 on many phones
+  /** How far y (in whole px) is from the edge between two of those dots, in dots. */
+  const off = (y) => Math.abs(y * dots - Math.round(y * dots));
+  /** The nearest whole px to y that's also between two dots, or nearly: a slice that ended halfway one would let a line of light through. */
+  const cut = (y) => {
+    const near = Array.from({ length: 21 }, (_, i) => Math.round(y) + (i % 2 ? -1 : 1) * Math.ceil(i / 2));
+    return near.find((at) => off(at) < 0.01) ?? near.sort((a, b) => off(a) - off(b))[0];
+  };
+  const edges = [0, ...cuts.map(cut), H];
   let h = '';
   for (let i = 0; i < edges.length - 1; i++) {
     const [y, tall] = [edges[i], edges[i + 1] - edges[i]];
@@ -1790,16 +1798,19 @@ function pharaoh(r) {
   const columns = [0, 1].map(() => writing(r, (foot - top - M * 0.04) / u));
   // what stands on the floor: [x, y] of its foot, and px a unit
   const jackal = wide ? [M * 0.24, fy + M * 0.045, M * 0.00125] : [W * 0.1, fy - M * 0.005, M * 0.00152];
-  const coffin = wide ? [W - M * 0.15, fy + M * 0.05, M * 0.00152] : [W * 0.905, fy + M * 0.015, M * 0.00196];
+  // (in a window about as wide as it's high, it leaves room for the torch above it)
+  const coffin = wide
+    ? [W - M * 0.15, fy + M * 0.05, M * 0.00152]
+    : [W * 0.905, fy + M * 0.015, Math.min(M * 0.00196, (fy - top - M * 0.3) / 272)];
   const torches = wide
     ? [
         [left + M * 0.035, top + (foot - top) * 0.36, M * 0.0017],
-        [right - M * 0.035, top + (foot - top) * 0.3, M * 0.0017],
+        [right - M * 0.035, top + (foot - top) * 0.23, M * 0.0017],
         ...(W > M * 1.35 ? [[W * 0.56, top + (foot - top) * 0.33, M * 0.0017]] : []),
       ]
     : [
         [col * 0.52, fy - M * 0.52, M * 0.00215],
-        [W - col * 0.52, fy - M * 0.76, M * 0.00215],
+        [W - col * 0.52, Math.max(fy - M * 0.76, top + M * 0.125), M * 0.00215],
       ];
   layout.pharaoh = { ...p, columns, jackal, coffin };
   let h = defs(PAINT) + screen(tombWall(r, p, columns));
@@ -1912,7 +1923,7 @@ function pharaoh(r) {
       [coffin[0], coffin[1] - 250 * coffin[2], M * 0.28, 0.5],
       [jackal[0], jackal[1] - 60 * jackal[2], M * 0.28, 0.5],
       [W / 2, H * 0.95, M * 0.55, 0.3],
-      [W / 2, top + (foot - top) * 0.4, M * 0.7, 0.2],
+      [W / 2, top + (foot - top) * (wide ? 0.4 : 0.2), M * 0.7, wide ? 0.2 : 0.34],
     ],
     [top, ...Array.from({ length: n }, (_, i) => top + (i + 1) * (rh + gap)), fy]
   );

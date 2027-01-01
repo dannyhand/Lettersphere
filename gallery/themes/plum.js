@@ -45,8 +45,9 @@ export function background(W, H) {
 function drawScene(r, W, H) {
   const M = Math.min(W, H);
   const wide = W > H * 1.15;
-  const [mx, my] = wide ? [W * 0.575, H * 0.36] : [W * 0.68, H * 0.53];
   const mr = M * (wide ? 0.15 : 0.2);
+  // (it's clear of the ground behind the trees)
+  const [mx, my] = wide ? [W * 0.575, H * 0.36] : [W * 0.68, Math.min(H * 0.53, H * 0.68 - mr * 1.05)];
   layout.plum = { mx, my, mr };
   let h = el('plum-glow', {
     background: `radial-gradient(circle at ${fx(mx)}px ${fx(my)}px, rgba(255, 190, 225, 0.42), rgba(170, 100, 220, 0.22) ${fx(mr * 2.1)}px, transparent ${fx(mr * 4.4)}px), linear-gradient(#1a1130, #2a1b45 50%, #3a2350 78%, #22132f)`,
@@ -77,13 +78,15 @@ function drawScene(r, W, H) {
   // the orchard, two rows of it
   /**
    * n trees along y, between s0 and s1 tall (of the screen's shorter side), in `colours` ([dark,
-   * lit]); fruit: with plums on them.
+   * lit]); fruit: with plums on them; clear: [from, to] in px, where none of them stands.
    */
-  const row = (n, y, s0, s1, colours, fruit) =>
+  const row = (n, y, s0, s1, colours, fruit, clear = [0, 0]) =>
+    // (each somewhere in its own n-th part of the width)
     Array.from({ length: n }, (_, i) => {
       const s = M * between(r, s0, s1);
       const x = (W * (i + between(r, 0.2, 0.8))) / n;
-      return plumTree(r, x, y + M * between(r, 0, 0.03), s, x < mx ? 1 : -1, colours, fruit);
+      const tree = plumTree(r, x, y + M * between(r, 0, 0.03), s, x < mx ? 1 : -1, colours, fruit);
+      return x > clear[0] && x < clear[1] ? '' : tree;
     }).join('');
   /** Grass along a rise of the ground: tufts of blades standing up from y. */
   const grass = (y, tall, c) => {
@@ -106,9 +109,9 @@ function drawScene(r, W, H) {
     H,
     '#2b1a42'
   );
-  trees += row(Math.round((W / M) * 4), H * 0.81, 0.3, 0.4, near, true);
   // where someone was picking: a ladder up into a tree of its own, a crate of plums, and a lantern
   const [px, py, ps] = wide ? [W * 0.665, H * 0.812, M * 0.36] : [W * 0.2, H * 0.808, M * 0.42];
+  trees += row(Math.round((W / M) * 4), H * 0.81, 0.3, 0.4, near, true, [px - ps * 0.6, px + ps * 0.6]);
   trees +=
     plumTree(r, px, py, ps, px < mx ? 1 : -1, near, true) +
     plumLadder([px + ps * 0.34, py + ps * 0.03], [px + ps * 0.12, py - ps * 0.62], ps * 0.11) +
@@ -583,12 +586,15 @@ const plumCloud = (o) =>
 /** A round-headed tree, s tall, its foot at (x, y). side: 1 if the moon is to its right, -1 to its left; fruit: whether it has any. */
 function plumTree(r, x, y, s, side, [dark, lit], fruit) {
   let h = `<path d="M${fx(x - s * 0.05)} ${fx(y)}L${fx(x - s * 0.03)} ${fx(y - s * 0.5)}H${fx(x + s * 0.03)}L${fx(x + s * 0.05)} ${fx(y)}Z" style="fill:${dark}"/>`;
-  for (const [a, b, k] of [
+  const head = [
     [-0.25, -0.58, 0.24],
     [0.26, -0.6, 0.25],
     [0, -0.75, 0.32],
     [0.05, -0.5, 0.26],
-  ])
+  ];
+  // (a faint edge all round, so that it stands out from a tree behind it)
+  h += `<path d="${head.map(([a, b, k]) => ring(x + a * s, y + b * s, k * s + s * 0.008)).join('')}" style="fill:${mix(dark, lit, 0.42)}"/>`;
+  for (const [a, b, k] of head)
     h += `<path d="${ring(x + a * s, y + b * s, k * s)}" style="fill:${lit}"/><path d="${ring(x + a * s - side * s * 0.02, y + b * s + s * 0.018, k * s)}" style="fill:${dark}"/>`;
   if (fruit)
     for (let i = 0; i < 9; i++) {
@@ -723,6 +729,17 @@ const sprite = (cls, x, y, w, h, box, inner, vars = {}) =>
     { left: `${fx(x)}px`, top: `${fx(y)}px`, width: `${fx(w)}px`, height: `${fx(h)}px`, ...vars },
     `<svg viewBox="${box}" style="width:100%;height:100%">${inner}</svg>`
   );
+/** Two colours ('#rrggbb') mixed: t = 0 is all a, 1 all b. */
+function mix(a, b, t) {
+  const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return `#${A.map((v, i) =>
+    // (red, green or blue: part of the way from a's to b's, as two hex digits)
+    Math.round(v + (B[i] - v) * t)
+      .toString(16)
+      .padStart(2, '0')
+  ).join('')}`;
+}
 /** A lumpy line through points [[x, y]...]: smooth, passing between them. */
 function lumps(pts) {
   let d = `M${fx(pts[0][0])} ${fx(pts[0][1])}`;
