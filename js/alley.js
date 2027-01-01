@@ -239,6 +239,7 @@ const MADE = {
 function wall(s, v, lit, x, [z0, z1], top, list, made, own) {
   const face = x < 0 ? 'right' : 'left';
   const way = x < 0 ? 1 : -1;
+  // (f along the wall, g up it)
   panel(s, v, [x, 0, z0], [0, 0, z1 - z0], [0, top, 0], LAND, (f, g, i, j, z) => {
     const y = g * top;
     const low = y < 0.5 ? 0.1 : 0; // (dark and wet near the ground)
@@ -255,6 +256,7 @@ function wall(s, v, lit, x, [z0, z1], top, list, made, own) {
 const out2 = (x, way, out) => (way > 0 ? [x, x + out] : [x - out, x]);
 /** Paint a box in these shades. tone(face, x, y, z, i, j): how light it is there (null: nothing's there). */
 function boxed(s, v, lit, [x0, x1], [y0, y1], [z0, z1], list, tone, soft) {
+  // (each point of its faces, in the shade that `tone` says)
   block(s, v, [x0, x1, y0, y1, z0, z1], LAND, (face, x, y, z, i, j) => {
     const t = tone(face, x, y, z, i, j);
     return t == null ? null : lit(list, t, [x, y, z], face, i, j, soft);
@@ -279,6 +281,7 @@ function pane(s, v, lit, x, z, y, kind, wide = 1.15, tall = 1.5) {
   const way = x < 0 ? 1 : -1;
   const face = x < 0 ? 'right' : 'left';
   const at = x + way * 0.03;
+  // (f across the window, g up it: the frame round its edge and across it, and the glass)
   panel(s, v, [at, y, z], [0, 0, wide], [0, tall, 0], LAND, (f, g, i, j, far) => {
     const p = [at, y + g * tall, far];
     if (f < 0.1 || f > 0.9 || g < 0.05 || g > 0.95 || Math.abs(g - 0.54) < 0.02)
@@ -356,6 +359,7 @@ function landing(s, v, lit, { x1, y, z0, z1 }, up) {
 
 /** Paint an air conditioner on the right-hand wall: a grille to us, a fan to the alley. */
 function cooler(s, v, lit, { x0, x1, y0, y1, z0, z1 }) {
+  // (the grille is on its front, the fan on the side to the alley)
   boxed(s, v, lit, [x0, x1], [y0, y1], [z0, z1], PLASTER, (face, x, y, z) => {
     const [f, g] = [(z - z0) / (z1 - z0), (y - y0) / (y1 - y0)];
     if (face === 'front') {
@@ -373,6 +377,7 @@ function cooler(s, v, lit, { x0, x1, y0, y1, z0, z1 }) {
 /** Paint a poster on a side wall: one of SPRAYED printed on paper that's coming off at a corner. */
 function poster(s, v, lit, x, z, y, icon, tone) {
   const face = x < 0 ? 'right' : 'left';
+  // (f across the paper, g up it: null where a corner has come off)
   panel(s, v, [x - Math.sign(x) * 0.02, y, z], [0, 0, 0.75], [0, 1, 0], LAND, (f, g, i, j, far) => {
     if (f + g > 1.86 || (g < 0.1 && noise(f * 7, 2, 37) > 0.55)) return null;
     const p = [x, y + g, far];
@@ -419,6 +424,7 @@ const SPRAYED = {
 function sprayed(s, v, x, z, y, long, what, colour) {
   const at = x - Math.sign(x) * 0.01;
   const q = long / 2;
+  // (u and w: where that is in the picture, from -1 to 1)
   panel(s, v, [at, y - q * 1.3, z], [0, 0, long], [0, q * 2.3, 0], LAND, (f, g, i, j, far) => {
     if (s.at(i, j) < far - 0.05) return null;
     const [u, w] = [f * 2 - 1, g * 2.3 - 1.3];
@@ -495,6 +501,7 @@ function neonSign(s, v, lit, sign, colour, n) {
   const big = Math.max(1, Math.floor((i1 - i0 - 3) / 9));
   const left = Math.round((i0 + i1 + 1 - 9 * big) / 2);
   const each = (j1 - j0 - 2) / icons.length;
+  // (each icon in a place of its own, one above the other)
   icons.forEach((name, k) => {
     const top = Math.round(j0 + 1.5 + each * (k + 0.5) - 4.5 * big);
     for (let y = 0; y < 9 * big; y++)
@@ -509,6 +516,7 @@ function neonSign(s, v, lit, sign, colour, n) {
 /** Paint the back door on the right: steps up to it, a lamp over it and a striped awning. */
 function backDoor(s, v, lit, { z0, z1, y }) {
   const x = v.right;
+  // (the door: its frame, the pane in it, and the wood)
   panel(s, v, [x - 0.03, 0.3, z0], [0, 0, z1 - z0], [0, y, 0], LAND, (f, g, i, j, z) => {
     const p = [x - 0.03, 0.3 + g * y, z];
     if (f < 0.1 || f > 0.9 || g > 0.95) return lit(PLASTER, 0.6, p, 'left', i, j, 0.4);
@@ -517,6 +525,7 @@ function backDoor(s, v, lit, { z0, z1, y }) {
   });
   boxed(s, v, lit, [x - 0.55, x], [0, 0.17], [z0 - 0.2, z1 + 0.2], STONE, () => 0.6);
   boxed(s, v, lit, [x - 0.28, x], [0.17, 0.32], [z0 - 0.1, z1 + 0.1], STONE, () => 0.64);
+  // (the top of the awning, in stripes)
   panel(
     s,
     v,
@@ -549,6 +558,7 @@ function shop(s, v, lit) {
     const [f, g] = [((x + half) / 1.75 - n - 0.22) / 0.56, ((y - 4) / 1.9 - row - 0.16) / 0.68];
     return y > 4 && y < top - 0.3 && f > 0 && f < 1 && g > 0 && g < 1 ? [f, g, n + row * 31] : null;
   };
+  // (the wall, and the windows in it)
   panel(s, v, [-half, 0, z], [half * 2, 0, 0], [0, top, 0], LAND, (f, g, i, j) => {
     const [x, y] = [(f - 0.5) * half * 2, g * top];
     const p = [x, y, z];
@@ -566,6 +576,7 @@ function shop(s, v, lit) {
   });
   // the shop: a wide window full of light with a counter in it, a door, and a board with a fish over them
   const wide = Math.min(3.1, v.right + 0.55);
+  // (boards below, the window with its counter over them, a door beside that, and a green board over it all)
   panel(s, v, [-wide, 0, z - 0.02], [wide * 2, 0, 0], [0, 3.5, 0], LAND, (f, g, i, j) => {
     const [x, y] = [(f - 0.5) * wide * 2, g * 3.5];
     const p = [x, y, z];
@@ -594,6 +605,7 @@ function shop(s, v, lit) {
     const striped = Math.floor(f * 12) % 2;
     return lit(striped ? CLOTH : CARD, striped ? 0.9 : 0.95, [(f - 0.5) * 6, 2.7, z - 0.5], 'top', i, j, 0.4);
   });
+  // (the edge of the awning that hangs down, with notches in it)
   panel(s, v, [-wide - 0.15, 2.34, z - 0.96], [wide * 2 + 0.3, 0, 0], [0, 0.18, 0], LAND, (f, g, i, j) =>
     g < 0.45 && (f * 24) % 1 < 0.3
       ? null
@@ -649,6 +661,7 @@ const NEON_CAT = [
 ];
 /** Points round a circle, flattened to rx by ry, its middle at (0, y): an eye. */
 const round = (y, rx, ry) =>
+  // (twelve of them)
   Array.from({ length: 12 }, (_, n) => [
     Math.cos((n * Math.PI) / 6) * rx,
     y + Math.sin((n * Math.PI) / 6) * ry,
@@ -905,6 +918,7 @@ function clutter(s, v, lit) {
     boxed(s, v, lit, [x, x + 0.12], [0, 0.14], [d.z0 + 0.1, d.z0 + 0.24], IRON, () => 0.3);
   // the round ones
   for (const { x, z, r, y } of bins) {
+    // (u across it, h up it: ribs, and two bands)
     drum(s, v, lit, x, z, r, 0, y - 0.05, IRON, (u, h) => {
       const rib = Math.abs(((Math.asin(clamp(u, -1, 1)) * 5 + 10) % 1) - 0.5) < 0.2 ? -0.16 : 0;
       return (

@@ -65,6 +65,7 @@ function lightOn(map, [off, ...lit]) {
   const now = lit.map(() => -1);
   /** Paint what has changed. */
   return (scene, bright) => {
+    // (a light that's as bright as it was needs nothing)
     bright.forEach((a, n) => {
       if (a === now[n]) return;
       now[n] = a;
@@ -88,6 +89,7 @@ const BULB_GLOW = [255, 160, 80];
 function lampsIn(v) {
   const line = linesOf(v).lamps;
   const many = v.wide ? 13 : 8;
+  // (spread evenly along the line: column, row and how far off)
   return Array.from({ length: many }, (_, n) => {
     const [x, y, z] = onLine(...line, (n + 0.6) / (many + 0.2));
     return [Math.round(v.sx(x, z)), Math.round(v.sy(y, z)) + 1, z];
@@ -95,6 +97,7 @@ function lampsIn(v) {
 }
 /** Those on a picture; neon: how far the win's light is on (they shine brighter then, one after another). */
 function drawLamps(pic, lamps, t, win) {
+  // (each lamp and its glow)
   lamps.forEach(([i, j, z], n) => {
     const merry = win == null ? 0 : swell(win, 0.5 + n * 0.05, 0.8 + n * 0.05, 3.3, 3.7);
     const a = clamp(0.74 + Math.sin(t * 1.7 + n * 2.1) * 0.12 + merry * 0.3);
@@ -255,6 +258,7 @@ function paintCat(pic, dots, i, j, z) {
 }
 /** The cats on a picture. fish: where the neon fish are just now (see `fishAt`), which they look at, and try to catch. */
 function drawCats(pic, v, cats, t, win, fish) {
+  // (each cat: what it does just now, and then its dots)
   cats.forEach(({ pose, coat, at: [x, y, z], size, light, flip }, n) => {
     const tall = (size * v.far) / z;
     const [i, j] = [Math.round(v.sx(x, z)), Math.round(v.sy(y, z))];
@@ -349,6 +353,7 @@ const SWIMS = [TEAL, PINK, [255, 216, 74], [190, 140, 255]];
 export function shoalIn(v) {
   const r = seeded(21);
   const many = v.wide ? 30 : 20;
+  // (they leave one after another, n says when)
   return Array.from({ length: many }, (_, n) => {
     const when = 0.55 + (n / many) * 1.35 + r() * 0.15;
     return {
@@ -437,6 +442,7 @@ const DROP = [176, 188, 232];
 /** The drops of a view: [x, z, when, how fast (metres a second)] each. */
 function rainIn(v) {
   const r = seeded(31);
+  // (more of them near us, where they're seen best)
   return Array.from({ length: Math.round((v.w * v.h) / 560) }, () => {
     const z = 1.9 + r() ** 1.5 * 16;
     return [(r() - 0.5) * (v.w / v.far) * z * 1.04, z, r() * 9, 8.5 + r() * 3];

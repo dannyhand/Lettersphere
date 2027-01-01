@@ -44,6 +44,7 @@ function along(points, r0, r1, z, more = {}) {
     const f = t - k;
     // (a smooth curve through them: the points before and after it bend it)
     const [p0, p1, p2, p3] = [k - 1, k, k + 1, k + 2].map((m) => points[clamp(m, 0, last)]);
+    // (the curve's x, then its y, at f of the way from p1 to p2)
     const [x, y] = [0, 1].map(
       (c) =>
         0.5 *
@@ -70,6 +71,7 @@ function head(x, y, q, { turn = 0, ears = 0, tilt = 0 } = {}) {
       ball(x - 0.05 * q + side * 2, y - 0.1 * q, 0.085 * q, 0.07 * q, 1.2, { white: true, flat: true }), // its muzzle
       ball(x + 0.05 * q + side * 2, y - 0.1 * q, 0.085 * q, 0.07 * q, 1.2, { white: true, flat: true }),
     ],
+    // (each as its three corners: outer foot, tip, inner foot)
     ears: [-1, 1].map((way) => {
       const up = 0.2 * q * (1 - ears * 0.45) + way * tilt;
       return [
@@ -338,7 +340,9 @@ function make({ parts, face, ears, shut }, coat, tall, { blink }, light) {
     for (let j = j0; j <= j1; j++)
       for (let i = i0; i <= i1; i++) each(j * w + i, (i - left + 0.5) / tall, (top - j - 0.5) / tall);
   };
+  // (each part in its turn: n is its number, and the nearest one at a dot wins)
   parts.forEach((p, n) =>
+    // (d: 0 in its middle, 1 at its edge; front: how near to us it is there)
     over(p.x - p.rx, p.x + p.rx, p.y - p.ry, p.y + p.ry, (k, x, y) => {
       const [a, b] = [(x - p.x) / p.rx, (y - p.y) / p.ry];
       const d = a * a + b * b;
@@ -353,6 +357,7 @@ function make({ parts, face, ears, shut }, coat, tall, { blink }, light) {
     const mid = [0, 1].map((c) => (ear[0][c] + ear[1][c] + ear[2][c]) / 3);
     const small = ear.map((p) => p.map((c, k) => mid[k] + (c - mid[k]) * 0.5 - (k ? 0.01 : 0)));
     const [xs, ys] = [0, 1].map((c) => ear.map((p) => p[c]));
+    // (an ear's dots: fur, with the inside of the ear in the middle where it's big enough to show)
     over(Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys), (k, x, y) => {
       if (near[k] >= 1.05 || !inside(x, y, ear)) return;
       which[k] = tall > 13 && inside(x, y, small) ? -3 : -2;
@@ -361,6 +366,7 @@ function make({ parts, face, ears, shut }, coat, tall, { blink }, light) {
 
   // its fur
   const fur = new Array(w * h).fill(null);
+  // (each dot's shade: by how the part it's on is turned to the light, and then the coat's markings)
   over(-1, 1, -1, 2, (k, x, y) => {
     const n = which[k];
     if (n === -1) return;

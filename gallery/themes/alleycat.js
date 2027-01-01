@@ -123,6 +123,7 @@ function along(points, r0, r1, z, more = {}) {
     const f = t - k;
     // (a smooth curve through them: the points before and after it bend it)
     const [p0, p1, p2, p3] = [k - 1, k, k + 1, k + 2].map((m) => points[clamp(m, 0, last)]);
+    // (the curve's x, then its y, at f of the way from p1 to p2)
     const [x, y] = [0, 1].map(
       (c) =>
         0.5 *
@@ -149,6 +150,7 @@ function head(x, y, q, { turn = 0, ears = 0, tilt = 0 } = {}) {
       ball(x - 0.05 * q + side * 2, y - 0.1 * q, 0.085 * q, 0.07 * q, 1.2, { white: true, flat: true }), // its muzzle
       ball(x + 0.05 * q + side * 2, y - 0.1 * q, 0.085 * q, 0.07 * q, 1.2, { white: true, flat: true }),
     ],
+    // (each as its three corners: outer foot, tip, inner foot)
     ears: [-1, 1].map((way) => {
       const up = 0.2 * q * (1 - ears * 0.45) + way * tilt;
       return [
@@ -420,7 +422,9 @@ function make({ parts, face, ears, shut }, coat, tall, { blink }, light) {
     for (let j = j0; j <= j1; j++)
       for (let i = i0; i <= i1; i++) each(j * w + i, (i - left + 0.5) / tall, (top - j - 0.5) / tall);
   };
+  // (each part in its turn: n is its number, and the nearest one at a dot wins)
   parts.forEach((p, n) =>
+    // (d: 0 in its middle, 1 at its edge; front: how near to us it is there)
     over(p.x - p.rx, p.x + p.rx, p.y - p.ry, p.y + p.ry, (k, x, y) => {
       const [a, b] = [(x - p.x) / p.rx, (y - p.y) / p.ry];
       const d = a * a + b * b;
@@ -435,6 +439,7 @@ function make({ parts, face, ears, shut }, coat, tall, { blink }, light) {
     const mid = [0, 1].map((c) => (ear[0][c] + ear[1][c] + ear[2][c]) / 3);
     const small = ear.map((p) => p.map((c, k) => mid[k] + (c - mid[k]) * 0.5 - (k ? 0.01 : 0)));
     const [xs, ys] = [0, 1].map((c) => ear.map((p) => p[c]));
+    // (an ear's dots: fur, with the inside of the ear in the middle where it's big enough to show)
     over(Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys), (k, x, y) => {
       if (near[k] >= 1.05 || !inside(x, y, ear)) return;
       which[k] = tall > 13 && inside(x, y, small) ? -3 : -2;
@@ -443,6 +448,7 @@ function make({ parts, face, ears, shut }, coat, tall, { blink }, light) {
 
   // its fur
   const fur = new Array(w * h).fill(null);
+  // (each dot's shade: by how the part it's on is turned to the light, and then the coat's markings)
   over(-1, 1, -1, 2, (k, x, y) => {
     const n = which[k];
     if (n === -1) return;
@@ -761,6 +767,7 @@ const MADE = {
 function wall(s, v, lit, x, [z0, z1], top, list, made, own) {
   const face = x < 0 ? 'right' : 'left';
   const way = x < 0 ? 1 : -1;
+  // (f along the wall, g up it)
   panel(s, v, [x, 0, z0], [0, 0, z1 - z0], [0, top, 0], LAND, (f, g, i, j, z) => {
     const y = g * top;
     const low = y < 0.5 ? 0.1 : 0; // (dark and wet near the ground)
@@ -779,6 +786,7 @@ const out2 = (x, way, out) => (way > 0 ? [x, x + out] : [x - out, x]);
 
 /** Paint a box in these shades. tone(face, x, y, z, i, j): how light it is there (null: nothing's there). */
 function boxed(s, v, lit, [x0, x1], [y0, y1], [z0, z1], list, tone, soft) {
+  // (each point of its faces, in the shade that `tone` says)
   block(s, v, [x0, x1, y0, y1, z0, z1], LAND, (face, x, y, z, i, j) => {
     const t = tone(face, x, y, z, i, j);
     return t == null ? null : lit(list, t, [x, y, z], face, i, j, soft);
@@ -805,6 +813,7 @@ function pane(s, v, lit, x, z, y, kind, wide = 1.15, tall = 1.5) {
   const way = x < 0 ? 1 : -1;
   const face = x < 0 ? 'right' : 'left';
   const at = x + way * 0.03;
+  // (f across the window, g up it: the frame round its edge and across it, and the glass)
   panel(s, v, [at, y, z], [0, 0, wide], [0, tall, 0], LAND, (f, g, i, j, far) => {
     const p = [at, y + g * tall, far];
     if (f < 0.1 || f > 0.9 || g < 0.05 || g > 0.95 || Math.abs(g - 0.54) < 0.02)
@@ -880,6 +889,7 @@ function landing(s, v, lit, { x1, y, z0, z1 }, up) {
 
 /** Paint an air conditioner on the right-hand wall: a grille to us, a fan to the alley. */
 function cooler(s, v, lit, { x0, x1, y0, y1, z0, z1 }) {
+  // (the grille is on its front, the fan on the side to the alley)
   boxed(s, v, lit, [x0, x1], [y0, y1], [z0, z1], PLASTER, (face, x, y, z) => {
     const [f, g] = [(z - z0) / (z1 - z0), (y - y0) / (y1 - y0)];
     if (face === 'front') {
@@ -897,6 +907,7 @@ function cooler(s, v, lit, { x0, x1, y0, y1, z0, z1 }) {
 /** Paint a poster on a side wall: one of SPRAYED printed on paper that's coming off at a corner. */
 function poster(s, v, lit, x, z, y, icon, tone) {
   const face = x < 0 ? 'right' : 'left';
+  // (f across the paper, g up it: null where a corner has come off)
   panel(s, v, [x - Math.sign(x) * 0.02, y, z], [0, 0, 0.75], [0, 1, 0], LAND, (f, g, i, j, far) => {
     if (f + g > 1.86 || (g < 0.1 && noise(f * 7, 2, 37) > 0.55)) return null;
     const p = [x, y + g, far];
@@ -945,6 +956,7 @@ const SPRAYED = {
 function sprayed(s, v, x, z, y, long, what, colour) {
   const at = x - Math.sign(x) * 0.01;
   const q = long / 2;
+  // (u and w: where that is in the picture, from -1 to 1)
   panel(s, v, [at, y - q * 1.3, z], [0, 0, long], [0, q * 2.3, 0], LAND, (f, g, i, j, far) => {
     if (s.at(i, j) < far - 0.05) return null;
     const [u, w] = [f * 2 - 1, g * 2.3 - 1.3];
@@ -1024,6 +1036,7 @@ function neonSign(s, v, lit, sign, colour, n) {
   const big = Math.max(1, Math.floor((i1 - i0 - 3) / 9));
   const left = Math.round((i0 + i1 + 1 - 9 * big) / 2);
   const each = (j1 - j0 - 2) / icons.length;
+  // (each icon in a place of its own, one above the other)
   icons.forEach((name, k) => {
     const top = Math.round(j0 + 1.5 + each * (k + 0.5) - 4.5 * big);
     for (let y = 0; y < 9 * big; y++)
@@ -1038,6 +1051,7 @@ function neonSign(s, v, lit, sign, colour, n) {
 /** Paint the back door on the right: steps up to it, a lamp over it and a striped awning. */
 function backDoor(s, v, lit, { z0, z1, y }) {
   const x = v.right;
+  // (the door: its frame, the pane in it, and the wood)
   panel(s, v, [x - 0.03, 0.3, z0], [0, 0, z1 - z0], [0, y, 0], LAND, (f, g, i, j, z) => {
     const p = [x - 0.03, 0.3 + g * y, z];
     if (f < 0.1 || f > 0.9 || g > 0.95) return lit(PLASTER, 0.6, p, 'left', i, j, 0.4);
@@ -1046,6 +1060,7 @@ function backDoor(s, v, lit, { z0, z1, y }) {
   });
   boxed(s, v, lit, [x - 0.55, x], [0, 0.17], [z0 - 0.2, z1 + 0.2], STONE, () => 0.6);
   boxed(s, v, lit, [x - 0.28, x], [0.17, 0.32], [z0 - 0.1, z1 + 0.1], STONE, () => 0.64);
+  // (the top of the awning, in stripes)
   panel(
     s,
     v,
@@ -1076,6 +1091,7 @@ function shop(s, v, lit) {
     const [f, g] = [((x + half) / 1.75 - n - 0.22) / 0.56, ((y - 4) / 1.9 - row - 0.16) / 0.68];
     return y > 4 && y < top - 0.3 && f > 0 && f < 1 && g > 0 && g < 1 ? [f, g, n + row * 31] : null;
   };
+  // (the wall, and the windows in it)
   panel(s, v, [-half, 0, z], [half * 2, 0, 0], [0, top, 0], LAND, (f, g, i, j) => {
     const [x, y] = [(f - 0.5) * half * 2, g * top];
     const p = [x, y, z];
@@ -1093,6 +1109,7 @@ function shop(s, v, lit) {
   });
   // the shop: a wide window full of light with a counter in it, a door, and a board with a fish over them
   const wide = Math.min(3.1, v.right + 0.55);
+  // (boards below, the window with its counter over them, a door beside that, and a green board over it all)
   panel(s, v, [-wide, 0, z - 0.02], [wide * 2, 0, 0], [0, 3.5, 0], LAND, (f, g, i, j) => {
     const [x, y] = [(f - 0.5) * wide * 2, g * 3.5];
     const p = [x, y, z];
@@ -1121,6 +1138,7 @@ function shop(s, v, lit) {
     const striped = Math.floor(f * 12) % 2;
     return lit(striped ? CLOTH : CARD, striped ? 0.9 : 0.95, [(f - 0.5) * 6, 2.7, z - 0.5], 'top', i, j, 0.4);
   });
+  // (the edge of the awning that hangs down, with notches in it)
   panel(s, v, [-wide - 0.15, 2.34, z - 0.96], [wide * 2 + 0.3, 0, 0], [0, 0.18, 0], LAND, (f, g, i, j) =>
     g < 0.45 && (f * 24) % 1 < 0.3
       ? null
@@ -1178,6 +1196,7 @@ const NEON_CAT = [
 
 /** Points round a circle, flattened to rx by ry, its middle at (0, y): an eye. */
 function round(y, rx, ry) {
+  // (twelve of them)
   return Array.from({ length: 12 }, (_, n) => [
     Math.cos((n * Math.PI) / 6) * rx,
     y + Math.sin((n * Math.PI) / 6) * ry,
@@ -1440,6 +1459,7 @@ function clutter(s, v, lit) {
     boxed(s, v, lit, [x, x + 0.12], [0, 0.14], [d.z0 + 0.1, d.z0 + 0.24], IRON, () => 0.3);
   // the round ones
   for (const { x, z, r, y } of bins) {
+    // (u across it, h up it: ribs, and two bands)
     drum(s, v, lit, x, z, r, 0, y - 0.05, IRON, (u, h) => {
       const rib = Math.abs(((Math.asin(clamp(u, -1, 1)) * 5 + 10) % 1) - 0.5) < 0.2 ? -0.16 : 0;
       return (
@@ -1681,6 +1701,7 @@ function lightOn(map, [off, ...lit]) {
   const now = lit.map(() => -1);
   /** Paint what has changed. */
   return (scene, bright) => {
+    // (a light that's as bright as it was needs nothing)
     bright.forEach((a, n) => {
       if (a === now[n]) return;
       now[n] = a;
@@ -1704,6 +1725,7 @@ const BULB_GLOW = [255, 160, 80];
 function lampsIn(v) {
   const line = linesOf(v).lamps;
   const many = v.wide ? 13 : 8;
+  // (spread evenly along the line: column, row and how far off)
   return Array.from({ length: many }, (_, n) => {
     const [x, y, z] = onLine(...line, (n + 0.6) / (many + 0.2));
     return [Math.round(v.sx(x, z)), Math.round(v.sy(y, z)) + 1, z];
@@ -1712,6 +1734,7 @@ function lampsIn(v) {
 
 /** Those on a picture; neon: how far the win's light is on (they shine brighter then, one after another). */
 function drawLamps(pic, lamps, t, win) {
+  // (each lamp and its glow)
   lamps.forEach(([i, j, z], n) => {
     const merry = win == null ? 0 : swell(win, 0.5 + n * 0.05, 0.8 + n * 0.05, 3.3, 3.7);
     const a = clamp(0.74 + Math.sin(t * 1.7 + n * 2.1) * 0.12 + merry * 0.3);
@@ -1877,6 +1900,7 @@ function paintCat(pic, dots, i, j, z) {
 
 /** The cats on a picture. fish: where the neon fish are just now (see `fishAt`), which they look at, and try to catch. */
 function drawCats(pic, v, cats, t, win, fish) {
+  // (each cat: what it does just now, and then its dots)
   cats.forEach(({ pose, coat, at: [x, y, z], size, light, flip }, n) => {
     const tall = (size * v.far) / z;
     const [i, j] = [Math.round(v.sx(x, z)), Math.round(v.sy(y, z))];
@@ -1971,6 +1995,7 @@ const SWIMS = [TEAL, PINK, [255, 216, 74], [190, 140, 255]];
 function shoalIn(v) {
   const r = seeded(21);
   const many = v.wide ? 30 : 20;
+  // (they leave one after another, n says when)
   return Array.from({ length: many }, (_, n) => {
     const when = 0.55 + (n / many) * 1.35 + r() * 0.15;
     return {
@@ -2063,6 +2088,7 @@ const DROP = [176, 188, 232];
 /** The drops of a view: [x, z, when, how fast (metres a second)] each. */
 function rainIn(v) {
   const r = seeded(31);
+  // (more of them near us, where they're seen best)
   return Array.from({ length: Math.round((v.w * v.h) / 560) }, () => {
     const z = 1.9 + r() ** 1.5 * 16;
     return [(r() - 0.5) * (v.w / v.far) * z * 1.04, z, r() * 9, 8.5 + r() * 3];
