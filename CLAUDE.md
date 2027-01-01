@@ -142,7 +142,13 @@ change, or a new one is added.
   largest the piece may get, and for 89 degrees it counts on 57 times its size. Bakery's cakes used to turn, in
   slices that did that. Two slices of a cake took up to 30 MB, and a phone that runs out (the app may have
   195) leaves out other parts of the page: the shelves, the awning, the Gallery's buttons. A browser on a
-  computer shows nothing of it. `tools/claude/memory.py` does: most themes stay under 30 MB.
+  computer shows nothing of it. `tools/claude/memory.py` does: most themes stay under 30 MB. What must grow a
+  lot, like Neon's gates flying past, has `perspective(9999px)` in front of its `scale()` in every step: nothing
+  looks different, but the browser then keeps the picture as large as it's drawn. (Really bringing it nearer, with
+  `translateZ()`, doesn't work in a win: while that fades in and out, Chromium doesn't move its first piece.)
+  An SVG in which something spreads out past the window cuts it off there (`overflow: hidden`, as `.bg-rings`
+  has), or its picture is as large as that gets: Neon Yellow's rings took 140 MB. And a thing in the Gallery that
+  takes a lot can stand still in the list and move once it's opened: `still` in its line in the recipe.
 - **What takes turns in a scene** (Pop-Up Book's three lands) is only on the page (`display`)
   while it can be seen: hidden with `opacity`, all of it still costs a phone its layers. Do that with
   a timer. While anything listens for `animationiteration`, the browser wakes the page for every

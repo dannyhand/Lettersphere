@@ -964,8 +964,9 @@ python3 tools/claude/memory.py bakery --against main
 A browser keeps a picture of every part of a page that moves by itself. On a phone it may only
 use so much memory for those (195 MB in the Android app, 256 in Chrome), and leaves parts of the
 page out when that's not enough: they flash, or stay away. Nothing of that shows on a computer.
-A phone can need twice as much as this says, so look twice at a theme over 60 MB, and at anything
-small that takes more than 5: an animation with a big `scale()` or a `skew()` near 90 degrees.
+It draws in pieces as large as a phone's here, but a phone still needs several times as much as this says, so look
+twice at a theme over 40 MB, and at anything small that takes more than 5: an animation with a big `scale()` or a
+`skew()` near 90 degrees. (Neon's gates did: CLAUDE.md says what helps.)
 `--short` shows here what a phone does when it runs out: it counts the times there was too little,
 then saves pictures in `/tmp/memory` (they need memory too, so they can look worse than it was).
 With 40 MB there should be none.

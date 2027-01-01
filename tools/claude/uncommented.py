@@ -149,8 +149,8 @@ def missing(file, kind=None):
             name = next((m[1] for m in (p.match(lines[i]) for p in STARTS[kind]) if m), None)
             if not name or name in KEYWORDS:
                 continue
-            if name == 'draw' and file.parent.name == 'themes':
-                continue  # (in the Gallery's themes, a comment above `items` says what each draw is)
+            if name in ('draw', 'still') and file.parent.name == 'themes':
+                continue  # (in the Gallery's themes, a comment above `items` says what those are)
             if not has_comment(lines, i, kind):
                 found.append((i + 1, text[:100]))
     return found
