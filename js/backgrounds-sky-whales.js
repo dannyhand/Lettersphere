@@ -211,14 +211,22 @@ function drawRabbit(on, x, y, n, t, hop) {
   const beat = (t + n * 3.7) % 7.3;
   const ear = beat < 0.25 || (beat > 0.45 && beat < 0.65) ? 1 : 0; // (which one: each its own)
   const wag = (t + n * 2.1) % 5.9 < 0.8 ? Math.round(Math.sin(t * 22)) : 0;
+  const top = foot - RABBIT.length + 1;
+  /** A dot of it: this many to the right, and this many down. */
+  const dot = (i, j, c) => on.put(left + i, top + j, coat[c]);
   RABBIT.forEach((line, j) => {
     for (let i = 0; i < 14; i++) {
       const c = line[i];
       if (c === '.') continue;
-      const aside = j < 5 && ear && (n ? i > 6 : i < 6) ? (n ? 1 : -1) : c === 'w' ? wag : 0;
-      // (its feet stay on the ground a moment longer than the rest of it when it hops)
-      on.put(left + i + aside, foot - RABBIT.length + 1 + j + (hop > 1 && j > 20 ? 1 : 0), coat[c]);
+      const aside = j < 5 && ear && (n ? i > 6 : i < 6) ? (n ? 1 : -1) : 0;
+      // (there's fur behind its tail, which is put on last, as it wags)
+      dot(i + aside, j, c === 'w' ? 'm' : c);
+      // (when it hops it's a row longer: its feet stay on the ground for a moment)
+      if (hop > 1 && j > 20) dot(i, j + 1, c);
     }
+  });
+  RABBIT.forEach((line, j) => {
+    for (let i = 0; i < 14; i++) if (line[i] === 'w') dot(i + wag, j, 'w');
   });
   for (let m = 0; m < 9; m++)
     for (let k = 0; k < 2; k++)
