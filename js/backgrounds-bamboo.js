@@ -15,7 +15,7 @@ const px = (n) => `${fx(n)}px`;
  * A painted piece of the scene: an element as big as its picture, in its place, that turns about its pivot.
  * on: the top left corner (px of the window) of the element it goes in; inner: what moves along with it; vars: more style.
  */
-function piece({ pic, pivot }, cls, { on = [0, 0], inner = '', vars = '' } = {}) {
+function piece({ pic, pivot }, cls = '', { on = [0, 0], inner = '', vars = '' } = {}) {
   const [x0, y0, x1, y1] = pic.box;
   const turns = pivot ? `transform-origin:${px(pivot[0] - x0)} ${px(pivot[1] - y0)};` : '';
   const place = `left:${px(x0 - on[0])};top:${px(y0 - on[1])};width:${px(x1 - x0)};height:${px(y1 - y0)};`;
@@ -50,7 +50,7 @@ function swaying(one, i, across, held) {
 function motherOf({ seat, head, eyes, arms }) {
   const [x, y] = head.pic.box;
   return (
-    piece(seat, 'gv-seat') +
+    piece(seat) +
     piece(head, 'gv-munch', { inner: piece(eyes, 'gv-eyes', { on: [x, y] }) }) +
     piece(arms, 'gv-arms')
   );
@@ -127,7 +127,7 @@ function groveOf(r, plan) {
       .map((one, i) => swaying(one, from + i, W, from + i === stalks.length - 1 && held))
       .join('');
   const html = [
-    piece({ pic: back }, 'gv-back'),
+    piece({ pic: back }),
     ...far.map((pic, i) => {
       const foot = [(pic.box[0] + pic.box[2]) / 2, pic.box[3]];
       return piece({ pic, pivot: foot }, 'gv-far', { vars: `--b:${[-3.4, -5][i]}deg;--g:${i * 0.12}s;` });

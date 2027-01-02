@@ -109,6 +109,21 @@ export default {
   Sandbag: 'Supot ng buhangin',
   'Orange balloon': 'Lobong kahel',
 
+  // bamboo
+  'Munching panda': 'Kumakaing panda',
+  'Climbing cub': 'Umaakyat na batang panda',
+  'Bamboo grove': 'Kawayanan',
+  'Cub on its back': 'Nakatihayang batang panda',
+  'Bamboo fountain': 'Bukal na kawayan',
+  'Rolling cubs': 'Gumugulong na mga batang panda',
+  'Panda cub': 'Batang panda',
+  'Bamboo stalk': 'Tangkay ng kawayan',
+  'Panda family': 'Pamilya ng panda',
+  'Leaves in black ink': 'Mga dahon sa itim na tinta',
+  'Gust of wind': 'Bugso ng hangin',
+  'Ink circle': 'Bilog na tinta',
+  'Red seal': 'Pulang selyo',
+
   // blanket-fort
   'Rabbit shadow': 'Aninong kuneho',
   'Dog shadow': 'Aninong aso',
@@ -555,6 +570,20 @@ export default {
   'Mossy stone': 'Batong may lumot',
   Fireflies: 'Mga alitaptap',
 
+  // frosted-window
+  Cardinal: 'Ibong cardinal',
+  'Frost on the glass': 'Yelo sa salamin',
+  'Cardinal hen': 'Babaeng cardinal',
+  'Snowy cottage': 'Kubong may niyebe',
+  'Singing together': 'Sabay na umaawit',
+  'Fern of ice': 'Pakong yelo',
+  'Cardinal flying': 'Lumilipad na cardinal',
+  'Garden in the snow': 'Hardin sa niyebe',
+  Snowfall: 'Pag-ulan ng niyebe',
+  'Melting ice': 'Natutunaw na yelo',
+  'Snowy branch': 'Sangang may niyebe',
+  'Winter sunrise': 'Pagsikat ng araw sa taglamig',
+
   // glacier
   Iceberg: 'Iceberg',
   Penguin: 'Penguin',
@@ -834,6 +863,21 @@ export default {
   Captain: 'Kapitan',
   Scholar: 'Iskolar',
   Duchess: 'Dukesa',
+
+  // nautilus
+  'Nautilus shell': 'Kabibe ng nautilus',
+  'White pearl': 'Puting perlas',
+  'Mother-of-pearl': 'Madreperla',
+  'String of pearls': 'Kuwintas na perlas',
+  'Opal letter': 'Letrang opal',
+  Chambers: 'Mga silid ng kabibe',
+  Pearls: 'Mga perlas',
+  Glints: 'Mga kislap',
+  'Rolling pearls': 'Gumugulong na mga perlas',
+  'Gold pearl': 'Gintong perlas',
+  'Opal word': 'Salitang opal',
+  Nautilus: 'Nautilus',
+  'Pearl in a shell': 'Perlas sa kabibe',
 
   // needlework
   Bird: 'Ibon',
@@ -1219,6 +1263,20 @@ export default {
   'Patch cords': 'Mga kable',
   'Lighthouse card': 'Card ng parola',
 
+  // sky-whales
+  'Sky whale': 'Balyena sa langit',
+  'Whales over the clouds': 'Mga balyena sa ibabaw ng ulap',
+  'Windmill in the air': 'Windmill sa himpapawid',
+  'Rabbits in scarves': 'Mga kunehong naka-scarf',
+  'Whale calf': 'Batang balyena',
+  'Cottage in the air': 'Kubo sa himpapawid',
+  'Morning moon': 'Buwan sa umaga',
+  'Watching the whales': 'Nanonood ng mga balyena',
+  'Blossom island': 'Isla ng mga bulaklak',
+  'Whale tail': 'Buntot ng balyena',
+  'Birds over the clouds': 'Mga ibon sa ibabaw ng ulap',
+  'Rain cloud': 'Ulap na may ulan',
+
   // sonata
   'Piano keys': 'Mga tiklado ng piano',
   'Sleeping mouse': 'Tulog na daga',
@@ -1299,6 +1357,19 @@ export default {
   'Stone wall': 'Pader na bato',
   Larder: 'Paminggalan',
   Dice: 'Dais',
+
+  // tea-hills
+  'Red panda': 'Pulang panda',
+  'Little red train': 'Munting pulang tren',
+  'Young tea': 'Talbos ng tsaa',
+  'Basket of tea': 'Basket ng tsaa',
+  'Peeking panda': 'Sumisilip na panda',
+  'Hills of tea': 'Mga burol ng tsaa',
+  'Picking together': 'Sabay na namimitas',
+  'On the train': 'Sakay ng tren',
+  'Mountains in the mist': 'Mga bundok sa ulap',
+  'Shade tree': 'Punong panlilim',
+  'Dew on the tea': 'Hamog sa tsaa',
 
   // temple
   'Rose window': 'Bintanang rosas',

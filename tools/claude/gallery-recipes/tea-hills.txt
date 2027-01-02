@@ -464,7 +464,7 @@ const paneOf = (w, h) => [Math.round(w * 0.5 - Math.min(w, h) * 0.36), Math.roun
 { id: 'sprig', name: { en: 'Young tea', es: 'Té tierno' }, draw: (s) => sprig(s), win },
 { id: 'basket', name: { en: 'Basket of tea', es: 'Cesta de té' }, draw: (s) => basket(s), win },
 { id: 'peeking', name: { en: 'Peeking panda', es: 'Panda curioso' }, draw: (s) => peekingPanda(s), win },
-{ id: 'hills', name: { en: 'Hills of tea', es: 'Colinas con té' }, fills: true, wide: true, draw: (w, h) => teaHills(w, h), win },
+{ id: 'hills', name: { en: 'Hills of tea', es: 'Colinas de té' }, fills: true, wide: true, draw: (w, h) => teaHills(w, h), win },
 { id: 'cup', name: { en: 'Cup of tea', es: 'Taza de té' }, draw: (s) => cup(s), win },
 { id: 'engine', name: { en: 'Steam engine', es: 'Locomotora de vapor' }, draw: (s) => engine(s), win },
 { id: 'pair', name: { en: 'Picking together', es: 'Cosechando juntos' }, fills: true, wide: true, draw: (w, h) => pickingTogether(w, h), win },

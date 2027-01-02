@@ -1509,7 +1509,14 @@ export const THEMES = [
  * The themes that Atmospheric Solitaire has no deck for yet, so there are no cards of them in gallery/cards/:
  * the Gallery and the menu's small card (js/menu-card.js) don't ask for those.
  */
-export const WITHOUT_CARDS = ['codebreaker'];
+export const WITHOUT_CARDS = [
+  'codebreaker',
+  'sky-whales',
+  'bamboo',
+  'tea-hills',
+  'nautilus',
+  'frosted-window',
+];
 
 /**
  * Themes that aren't in the game: only the Gallery has them, under Extras

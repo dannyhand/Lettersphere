@@ -115,7 +115,7 @@ const CUTS = {
       [Math.max(480, (w / h) * 210), 420, 420],
       (plan) =>
         [
-          piece({ pic: plan.back }, 'gv-back'),
+          piece({ pic: plan.back }),
           ...plan.far.map((pic) => piece({ pic, pivot: [(pic.box[0] + pic.box[2]) / 2, pic.box[3]] }, 'gv-far', { vars: '--b:-4deg;--g:0s;' })),
           piece({ pic: plan.shine }, 'gv-shine'),
           ...plan.stalks.slice(0, plan.near).map((one, i) => swaying(one, i, plan.W)),
@@ -155,7 +155,7 @@ const CUTS = {
         const { back, far, stalks: all, near, mother, climber, roller, fountain, W } = plan;
         const held = { part: climber.on, html: (corner) => climberOf(climber, corner) };
         return [
-          piece({ pic: back }, 'gv-back'),
+          piece({ pic: back }),
           ...far.map((pic) => piece({ pic }, 'gv-far', { vars: '--b:0deg;--g:0s;' })),
           ...all.slice(0, near).map((one, i) => swaying(one, i, W)),
           motherOf(mother),
@@ -181,7 +181,7 @@ const CUTS = {
       const [x0, x1] = [(Math.max(400, (w / h) * 130) - (w / h) * 125) * z, (Math.max(400, (w / h) * 130) + (w / h) * 125) * z]; // (the box's sides)
       /** One that rolls by: how high it is on the left and on the right, when, and how high it hops. */
       const one = (y0, y1, start, hop) => rollingCub(q, [x0 - q * 3, y0 * z], [x1 + q * 3, y1 * z], start, 4, q * hop);
-      return `${piece({ pic: back }, 'gv-back')}<div class="bamboo-again">${one(712, 742, -1.2, 1.3)}${one(752, 786, -3.1, 0.9)}</div>`;
+      return `${piece({ pic: back })}<div class="bamboo-again">${one(712, 742, -1.2, 1.3)}${one(752, 786, -3.1, 0.9)}</div>`;
     }),
   /** The black leaves that hang in on the right. */
   blackLeaves: (w, h) =>

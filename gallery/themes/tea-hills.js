@@ -2352,7 +2352,7 @@ export const items = [
   { id: 'peeking', name: { en: 'Peeking panda', es: 'Panda curioso' }, draw: (s) => peekingPanda(s), win },
   {
     id: 'hills',
-    name: { en: 'Hills of tea', es: 'Colinas con té' },
+    name: { en: 'Hills of tea', es: 'Colinas de té' },
     fills: true,
     wide: true,
     draw: (w, h) => teaHills(w, h),

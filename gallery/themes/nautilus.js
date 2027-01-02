@@ -945,8 +945,8 @@ function nacre(w, h, k, fine) {
   return lit({ w: W, h: H, k, high, own, over, deep, low: 0, open: 0, parts: 400 }, fine);
 }
 
-/** Pearls in a box `size` px across. places: [x, y, half as big, which kind] (px) each; glints: [x, y, how big (shares of the box), how long it takes, and when (seconds)] each. */
-const pearls = (size, places, lights, cls = '') =>
+/** Pearls in a box `size` px across. places: [x, y, half as big, which kind] (px) each; lights: glints, [x, y, how big (shares of the box), how long it takes, and when (seconds)] each. under: what's behind them. */
+const pearls = (size, places, lights, cls = '', under = '') =>
   box(
     size,
     size,
@@ -954,7 +954,7 @@ const pearls = (size, places, lights, cls = '') =>
       'pearls',
       size,
       size,
-      `<div class="nautilus-whole ${cls}">${places.map((one) => pearlAt(...one)).join('')}${lights
+      `<div class="nautilus-whole ${cls}">${under}${places.map((one) => pearlAt(...one)).join('')}${lights
         .map(([x, y, big, t, d]) => glint(x * size, y * size, big * size, { '--t': `${t}s`, '--d': `${d}s` }))
         .join('')}</div>`
     )
@@ -1417,9 +1417,12 @@ export function scallop(size) {
       `<path d="${ribs}" style="fill:none;stroke:#a697d2;stroke-opacity:.6;stroke-width:1.1"/><path d="${shine}" style="fill:none;stroke:#fff;stroke-opacity:.8;stroke-width:2.2;stroke-linecap:round"/>`
     );
   };
-  return pearls(size, [[size * 0.5, size * 0.66, size * 0.115, 0]], [[0.475, 0.62, 0.1, 5, 0]]).replace(
-    '<div class="nautilus-whole ">',
-    `<div class="nautilus-whole "><svg class="nautilus-whole" viewBox="-60 -66 120 120">${defs(
+  return pearls(
+    size,
+    [[size * 0.5, size * 0.66, size * 0.115, 0]],
+    [[0.475, 0.62, 0.1, 5, 0]],
+    '',
+    `<svg class="nautilus-whole" viewBox="-60 -66 120 120">${defs(
       // (out from its hinge)
       `<radialGradient id="nautilus-lid" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="56"><stop offset="0" style="stop-color:#b8a6de"/><stop offset=".45" style="stop-color:#e7d3f4"/><stop offset=".8" style="stop-color:#ffd9e4"/><stop offset="1" style="stop-color:#ffe9dc"/></radialGradient>` +
         `<radialGradient id="nautilus-dish" gradientUnits="userSpaceOnUse" cx="0" cy="20" r="54"><stop offset="0" style="stop-color:#8f80c4"/><stop offset=".4" style="stop-color:#cdbdec"/><stop offset=".75" style="stop-color:#c9ecf2"/><stop offset="1" style="stop-color:#fdf1f8"/></radialGradient>`

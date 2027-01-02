@@ -187,7 +187,7 @@ const px = (n) => `${fx(n)}px`;
  * A painted piece of the scene: an element as big as its picture, in its place, that turns about its pivot.
  * on: the top left corner (px of the window) of the element it goes in; inner: what moves along with it; vars: more style.
  */
-function piece({ pic, pivot }, cls, { on = [0, 0], inner = '', vars = '' } = {}) {
+function piece({ pic, pivot }, cls = '', { on = [0, 0], inner = '', vars = '' } = {}) {
   const [x0, y0, x1, y1] = pic.box;
   const turns = pivot ? `transform-origin:${px(pivot[0] - x0)} ${px(pivot[1] - y0)};` : '';
   const place = `left:${px(x0 - on[0])};top:${px(y0 - on[1])};width:${px(x1 - x0)};height:${px(y1 - y0)};`;
@@ -222,7 +222,7 @@ function swaying(one, i, across, held) {
 function motherOf({ seat, head, eyes, arms }) {
   const [x, y] = head.pic.box;
   return (
-    piece(seat, 'bamboo-seat') +
+    piece(seat) +
     piece(head, 'bamboo-munch', { inner: piece(eyes, 'bamboo-eyes', { on: [x, y] }) }) +
     piece(arms, 'bamboo-arms')
   );
@@ -303,7 +303,7 @@ function groveOf(r, plan) {
       .map((one, i) => swaying(one, from + i, W, from + i === stalks.length - 1 && held))
       .join('');
   const html = [
-    piece({ pic: back }, 'bamboo-back'),
+    piece({ pic: back }),
     ...far.map((pic, i) => {
       const foot = [(pic.box[0] + pic.box[2]) / 2, pic.box[3]];
       return piece({ pic, pivot: foot }, 'bamboo-far', { vars: `--b:${[-3.4, -5][i]}deg;--g:${i * 0.12}s;` });
@@ -2648,7 +2648,7 @@ const CUTS = {
       [Math.max(480, (w / h) * 210), 420, 420],
       (plan) =>
         [
-          piece({ pic: plan.back }, 'bamboo-back'),
+          piece({ pic: plan.back }),
           ...plan.far.map((pic) =>
             piece({ pic, pivot: [(pic.box[0] + pic.box[2]) / 2, pic.box[3]] }, 'bamboo-far', {
               vars: '--b:-4deg;--g:0s;',
@@ -2695,7 +2695,7 @@ const CUTS = {
         const { back, far, stalks: all, near, mother, climber, roller, fountain, W } = plan;
         const held = { part: climber.on, html: (corner) => climberOf(climber, corner) };
         return [
-          piece({ pic: back }, 'bamboo-back'),
+          piece({ pic: back }),
           ...far.map((pic) => piece({ pic }, 'bamboo-far', { vars: '--b:0deg;--g:0s;' })),
           ...all.slice(0, near).map((one, i) => swaying(one, i, W)),
           motherOf(mother),
@@ -2725,7 +2725,7 @@ const CUTS = {
       /** One that rolls by: how high it is on the left and on the right, when, and how high it hops. */
       const one = (y0, y1, start, hop) =>
         rollingCub(q, [x0 - q * 3, y0 * z], [x1 + q * 3, y1 * z], start, 4, q * hop);
-      return `${piece({ pic: back }, 'bamboo-back')}<div class="bamboo-again">${one(712, 742, -1.2, 1.3)}${one(752, 786, -3.1, 0.9)}</div>`;
+      return `${piece({ pic: back })}<div class="bamboo-again">${one(712, 742, -1.2, 1.3)}${one(752, 786, -3.1, 0.9)}</div>`;
     }),
   /** The black leaves that hang in on the right. */
   blackLeaves: (w, h) =>
