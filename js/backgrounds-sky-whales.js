@@ -383,7 +383,11 @@ function drawFlock(on, v, win, [when, x]) {
   const t = win - when;
   if (t < 0 || t > 3.1) return;
   const r = seeded(9);
-  const [wing, body] = [ink([88, 64, 158]), ink([122, 98, 190])];
+  const left = clamp((3.1 - t) / 0.5); // (those that are still there at the end fade away)
+  const [wing, body] = [
+    [88, 64, 158],
+    [122, 98, 190],
+  ];
   for (let n = 0; n < (v.wide ? 22 : 13); n++) {
     const [a, late, high, beat] = [r() * 2 - 1, r() * 0.35, 0.7 + r() * 0.5, r() * 6];
     const s = t - late;
@@ -393,7 +397,7 @@ function drawFlock(on, v, win, [when, x]) {
     if (j < -6) continue;
     const rows = BIRD[[0, 1, 2, 1][Math.floor(s * 11 + beat) & 3]];
     rows.forEach((row, y) => {
-      for (let m = 0; m < 7; m++) if (row[m] === 'x') on.put(i + m - 3, j + y, y > 1 ? body : wing);
+      for (let m = 0; m < 7; m++) if (row[m] === 'x') on.lay(i + m - 3, j + y, y > 1 ? body : wing, left);
     });
   }
 }

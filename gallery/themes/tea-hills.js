@@ -319,8 +319,10 @@ const YOUNG = [colours('#f4fbb4 #8fc02c'), colours('#e2f27e #6ea022'), colours('
 function drawLeaves(pic, sheets, v, win) {
   for (const [n, sheet] of sheets.entries())
     for (let m = 0; m < 4; m++) {
-      const age = win - 0.62 - n * 0.09 - m * 0.72;
-      if (age < 0 || age > 1.7) continue;
+      const thrown = 0.62 + n * 0.09 + m * 0.72;
+      const age = win - thrown;
+      const life = Math.min(1.7, 3.95 - thrown); // (none is left as the win ends)
+      if (age < 0 || age > life) continue;
       const r = seeded(40 + n * 9 + m);
       for (let p = 0; p < 13; p++) {
         const [way, up, late] = [r() * 2 - 1, 26 + r() * 46, r() * 6];
@@ -331,7 +333,7 @@ function drawLeaves(pic, sheets, v, win) {
           sheet.one * 0.5 +
           (way * (7 + f * 24) + Math.sin(age * 6 + late) * 3.2 * Math.min(1, down * 3)) * v.size;
         const y = sheet.y + 8 + (down * 19 - (1 - (1 - f) ** 2) * up) * v.size;
-        const a = clamp((1.7 - age) / 0.35);
+        const a = clamp((life - age) / 0.35);
         const [light, dark] = YOUNG[p % 3];
         // (it tumbles: one of four pictures)
         LEAF[Math.floor(age * 7 + late) & 3].forEach((row, j) =>
