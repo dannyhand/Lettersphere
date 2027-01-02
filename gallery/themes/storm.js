@@ -23,6 +23,9 @@
 //
 // What's in it: background, win, windPump, lightningBolt, stormyPlain,
 // farmhouse, wheatField, wheatEar, poles, rain, thunderhead, stormCloud.
+//
+// (Where a style has `--dots` in it, that does nothing by itself. It tells js/slim.js, in Lettersphere's
+// repo, what it can make smaller for a phone with little memory.)
 
 // ---------------- the whole background ----------------
 
@@ -600,7 +603,8 @@ function lightning(r, x, y, y1, M) {
 
 /**
  * A strike as one piece that flashes (cls, vars: when): the bolt, its light in
- * the cloud it comes from, and where it hits.
+ * the cloud it comes from, and where it hits. (`--dots`: with its light it's half as big as the window,
+ * and a win has six more of them, so a phone gets them a little less sharp.)
  */
 function strike(r, x, y, y1, M, cls, vars) {
   const [trunk, arms, foot] = lightning(r, x, y, y1, M);
@@ -615,7 +619,7 @@ function strike(r, x, y, y1, M, cls, vars) {
     h,
     `${fx(x0)} ${fx(y0)} ${fx(w)} ${fx(h)}`,
     `<ellipse cx="${fx(x)}" cy="${fx(y + M * 0.03)}" rx="${fx(M * 0.42)}" ry="${fx(M * 0.24)}" style="fill:url(#storm-flash)"/><path d="${trunk}" style="fill:none;stroke:#8fc0ff;stroke-opacity:.35;stroke-width:${fx(M * 0.034)};stroke-linejoin:round"/><path d="${arms}" style="fill:none;stroke:#bcd9ff;stroke-opacity:.8;stroke-width:${fx(M * 0.0045)};stroke-linejoin:round"/><path d="${trunk}" style="fill:none;stroke:#fff8dc;stroke-width:${fx(M * 0.011)};stroke-linejoin:round"/><ellipse cx="${fx(foot)}" cy="${fx(y1)}" rx="${fx(M * 0.14)}" ry="${fx(M * 0.035)}" style="fill:url(#storm-flash)"/>`,
-    vars
+    { ...vars, '--dots': 1.8 }
   );
 }
 
@@ -862,7 +866,8 @@ const go = (x, y, a, d) => [x + Math.sin((a * Math.PI) / 180) * d, y - Math.cos(
 /**
  * A sheet of falling rain, w x h, that repeats as it falls: streaks `long`
  * high, one for every `every` square px, in one path. It's one tile taller than the
- * place it fills, and falls by exactly that tile.
+ * place it fills, and falls by exactly that tile. (`--dots`: as it's larger than the window, a phone gets
+ * it a little less sharp. It falls too fast for anyone to see that.)
  */
 function rainSheet(r, w, h, long, every, style, secs) {
   const tile = 220;
@@ -871,7 +876,7 @@ function rainSheet(r, w, h, long, every, style, secs) {
   let d = '';
   for (let y = 0; y < h + tile * 2; y += tile)
     for (const [x, dy, l] of drops) if (y + dy < h + tile) d += `M${fx(x)} ${fx(y + dy)}v${fx(l)}`;
-  return `<div class="storm-grain" style="top:${-tile}px;width:${fx(w)}px;height:${fx(h + tile)}px;--fall:${tile}px;--d:${secs}s"><svg viewBox="0 0 ${fx(w)} ${fx(h + tile)}"><path d="${d}" style="fill:none;stroke-linecap:round;${style}"/></svg></div>`;
+  return `<div class="storm-grain" style="top:${-tile}px;width:${fx(w)}px;height:${fx(h + tile)}px;--fall:${tile}px;--d:${secs}s;--dots:1.5"><svg viewBox="0 0 ${fx(w)} ${fx(h + tile)}"><path d="${d}" style="fill:none;stroke-linecap:round;${style}"/></svg></div>`;
 }
 
 /** Banks of cloud drifting, from the back to the front: [how far down (px), the size of its lumps (of M), its paint] each. */

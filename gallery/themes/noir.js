@@ -914,7 +914,8 @@ function litShapes(shapes, W, H, { secs = 2, o = 0.5, dur = 1.3 } = {}) {
 /**
  * A sheet of falling rain, w x h, that repeats as it falls: streaks `long`
  * high, one for every `every` square px, in one path. It's one tile taller than the
- * place it fills, and falls by exactly that tile.
+ * place it fills, and falls by exactly that tile. (`--dots`: as it's larger than the window, a phone gets
+ * it a little less sharp. It falls too fast for anyone to see that.)
  */
 function rainSheet(r, w, h, long, every, style, secs) {
   const tile = 220;
@@ -923,7 +924,7 @@ function rainSheet(r, w, h, long, every, style, secs) {
   let d = '';
   for (let y = 0; y < h + tile * 2; y += tile)
     for (const [x, dy, l] of drops) if (y + dy < h + tile) d += `M${fx(x)} ${fx(y + dy)}v${fx(l)}`;
-  return `<div class="noir-rain" style="top:${-tile}px;width:${fx(w)}px;height:${fx(h + tile)}px;--fall:${tile}px;--d:${secs}s"><svg viewBox="0 0 ${fx(w)} ${fx(h + tile)}"><path d="${d}" style="fill:none;stroke-linecap:round;${style}"/></svg></div>`;
+  return `<div class="noir-rain" style="top:${-tile}px;width:${fx(w)}px;height:${fx(h + tile)}px;--fall:${tile}px;--d:${secs}s;--dots:1.5"><svg viewBox="0 0 ${fx(w)} ${fx(h + tile)}"><path d="${d}" style="fill:none;stroke-linecap:round;${style}"/></svg></div>`;
 }
 
 /** Somebody (`who`: a drawing) with rain falling round them, `size` px tall. */
