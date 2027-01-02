@@ -99,6 +99,7 @@ import { RAIN_DESIGNS, RAIN_WINS } from './backgrounds-after-rain.js';
 import { ALLEY_DESIGNS, ALLEY_WINS } from './backgrounds-alley.js';
 import { HARBOR_DESIGNS, HARBOR_WINS } from './backgrounds-sky-harbor.js';
 import { POOL_DESIGNS, POOL_WINS } from './backgrounds-after-hours.js';
+import { SILK_DESIGNS, SILK_WINS } from './backgrounds-silk-yard.js';
 
 const NONE = new Set(['contrast', 'mono']);
 
@@ -143,6 +144,7 @@ const DESIGNS = {
   ...ALLEY_DESIGNS,
   ...HARBOR_DESIGNS,
   ...POOL_DESIGNS,
+  ...SILK_DESIGNS,
 };
 // theme id -> its seed: always the same, so a theme's layout never changes between visits.
 const SEEDS = {
@@ -239,6 +241,7 @@ const WINS = {
   ...ALLEY_WINS,
   ...HARBOR_WINS,
   ...POOL_WINS,
+  ...SILK_WINS,
 };
 
 // The win effect that's playing: { layers (its extra pieces), anims (the theme's
@@ -469,6 +472,7 @@ const PIXEL_DESIGNS = new Set([
   'chart-table',
   'sky-harbor',
   'after-hours',
+  'silk-yard',
 ]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;

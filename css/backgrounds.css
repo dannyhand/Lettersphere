@@ -331,8 +331,8 @@
   }
 }
 
-/* ---------- a scene on a small canvas (js/pixel-stage.js: Castle, Treasure, Night Walk,
-   Seaside Station, After the Rain) ---------- */
+/* ---------- a scene on a canvas (js/pixel-stage.js: Castle, Treasure, Night Walk, Seaside
+   Station, After the Rain, Alleycat, Sky Harbor, After Hours and Silk Yard) ---------- */
 /* it's shown big, with every dot sharp */
 .rt-scene {
   position: absolute;
@@ -348,6 +348,10 @@
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
+}
+/* (Silk Yard's are so fine that they run together) */
+.rt-fine canvas {
+  image-rendering: auto;
 }
 
 /* Seaside Station's empty squares are much the colour of its sky, and After the Rain's of

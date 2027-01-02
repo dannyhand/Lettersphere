@@ -814,6 +814,20 @@ export const THEMES = [
     cellEmpty: '#2a868c',
     shadow: '2, 28, 34',
   }),
+  // fresh-dyed silk hung up to dry, with the sun behind it: a young elephant and a cat are shadows on the cloth
+  theme('silk-yard', 'Silk Yard', 'semi', {
+    premium: true,
+    bg: '#66194f',
+    surface: '#7a2661',
+    surface2: '#953a78',
+    text: '#fff3f8',
+    muted: '#efc2da',
+    accent: '#ff7cc4',
+    accentText: '#3d0630',
+    accent2: '#ffc04d',
+    cellEmpty: '#9c407c',
+    shadow: '38, 4, 30',
+  }),
 
   // ---------------- dark ----------------
   theme('midnight', 'Midnight', 'dark', {
@@ -1597,6 +1611,7 @@ const THEME_CODES = {
   valentine: '100',
   'sky-harbor': '104',
   'after-hours': '105',
+  'silk-yard': '106',
 };
 /** The theme with this code (null if none has it). */
 export function themeByCode(code) {

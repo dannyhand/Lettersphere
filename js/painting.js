@@ -17,6 +17,7 @@ import { rainPictures } from './after-rain.js';
 import { alleyPictures } from './alley.js';
 import { harborPictures } from './sky-harbor.js';
 import { poolPictures } from './after-hours.js';
+import { silkPictures } from './silk.js';
 
 /** A blank canvas: an ordinary one on the page, one without a page in a worker. */
 function newCanvas(w, h) {
@@ -571,4 +572,5 @@ export const PICTURES = {
   alley: ({ w, h }) => alleyPictures(w, h)[Symbol.iterator](), // (Alleycat)
   skyHarbor: ({ w, h }) => harborPictures(w, h)[Symbol.iterator](), // (Sky Harbor)
   afterHours: ({ w, h }) => poolPictures(w, h)[Symbol.iterator](), // (After Hours)
+  silkYard: ({ w, h }) => silkPictures(w, h)[Symbol.iterator](), // (Silk Yard)
 };
