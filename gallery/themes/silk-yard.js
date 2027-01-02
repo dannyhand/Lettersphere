@@ -233,6 +233,7 @@ const sitterDoes = (t, win) =>
  * for each.
  */
 const burst = (r, many, x, y, from, until, q, tones, lean, high) =>
+  // (puff n)
   Array.from({ length: many }, (_, n) => ({
     x: x + (r() - 0.5) * q * 0.9,
     y: y - r() * q * 0.4,
@@ -1822,6 +1823,7 @@ const SHOWS = {
     0.54,
     [0.5, 0.8],
     [1.05, 1.25, 0.08],
+    // (in a win it's in more of a hurry)
     (t, win) => ({
       step: inSteps((t * (win == null ? 1 : 1.8)) % 1, 16) % 1,
       tail: inSteps(Math.sin(t * 6.283), 3),
@@ -1842,11 +1844,13 @@ const SHOWS = {
   gold: basketOf(1, [1, 1, 3, 1]),
   vat: painted1(
     vat,
+    // (near enough to fill the picture, with room for the bird over it)
     (w, h) => {
       const { x, z } = vatIn({ wide: true });
       const one = w / 2.25;
       return { far: one * z, line: h * 0.93 - 1.6 * one, mid: w * 0.47 - x * one, wide: true };
     },
+    // (out of its mouth)
     (v) => {
       const { x, z, tall } = vatIn(v);
       return burst(seeded(51), 20, v.sx(x, z), v.sy(tall, z), 0.2, 2.6, v.w * 0.13, [0, 2, 4, 0], -0.15, 4);
@@ -1914,12 +1918,12 @@ let idle = 0; // the timer that ends it
 function havePainted(what, w, h, done) {
   if (!SHOWS[what].paint) {
     done([]);
-    return () => {};
+    return () => {}; // (there's nothing to call off)
   }
   const n = ++asked;
   waiting.set(n, { what, w, h, done });
   paintNext();
-  return () => waiting.delete(n);
+  return () => waiting.delete(n); // (it's passed over, if it isn't being painted yet)
 }
 /** Start painting the next thing, if none is being painted. */
 function paintNext() {
@@ -1992,6 +1996,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('silk-yard-view
         const { shows, across, down } = this.dataset;
         const canvas = sketch(+across, +down, (ctx) => (this.ctx = ctx));
         this.replaceChildren(canvas);
+        // (and once it's there:)
         this.callOff = havePainted(shows, +across, +down, (pics) => {
           this.draw = SHOWS[shows].play(+across, +down, pics);
           this.draw(this.ctx, 1, null);

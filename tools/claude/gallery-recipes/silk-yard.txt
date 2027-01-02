@@ -139,6 +139,7 @@ const SHOWS = {
     0.54,
     [0.5, 0.8],
     [1.05, 1.25, 0.08],
+    // (in a win it's in more of a hurry)
     (t, win) => ({ step: inSteps((t * (win == null ? 1 : 1.8)) % 1, 16) % 1, tail: inSteps(Math.sin(t * 6.283), 3), blink: t % 3.7 < 0.14 ? 1 : 0 }),
     null,
     (ctx, w, h) => bamboo(ctx, 0, w, h * 0.823, h * 0.024, h * 0.4)
@@ -155,11 +156,13 @@ const SHOWS = {
   gold: basketOf(1, [1, 1, 3, 1]),
   vat: painted1(
     vat,
+    // (near enough to fill the picture, with room for the bird over it)
     (w, h) => {
       const { x, z } = vatIn({ wide: true });
       const one = w / 2.25;
       return { far: one * z, line: h * 0.93 - 1.6 * one, mid: w * 0.47 - x * one, wide: true };
     },
+    // (out of its mouth)
     (v) => {
       const { x, z, tall } = vatIn(v);
       return burst(seeded(51), 20, v.sx(x, z), v.sy(tall, z), 0.2, 2.6, v.w * 0.13, [0, 2, 4, 0], -0.15, 4);

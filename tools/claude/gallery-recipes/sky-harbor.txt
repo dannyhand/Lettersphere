@@ -154,6 +154,7 @@ const openSky = (line, ships, rises) => {
       const all = new Uint32Array(pic.dots.buffer, pic.dots.byteOffset, w * h);
       const sky = new Uint32Array(pics[0].dots.buffer, pics[0].dots.byteOffset, pics[0].w * pics[0].h);
       const rows = ROWS.map(([from], n) => rowReady(pics[1 + n], Math.round(v.line + from * (h - v.line))));
+      // (ship n, as it is and with its lamps on)
       const cuts = ships.map((_, n) => {
         const [now, lit] = pics.slice(1 + ROWS.length + n * 2);
         return { ...ready(now, lit), prop: now.prop };
@@ -198,6 +199,7 @@ const openSky = (line, ships, rises) => {
 
 const SHOWS = {
   scene: { paint: harborPictures, play: harborPlay },
+  // (in a function, for what painting and playing it share)
   airship: (() => {
     const places = { flagship: { at: [0, 11.4, 34], yaw: 0.42, size: 1 } };
     /** How it's looked at: from below, as from the pier. */

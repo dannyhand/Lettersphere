@@ -2090,6 +2090,7 @@ const chimneysOf = ({
     rz,
   },
 }) =>
+  // (each at the far end of its roof)
   [TOWN[2], TOWN[4]].map(([a, b, high, how]) => [
     x + a * rx + how.wide * (rx / 21) * 0.18 + 0.25,
     y + high + how.tall + how.roof + 0.6,
@@ -2565,6 +2566,7 @@ const openSky = (line, ships, rises) => {
       const all = new Uint32Array(pic.dots.buffer, pic.dots.byteOffset, w * h);
       const sky = new Uint32Array(pics[0].dots.buffer, pics[0].dots.byteOffset, pics[0].w * pics[0].h);
       const rows = ROWS.map(([from], n) => rowReady(pics[1 + n], Math.round(v.line + from * (h - v.line))));
+      // (ship n, as it is and with its lamps on)
       const cuts = ships.map((_, n) => {
         const [now, lit] = pics.slice(1 + ROWS.length + n * 2);
         return { ...ready(now, lit), prop: now.prop };
@@ -2609,6 +2611,7 @@ const openSky = (line, ships, rises) => {
 
 const SHOWS = {
   scene: { paint: harborPictures, play: harborPlay },
+  // (in a function, for what painting and playing it share)
   airship: (() => {
     const places = { flagship: { at: [0, 11.4, 34], yaw: 0.42, size: 1 } };
     /** How it's looked at: from below, as from the pier. */
@@ -2790,12 +2793,12 @@ let idle = 0; // the timer that ends it
 function havePainted(what, w, h, done) {
   if (!SHOWS[what].paint) {
     done([]);
-    return () => {};
+    return () => {}; // (there's nothing to call off)
   }
   const n = ++asked;
   waiting.set(n, { what, w, h, done });
   paintNext();
-  return () => waiting.delete(n);
+  return () => waiting.delete(n); // (it's passed over, if it isn't being painted yet)
 }
 /** Start painting the next thing, if none is being painted. */
 function paintNext() {
@@ -2868,6 +2871,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('sky-harbor-vie
         const { shows, across, down } = this.dataset;
         const canvas = sketch(+across, +down, (ctx) => (this.ctx = ctx));
         this.replaceChildren(canvas);
+        // (and once it's there:)
         this.callOff = havePainted(shows, +across, +down, (pics) => {
           this.draw = SHOWS[shows].play(+across, +down, pics);
           this.draw(this.ctx, 1, null);

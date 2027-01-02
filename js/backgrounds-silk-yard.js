@@ -164,6 +164,7 @@ const sitterDoes = (t, win) =>
  * for each.
  */
 const burst = (r, many, x, y, from, until, q, tones, lean, high) =>
+  // (puff n)
   Array.from({ length: many }, (_, n) => ({
     x: x + (r() - 0.5) * q * 0.9,
     y: y - r() * q * 0.4,

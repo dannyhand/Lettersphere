@@ -1872,12 +1872,12 @@ let idle = 0; // the timer that ends it
 function havePainted(what, w, h, done) {
   if (!SHOWS[what].paint) {
     done([]);
-    return () => {};
+    return () => {}; // (there's nothing to call off)
   }
   const n = ++asked;
   waiting.set(n, { what, w, h, done });
   paintNext();
-  return () => waiting.delete(n);
+  return () => waiting.delete(n); // (it's passed over, if it isn't being painted yet)
 }
 /** Start painting the next thing, if none is being painted. */
 function paintNext() {
@@ -1950,6 +1950,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('after-the-rain
         const { shows, across, down } = this.dataset;
         const canvas = sketch(+across, +down, (ctx) => (this.ctx = ctx));
         this.replaceChildren(canvas);
+        // (and once it's there:)
         this.callOff = havePainted(shows, +across, +down, (pics) => {
           this.draw = SHOWS[shows].play(+across, +down, pics);
           this.draw(this.ctx, 1, null);

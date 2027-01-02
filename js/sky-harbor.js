@@ -443,6 +443,7 @@ const TOWN = [
 ];
 /** Where smoke comes out of the town's chimneys: [x, y, z] of two of them. */
 export const chimneysOf = ({ home: { at: [x, y, z], rx, rz } }) =>
+  // (each at the far end of its roof)
   [TOWN[2], TOWN[4]].map(([a, b, high, how]) => [x + a * rx + how.wide * (rx / 21) * 0.18 + 0.25, y + high + how.tall + how.roof + 0.6, z + b * rz + how.deep * 0.4]); // prettier-ignore
 /** Paint the island with the town and its harbour on it. */
 function homeIsland(s, v, { at, rx, rz, deep }) {
