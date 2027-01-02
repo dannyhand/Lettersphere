@@ -23,12 +23,12 @@ function piece({ pic, pivot }, cls, { on = [0, 0], inner = '', vars = '' } = {})
 }
 
 /**
- * A stalk: three parts, each standing on the one below it, so that it bends in a curve. `held`: what sits on one of the
- * parts ({ part, html(the corner of that part) }).
+ * A stalk: three parts, each standing on the one below it, so that it bends in a curve. across: how wide the window is; `held`: what
+ * sits on one of the parts ({ part, html(the corner of that part) }).
  */
-function stalk(one, i, held) {
+function swaying(one, i, across, held) {
   // (the gust comes from the left: the stalks there bend first. The thick ones close by hardly do)
-  const vars = `--t:${fx(5.5 + ((i * 1.7) % 3))}s;--d:${fx(-i * 2.3)}s;--g:${fx((one.x / window.innerWidth) * 0.45)}s;`;
+  const vars = `--t:${fx(5.5 + ((i * 1.7) % 3))}s;--d:${fx(-i * 2.3)}s;--g:${fx((one.x / across) * 0.45)}s;`;
   return one.parts.reduceRight((above, part, k) => {
     const corner = part.pic.box;
     const boughs = part.boughs.map((bough, j) =>
@@ -112,39 +112,19 @@ function falling(r, i, { W, H, unit }) {
   const turns = `--r0:${deg(between(r, -50, 0))};--r1:${deg(between(r, 30, 110))};--sx:${px(between(r, 14, 34) * unit)};--t:${fx(between(r, 2.6, 4.2))}s`;
   return `<div class="gv-fall" style="${style.join(';')}">${leafOf(i % 3, size, turns)}</div>`;
 }
-/** A loose leaf: one of the three that are painted, `size` times as big, and more style for it. */
-const leafOf = (n, size, style) =>
-  `<i class="gv-leaf" style="width:${px(40 * size)};height:${px(13 * size)};background-image:var(--gv-leaf${n});${style}"></i>`;
+/** A loose leaf: one of the three that are painted, `size` times as big, and more style (and another class) for it. */
+const leafOf = (n, size, style, cls = '') =>
+  `<i class="gv-leaf ${cls}" style="width:${px(40 * size)};height:${px(13 * size)};background-image:var(--gv-leaf${n});${style}"></i>`;
 
-let grove = null; // the scene on the page, or the one last made: what the win needs to know of it
-
-/** The theme's background. */
-const bamboo = (r) => {
-  const { W, H } = view();
-  const wheel = letterSpot(W, H);
-  const plan = (grove = grovePlan(W, H, wheel));
-  const {
-    back,
-    far,
-    mist,
-    shine,
-    stalks,
-    near,
-    mother,
-    climber,
-    roller,
-    fountain,
-    leaves,
-    ball,
-    gust,
-    parts,
-  } = plan;
+/** All of the grove, from its plan (see grovePlan). */
+function groveOf(r, plan) {
+  const { W, back, far, mist, shine, stalks, near, mother, climber, roller, fountain } = plan;
   const held = { part: climber.on, html: (corner) => climberOf(climber, corner) };
   /** Stalks from one to another. */
   const some = (from, to) =>
     stalks
       .slice(from, to)
-      .map((one, i) => stalk(one, from + i, from + i === stalks.length - 1 && held))
+      .map((one, i) => swaying(one, from + i, W, from + i === stalks.length - 1 && held))
       .join('');
   const html = [
     piece({ pic: back }, 'gv-back'),
@@ -163,19 +143,31 @@ const bamboo = (r) => {
     Array.from({ length: 6 }, (_, i) => falling(r, i, plan)).join(''),
     '<div class="gv-air"></div>',
   ];
+  return `<div class="gv-grove" style="--back:${backAt(plan)}s">${html.join('')}</div>`;
+}
+/** What the pictures are called that are used more than once (as a style's background): [the picture, its name] each. */
+const looseOf = ({ leaves, ball, gust }) => [
+  ...leaves.map((pic, i) => [pic, `--gv-leaf${i}`]),
+  [ball, '--gv-ball'],
+  [gust, '--gv-gust'],
+];
+
+let grove = null; // the plan of the scene on the page, or of the one last made: the win needs it
+
+/** The theme's background. */
+const bamboo = (r) => {
+  const { W, H } = view();
+  const wheel = letterSpot(W, H);
+  const plan = (grove = grovePlan(W, H, wheel));
   return {
-    html: `<div class="gv-scene" style="--back:${backAt(plan)}s">${html.join('')}</div>`,
+    html: groveOf(r, plan),
     /** Put the pictures in, as each is painted. */
     paint(box) {
       const scene = box.firstElementChild;
-      const loose = new Map([
-        ...leaves.map(({ n }, i) => [n, `leaf${i}`]),
-        [ball.n, 'ball'],
-        [gust.n, 'gust'],
-      ]);
-      const places = parts.map(({ n }) =>
+      const loose = new Map(looseOf(plan).map(([{ n }, name]) => [n, name]));
+      const places = plan.parts.map(({ n }) =>
         loose.has(n)
-          ? (url) => scene.style.setProperty(`--gv-${loose.get(n)}`, `url("${url}")`)
+          ? (url) => scene.style.setProperty(loose.get(n), `url("${url}")`)
           : scene.querySelector(`[data-n="${n}"]`)
       );
       const k = Math.min(window.devicePixelRatio || 1, 2);
@@ -185,11 +177,10 @@ const bamboo = (r) => {
 };
 
 /**
- * A curled-up cub that rolls from one spot on the ground to another ([x, y]), hopping as it goes: `start` seconds into the
- * win, for `secs` seconds. hop: how high the first hop is, in px. turn: how it's turned at the end (degrees).
+ * A curled-up cub, `q` px from its middle to its edge, that rolls from one spot on the ground to another ([x, y]), hopping as it goes:
+ * `start` seconds into the win, for `secs` seconds. hop: how high the first hop is, in px.
  */
-function rolling([x0, y0], [x1, y1], start, secs, hop, turn = 0) {
-  const q = grove.round;
+function rollingCub(q, [x0, y0], [x1, y1], start, secs, hop) {
   const far = ((x1 - x0) / (2 * Math.PI * q)) * 360; // (it doesn't slip)
   const style = [
     `width:${px(q * 2)};height:${px(q * 2)}`,
@@ -197,19 +188,22 @@ function rolling([x0, y0], [x1, y1], start, secs, hop, turn = 0) {
     `--d:${fx(start)}s;--t:${fx(secs)}s;--hop:${px(-hop)}`,
   ];
   const ears = (q * 16) / 46; // (they stick out of the ball, so its picture is bigger than that)
-  const ball = `<i class="gv-ball" style="inset:${px(-ears)};--r0:${deg(turn - far)};--r1:${deg(turn)}"></i>`;
+  const ball = `<i class="gv-ball" style="inset:${px(-ears)};--r0:${deg(-far)};--r1:0deg"></i>`;
   return `<div class="gv-roll" style="${style.join(';')}"><div class="gv-hop">${ball}</div></div>`;
 }
 
 /** When the cub that lies on its back is there again, in a win (seconds): on a phone it has one more roll first. */
 const backAt = ({ wide }) => (wide ? 2.625 : 3.5);
 /** The cubs' part of the win: off they roll, down the hill and out on the right, and in again on the left. */
-function tumble({ W, H, wide, roller, hill, round: q }) {
+function tumble(plan) {
+  const { W, H, wide, roller, hill, round: q } = plan;
   const [x, y] = roller.at;
   const [left, right] = [-q * 2.2, W + q * 2.2];
   const stalk = wide ? W - q * 0.4 : W * 0.86; // (where the one who was on the stalk ends up, to climb it again)
-  const foot = grove.stalks.at(-1).parts[0].pivot[1]; // (of that stalk)
-  const back = backAt(grove);
+  const foot = plan.stalks.at(-1).parts[0].pivot[1]; // (of that stalk)
+  const back = backAt(plan);
+  /** One of them, rolling. */
+  const rolling = (...way) => rollingCub(q, ...way);
   /** From outside the window on the left, down the hill. */
   const down = (to, start, secs, hop) => rolling([left, hill(left)], to, start, secs, q * hop);
   const out = rolling([x, y], [right, hill(right)], 0.25, 0.75, q * 0.9);
@@ -234,9 +228,19 @@ function blown(r, { W, H, unit }) {
     `--x:${px(W + 150 * unit)};--y:${px(drop)};--up:${px(-between(r, 0.02, 0.09) * H)}`,
     `--r0:${deg(between(r, -60, 60))};--r1:${deg(between(r, 200, 620) * (r() < 0.5 ? -1 : 1))}`,
     `--d:${fx(0.1 + r() * 2.5)}s;--t:${fx(between(r, 0.85, 1.35))}s`,
-    'position:absolute;opacity:0;animation:gv-blow var(--t) linear var(--d)',
   ];
-  return leafOf(pick(r, [0, 0, 1, 1, 2]), unit * between(r, 0.6, 1.25), style.join(';'));
+  return leafOf(pick(r, [0, 0, 1, 1, 2]), unit * between(r, 0.6, 1.25), style.join(';'), 'gv-blown');
+}
+
+/** What the wind brings: gusts, drawn with a brush, and a cloud of leaves. */
+function airborne(r, plan) {
+  const { W, H, unit, mother } = plan;
+  const gusts = [0.05, 0.5, 1.15, 1.9].map((start, i) => {
+    const size = unit * between(r, 0.8, 1.25);
+    const top = Math.min(H * [0.14, 0.36, 0.05, 0.27][i], mother.head.pic.box[1] - 90 * size); // (not in front of the mother's face)
+    return `<i class="gv-gust" style="width:${px(330 * size)};height:${px(96 * size)};top:${px(top)};--x0:${px(-340 * size)};--x1:${px(W + 20)};--d:${start}s"></i>`;
+  });
+  return gusts.join('') + Array.from({ length: 38 }, () => blown(r, plan)).join('');
 }
 
 // Wind: it comes from the left and bends the whole grove, with a cloud of leaves, and the cubs roll down the hill. The
@@ -244,16 +248,7 @@ function blown(r, { W, H, unit }) {
 const wind = {
   into: ['.gv-hill', '.gv-air'],
   /** The cubs, and what's in the air. */
-  draw(r, W) {
-    if (!grove || grove.W !== W) return [];
-    const { H, unit } = grove;
-    const gusts = [0.05, 0.5, 1.15, 1.9].map((start, i) => {
-      const size = unit * between(r, 0.8, 1.25);
-      const top = Math.min(H * [0.14, 0.36, 0.05, 0.27][i], grove.mother.head.pic.box[1] - 90 * size); // (not in front of the mother's face)
-      return `<i class="gv-gust" style="width:${px(330 * size)};height:${px(96 * size)};top:${px(top)};--x0:${px(-340 * size)};--x1:${px(W + 20)};--d:${start}s"></i>`;
-    });
-    return [tumble(grove), gusts.join('') + Array.from({ length: 38 }, () => blown(r, grove)).join('')];
-  },
+  draw: (r, W) => (grove?.W === W ? [tumble(grove), airborne(r, grove)] : []),
 };
 
 export const BAMBOO_DESIGNS = { bamboo };

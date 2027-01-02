@@ -4,6 +4,9 @@ the quick check, which the release runs; this one opens them in a browser.
 
     python3 tools/claude/gallery.py things reef           every thing in it on one sheet, in tiles
     python3 tools/claude/gallery.py big reef crab clam    some of its things, 620 px each
+    python3 tools/claude/gallery.py big kayak trout bear --moments 300,900     the same, in rows: that many ms
+                                                          after a tap (for what CSS moves: for pixel art,
+                                                          see shows.mjs)
     python3 tools/claude/gallery.py pages reef,swamp      the page itself: the scene, the win, all of
                                                           it, and each thing opened big
     python3 tools/claude/gallery.py grid reef --sizes 412x883,wide     its things as they lie on its page:
@@ -49,6 +52,14 @@ TILES = """async ([theme, ids, size]) => {
   }
 }"""
 
+# Play the wins that those things have of their own.
+TAP = """async ([theme, ids]) => {
+  window.setTimeout = () => 0;
+  const { items } = await import(`/gallery/themes/${theme}.js`);
+  const shown = items.filter((i) => ids.includes(i.id));
+  [...document.body.children].forEach((place, k) => shown[k].win?.(place.firstChild));
+}"""
+
 
 def report(theme, problems):
     """Print what went wrong since the last time, and forget it."""
@@ -71,7 +82,17 @@ async def tiles(a, ids=(), size=0):
             await page.wait_for_function("[...document.querySelectorAll('[data-shows]')].every((n) => /-on$/.test(n.className))", timeout=60000)
             await page.wait_for_timeout(600)
             file = a.out / f'{theme}-{"big" if size else "things"}.png'
-            await page.screenshot(path=file, full_page=True)
+            if size and a.moments:
+                # (their own wins, held at each of those moments: without timers, nothing is taken away meanwhile)
+                await page.evaluate(TAP, [theme, list(ids)])
+                rows = []
+                for ms in a.moments.split(','):
+                    await lib.hold_at(page, int(ms) / 1000)
+                    rows.append(a.out / f'{theme}-big-{ms}.png')
+                    await page.screenshot(path=rows[-1], full_page=True)
+                lib.sheet(rows, file, 1, 0.5)
+            else:
+                await page.screenshot(path=file, full_page=True)
             report(theme, problems)
             print(file)
 
@@ -124,6 +145,9 @@ async def grid(a):
                 for y in range(0, await page.evaluate('document.documentElement.scrollHeight'), h // 2):
                     await page.evaluate(f'scrollTo(0, {y})')  # (a thing is drawn when it comes near the window)
                     await page.wait_for_timeout(120)
+                # (what a script paints comes when that's done, and then fades in)
+                await page.wait_for_function(PAINTED, arg=theme)
+                await page.add_style_tag(content=f'{theme}-view {{ animation: none !important }}')
                 shots.append(a.out / f'{theme}-grid-{w}x{h}.png')
                 await page.locator('.g-grid').first.screenshot(path=shots[-1])
                 columns, empty = await page.evaluate(PLACES)
@@ -580,6 +604,7 @@ options.add_argument('what', choices=['things', 'big', 'pages', 'grid', 'wins', 
 options.add_argument('themes', help='one or more ids, with commas between, or all')
 options.add_argument('ids', nargs='*', help='big: which things')
 options.add_argument('--cards', action='store_true', help='pages: only its cards')
+options.add_argument('--moments', help='big: show their own wins, this many ms after a tap: 300,900')
 options.add_argument('--sizes', help=f'windows, in CSS pixels, or any of: {" ".join(lib.SIZES)} all (pages: 412x883; compare: 412x883,1280x800,256x560)')
 options.add_argument('--lang', default='en-US', help='the tag of one of the game\'s languages (js/i18n/)')
 options.add_argument('--engine', default='chromium', help='chromium, firefox or webkit')

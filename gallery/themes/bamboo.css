@@ -1,0 +1,804 @@
+/*! Bamboo, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for bamboo.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.bamboo {
+  position: relative;
+}
+.bamboo-scene,
+.bamboo-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.bamboo-scene {
+  background: #f5f5dc;
+}
+.bamboo > * {
+  position: absolute;
+}
+.bamboo * {
+  box-sizing: border-box; /* (sizes include the border) */
+}
+.bamboo svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- Bamboo (js/backgrounds-bamboo.js): every piece is a picture, as big as its element ---- */
+.bamboo-grove,
+.bamboo-hill,
+.bamboo-air {
+  position: absolute;
+  inset: 0;
+}
+
+.bamboo-grove :is(.bamboo-p, .bamboo-p > :is(canvas, img)) {
+  position: absolute;
+}
+
+.bamboo-p > :is(canvas, img) {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* (each comes up softly once it's painted) */
+.bamboo-p > img {
+  animation: bamboo-in 0.45s ease-out;
+}
+@keyframes bamboo-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* (what only moves in a win, or has the win's pieces right behind it, is a layer of its own from the start: on a phone it would be gone for a frame as the win begins) */
+.bamboo-far,
+.bamboo-munch,
+.bamboo-stone {
+  will-change: transform;
+}
+
+/* the stalks: each part turns about its joint, a little further than the one below it */
+.bamboo-s,
+.bamboo-bough {
+  animation: bamboo-sway var(--t) ease-in-out var(--d, 0s) infinite alternate;
+}
+@keyframes bamboo-sway {
+  from {
+    transform: rotate(calc(var(--a) * -1));
+  }
+  to {
+    transform: rotate(var(--a));
+  }
+}
+
+.bamboo-shine {
+  animation: bamboo-shine 6.5s ease-in-out infinite alternate;
+}
+@keyframes bamboo-shine {
+  from {
+    opacity: 0;
+  }
+}
+
+.bamboo-mist {
+  animation: bamboo-mist 34s ease-in-out infinite alternate;
+}
+@keyframes bamboo-mist {
+  from {
+    transform: translateX(-11%);
+  }
+  to {
+    transform: translateX(11%);
+  }
+}
+
+/* the mother: a few bites, and then she chews */
+.bamboo-munch {
+  animation: bamboo-munch 7s ease-in-out infinite;
+}
+@keyframes bamboo-munch {
+  0%,
+  44%,
+  100% {
+    transform: none;
+  }
+  4%,
+  14%,
+  24%,
+  34% {
+    transform: translate(1.2%, 1.8%) rotate(2.2deg);
+  }
+  9%,
+  19%,
+  29%,
+  39% {
+    transform: translate(0.4%, 0.5%) rotate(0.8deg);
+  }
+  52%,
+  64%,
+  76% {
+    transform: translate(-0.4%, 0.8%) rotate(-1.1deg);
+  }
+  58%,
+  70%,
+  82% {
+    transform: translate(-0.4%, 0) rotate(-1.1deg);
+  }
+}
+
+.bamboo-arms {
+  animation: bamboo-arms 7s ease-in-out infinite;
+}
+@keyframes bamboo-arms {
+  0%,
+  44%,
+  100% {
+    transform: none;
+  }
+  4%,
+  14%,
+  24%,
+  34% {
+    transform: rotate(-1.5deg);
+  }
+  9%,
+  19%,
+  29%,
+  39% {
+    transform: rotate(0.4deg);
+  }
+}
+
+.bamboo-eyes {
+  opacity: 0;
+  animation: bamboo-eyes 15s infinite;
+}
+@keyframes bamboo-eyes {
+  0%,
+  52%,
+  61%,
+  62%,
+  78%,
+  100% {
+    opacity: 0;
+  }
+  52.5%,
+  60.5%,
+  62.5%,
+  77.5% {
+    opacity: 1;
+  }
+}
+
+/* the cubs */
+.bamboo-look {
+  animation: bamboo-look 9s ease-in-out infinite;
+}
+@keyframes bamboo-look {
+  0%,
+  22%,
+  100% {
+    transform: none;
+  }
+  30%,
+  48% {
+    transform: rotate(-7deg);
+  }
+  58%,
+  80% {
+    transform: rotate(6deg);
+  }
+}
+
+.bamboo-lids {
+  opacity: 0;
+  animation: bamboo-lids 5.3s infinite;
+}
+@keyframes bamboo-lids {
+  0%,
+  46%,
+  49.5%,
+  52%,
+  55.5%,
+  100% {
+    opacity: 0;
+  }
+  46.5%,
+  49%,
+  52.5%,
+  55% {
+    opacity: 1;
+  }
+}
+
+.bamboo-nod .bamboo-lids {
+  animation-duration: 6.7s;
+  animation-delay: -2s;
+}
+
+.bamboo-rocks {
+  animation: bamboo-rocks 3.4s ease-in-out infinite alternate;
+}
+@keyframes bamboo-rocks {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+.bamboo-kick {
+  animation: bamboo-kick var(--t) ease-in-out var(--d) infinite alternate;
+}
+@keyframes bamboo-kick {
+  from {
+    transform: rotate(-11deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+
+.bamboo-nod {
+  animation: bamboo-nod 4.6s ease-in-out infinite alternate;
+}
+@keyframes bamboo-nod {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+/* the fountain: 12 seconds to fill, tip over and come back with a knock. (All of these go together) */
+.bamboo-tube,
+.bamboo-water,
+.bamboo-ring {
+  animation: bamboo-tube 12s linear infinite;
+}
+@keyframes bamboo-tube {
+  0% {
+    transform: none;
+  }
+  58% {
+    transform: rotate(3deg);
+    animation-timing-function: ease-in;
+  }
+  61% {
+    transform: rotate(10deg);
+    animation-timing-function: ease-in;
+  }
+  64% {
+    transform: rotate(46deg);
+  }
+  65.5% {
+    transform: rotate(41deg);
+  }
+  67%,
+  76% {
+    transform: rotate(46deg);
+    animation-timing-function: ease-in;
+  }
+  79% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  80.2% {
+    transform: rotate(7deg);
+    animation-timing-function: ease-in;
+  }
+  81.4% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  82.1% {
+    transform: rotate(2.5deg);
+    animation-timing-function: ease-in;
+  }
+  82.8%,
+  100% {
+    transform: none;
+  }
+}
+
+.bamboo-drip {
+  animation-name: bamboo-drip;
+}
+@keyframes bamboo-drip {
+  0%,
+  62%,
+  78%,
+  100% {
+    opacity: 1;
+  }
+  62.4%,
+  77.6% {
+    opacity: 0;
+  }
+}
+
+.bamboo-falls {
+  opacity: 0;
+  animation-name: bamboo-falls;
+}
+@keyframes bamboo-falls {
+  0%,
+  62%,
+  78.4%,
+  100% {
+    opacity: 0;
+  }
+  62.4%,
+  78% {
+    opacity: 1;
+  }
+}
+
+.bamboo-pour {
+  opacity: 0;
+  transform-origin: 50% 0;
+  animation-name: bamboo-pour;
+}
+@keyframes bamboo-pour {
+  0%,
+  63.6% {
+    opacity: 0;
+    transform: scaleY(0.1);
+  }
+  64% {
+    opacity: 1;
+  }
+  65.5%,
+  73% {
+    opacity: 1;
+    transform: none;
+  }
+  76%,
+  100% {
+    opacity: 0;
+    transform: scaleX(0.4);
+  }
+}
+
+.bamboo-ring {
+  position: absolute;
+  border: 1px solid #fffef6;
+  border-radius: 50%;
+  opacity: 0;
+  animation-name: bamboo-ring;
+  animation-delay: var(--d);
+}
+@keyframes bamboo-ring {
+  0%,
+  64.5% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  65.5% {
+    opacity: 1;
+  }
+  71% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  71.1% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  72% {
+    opacity: 1;
+  }
+  78%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+/* leaves that fall */
+.bamboo-fall {
+  position: absolute;
+  top: 0;
+  animation: bamboo-fall var(--t) linear var(--d) infinite;
+}
+@keyframes bamboo-fall {
+  from {
+    transform: translateY(-40px);
+  }
+  to {
+    transform: translateY(var(--y1));
+  }
+}
+
+.bamboo-leaf {
+  display: block;
+  background: center / 100% 100% no-repeat;
+}
+
+.bamboo-fall > .bamboo-leaf {
+  animation: bamboo-drift var(--t) ease-in-out infinite alternate;
+}
+@keyframes bamboo-drift {
+  from {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0));
+  }
+  to {
+    transform: translateX(var(--sx)) rotate(var(--r1));
+  }
+}
+
+/* ---- Bamboo's win: a gust of wind from the left ---- */
+.bamboo-grove:has(.bamboo-win) .bamboo-s {
+  animation:
+    bamboo-sway var(--t) ease-in-out var(--d, 0s) infinite alternate,
+    bamboo-bend 3.5s ease-in-out var(--g) both;
+}
+@keyframes bamboo-bend {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  14% {
+    rotate: var(--b);
+  }
+  25% {
+    rotate: calc(var(--b) * 0.68);
+  }
+  38% {
+    rotate: calc(var(--b) * 1.06);
+  }
+  50% {
+    rotate: calc(var(--b) * 0.66);
+  }
+  62% {
+    rotate: calc(var(--b) * 0.92);
+  }
+  78% {
+    rotate: calc(var(--b) * 0.06);
+  }
+  89% {
+    rotate: calc(var(--b) * -0.14);
+  }
+}
+
+.bamboo-grove:has(.bamboo-win) .bamboo-bough {
+  animation:
+    bamboo-sway var(--t) ease-in-out var(--d, 0s) infinite alternate,
+    bamboo-flutter 3.5s ease-in-out 0.1s both;
+}
+@keyframes bamboo-flutter {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  10%,
+  28%,
+  46%,
+  64% {
+    rotate: var(--b);
+  }
+  19%,
+  37%,
+  55% {
+    rotate: calc(var(--b) * 0.35);
+  }
+  82% {
+    rotate: calc(var(--b) * -0.2);
+  }
+}
+
+.bamboo-grove:has(.bamboo-win) .bamboo-far {
+  animation: bamboo-lean 3.5s ease-in-out var(--g) both;
+}
+@keyframes bamboo-lean {
+  0%,
+  100% {
+    transform: skewX(0deg);
+  }
+  16%,
+  40% {
+    transform: skewX(var(--b));
+  }
+  28%,
+  52% {
+    transform: skewX(calc(var(--b) * 0.6));
+  }
+  64% {
+    transform: skewX(calc(var(--b) * 0.85));
+  }
+  84% {
+    transform: skewX(calc(var(--b) * -0.1));
+  }
+}
+
+/* the mother laughs at it all */
+.bamboo-grove:has(.bamboo-win) .bamboo-munch {
+  animation: bamboo-laugh 0.34s ease-in-out 0.6s 8 alternate;
+}
+@keyframes bamboo-laugh {
+  to {
+    transform: translateY(2.4%) rotate(2.5deg);
+  }
+}
+
+/* one cub slides down the stalk, and climbs it again at the end. (He's a ball from 0.625 s to 3 s into the win: 15.625% and 75%) */
+.bamboo-grove:has(.bamboo-win) .bamboo-climber {
+  animation: bamboo-slide 4s linear both;
+}
+@keyframes bamboo-slide {
+  0% {
+    transform: none;
+  }
+  2.5% {
+    transform: rotate(3deg);
+  }
+  5% {
+    transform: rotate(-3deg);
+  }
+  7% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  15.6% {
+    opacity: 1;
+    transform: translateY(var(--foot));
+  }
+  15.625%,
+  74.975% {
+    opacity: 0;
+    transform: translateY(var(--foot));
+  }
+  75%,
+  76% {
+    opacity: 1;
+    transform: translateY(var(--foot));
+  }
+  80%,
+  82% {
+    transform: translateY(calc(var(--foot) * 0.75));
+  }
+  86%,
+  88% {
+    transform: translateY(calc(var(--foot) * 0.48));
+  }
+  92%,
+  94% {
+    transform: translateY(calc(var(--foot) * 0.22));
+  }
+  98.5%,
+  100% {
+    transform: none;
+  }
+}
+
+/* the other one curls up and is gone from 0.25 s into the win: it comes back as a ball (--back: when), and flops over.
+   (Two moments, that stay as they end: in between, the browser has nothing to do) */
+.bamboo-grove:has(.bamboo-win) .bamboo-away {
+  animation:
+    bamboo-gone 0.01s linear 0.25s forwards,
+    bamboo-here 0.01s linear var(--back) forwards;
+}
+@keyframes bamboo-gone {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes bamboo-here {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.bamboo-grove:has(.bamboo-win) .bamboo-flop {
+  animation:
+    bamboo-gone 0.01s linear 0.25s forwards,
+    bamboo-here 0.01s linear var(--back) forwards,
+    bamboo-flop 0.5s ease-out var(--back);
+}
+@keyframes bamboo-flop {
+  0% {
+    transform: scale(0.92, 1.04) rotate(-16deg);
+  }
+  30% {
+    transform: scale(1.06, 0.9) rotate(8deg);
+  }
+  65% {
+    transform: scale(0.98, 1.03) rotate(-4deg);
+  }
+}
+
+/* (the cubs don't fade in and out, as the rest of a win does) */
+.bamboo-hill > .bamboo-win {
+  animation: none;
+}
+
+.bamboo-roll {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  animation: bamboo-roll var(--t) linear var(--d);
+}
+@keyframes bamboo-roll {
+  from {
+    opacity: 1;
+    transform: translate(var(--x0), var(--y0));
+  }
+  to {
+    opacity: 1;
+    transform: translate(var(--x1), var(--y1));
+  }
+}
+
+.bamboo-hop {
+  position: absolute;
+  inset: 0;
+  animation: bamboo-hop var(--t) var(--d) both;
+}
+@keyframes bamboo-hop {
+  0%,
+  28%,
+  56%,
+  79%,
+  96%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  14% {
+    transform: translateY(var(--hop));
+    animation-timing-function: ease-in;
+  }
+  42% {
+    transform: translateY(calc(var(--hop) * 0.72));
+    animation-timing-function: ease-in;
+  }
+  68% {
+    transform: translateY(calc(var(--hop) * 0.45));
+    animation-timing-function: ease-in;
+  }
+  88% {
+    transform: translateY(calc(var(--hop) * 0.2));
+    animation-timing-function: ease-in;
+  }
+}
+
+.bamboo-ball {
+  position: absolute;
+  background: var(--gv-ball) center / 100% 100% no-repeat;
+  animation: bamboo-ball var(--t) linear var(--d) both;
+}
+@keyframes bamboo-ball {
+  from {
+    transform: rotate(var(--r0));
+  }
+  to {
+    transform: rotate(var(--r1));
+  }
+}
+
+.bamboo-gust {
+  position: absolute;
+  left: 0;
+  opacity: 0;
+  background: var(--gv-gust) center / 100% 100% no-repeat;
+  animation: bamboo-gust 1.5s linear var(--d);
+}
+@keyframes bamboo-gust {
+  0% {
+    opacity: 0;
+    transform: translateX(var(--x0));
+  }
+  25%,
+  60% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(var(--x1));
+  }
+}
+
+.bamboo-blown {
+  position: absolute;
+  opacity: 0;
+  animation: bamboo-blow var(--t) linear var(--d);
+}
+@keyframes bamboo-blow {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(var(--r0));
+  }
+  35% {
+    transform: translate(calc(var(--x) * 0.35), var(--up)) rotate(calc(var(--r0) + var(--r1) * 0.35));
+  }
+  70% {
+    transform: translate(calc(var(--x) * 0.7), calc(var(--y) * 0.6)) rotate(calc(var(--r0) + var(--r1) * 0.7));
+  }
+  100% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) rotate(calc(var(--r0) + var(--r1)));
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.bamboo-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: bamboo-win 4s ease-in-out both;
+}
+@keyframes bamboo-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.bamboo-win > * {
+  position: absolute;
+}
+
+/* ---------- one thing by itself ---------- */
+/* (nothing shows before it's all painted; then it comes up softly) */
+.bamboo bamboo-view {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.bamboo bamboo-view.bamboo-on {
+  visibility: visible;
+  animation: bamboo-in 0.45s ease-out;
+}
+.bamboo-cut {
+  overflow: hidden;
+}
+/* a picture that fills its place, and what goes over all of a box */
+.bamboo-whole {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+/* a climber by itself is back a little sooner */
+.bamboo-grove:has(.bamboo-win) .bamboo-quick .bamboo-climber {
+  animation-duration: 2.75s;
+}
+/* cubs that roll by again and again, and wind that keeps blowing */
+.bamboo-again :is(.bamboo-roll, .bamboo-hop, .bamboo-ball, .bamboo-gust, .bamboo-blown) {
+  animation-iteration-count: infinite;
+}
+.bamboo-again .bamboo-gust {
+  animation-duration: 4.5s;
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .bamboo * {
+    animation: none !important;
+  }
+}
+.reduce-motion .bamboo * {
+  animation: none !important;
+}

@@ -1,13 +1,13 @@
 /* The themes in the colours of gems: Bamboo (peridot), Nautilus (opal), and the letter squares of opal. */
 
 /* ---- Bamboo (js/backgrounds-bamboo.js): every piece is a picture, as big as its element ---- */
-.gv-scene,
+.gv-grove,
 .gv-hill,
 .gv-air {
   position: absolute;
   inset: 0;
 }
-.gv-scene :is(.gv-p, .gv-p > :is(canvas, img)) {
+.gv-grove :is(.gv-p, .gv-p > :is(canvas, img)) {
   position: absolute;
 }
 .gv-p > :is(canvas, img) {
@@ -391,7 +391,7 @@
 }
 
 /* ---- Bamboo's win: a gust of wind from the left ---- */
-.gv-scene:has(.bg-win) .gv-s {
+.gv-grove:has(.bg-win) .gv-s {
   animation:
     gv-sway var(--t) ease-in-out var(--d, 0s) infinite alternate,
     gv-bend 3.5s ease-in-out var(--g) both;
@@ -423,7 +423,7 @@
     rotate: calc(var(--b) * -0.14);
   }
 }
-.gv-scene:has(.bg-win) .gv-bough {
+.gv-grove:has(.bg-win) .gv-bough {
   animation:
     gv-sway var(--t) ease-in-out var(--d, 0s) infinite alternate,
     gv-flutter 3.5s ease-in-out 0.1s both;
@@ -448,7 +448,7 @@
     rotate: calc(var(--b) * -0.2);
   }
 }
-.gv-scene:has(.bg-win) .gv-far {
+.gv-grove:has(.bg-win) .gv-far {
   animation: gv-lean 3.5s ease-in-out var(--g) both;
 }
 @keyframes gv-lean {
@@ -472,7 +472,7 @@
   }
 }
 /* the mother laughs at it all */
-.gv-scene:has(.bg-win) .gv-munch {
+.gv-grove:has(.bg-win) .gv-munch {
   animation: gv-laugh 0.34s ease-in-out 0.6s 8 alternate;
 }
 @keyframes gv-laugh {
@@ -481,7 +481,7 @@
   }
 }
 /* one cub slides down the stalk, and climbs it again at the end. (He's a ball from 0.625 s to 3 s into the win: 15.625% and 75%) */
-.gv-scene:has(.bg-win) .gv-climber {
+.gv-grove:has(.bg-win) .gv-climber {
   animation: gv-slide 4s linear both;
 }
 @keyframes gv-slide {
@@ -532,12 +532,12 @@
 }
 /* the other one curls up and is gone from 0.25 s into the win: it comes back as a ball (--back: when), and flops over.
    (Two moments, that stay as they end: in between, the browser has nothing to do) */
-.gv-scene:has(.bg-win) .gv-away {
+.gv-grove:has(.bg-win) .gv-away {
   animation:
     gv-gone 0.01s linear 0.25s forwards,
     gv-here 0.01s linear var(--back) forwards;
 }
-.gv-scene:has(.bg-win) .gv-flop {
+.gv-grove:has(.bg-win) .gv-flop {
   animation:
     gv-gone 0.01s linear 0.25s forwards,
     gv-here 0.01s linear var(--back) forwards,
@@ -653,6 +653,11 @@
     opacity: 0;
     transform: translateX(var(--x1));
   }
+}
+.gv-blown {
+  position: absolute;
+  opacity: 0;
+  animation: gv-blow var(--t) linear var(--d);
 }
 @keyframes gv-blow {
   0% {

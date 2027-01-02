@@ -1,0 +1,340 @@
+@@about
+A sunlit bamboo grove with a family of pandas, in ink on rice paper: the mother munches, one cub hugs a stalk, the other kicks its legs in the air, and a bamboo fountain fills, tips over and knocks. Every stalk sways, leaves drift down, and mist goes by. It's painted by a script, one picture for each thing that moves by itself, and CSS moves those.
+@@one panda
+@@call panda(300)
+@@win A gust of wind bends the whole grove and tears its leaves along, the cubs roll down the hill, and their mother laughs.
+@@player gallery-inked.js
+@@skip groveFill pictureKeeper bamboo wind grove
+@@use
+backgrounds-bamboo.js groveOf looseOf tumble airborne motherOf climberOf rollerOf fountainOf swaying falling rollingCub backAt piece px leafOf
+bamboo.js grovePlan seal bough INK LEAF AIR
+ink.js film paper dry stroke
+@@rename
+lay putInk ink.js
+paper sheetOfPaper ink.js
+@@scene
+// The whole grove: its pictures are painted by a script, and put in the places that are made for them here.
+{
+  return inked('scene', W, H, groveOf(r, planFor(W, H)));
+}
+@@winner
+// Wind: it comes from the left and bends the whole grove, with a cloud of leaves, and the cubs roll down the hill. The stalks, the
+// pandas and the leaves on the stalks do their part by themselves, in the .css.
+{
+  const plan = planFor(W, H);
+  return [tumble(plan), airborne(r, plan)];
+}
+@@things
+/** A panda sitting and munching on bamboo, `size` px across. Now and then she opens her eyes. (`stir` makes her laugh.) */
+export const panda = (size) => cutOut('panda', size, size);
+/** Make a wind blow through what's in a place (the element it was put in), for 4 seconds: stalks and leaves bend, and pandas laugh, slide down or roll away and back. */
+export function stir(place) {
+  const grove = place.querySelector('.bamboo-grove');
+  if (!grove || grove.querySelector('.bamboo-win') || still()) return false;
+  const { shows, w, h } = place.querySelector('bamboo-view').dataset;
+  const { plan, brings } = CUTS[shows](+w, +h);
+  const wind = document.createElement('div');
+  wind.className = 'bamboo-win';
+  wind.innerHTML = brings?.(plan) ?? '';
+  (grove.querySelector('.gv-hill') ?? grove).append(wind);
+  setTimeout(() => wind.remove(), WIN_MS + 100);
+  return true;
+}
+
+/** Part of the bamboo grove, across a box of `w` x `h` px: its stalks sway in the sun. (`stir` sends a gust through it.) */
+export const stalks = (w, h) => cutOut('stalks', w, h);
+
+/** A panda cub hugging a stalk of bamboo, in a box of `w` x `h` px. It looks round. (`stir` makes it slide down, and climb up again.) */
+export const climbingCub = (w, h) => cutOut('climbingCub', w, h);
+
+/** A panda cub on its back, kicking its legs, in a box of `w` x `h` px. (`stir` makes it roll away, and come back.) */
+export const lazyCub = (w, h) => cutOut('lazyCub', w, h);
+
+/** The whole family on its hill, by the fountain, across a box of `w` x `h` px. */
+export const family = (w, h) => cutOut('family', w, h);
+
+/** A bamboo fountain (a shishi-odoshi), `size` px across: it fills, tips over, and knocks on its stone. */
+export const bambooFountain = (size) => cutOut('bambooFountain', size, size);
+
+/** A panda cub's face, `size` px across. It blinks. */
+export const cubsFace = (size) => cutOut('cubsFace', size, size);
+
+/** Two cubs, curled up, rolling down a mossy hill again and again, in a box of `w` x `h` px. */
+export const rollingCubs = (w, h) => cutOut('rollingCubs', w, h);
+
+/** A twig with black leaves, painted with a full brush, hanging into a box of `w` x `h` px from the right. It sways. */
+export const blackLeaves = (w, h) => cutOut('blackLeaves', w, h);
+
+/** A stalk of bamboo with its leaves, across a box of `w` x `h` px, swaying. (`stir` bends it.) */
+export const bambooStalk = (w, h) => cutOut('bambooStalk', w, h);
+
+/** Bamboo leaves drifting down over a box of `w` x `h` px. */
+export const fallingLeaves = (w, h) => cutOut('fallingLeaves', w, h);
+
+/** Gusts of wind with leaves in them, blowing through a box of `w` x `h` px. */
+export const gusts = (w, h) => cutOut('gusts', w, h);
+
+/** A circle, painted with one turn of a dry brush, and a twig that sways in it, `size` px across. */
+export const inkCircle = (size) => cutOut('inkCircle', size, size);
+
+/** The artist's red seal, `size` px across. */
+export const redSeal = (size) => cutOut('redSeal', size, size);
+@@drawn
+/** The plan of a grove that fills W x H px: where all of its pictures go (see grovePlan). */
+const planFor = (W, H) => grovePlan(W, H, letterSpot(W, H));
+/** The plan of a grove `across` px wide and 800 px high, made `z` times as big. */
+const grown = (z, across = 1280) => grovePlan(across * z, 800 * z, [across * z * 0.8, 500 * z, 180 * z]);
+
+/**
+ * A part of a grove for a box of w x h px. look: what it shows, in px of a grove that's 800 px high: [the middle of it, x, y, and how high it
+ * is there]. from(plan): the spot that the middle is counted from, if it isn't the corner. html(plan, r, z): the pieces of the grove to put in
+ * it. brings(plan): what the wind brings (see stir).
+ */
+function partOf(w, h, [x, y, high], html, { across, brings, from = () => [0, 0] } = {}) {
+  const z = h / high;
+  const plan = grown(z, across);
+  const [a, b] = from(plan);
+  return { plan, at: [a + x * z - w / 2, b + y * z - h / 2], html: html(plan, seeded(5), z), brings };
+}
+/** Something that isn't in the grove, for a box of w x h px: its pictures ({ box, paint }, as in a plan), and its html. */
+const byItself = (parts, html) => ({
+  plan: { W: parts[0].box[2], H: parts[0].box[3], parts: parts.map((pic, n) => ({ n, fine: 1, behind: AIR, ...pic })), leaves: [], ball: {}, gust: {} },
+  at: [0, 0],
+  html,
+});
+
+/** What there is to cut out of it, by name: the plan it's from, where the box's top left corner is in that, and the pieces' HTML. */
+const CUTS = {
+  /** The mother. */
+  panda: (w, h) => partOf(w, h, [18, -83, 206], ({ mother }) => motherOf(mother), { from: ({ mother }) => mother.seat.pivot }),
+  /** The stalks, without anyone in front of them. */
+  stalks: (w, h) =>
+    partOf(
+      w,
+      h,
+      [Math.max(480, (w / h) * 210), 420, 420],
+      (plan) =>
+        [
+          piece({ pic: plan.back }, 'gv-back'),
+          ...plan.far.map((pic) => piece({ pic, pivot: [(pic.box[0] + pic.box[2]) / 2, pic.box[3]] }, 'gv-far', { vars: '--b:-4deg;--g:0s;' })),
+          piece({ pic: plan.shine }, 'gv-shine'),
+          ...plan.stalks.slice(0, plan.near).map((one, i) => swaying(one, i, plan.W)),
+          piece({ pic: plan.mist }, 'gv-mist'),
+          ...plan.stalks.slice(plan.near).map((one, i) => swaying(one, i, plan.W)),
+        ].join(''),
+      { across: Math.max(961, (w / h) * 420), brings: (plan) => airborne(Math.random, plan) }
+    ),
+  /** The cub that hugs the stalk on the right. */
+  climbingCub: (w, h) =>
+    partOf(
+      w,
+      h,
+      [-16, -66, 200],
+      ({ climber, stalks: all, W }, r, z) => {
+        climber.foot = 210 * z; // (it slides out of the box)
+        return `<div class="bamboo-quick">${swaying(all.at(-1), 1, W, { part: climber.on, html: (corner) => climberOf(climber, corner) })}</div>`;
+      },
+      { from: ({ climber }) => climber.body.pivot }
+    ),
+  /** The cub on its back. */
+  lazyCub: (w, h) =>
+    partOf(w, h, [834, 738, 200], ({ roller }) => `<div class="gv-hill"></div>${rollerOf(roller)}`, {
+      /** It rolls out on the right, and comes back on the left. */
+      brings({ roller, round: q }) {
+        const [x, y] = roller.at;
+        return rollingCub(q, [x, y], [x + w, y], 0.25, 0.75, q * 0.7) + rollingCub(q, [x - w, y], [x, y], 1.625, 1, q * 0.9);
+      },
+    }),
+  /** All of them on the hill. */
+  family: (w, h) =>
+    partOf(
+      w,
+      h,
+      [Math.min(960, 1280 - (w / h) * 205), 594, 410],
+      (plan) => {
+        const { back, far, stalks: all, near, mother, climber, roller, fountain, W } = plan;
+        const held = { part: climber.on, html: (corner) => climberOf(climber, corner) };
+        return [
+          piece({ pic: back }, 'gv-back'),
+          ...far.map((pic) => piece({ pic }, 'gv-far', { vars: '--b:0deg;--g:0s;' })),
+          ...all.slice(0, near).map((one, i) => swaying(one, i, W)),
+          motherOf(mother),
+          swaying(all.at(-1), near, W, held),
+          '<div class="gv-hill"></div>',
+          fountainOf(fountain),
+          rollerOf(roller),
+        ].join('');
+      },
+      { brings: tumble }
+    ),
+  /** The fountain. */
+  bambooFountain: (w, h) => partOf(w, h, [1110, 712, 190], ({ fountain }) => fountainOf(fountain)),
+  /** The head of the cub on the stalk. */
+  cubsFace: (w, h) =>
+    partOf(w, h, [1212, 440, 96], ({ climber: { head, lids } }) =>
+      piece(head, 'gv-look', { inner: piece(lids, 'gv-lids', { on: head.pic.box }) })
+    ),
+  /** Cubs, rolling down the hill. */
+  rollingCubs: (w, h) =>
+    partOf(w, h, [Math.max(400, (w / h) * 130), 672, 250], (plan, r, z) => {
+      const { back, round: q } = plan;
+      const [x0, x1] = [(Math.max(400, (w / h) * 130) - (w / h) * 125) * z, (Math.max(400, (w / h) * 130) + (w / h) * 125) * z]; // (the box's sides)
+      /** One that rolls by: how high it is on the left and on the right, when, and how high it hops. */
+      const one = (y0, y1, start, hop) => rollingCub(q, [x0 - q * 3, y0 * z], [x1 + q * 3, y1 * z], start, 4, q * hop);
+      return `${piece({ pic: back }, 'gv-back')}<div class="bamboo-again">${one(712, 742, -1.2, 1.3)}${one(752, 786, -3.1, 0.9)}</div>`;
+    }),
+  /** The black leaves that hang in on the right. */
+  blackLeaves: (w, h) =>
+    partOf(w, h, [1106, 176, 300], ({ stalks: all }) => {
+      const [twig] = all.at(-1).parts[2].boughs;
+      return piece(twig, 'gv-bough', { vars: '--a:2.4deg;--b:-9deg;--t:3.6s;' });
+    }),
+  /** One of the green stalks. */
+  bambooStalk: (w, h) => partOf(w, h, [310, 236, 300], ({ stalks: all, W }) => swaying(all[2], 2, W)),
+  /** Falling leaves. */
+  fallingLeaves: (w, h) =>
+    partOf(w, h, [0, 0, 300], (plan, r, z) => {
+      const air = { W: w * 1.1, H: h, unit: z * 1.9 };
+      return `<div class="bamboo-whole" style="left:${px(-w / 2)};top:${px(-h / 2)}">${Array.from({ length: 15 }, (_, i) => falling(r, i % 6, air)).join('')}</div>`;
+    }),
+  /** The wind. */
+  gusts: (w, h) =>
+    partOf(w, h, [0, 0, 260], (plan, r, z) => {
+      const white = [0.06, 0.4, 0.66].map((y, i) => {
+        const size = z * between(r, 0.75, 1.1);
+        return `<i class="gv-gust" style="width:${px(330 * size)};height:${px(96 * size)};top:${px(h * y)};--x0:${px(-340 * size)};--x1:${px(w + 20)};--d:${fx(-i * 1.5)}s"></i>`;
+      });
+      const leaves = Array.from({ length: 13 }, (_, i) => {
+        const y = between(r, -0.05, 0.85) * h;
+        const style = [
+          `left:${px(-60 * z)};top:${px(y)};--x:${px(w + 130 * z)};--y:${px(between(r, 0.02, 0.2) * h)};--up:${px(-between(r, 0.02, 0.1) * h)}`,
+          `--r0:${deg(between(r, -60, 60))};--r1:${deg(between(r, 200, 620) * (r() < 0.5 ? -1 : 1))};--t:${fx(between(r, 1.7, 2.6))}s;--d:${fx(-i * 0.37)}s`,
+        ];
+        return leafOf(i % 3, z * between(r, 0.6, 1.1), style.join(';'), 'gv-blown');
+      });
+      return `<div class="bamboo-whole bamboo-again" style="left:${px(-w / 2)};top:${px(-h / 2)}">${white.join('')}${leaves.join('')}</div>`;
+    }),
+  /** The circle, and the twig in it. */
+  inkCircle(w) {
+    const u = w / 200; // (it's 200 units across)
+    const all = [0, 0, w, w];
+    const twig = [
+      [u * 40, u * 128],
+      [u * 82, u * 96],
+      [u * 138, u * 78],
+    ];
+    return byItself(
+      [
+        { box: all, paint: (s, k) => oneTurn(s, k * u) },
+        {
+          box: all,
+          paint: (s, k) => bough(s, k, twig, { half: 1.4 * u, long: 46 * u, ink: LEAF, load: 0.9, seed: 313, tufts: 5, down: 1.45 }),
+        },
+      ],
+      `${whole(0)}<div class="gv-p gv-bough" style="inset:0;transform-origin:20% 64%;--a:2deg;--t:3.8s">${whole(1)}</div>`
+    );
+  },
+  /** The seal. */
+  redSeal: (w) => byItself([{ box: [0, 0, w, w], paint: (s, k) => seal(s, k, w / 2, w / 2, w * 0.72) }], whole(0)),
+};
+/** The canvas for a picture that fills its place. */
+const whole = (n) => `<canvas class="bamboo-whole" data-n="${n}"></canvas>`;
+
+/** One of those, `w` x `h` px. */
+function cutOut(what, w, h) {
+  const { plan, at, html } = CUTS[what](w, h);
+  const place = `left:${px(-at[0])};top:${px(-at[1])};width:${px(plan.W)};height:${px(plan.H)};--back:2.625s`;
+  return box(w, h, inked(what, w, h, `<div class="gv-grove" style="${place}">${html}</div>`), 'bamboo-cut');
+}
+
+/** A circle made with one turn of a big brush that runs dry, 200 units across. u: how many dots there are to a unit. */
+function oneTurn(s, u) {
+  const pts = Array.from({ length: 30 }, (_, i) => {
+    const t = i / 29;
+    const a = 2 + t * 6.02;
+    const far = 78 - 5 * t + Math.sin(a * 2) * 1.5;
+    return [(100 + Math.cos(a) * far) * u, (100 + Math.sin(a) * far) * u, (4 + 9.5 * Math.sin(Math.PI * (0.16 + t * 0.78)) ** 1.5) * u];
+  });
+  stroke(s, pts, { ink: INK, load: [1, 0.62], dry: 0.82, hairs: 15, rim: 0.15, rough: 0.8, seed: 41, step: 5 * u });
+}
+
+/** What a script has to paint here (see havePainted): all of a grove, or only what one of the CUTS has in it. */
+const INKED = {
+  scene: { paint: (w, h, k) => pictures(planFor(w, h), () => true, k) },
+  ...Object.fromEntries(
+    Object.entries(CUTS).map(([what, cut]) => [
+      what,
+      {
+        /** The pictures that its html has a place for. */
+        paint(w, h, k) {
+          const { plan, html, brings } = cut(w, h);
+          const all = html + (brings?.(plan) ?? '');
+          // (the .css says which ones have the ball or the gust for their background)
+          const used = { '--gv-ball': 'gv-ball', '--gv-gust': 'gv-gust' };
+          return pictures(plan, ({ n }, name) => all.includes(name ? (used[name] ?? `var(${name})`) : `data-n="${n}"`), k);
+        },
+      },
+    ])
+  ),
+};
+/** Paint a plan's pictures, one after another: those for which wanted(picture, its name, if it's one that's used more than once) is true. k: how many dots a px has. */
+function* pictures(plan, wanted, k) {
+  const loose = new Map(looseOf(plan).map(([{ n }, name]) => [n, name]));
+  for (const pic of plan.parts) {
+    const { n, box: at, paint, fine, behind } = pic;
+    if (!wanted(pic, loose.get(n))) continue;
+    const dots = Math.max(0.2, k * fine);
+    const sheet = behind ? film(at.map((side) => side * dots)) : sheetOfPaper(Math.round(at[2] * dots), Math.round(at[3] * dots), '#f8f7e0');
+    paint(sheet, dots);
+    yield { to: loose.get(n) ?? n, ...dry(sheet, behind ?? undefined) };
+  }
+}
+@@css
+/* (nothing shows before it's all painted; then it comes up softly) */
+.bamboo bamboo-view {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.bamboo bamboo-view.bamboo-on {
+  visibility: visible;
+  animation: bamboo-in 0.45s ease-out;
+}
+.bamboo-cut {
+  overflow: hidden;
+}
+/* a picture that fills its place, and what goes over all of a box */
+.bamboo-whole {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+/* a climber by itself is back a little sooner */
+.gv-grove:has(.bg-win) .bamboo-quick .gv-climber {
+  animation-duration: 2.75s;
+}
+/* cubs that roll by again and again, and wind that keeps blowing */
+.bamboo-again :is(.gv-roll, .gv-hop, .gv-ball, .gv-gust, .gv-blown) {
+  animation-iteration-count: infinite;
+}
+.bamboo-again .gv-gust {
+  animation-duration: 4.5s;
+}
+@@paper linear-gradient(#f4f5cf, #dbe59a)
+@@items
+{ id: 'panda', name: { en: 'Munching panda', es: 'Panda comiendo' }, draw: (s) => panda(s), win: stir },
+{ id: 'climbing-cub', name: { en: 'Climbing cub', es: 'Panda trepador' }, fills: true, draw: (w, h) => climbingCub(w, h), win: stir },
+{ id: 'stalks', name: { en: 'Bamboo grove', es: 'Bosque de bambú' }, fills: true, wide: true, draw: (w, h) => stalks(w, h), win: stir },
+{ id: 'lazy-cub', name: { en: 'Cub on its back', es: 'Panda patas arriba' }, fills: true, draw: (w, h) => lazyCub(w, h), win: stir },
+{ id: 'fountain', name: { en: 'Bamboo fountain', es: 'Fuente de bambú' }, draw: (s) => bambooFountain(s) },
+{ id: 'rolling', name: { en: 'Rolling cubs', es: 'Pandas rodando' }, fills: true, wide: true, draw: (w, h) => rollingCubs(w, h) },
+{ id: 'face', name: { en: 'Panda cub', es: 'Cría de panda' }, draw: (s) => cubsFace(s) },
+{ id: 'stalk', name: { en: 'Bamboo stalk', es: 'Tallo de bambú' }, fills: true, draw: (w, h) => bambooStalk(w, h), win: stir },
+{ id: 'family', name: { en: 'Panda family', es: 'Familia de pandas' }, fills: true, wide: true, draw: (w, h) => family(w, h), win: stir },
+{ id: 'leaves', name: { en: 'Falling leaves', es: 'Hojas cayendo' }, fills: true, draw: (w, h) => fallingLeaves(w, h) },
+{ id: 'black-leaves', name: { en: 'Leaves in black ink', es: 'Hojas en tinta negra' }, fills: true, draw: (w, h) => blackLeaves(w, h), win: stir },
+{ id: 'wind', name: { en: 'Gust of wind', es: 'Ráfaga de viento' }, fills: true, wide: true, draw: (w, h) => gusts(w, h) },
+{ id: 'circle', name: { en: 'Ink circle', es: 'Círculo de tinta' }, draw: (s) => inkCircle(s) },
+{ id: 'seal', name: { en: 'Red seal', es: 'Sello rojo' }, draw: (s) => redSeal(s) },

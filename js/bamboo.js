@@ -1233,7 +1233,7 @@ function farStalks(s, k, { W, H, wide, unit, floor }, half) {
  *   box      the part of the window it covers: [left, top, right, bottom], in whole px
  *   fine     how sharp it is: 1 for as sharp as the screen, less for what's soft anyway
  *   paint    paints it on a sheet, with `k` dots to a px
- *   behind   about what colour it's put over (see dry in js/ink.js); null: nothing, as it's all there is
+ *   behind   about what colour it's put over (see dry); null: nothing, as it's all there is
  * `pivot` is always the spot (px) that something turns about.
  *   stalks   from the back to the front: { x, near, parts } each. Its parts stand on one another: { pic, pivot, boughs }.
  *   mother   { seat, head, eyes (open ones, to put over the shut ones), arms }, each { pic, pivot }
