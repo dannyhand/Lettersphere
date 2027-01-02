@@ -94,7 +94,7 @@ goes away.
 
 ## Themes, tokens and perks
 
-- 104 themes: 32 light, 27 semi-dark, 27 dark and 18 special, with their own
+- 107 themes: 32 light, 30 semi-dark, 27 dark and 18 special, with their own
   animated backgrounds and win effects (`js/themes.js`, `js/backgrounds*.js`);
   High contrast, Monochrome and Color-safe have none, to keep the game clear.
   Most are moving scenes (Daylight: a raccoon and a skunk flying kites above the clouds;
@@ -159,6 +159,24 @@ goes away.
   neon cat on a roof stutters, lights up and winks, windows come on, and neon fish and
   hearts swim out of it and down the alley, where the cats sit up and paw at them;
   `js/alley.js`, `js/alley-cats.js`, `js/backgrounds-alley.js`).
+  Three semi-dark ones in pixel art each keep to one color and its shades. Sky Harbor
+  (indigo) is a pier over a sea of clouds just after sunset: islands float there with a town, a
+  lighthouse and a windmill on them, airships come and go, and a fox, a rabbit and a
+  hedgehog watch them (win: every lamp comes on, and a whole fleet rises out of the clouds,
+  its balloons glowing, and sets off; `js/sky-harbor.js`, `js/airships.js`,
+  `js/sky-folk.js`, `js/backgrounds-sky-harbor.js`). After Hours (turquoise) is a hotel's
+  pool at dusk that the animals have to themselves: an otter asleep on a doughnut, a
+  crocodile reading on an air bed, a giraffe, a capybara, ducks, a penguin for a lifeguard,
+  and a hippo up on the diving board; each dot of the water is worked out from how the
+  ripples bend what's under it (win: the hippo jumps, the waves toss everybody about, the
+  lamps turn violet and rose, and it comes up with the ducks on its head;
+  `js/after-hours.js`, `js/pool-guests.js`, `js/backgrounds-after-hours.js`). Silk Yard
+  (fuchsia) is a dyer's yard at sunset, where lengths of silk hang from bamboo poles before
+  a gate with the sun in it: each dot of them is worked out from how the light goes through
+  their folds, a young elephant behind one is a shadow on it (and looks round its edge now
+  and then), a cat walks along a pole, and a goat chews on a corner (win: a gust blows all
+  the silk up, the sun shines in, and the elephant blows clouds of bright powder;
+  `js/silk.js`, `js/silk-cloth.js`, `js/silk-folk.js`, `js/backgrounds-silk-yard.js`).
   Three are aboard one big wooden ship
   (`js/backgrounds-ship.js`): Starboard Serenity (the deck by day, swells rolling by
   and an island whose treetops sway; win: the sail fills and dolphins leap),
@@ -239,13 +257,13 @@ goes away.
   while it plays do nothing) over a grid of everything in it. Each thing opens
   to fill the window, with arrows, swipes
   and arrow keys to the next one. Every theme that has a scene is there: 32 light,
-  27 semi-dark, 27 dark and 15 special (all but High contrast, Monochrome and
+  30 semi-dark, 27 dark and 15 special (all but High contrast, Monochrome and
   Color-safe, whose pages have only their cards). Under Extras, last, are themes that aren't in the game (`EXTRAS` in
   `js/themes.js`): Codebreaker, a cipher machine at work (win: its wheels stop at
   stars and tape flies out). Cosmos and Rainy Window also have their older scene there, as
   "Classic", and Seaside the beach things that aren't in its scene. Castle's and
   Treasure's things are 3D models that turn round. Below the things are the
-  theme's cards from Atmospheric Solitaire (every theme but Codebreaker and the five that have no deck there yet:
+  theme's cards from Atmospheric Solitaire (every theme but Codebreaker and the eight that have no deck there yet:
   `WITHOUT_CARDS` in `js/themes.js`): the back,
   the ace, the jack, the queen and the king. In the big view, a tap or the four
   buttons change the suit, and all of that theme's cards follow.
@@ -275,7 +293,7 @@ goes away.
   GitHub APK keep the links. Not tried in a real store yet.
 - Special tokens: 149 earned at level milestones up to 2000, quickest up to
   level 80 (`TOKEN_LEVELS`).
-  79 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
+  82 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
 - Perks (`PERKS` in `js/unlocks.js`): Theme Shuffle (free, on by default: a new
   token theme every 2 levels and each day, with group filters: Light,
   Semi-dark, Dark, Neon, Special; the free Neon takes its turn in the Neon
@@ -287,11 +305,11 @@ goes away.
   much faster or slower; every fastest run's word times are kept, perk or
   not: `Pace` in `js/progress.js`), Second Pet and Third Pet (1 token each: one
   more pet out at once; Third Pet can't be unlocked before Second Pet), Swipe
-  Trails (a swipe leaves little pieces on the wheel that suit the theme: 38 looks shared by the 104 themes, such as
+  Trails (a swipe leaves little pieces on the wheel that suit the theme: 41 looks shared by the 107 themes, such as
   bubbles on the sea themes, embers on the fire ones, stars on the night
   skies, leaves, petals, snow, confetti, cogs, little envelopes, notes of
   music, stitches that lie along the swipe, beads threaded on it, hearts, hieroglyphs,
-  popcorn, little ghosts, balloons, sprinkles;
+  popcorn, little ghosts, balloons, sprinkles, a row of ducklings, airships, puffs of powder;
   drawn on a canvas over the wheel, thinner when frames come late, off with Reduce motion:
   `js/trails.js`), Golden
   Letters (the wheel's letters in glowing gold, in Art Deco lettering of fine

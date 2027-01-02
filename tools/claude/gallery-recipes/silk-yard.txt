@@ -1,0 +1,184 @@
+@@about
+A dyer's yard at sunset, in pixel art, where lengths of fresh-dyed silk hang from bamboo poles. Each dot of the silk is worked out, again and again, from how the sun behind it goes through its folds, and who stands there is a shadow on it: a young elephant. It's painted by a script, on small canvases.
+@@one
+elephant
+@@call elephant(240)
+@@win A gust of wind blows all the silk up, sunbeams come in through the arches, and there's the young elephant, in clouds of bright powder and petals.
+@@use
+backgrounds-silk-yard.js silkPlay elephantAt burst drawPuffs keepClear dusted catLooks
+silk.js silkPictures yardView lumpy BAMBOO
+silk-folk.js elephantStands parakeetFlies TRUNK_ENDS PINK SUN
+pixel-beasts.js putBeast
+pixel-paint.js clamp eased swell shade
+@@rename
+ball catBall alley-cats.js
+inside insideCorners alley-cats.js
+tone catTone alley-cats.js
+INK CAT_INK alley-cats.js
+TAU CAT_TAU alley-cats.js
+@@things
+/** Silk in the wind with the sun behind it, filling a box of `w` x `h` px. Its own win: a gust blows it up. */
+export const silkInTheWind = (w, h) => filling('silk', w, h, 120);
+/** The shadow of the young elephant on a length of silk, filling a box of `w` x `h` px. Its own win: the silk is blown up, and there it is. */
+export const shadows = (w, h) => filling('shadows', w, h, 120);
+/** The young elephant, `size` px across: it plays with its trunk. Its own win: it blows bright powder out of that. */
+export const elephant = (size) => model('elephant', size);
+/** The gate of the yard with the sun in it, filling a box of `w` x `h` px. Its own win, like that of everything that fills a box: the gust of wind, and sunbeams. */
+export const gate = (w, h) => filling('gate', w, h, 130);
+/** The goat, with the corner of a length of silk in its mouth, filling a box of `w` x `h` px. Its own win: that's blown away, and it gets powder on it. */
+export const goat = (w, h) => filling('goat', w, h, 100);
+/** The copper vat on its fire, full of dye, filling a box of `w` x `h` px. */
+export const dyeVat = (w, h) => filling('vat', w, h, 110);
+/** Baskets heaped with powder, filling a box of `w` x `h` px. Their own win: it goes up in puffs. */
+export const powder = (w, h) => filling('powder', w, h, 105);
+/** Two parakeets on a pole with marigolds, filling a box of `w` x `h` px. Their own win: they fly off on a round. */
+export const marigolds = (w, h) => filling('marigolds', w, h, 90);
+/** Skeins of silk yarn on a pole, filling a box of `w` x `h` px. */
+export const yarn = (w, h) => filling('skeins', w, h, 90);
+/** A cat that walks along a pole, `size` px across. Its own win: it's startled, and sits down. */
+export const walkingCat = (size) => model('walker', size);
+/** The channel where the silk is rinsed, whose water is full of its colours, filling a box of `w` x `h` px. */
+export const channel = (w, h) => filling('channel', w, h, 110);
+/** A parakeet in flight, `size` px across. */
+export const parakeet = (size) => model('parakeet', size);
+@@painted
+/** A picture w by h dots with nothing on it: what's put on it is all that's seen. (Like `picture`, and clear() wipes it.) all: its dots as whole numbers. */
+function onNothing(w, h) {
+  const paper = new ImageData(w, h);
+  const { data } = paper;
+  return {
+    w,
+    h,
+    all: new Uint32Array(data.buffer),
+    /** Paint a dot (z isn't used here: what's painted last is in front). */
+    put(i, j, z, colour, a = 1) {
+      if (i < 0 || j < 0 || i >= w || j >= h || a <= 0) return;
+      const k = (j * w + i) * 4;
+      const there = data[k + 3];
+      for (let n = 0; n < 3; n++) data[k + n] = there ? data[k + n] + (colour[n] - data[k + n]) * a : colour[n];
+      data[k + 3] = Math.max(there, a * 255);
+    },
+    /** Wipe it. */
+    clear: () => data.fill(0),
+    /** Put it on the canvas. */
+    show: (ctx) => ctx.putImageData(paper, 0, 0),
+  };
+}
+const YARD = { w: 448, far: 266, mid: 224, eye: { x: 0 } }; // (the whole yard in a wide window: things are where they are in that)
+/**
+ * For SHOWS: the scene as it is in a wide window, seen up close. at: the place that's in the middle ([x, y, z], metres); tall: how many metres of it fit in the height; x: where
+ * we stand, metres to the right; bare: is it without the silk?
+ */
+function close([x, y, z], tall, { x: from = 0, bare = false } = {}) {
+  /** How it's looked at. */
+  const aim = (w, h) => {
+    const one = h / tall; // dots to a metre there
+    return { far: one * z, line: Math.round(h / 2 - (1.6 - y) * one), mid: w / 2 - (x - from) * one, eye: { x: from, y: 1.6 }, wide: true, whole: YARD, bare };
+  };
+  return {
+    /** Its pictures. */
+    paint: (w, h) => silkPictures(w, h, aim(w, h)),
+    /** Plays it. */
+    play: (w, h, pics) => silkPlay(w, h, pics, aim(w, h)),
+  };
+}
+const SHOWS = {
+  scene: { paint: silkPictures, play: silkPlay },
+  silk: close([-1.7, 2.45, 5.6], 3.5),
+  shadows: close([3.5, 1.45, 5.6], 2.9),
+  gate: close([0.7, 3.3, 14], 6.6, { bare: true }),
+  goat: close([2.62, 0.42, 3.73], 1.05, { x: 1.6 }),
+  vat: close([-2.78, 0.78, 5.2], 1.75, { x: -2.2, bare: true }),
+  powder: close([-2.55, 0.32, 3.5], 1.05, { x: -2.5 }),
+  marigolds: close([0.1, 3.98, 5.62], 1.3, { bare: true }),
+  skeins: close([-2.9, 1.58, 6.9], 1, { bare: true }),
+  channel: close([0.9, 0.28, 6], 2.1),
+  elephant: {
+    /** The table that its powder is made with. */
+    paint: () => [{ w: 1, h: 1, dots: new Uint8ClampedArray(4), lumps: lumpy() }],
+    /** It stands there; for its win it blows powder up over itself. */
+    play(w, h, [{ lumps }]) {
+      const pic = onNothing(w, h);
+      const one = Math.round(h * 0.56);
+      const [i, j] = [Math.round(w * 0.56), Math.round(h * 0.92)];
+      const near = new Float32Array(w * h);
+      const puffs = burst(seeded(51), 36, i + TRUNK_ENDS[0] * one, j - TRUNK_ENDS[1] * one, 1, 2.9, h * 0.1, ['fuchsia', 'saffron', 'fuchsia', 'violet', 'rose'], 1.2, 1.5);
+      let won = -1e9; // when its last win was
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        pic.clear();
+        if (win != null) won = t;
+        const [trunk, curl, ear, , ...rest] = elephantAt(t, win, t - won, { way: 0, out: 0 }).how; // (it stays where it is)
+        const on = win == null ? eased(clamp(1 - (t - won) / 9)) : clamp((win - 1.3) / 0.8);
+        const it = dusted(elephantStands(one, trunk, curl, ear, null, ...rest), on, one, [-0.28, 0.75, 0.25]);
+        putBeast(pic, it, i, j);
+        if (win != null) {
+          near.fill(-1e9);
+          keepClear(pic.all, w, h, near, { dots: it, i, j });
+          drawPuffs(pic.all, w, h, puffs, win, near, lumps);
+        }
+        pic.show(ctx);
+      };
+    },
+  },
+  walker: {
+    /** It walks, and the pole goes by under it. */
+    play(w, h) {
+      const pic = onNothing(w, h);
+      const one = h / 0.56; // dots to a metre
+      const [foot, thick] = [Math.round(h * 0.8), Math.max(3, Math.round(one * 0.075))];
+      let [last, passed] = [0, 0]; // (how long it has been walking: not while it's startled)
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        const sits = win != null && win > 0.3 && win < 3.4;
+        if (!sits && t > last && t - last < 1) passed += t - last;
+        last = t;
+        pic.clear();
+        for (let i = 0; i < w; i++) {
+          const on = (((i + passed * 0.3 * one) / (one * 0.5)) % 1) * one * 0.5; // (how far it is from the last joint of the bamboo)
+          for (let b = on < 2 ? -1 : 0; b < thick + (on < 2 ? 1 : 0); b++) pic.put(i, foot + b, 0, shade(BAMBOO, (on < 2 ? 0.66 : on < 3.2 ? 0.3 : 0.52) - (b / thick) * 0.34, i, b, 0.7));
+        }
+        putBeast(pic, catLooks({ way: 1, step: (passed * 0.3) / 0.36 }, one, t, win), Math.round(w * 0.48), foot);
+        pic.show(ctx);
+      };
+    },
+  },
+  parakeet: {
+    /** It flies; for its win a bit faster, up and down. */
+    play(w, h) {
+      const pic = onNothing(w, h);
+      const one = Math.round(h * 0.52);
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        pic.clear();
+        const flap = Math.round(Math.sin(t * (win == null ? 17 : 27)) * 1.4);
+        const up = Math.sin(t * 2.1) * 0.03 + (win == null ? 0 : Math.sin(win * 6.3) * 0.13 * swell(win, 0, 0.5, 3.4, 3.9));
+        putBeast(pic, parakeetFlies(one, flap), Math.round(w * 0.4), Math.round(h * (0.52 - up)));
+        pic.show(ctx);
+      };
+    },
+  },
+};
+@@paper linear-gradient(#35124f, #a43a7c)
+@@items
+{ id: 'silk', name: { en: 'Silk in the wind', es: 'Seda al viento' }, fills: true, draw: (w, h) => silkInTheWind(w, h), win },
+{ id: 'elephant', name: { en: 'Baby elephant', es: 'Elefantito' }, draw: (s) => elephant(s), win },
+{ id: 'gate', name: { en: 'Gate at sunset', es: 'Puerta al atardecer' }, fills: true, wide: true, draw: (w, h) => gate(w, h), win },
+{ id: 'shadows', name: { en: 'Shadow on the silk', es: 'Sombra en la seda' }, fills: true, draw: (w, h) => shadows(w, h), win },
+{ id: 'goat', name: { en: 'Hungry goat', es: 'Cabrito hambriento' }, fills: true, draw: (w, h) => goat(w, h), win },
+{ id: 'marigolds', name: { en: 'Parakeets and marigolds', es: 'Periquitos y caléndulas' }, fills: true, wide: true, draw: (w, h) => marigolds(w, h), win },
+{ id: 'vat', name: { en: 'Dye vat', es: 'Tina de tinte' }, fills: true, draw: (w, h) => dyeVat(w, h), win },
+{ id: 'powder', name: { en: 'Baskets of powder', es: 'Cestas de polvo de color' }, fills: true, draw: (w, h) => powder(w, h), win },
+{ id: 'skeins', name: { en: 'Skeins of silk', es: 'Madejas de seda' }, fills: true, wide: true, draw: (w, h) => yarn(w, h), win },
+{ id: 'walking', name: { en: 'Cat on a pole', es: 'Gato en una vara' }, draw: (s) => walkingCat(s), win },
+{ id: 'channel', name: { en: 'Pink water', es: 'Agua rosa' }, fills: true, draw: (w, h) => channel(w, h), win },
+{ id: 'parakeet', name: { en: 'Parakeet in flight', es: 'Periquito en vuelo' }, draw: (s) => parakeet(s), win },
+@@edit js
+<<<
+/** Something that fills a box of `w` x `h` px. */
+const filling = (what, w, h) => box(w, h, view(what, w, h, clamp(Math.round(h / LINES), 2, 8)), 'silk-yard-cut');
+===
+/** Something that fills a box of `w` x `h` px, painted about `rows` dots high (more where it's upright). */
+const filling = (what, w, h, rows = LINES) =>
+  box(w, h, view(what, w, h, clamp(Math.round(Math.min(h, w / 1.33) / rows), 2, 8)), 'silk-yard-cut');
+>>>

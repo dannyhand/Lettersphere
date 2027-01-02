@@ -194,12 +194,13 @@ change, or a new one is added.
   A new kind of card or button needs a look there too. In the Gallery, their
   scenes and 3D models are played by `tools/claude/gallery-painted.js`, which
   goes into both of their files.
-- **The scenes in pixel art** (Night Walk, Seaside Station, After the Rain, Alleycat, Sky Whales, Tea Hills and
-  Frosted Window) are played on such a canvas too (`js/backgrounds-night-walk.js`, `-station.js`, `-after-rain.js`,
-  `-alley.js`, `-sky-whales.js`, `-tea-hills.js`, `-frosted.js`), but they're
-  painted dot by dot (`js/night-walk.js`, `js/station.js`, `js/after-rain.js`, `js/alley.js`, `js/sky-whales.js`,
-  `js/tea-hills.js`, `js/frosted.js`, with
-  what they share in `js/pixel-paint.js`, and water that mirrors in `js/pixel-water.js`), with a
+- **The scenes in pixel art** (Night Walk, Seaside Station, After the Rain, Alleycat, Sky Harbor, After Hours, Silk Yard,
+  Sky Whales, Tea Hills and Frosted Window) are played on such a canvas too (`js/backgrounds-night-walk.js`, `-station.js`,
+  `-after-rain.js`, `-alley.js`, `-sky-harbor.js`, `-after-hours.js`, `-silk-yard.js`, `-sky-whales.js`, `-tea-hills.js`,
+  `-frosted.js`), but they're painted dot by dot (`js/night-walk.js`, `js/station.js`, `js/after-rain.js`, `js/alley.js`,
+  `js/sky-harbor.js`, `js/after-hours.js`, `js/silk.js`, `js/sky-whales.js`, `js/tea-hills.js`, `js/frosted.js`, with what
+  they share in `js/pixel-paint.js`, water that mirrors in `js/pixel-water.js`, rocks and round bodies
+  in `js/pixel-solid.js`, and things that float by themselves in `js/pixel-sprites.js`), with a
   map of how far off each dot is. What moves is put on with its distance, so it goes behind the
   trees and poles by itself. Their code runs 12 times a second (24 in a win):
   `node tools/claude/painted.mjs` says what that costs, and with `--against main` whether a scene
@@ -208,9 +209,18 @@ change, or a new one is added.
   times, once for each set of lights that's on, and `lightOn` adds those up for a moment; its cats
   are made of round parts, in any pose and coat (`js/alley-cats.js`), and sit on things, never on the
   wet stones, as what those mirror is put on last.
-  The animals made of round parts since (a whale, red pandas, cardinals: `js/whale.js`, `js/red-panda.js`, `js/cardinals.js`)
-  take them from `js/round-parts.js`.
+  The animals made of round parts since take them from `js/round-parts.js` (a whale, red pandas, cardinals: `js/whale.js`,
+  `js/red-panda.js`, `js/cardinals.js`) or `js/pixel-beasts.js` (`js/sky-folk.js`, `js/pool-guests.js`, `js/silk-folk.js`),
+  two that were made at the same time: a new animal can use either.
   Their files have no `const [A, B] =` at the top level, as the Gallery's maker can't read those.
+  **A painter that gives its pictures one after another (`yield`) can't look at one again**: it has gone to
+  the game's thread, and is empty here. After Hours' pool had nothing to mirror, in the game only.
+  `painted.mjs` hands them over in the same way, and `gallery.py compare` showed it.
+- **Silk Yard's silk** isn't painted once, but worked out again for each picture (`js/silk-cloth.js`): a net of
+  points that hangs or flies, with folds over it, and the light behind each of its dots. A shadow falls on it
+  because `castOn` takes the sun from there, so somebody who's to be seen on the silk needs an outline that says who
+  it is: the elephant's is one from the side (`elephantShade`). Where things are in a wide window goes by parts of its width
+  (`across` in `js/silk.js`): a look from nearby, as in the Gallery, has to say what the whole window is (`whole`).
 - **Bamboo and Nautilus** are painted in the worker too (`js/bamboo.js` with the brush of `js/ink.js`, `js/nautilus.js`),
   but as smooth pictures, one for each piece that moves by itself. Their designs give `{ html, paint(box) }`: elements with
   empty canvases, and what puts the pictures in (`pictureKeeper` in `js/painter.js`). CSS moves them

@@ -501,7 +501,7 @@ const lying = (places) => places.map((one, i) => pearlAt(...one, 'nautilus-lies'
 /** A stream of pearls that rolls out along the spiral: six rows of them, a quarter of a second apart. */
 function stream(r, v) {
   // (one after another, like a string of pearls, each a chamber after the last. In a win all starts and ends are put on a beat
-  // (js/backgrounds.js), so those that set out together are apart because they don't get as far)
+  // so those that set out together are apart because they don't get as far)
   const secs = 2.25;
   const row = Math.round(((TURNS * 15) / secs) * 0.25); // (how many chambers they go in a quarter of a second)
   // (six rows, each pearl a little to one side or the other)

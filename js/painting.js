@@ -1,9 +1,9 @@
 // The painting of Plumage's feathers and bird (on canvases), of Castle's and
 // Treasure's little 3D scenes, and of the scenes in pixel art (Night Walk's,
-// Seaside Station's and After the Rain's): too much of it for a browser to do
-// between two frames. js/painter.js has it done in a worker
-// (js/paint-worker.js), off the game's own thread; where a browser can't, on
-// the page.
+// Seaside Station's, After the Rain's, Alleycat's, Sky Harbor's, After Hours' and
+// Silk Yard's): too much of it for a browser to do between two frames.
+// js/painter.js has it done in a worker (js/paint-worker.js), off the game's own
+// thread; where a browser can't, on the page.
 //
 // So nothing in this file may use the page (document, window, CSS variables):
 // whatever a painting needs to know comes in its `job`.
@@ -15,6 +15,9 @@ import { nightPictures } from './night-walk.js';
 import { stationPictures } from './station.js';
 import { rainPictures } from './after-rain.js';
 import { alleyPictures } from './alley.js';
+import { harborPictures } from './sky-harbor.js';
+import { poolPictures } from './after-hours.js';
+import { silkPictures } from './silk.js';
 import { whalePictures } from './sky-whales.js';
 import { grovePictures } from './bamboo.js';
 import { teaPictures } from './tea-hills.js';
@@ -572,6 +575,9 @@ export const PICTURES = {
   station: ({ w, h }) => stationPictures(w, h)[Symbol.iterator](), // (Seaside Station)
   afterRain: ({ w, h }) => rainPictures(w, h)[Symbol.iterator](), // (After the Rain)
   alley: ({ w, h }) => alleyPictures(w, h)[Symbol.iterator](), // (Alleycat)
+  skyHarbor: ({ w, h }) => harborPictures(w, h)[Symbol.iterator](), // (Sky Harbor)
+  afterHours: ({ w, h }) => poolPictures(w, h)[Symbol.iterator](), // (After Hours)
+  silkYard: ({ w, h }) => silkPictures(w, h)[Symbol.iterator](), // (Silk Yard)
   skyWhales: ({ w, h, wheel }) => whalePictures(w, h, wheel), // (Sky Whales)
   teaHills: ({ w, h, wheel }) => teaPictures(w, h, wheel), // (Tea Hills)
   frosted: ({ w, h, wheel }) => frostPictures(w, h, wheel), // (Frosted Window)

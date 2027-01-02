@@ -332,7 +332,7 @@
 }
 
 /* ---------- a scene on a small canvas (js/pixel-stage.js: Castle, Treasure, Night Walk,
-   Seaside Station, After the Rain) ---------- */
+   Seaside Station, After the Rain, Alleycat, Sky Harbor, After Hours and Silk Yard) ---------- */
 /* it's shown big, with every dot sharp */
 .rt-scene {
   position: absolute;
@@ -669,6 +669,9 @@ body.bg-on .logo::before {
   [data-theme='chart-table'],
   [data-theme='mardi-gras'],
   [data-theme='diner'],
+  [data-theme='sky-harbor'],
+  [data-theme='after-hours'],
+  [data-theme='silk-yard'],
   [data-theme='drive-in'],
   [data-theme='balloons'],
   [data-theme='popup'],

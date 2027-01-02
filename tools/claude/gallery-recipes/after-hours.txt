@@ -1,0 +1,184 @@
+@@about
+A hotel's swimming pool at dusk, in pixel art, once the guests have gone to bed and the animals have it to themselves. Lamps in its walls light up the water, and each dot of that is worked out from how the ripples bend what's under it. It's painted by a script, on small canvases.
+@@one
+hippo
+@@call hippo(220)
+@@win The hippo jumps off the diving board: a great splash, waves that toss everybody about, lamps that turn violet and rose, and then it comes up with the ducks on its head.
+@@use
+backgrounds-after-hours.js poolPlay sway drawPlume drawDrops LANDS
+after-hours.js poolPictures palm poolIn
+pool-guests.js hippoStands hippoTucks hippoSwims
+pixel-beasts.js putBeast
+pixel-sprites.js cutOut ready
+pixel-paint.js plate viewer clamp eased swell dice
+@@rename
+box crate after-hours.js
+palm paintPalm after-hours.js
+hotel paintHotel after-hours.js
+ball catBall alley-cats.js
+inside insideCorners alley-cats.js
+tone catTone alley-cats.js
+INK CAT_INK alley-cats.js
+WHITE CAT_WHITE alley-cats.js
+AQUA GLEAM pool-guests.js
+@@things
+/** The hippo on its diving board, `size` px across: it warms up. Its own win: it jumps in, and comes up with its mouth open. */
+export const hippo = (size) => model('hippo', size);
+/** The pool's water, with the octopus in blue tiles on its floor, filling a box of `w` x `h` px. Its own win, like that of everything below but the palm: the hippo jumps, and the lamps change colour. */
+export const mosaic = (w, h) => filling('mosaic', w, h, 120);
+/** An otter asleep on a doughnut, drifting, filling a box of `w` x `h` px. */
+export const otter = (w, h) => filling('otter', w, h, 100);
+/** A duck and her four little ones, filling a box of `w` x `h` px. Their own win: the hippo comes up under them. */
+export const ducks = (w, h) => filling('ducks', w, h, 90);
+/** A capybara in the water with an orange on its head, filling a box of `w` x `h` px. */
+export const capybara = (w, h) => filling('capybara', w, h, 90);
+/** A crocodile on an air bed, reading, filling a box of `w` x `h` px. */
+export const crocodile = (w, h) => filling('crocodile', w, h, 90);
+/** The hotel, with its neon sign and a few lit windows, filling a box of `w` x `h` px. */
+export const hotelAtDusk = (w, h) => filling('hotel', w, h, 130);
+/** The lifeguard on its high chair: a penguin with a cap, filling a box of `w` x `h` px. */
+export const lifeguard = (w, h) => filling('lifeguard', w, h, 100);
+/** A giraffe with a float round its neck and more further down, filling a box of `w` x `h` px. */
+export const giraffe = (w, h) => filling('giraffe', w, h, 100);
+/** A palm by itself, `size` px across, swaying. */
+export const palm = (size) => model('palm', size);
+/** A raccoon at a table with a glass of juice, filling a box of `w` x `h` px. */
+export const raccoon = (w, h) => filling('raccoon', w, h, 90);
+/** A cat asleep on a lounger, filling a box of `w` x `h` px. */
+export const cat = (w, h) => filling('cat', w, h, 90);
+@@painted
+/** A picture w by h dots with nothing on it: what's put on it is all that's seen. (Like `picture`, and clear() wipes it.) all: its dots as whole numbers. */
+function onNothing(w, h) {
+  const paper = new ImageData(w, h);
+  const { data } = paper;
+  return {
+    w,
+    h,
+    all: new Uint32Array(data.buffer),
+    /** Paint a dot (z isn't used here: what's painted last is in front). */
+    put(i, j, z, colour, a = 1) {
+      if (i < 0 || j < 0 || i >= w || j >= h || a <= 0) return;
+      const k = (j * w + i) * 4;
+      const there = data[k + 3];
+      for (let n = 0; n < 3; n++) data[k + n] = there ? data[k + n] + (colour[n] - data[k + n]) * a : colour[n];
+      data[k + 3] = Math.max(there, a * 255);
+    },
+    /** Wipe it. */
+    clear: () => data.fill(0),
+    /** Put it on the canvas. */
+    show: (ctx) => ctx.putImageData(paper, 0, 0),
+  };
+}
+/** For SHOWS: the scene as it is in a wide window, seen up close. at: the place that's in the middle ([x, y, z], metres); tall: how many metres of it fit in the height; up: how high over the water we are. */
+function close([x, y, z], tall, up = 3.5) {
+  /** How it's looked at. */
+  const aim = (w, h) => {
+    const one = h / tall; // dots to a metre there
+    return { far: one * z, line: Math.round(h / 2 - (up - y) * one), mid: w / 2 - x * one, eye: { x: 0, y: up }, wide: true };
+  };
+  return {
+    /** Its pictures. */
+    paint: (w, h) => poolPictures(w, h, aim(w, h)),
+    /** Plays it. */
+    play: (w, h, pics) => poolPlay(w, h, pics, aim(w, h)),
+  };
+}
+const BOARD = [[242, 247, 234], [196, 218, 206], [92, 142, 148]]; // prettier-ignore
+const SHOWS = {
+  scene: { paint: poolPictures, play: poolPlay },
+  hippo: {
+    /** It stands on the end of its board; for its win it jumps, and the water is where the picture ends. */
+    play(w, h) {
+      const pic = onNothing(w, h);
+      const one = Math.round(h / 2.5);
+      const foot = Math.round(h * 0.9);
+      // (a view in which the place where it goes in is at the foot of the picture: see `landing`)
+      const k = one * 0.5;
+      const v = viewer({ w, h, wide: true, far: k * 10.6, line: h * 1.02 - 3.5 * k, mid: w / 2 - 3.3 * k, eye: { x: 0, y: 3.5 } });
+      /** The board, `down` dots lower at its end. */
+      const board = (down) => {
+        for (let i = Math.round(w * 0.24); i < w; i++)
+          for (let b = 0; b < 4; b++) pic.put(i, foot + b + Math.round(down * (1 - i / w) ** 1.5), 0, BOARD[b ? (b > 2 ? 2 : 1) : 0]);
+      };
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        pic.clear();
+        const i = Math.round(w / 2);
+        if (win == null) {
+          const s = t % 10;
+          const arms = s > 6 && s < 9 ? Math.round((Math.sin(t * 5) * 0.5 + 0.5) * 3) / 3 : 0;
+          const bend = s > 2 && s < 5 ? Math.round((Math.sin(t * 3) * 0.5 + 0.5) * 2) / 4 : 0;
+          board(bend * 5);
+          putBeast(pic, hippoStands(one, bend, arms, Math.round(Math.sin(t * 0.8) * 1.3), t % 3.9 < 0.15), i, foot + Math.round(bend * 2));
+        } else {
+          board(win < 0.3 ? Math.sin((win / 0.3) * Math.PI) * 5 : Math.sin(win * 30) * 4 * clamp(1 - win));
+          if (win < 0.3) putBeast(pic, hippoStands(one, Math.round(Math.sin((win / 0.3) * Math.PI) * 4) / 4, 0, 0, false), i, foot + 2);
+          else if (win < LANDS) {
+            const s = (win - 0.3) / (LANDS - 0.3);
+            putBeast(pic, hippoTucks(one, Math.round(s * 8) / 8), i - Math.round(w * 0.1 * s), Math.round(foot - h * (1.7 * s * (1 - s) * 2 - 0.5 * s * s)));
+          } else if (win > 2 && win < 3.5) {
+            const rises = swell(win, 2, 2.25, 3.25, 3.5);
+            putBeast(pic, hippoSwims(one, win > 2.2 && win < 3.2 ? 1 : 0, win > 2.2), i, Math.round(h + one * (1 - rises)));
+          } else if (win > 3.5) putBeast(pic, hippoStands(one, win > 3.9 ? 0.25 : 0, 1, 0, false), i, Math.round(foot - h * (1 - clamp((win - 3.5) / 0.4) ** 2))); // (and there it is again)
+          drawPlume(pic, v, win);
+          drawDrops(pic, v, win);
+        }
+        pic.show(ctx);
+      };
+    },
+  },
+  palm: {
+    /** It, as it is and with the lights on. */
+    paint(w, h) {
+      const s = plate(w, h, 2);
+      const one = Math.min(w / 8.4, h / 10.4); // dots to a metre
+      const v = viewer({ w, h, wide: true, far: one * 14.6, line: h * 0.96 - 3.5 * one, mid: w * 0.44 + 9 * one, eye: { x: 0, y: 3.5 } });
+      paintPalm(s, v, dice(21), [-9, 0, 14.6], 7.6, 1);
+      return cutOut(s);
+    },
+    /** It sways; for its win the lights come on. */
+    play(w, h, pics) {
+      const pic = onNothing(w, h);
+      const it = ready(...pics);
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        pic.clear();
+        sway(pic.all, w, h, it, 0, t * (win == null ? 1 : 1.6), win == null ? 0 : eased(swell(win, 0.1, 0.8, 3.2, 3.9)));
+        pic.show(ctx);
+      };
+    },
+  },
+  mosaic: close([0, 0, 9.6], 8.4, 8),
+  otter: close([-3.5, 0.3, 6.9], 2.7),
+  ducks: close([2.7, 0.14, 6.5], 2.2),
+  capybara: close([-3.9, 0.36, 9.9], 2),
+  crocodile: close([1.2, 0.4, 14.6], 3.3),
+  giraffe: close([3.3, 1.3, 20.6], 4.2),
+  hotel: close([0, 8.3, 35], 19),
+  lifeguard: close([-6.5, 1.75, 14.8], 4),
+  raccoon: close([7.5, 0.72, 10.9], 2.1),
+  cat: close([-7.3, 0.72, 10.8], 2.2),
+};
+@@paper linear-gradient(#125064, #2c7e88)
+@@items
+{ id: 'hippo', name: { en: 'Hippo on the board', es: 'Hipopótamo en el trampolín' }, draw: (s) => hippo(s), win },
+{ id: 'mosaic', name: { en: 'Octopus mosaic', es: 'Mosaico de pulpo' }, fills: true, wide: true, draw: (w, h) => mosaic(w, h), win },
+{ id: 'otter', name: { en: 'Otter on a doughnut', es: 'Nutria en una rosquilla' }, fills: true, draw: (w, h) => otter(w, h), win },
+{ id: 'capybara', name: { en: 'Capybara', es: 'Capibara' }, fills: true, draw: (w, h) => capybara(w, h), win },
+{ id: 'ducks', name: { en: 'Duck family', es: 'Familia de patos' }, fills: true, wide: true, draw: (w, h) => ducks(w, h), win },
+{ id: 'lifeguard', name: { en: 'Lifeguard', es: 'Socorrista' }, fills: true, draw: (w, h) => lifeguard(w, h), win },
+{ id: 'hotel', name: { en: 'Hotel at dusk', es: 'Hotel al anochecer' }, fills: true, wide: true, draw: (w, h) => hotelAtDusk(w, h), win },
+{ id: 'crocodile', name: { en: 'Crocodile on an air bed', es: 'Cocodrilo en una colchoneta' }, fills: true, draw: (w, h) => crocodile(w, h), win },
+{ id: 'raccoon', name: { en: 'Raccoon with a drink', es: 'Mapache con una bebida' }, fills: true, draw: (w, h) => raccoon(w, h), win },
+{ id: 'giraffe', name: { en: 'Giraffe with floats', es: 'Jirafa con flotadores' }, fills: true, draw: (w, h) => giraffe(w, h), win },
+{ id: 'cat', name: { en: 'Cat on a lounger', es: 'Gato en una tumbona' }, fills: true, draw: (w, h) => cat(w, h), win },
+{ id: 'palm', name: { en: 'Palm tree', es: 'Palmera' }, draw: (s) => palm(s), win },
+@@edit js
+<<<
+/** Something that fills a box of `w` x `h` px. */
+const filling = (what, w, h) => box(w, h, view(what, w, h, clamp(Math.round(h / LINES), 2, 8)), 'after-hours-cut');
+===
+/** Something that fills a box of `w` x `h` px, painted about `rows` dots high (more where it's upright). */
+const filling = (what, w, h, rows = LINES) =>
+  box(w, h, view(what, w, h, clamp(Math.round(Math.min(h, w / 1.33) / rows), 2, 8)), 'after-hours-cut');
+>>>

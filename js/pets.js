@@ -83,8 +83,18 @@ export const PETS = {
   dragon: ['ember', 'lantern', 'volcano', 'castle', 'treasure', 'tavern'],
   // caves, and a shop with a cauldron
   bat: ['plum', 'stone', 'glowshrooms', 'crystal-cave', 'potion-shop', 'haunted'],
-  // the night sky, and a museum at night
-  owl: ['midnight', 'dusk', 'cosmos', 'noir', 'ringworld', 'constellations', 'museum', 'drive-in'],
+  // the night sky, a harbor up in it, and a museum at night
+  owl: [
+    'midnight',
+    'dusk',
+    'cosmos',
+    'noir',
+    'ringworld',
+    'constellations',
+    'museum',
+    'drive-in',
+    'sky-harbor',
+  ],
   // the town, and things people made
   mouse: [
     'graphite',
@@ -122,9 +132,10 @@ export const PETS = {
     'mardi-gras',
     'diner',
     'balloons',
+    'silk-yard',
   ],
-  // the water's edge: a river, a beach, a harbor and a lake; and the deck of a ship
-  otter: ['blossom', 'seaside', 'lighthouse', 'campfire', 'starboard', 'portbound', 'kayak'],
+  // the water's edge: a river, a beach, a harbor, a lake and a hotel's pool; and the deck of a ship
+  otter: ['blossom', 'seaside', 'lighthouse', 'campfire', 'starboard', 'portbound', 'kayak', 'after-hours'],
   // sweet smells, for once (and roses)
   skunk: ['lilac', 'lavender', 'citrus', 'valentine'],
   // the farm (and somebody's picnic, a green coast, and a country evening)

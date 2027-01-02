@@ -461,11 +461,11 @@ function settled(code, module) {
 
 /** The game's code, changed to stand by itself. */
 function change(code) {
+  // (a painted theme comes from many files, and here it's all in one)
   if (painted || recipe.player)
-    code = code.replace(
-      / ?\(?js\/(retro-scenes|night-walk|station|after-rain|alley|alley-cats|sky-whales|whale|tea-hills|red-panda|frosted|cardinals|round-parts|ink|bamboo|nautilus|pixel-paint|pixel-water|lowpoly|painting|pixel-stage|backgrounds-(retro|night-walk|station|after-rain|alley|sky-whales|tea-hills|frosted|bamboo|nautilus))\.js\)?/g,
-      ''
-    ); // (it's all in one file here)
+    code = code
+      .replace(/(\/\/|\*) \(js\/(?!bg-kit)[\w-]+\.js\),? /g, '$1 ') // (at the start of a line)
+      .replace(/ \((see )?js\/(?!bg-kit)[\w-]+\.js\)|(:? see| in|:)? js\/(?!bg-kit)[\w-]+\.js/g, '');
   for (const line of (recipe.rename ?? '').split('\n').filter(Boolean)) {
     const [old, name, file] = line.trim().split(/\s+/);
     if (file) continue; // (see `apart`)

@@ -1,8 +1,9 @@
 // Plays a theme's background that's made of big square dots: Castle's and
 // Treasure's (js/backgrounds-retro.js), and those in pixel art, Night Walk,
-// Seaside Station, After the Rain, Alleycat, Sky Whales, Tea Hills and Frosted
-// Window (js/backgrounds-night-walk.js, -station.js, -after-rain.js, -alley.js,
-// -sky-whales.js, -tea-hills.js and -frosted.js).
+// Seaside Station, After the Rain, Alleycat, Sky Harbor, After Hours, Silk
+// Yard, Sky Whales, Tea Hills and Frosted Window (js/backgrounds-night-walk.js,
+// -station.js, -after-rain.js, -alley.js, -sky-harbor.js, -after-hours.js,
+// -silk-yard.js, -sky-whales.js, -tea-hills.js and -frosted.js).
 //
 // Such a scene is painted once, off the game's own thread, as a few small
 // pictures (js/painting.js). Then it's put together from those on one canvas of

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // The painted things of a theme's Gallery page (its recipe's SHOWS: see make-gallery-theme.mjs), each as it is and then at a few
-// moments of its own win, a row for each, in one .png. Without a browser, so it takes a second or two: for while a recipe is being
-// written, and to see whether a thing's win has a flaw.
+// moments of its own win, a row for each, in one .png; and what each costs. Without a browser, so it takes a second or two: for
+// while a recipe is being written, and to see whether a thing's win has a flaw. One that goes wrong gets a ✗ with the reason (on
+// the page that only looks like something that never comes).
 //
 //   node tools/claude/shows.mjs frosted-window                      every thing
 //   node tools/claude/shows.mjs frosted-window cardinal,fir         these (the names in SHOWS)
@@ -55,22 +56,37 @@ for (const name of only ? only.split(',') : Object.keys(shows)) {
     console.log(`There's no "${name}". There are: ${Object.keys(shows).join(', ')}`);
     process.exit(1);
   }
-  const began = performance.now();
-  const pics = shows[name].paint ? [...shows[name].paint(w, h, { W: w * 3, H: h * 3, dot: 3 })] : [];
-  const draw = shows[name].play(w, h, pics);
-  let shot = null;
-  const ctx = {
-    /** Keep what it puts on its canvas. */
-    putImageData: (paper, x, y) => (shot = { dots: paper.data.slice(), from: -y, across: paper.width }),
-  };
-  // (as it is, and then at each of those moments of its win)
-  const row = [null, ...moments].map((win) => {
-    draw(ctx, at + (win ?? 0), win);
-    return shot;
-  });
-  console.log(`${name}: ${Math.round(performance.now() - began)} ms`);
-  rows.push(row);
+  try {
+    const began = performance.now();
+    const pics = shows[name].paint ? [...shows[name].paint(w, h, { W: w * 3, H: h * 3, dot: 3 })] : [];
+    const painting = performance.now() - began;
+    const draw = shows[name].play(w, h, pics);
+    let shot = null;
+    const ctx = {
+      /** Keep what it puts on its canvas. */
+      putImageData: (paper, x, y) => (shot = { dots: paper.data.slice(), from: -y, across: paper.width }),
+    };
+    // (as it is, and then at each of those moments of its win)
+    const row = [null, ...moments].map((win) => {
+      draw(ctx, at + (win ?? 0), win);
+      return shot;
+    });
+    /** What one picture of it takes, in ms, over 48 of them: as it is, or all through its win. */
+    const each = (win) => {
+      const from = performance.now();
+      for (let n = 0; n < 48; n++) draw(ctx, 2 + n / 12, win ? n / 12 : null);
+      return ((performance.now() - from) / 48).toFixed(2);
+    };
+    console.log(
+      `✓ ${name}: painting ${painting.toFixed(0)} ms, a picture ${each(false)} ms, in its win ${each(true)}`
+    );
+    rows.push(row);
+  } catch (error) {
+    console.log(`✗ ${name}: ${error.stack.split('\n').slice(0, 3).join(' | ')}`);
+    process.exitCode = 1;
+  }
 }
+if (!rows.length) process.exit();
 const [W, H] = [(w + gap) * (moments.length + 1), (h + gap) * rows.length];
 const times = Math.max(1, Math.floor(2200 / W));
 const PAPER = [176, 198, 236];

@@ -396,6 +396,44 @@ const FAMILIES = {
     ],
     step: 6.4,
   },
+  // the sky harbor: little airships that set off from each letter, and a row of their lamps
+  airships: {
+    colours: ['#ffc46b', '#b9b2ff', '#ff9a7a'],
+    overLine: ['#ffe6a6', '#ffc46b'],
+    pick: [
+      piece('airship', 'wind', 3, [6, 8.6], [1050, 1550], [10, 19], { spread: 11, s: [0.5, 1] }),
+      piece('square', 'twinkle', 3, [1, 1.7], [420, 760], 0, { spread: 9 }),
+    ],
+    move: [
+      piece('lamp', 'twinkle', 1, [3, 3.8], [700, 1000], 0, {}),
+      piece('lamp', 'twinkle', 1, [3.8, 4.6], [800, 1100], 0, {}),
+    ],
+    step: 6.4,
+    strung: true,
+  },
+  // the hotel pool: a row of ducklings behind the finger, and a splash at each letter
+  ducklings: {
+    colours: ['#e2fffa', '#86f0e2', '#ffd0b4'],
+    overLine: ['#ffd74a'],
+    pick: [
+      piece('ripple', 'spread', 2, [9, 14], [600, 950], 0, { wide: [1.25, 1.75], s: [0.6, 1], o: 0.85 }),
+      piece('drop', 'burst', 5, [1.5, 2.6], [400, 680], [5, 11], { face: true, s: [1, 0.6] }),
+    ],
+    move: [piece('duckling', 'down', 1, [6, 6], [1000, 1000], 0, { along: true, s: [1, 1] })],
+    step: 8.2,
+    strung: true,
+  },
+  // the silk yard: puffs of bright powder
+  powder: {
+    colours: ['#ff4fa6', '#ffb52e', '#b45cff', '#ff7d4a'],
+    pick: [
+      piece('powder', 'spread', 2, [9, 13.5], [700, 1050], 0, { spread: 6, s: [0.35, 1] }),
+      piece('dot', 'burst', 3, [1, 2], [450, 820], [7, 15], { s: [1, 0.5] }),
+    ],
+    move: [piece('powder', 'spread', 1, [6.5, 9], [600, 800], 0, { s: [0.45, 1] })],
+    step: 6.2,
+    strung: true,
+  },
   // the bakery: sprinkles in all colours
   sprinkles: {
     colours: ['#d13a6c', '#f0a92e', '#4fa878', '#7f8fdc', '#f58ca8', '#a97fd6'],
@@ -630,6 +668,9 @@ const THEMES = {
   kayak: 'minnows',
   diner: ['notes', ['#ff8573', '#ffd27a', '#8ff0dc', '#ff9ac0']], // (off the jukebox)
   portbound: ['glow', ['#ffd27a', '#ff9a68', '#7fe0b4', '#ff8478']], // (lanterns, and the harbor's lights)
+  'sky-harbor': 'airships',
+  'after-hours': 'ducklings',
+  'silk-yard': 'powder',
   // dark
   midnight: 'stars',
   graphite: 'drafting',
@@ -767,6 +808,30 @@ const COG = Array.from({ length: 32 }, (_, i) => {
   const r = tooth ? 0.5 : 0.37;
   return [0.5 + Math.cos(turn) * r, 0.5 + Math.sin(turn) * r];
 });
+
+// an airship flying to the right (o: its balloon, ^ in the light and _ in the shade; b: its cabin, w: a window)
+const AIRSHIP = [
+  'o...oooooo....',
+  'oo^^^^^^^^oo..',
+  'oo^oooooooooo.',
+  '.ooooooooooooo',
+  'oo_oooooooooo.',
+  'oo_________o..',
+  'o...______....',
+  '.....b..b.....',
+  '....bwbwbb....',
+  '.....bbbb.....',
+];
+// a puff of powder: the balls it's made of, as [x, y, how wide]
+const PUFF = [
+  [0.5, 0.5, 0.38],
+  [0.31, 0.38, 0.25],
+  [0.48, 0.26, 0.24],
+  [0.7, 0.36, 0.26],
+  [0.73, 0.6, 0.23],
+  [0.53, 0.74, 0.24],
+  [0.3, 0.62, 0.26],
+];
 
 /**
  * How each shape is drawn on its stamp: (c, colour), with c scaled so the
@@ -1004,6 +1069,89 @@ const SHAPES = {
     c.fill();
     c.fillStyle = colour;
     c.fillRect(0.43, 0.82, 0.14, 0.14);
+  },
+  // an airship, dot by dot (AIRSHIP): its balloon lit from above, and the cabin under it with its windows lit
+  airship(c, colour) {
+    const over = { '^': 'rgba(255,255,255,0.5)', _: 'rgba(30,20,80,0.42)', b: '#5b3a2c', w: '#fff0b0' };
+    const dot = 1 / AIRSHIP[0].length;
+    for (const [y, row] of AIRSHIP.entries())
+      for (const [x, sign] of [...row].entries()) {
+        if (sign === '.') continue;
+        for (const fill of [colour, over[sign] || colour]) {
+          c.fillStyle = fill;
+          c.fillRect(x * dot, (y + 2) * dot, dot * 1.02, dot * 1.02);
+        }
+      }
+  },
+  // a lamp, dot by dot, in its own light
+  lamp(c, colour) {
+    const g = c.createRadialGradient(0.5, 0.5, 0.1, 0.5, 0.5, 0.5);
+    g.addColorStop(0, colour.replace('rgb(', 'rgba(').replace(')', ',0.6)'));
+    g.addColorStop(1, colour.replace('rgb(', 'rgba(').replace(')', ',0)'));
+    c.fillStyle = g;
+    c.fillRect(0, 0, 1, 1);
+    c.fillStyle = colour;
+    c.fillRect(0.3, 0.4, 0.4, 0.2);
+    c.fillRect(0.4, 0.3, 0.2, 0.4);
+    c.fillStyle = '#fffbe6';
+    c.fillRect(0.4, 0.4, 0.2, 0.2);
+  },
+  // a duckling seen from above, swimming to the right: its tail, its wings, its head and its beak
+  duckling(c, colour) {
+    c.fillStyle = 'rgba(6,56,62,0.34)'; // (the water round it is darker, which also sets it off on the line)
+    c.beginPath();
+    c.ellipse(0.46, 0.5, 0.45, 0.35, 0, 0, TAU);
+    c.fill();
+    c.fillStyle = '#ff8a3c';
+    c.beginPath();
+    c.ellipse(0.9, 0.5, 0.095, 0.075, 0, 0, TAU);
+    c.fill();
+    c.fillStyle = colour;
+    c.beginPath();
+    c.moveTo(0.02, 0.5);
+    c.quadraticCurveTo(0.14, 0.24, 0.4, 0.23);
+    c.quadraticCurveTo(0.62, 0.24, 0.64, 0.5);
+    c.quadraticCurveTo(0.62, 0.76, 0.4, 0.77);
+    c.quadraticCurveTo(0.14, 0.76, 0.02, 0.5);
+    c.fill();
+    c.fillStyle = 'rgba(190,104,0,0.42)';
+    for (const side of [-1, 1]) {
+      c.beginPath();
+      c.ellipse(0.35, 0.5 + side * 0.17, 0.17, 0.075, side * -0.22, 0, TAU);
+      c.fill();
+    }
+    c.fillStyle = colour;
+    c.beginPath();
+    c.arc(0.68, 0.5, 0.185, 0, TAU);
+    c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.5)';
+    c.beginPath();
+    c.ellipse(0.66, 0.43, 0.1, 0.06, 0, 0, TAU);
+    c.fill();
+    c.fillStyle = '#4a2c10';
+    for (const side of [-1, 1]) {
+      c.beginPath();
+      c.arc(0.76, 0.5 + side * 0.1, 0.032, 0, TAU);
+      c.fill();
+    }
+  },
+  // a puff of powder: a little cloud of soft balls, paler on top
+  powder(c, colour) {
+    /** The colour, as solid as this (0 to 1). */
+    const faint = (share) => colour.replace('rgb(', 'rgba(').replace(')', `,${share})`);
+    for (const [x, y, r] of PUFF) {
+      const g = c.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, faint(1));
+      g.addColorStop(0.6, faint(0.8));
+      g.addColorStop(1, faint(0));
+      c.fillStyle = g;
+      c.fillRect(0, 0, 1, 1);
+    }
+    const light = c.createRadialGradient(0.42, 0.32, 0, 0.42, 0.32, 0.26);
+    light.addColorStop(0, 'rgba(255,255,255,0.4)');
+    light.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = light;
+    c.fillRect(0, 0, 1, 1);
   },
   // three hieroglyphs: the sign for life
   ankh(c, colour) {

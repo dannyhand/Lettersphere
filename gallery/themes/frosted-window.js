@@ -278,7 +278,7 @@ function opalRow() {
 }
 
 /**
- * Lay ice over the picture (its list: see glaze in. shift: how far its colours have gone round; frozen: how far
+ * Lay ice over the picture (its list: see glaze). shift: how far its colours have gone round; frozen: how far
  * the frost has come (0 to 1), and melted: how far it's gone again (both null for the ice that's always there).
  */
 function layIce(dots, list, opal, shift, frozen, melted) {
@@ -382,7 +382,7 @@ function drawBeams(dots, w, beams, win, much) {
     }
 }
 
-/** Frosted Window from its painted pieces (frostPictures), w by h dots: returns draw(ctx, t, win) (see. */
+/** Frosted Window from its painted pieces (frostPictures), w by h dots: returns draw(ctx, t, win). */
 function frostPlay(w, h, [dawn, morning, map, usual, full, cock, hen, ...flying], look = {}) {
   const v = frostView(w, h, map.wheel, look);
   const pic = picture(w, h, map.dots);
@@ -2175,12 +2175,12 @@ let idle = 0; // the timer that ends it
 function havePainted(what, w, h, place, done) {
   if (!SHOWS[what].paint) {
     done([]);
-    return () => {};
+    return () => {}; // (there's nothing to call off)
   }
   const n = ++asked;
   waiting.set(n, { what, w, h, place, done });
   paintNext();
-  return () => waiting.delete(n);
+  return () => waiting.delete(n); // (it's passed over, if it isn't being painted yet)
 }
 /** Start painting the next thing, if none is being painted. */
 function paintNext() {
@@ -2297,7 +2297,8 @@ if (typeof customElements !== 'undefined' && !customElements.get('frosted-window
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope)
   /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
   globalThis.onmessage = ({ data: { n, what, w, h, place } }) => {
-    const pics = Array.from(SHOWS[what].paint(w, h, place));
+    // (all of each, but for how far off its dots are, which only the painter needs)
+    const pics = Array.from(SHOWS[what].paint(w, h, place), ({ far, ...pic }) => pic);
     postMessage({ n, pics }, [...new Set(pics.map(({ dots }) => dots.buffer))]); // (two can have the same dots)
   };
 

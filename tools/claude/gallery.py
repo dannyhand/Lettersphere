@@ -69,6 +69,17 @@ def report(theme, problems):
     problems.clear()
 
 
+# Has everything on the page that a script paints (Castle's scene and things, say, or those in pixel art) been painted?
+PAINTED = '(theme) => !document.querySelector(`${theme}-view:not(.${theme}-on)`)'
+
+
+async def painted(page, theme):
+    """Wait until everything of a theme on the page that a script paints is there, and has faded in."""
+    if await page.evaluate('(theme) => !!document.querySelector(`${theme}-view`)', theme):
+        await page.wait_for_function(PAINTED, arg=theme, timeout=60000)
+        await page.wait_for_timeout(600)
+
+
 async def tiles(a, ids=(), size=0):
     """things and big: a theme's things on an empty page, with only its own two files."""
     window = ((size + 12) * len(ids) + 12, size + 50) if size else (1180, 800)
@@ -79,9 +90,7 @@ async def tiles(a, ids=(), size=0):
             if wrong:
                 raise SystemExit(f'{theme}: {wrong}')
             await page.wait_for_timeout(1000)
-            # (pixel art is painted by a worker, one thing after another)
-            await page.wait_for_function("[...document.querySelectorAll('[data-shows]')].every((n) => /-on$/.test(n.className))", timeout=60000)
-            await page.wait_for_timeout(600)
+            await painted(page, theme)
             file = a.out / f'{theme}-{"big" if size else "things"}.png'
             if size and a.moments:
                 # (their own wins, held at each of those moments: without timers, nothing is taken away meanwhile)
@@ -121,6 +130,7 @@ async def to_page(page, theme, lang):
     await page.evaluate("(language) => localStorage.setItem('lettersphere:settings', JSON.stringify({ language }))", lang)
     await page.goto(f'{lib.SITE}gallery/#/{theme}')
     await page.wait_for_timeout(1300)
+    await painted(page, theme)
 
 
 # How many columns the grid of a theme's things has, and how many places in its rows are empty.
@@ -133,6 +143,15 @@ PLACES = """() => {
 }"""
 
 
+# Scrolls the page to y, and waits until it has been shown there.
+SCROLLED = """(y) => new Promise((done) => {
+  scrollTo(0, y);
+  let frames = 4;
+  const next = () => (--frames ? requestAnimationFrame(next) : done());
+  requestAnimationFrame(next);
+})"""
+
+
 async def grid(a):
     """grid: all of each theme's things as they lie on its page, in each size of window."""
     async with lib.browser(a.engine, scale=a.scale) as (page, problems):
@@ -141,14 +160,13 @@ async def grid(a):
             for w, h in lib.sizes(a.sizes):
                 await page.set_viewport_size(dict(width=w, height=h))
                 await to_page(page, theme, a.lang)
-                # (the bar would stay at the top of the window, in the middle of a long grid)
-                await page.add_style_tag(content='.g-bar { visibility: hidden }')
+                # (the bar would stay at the top of the window, in the middle of a long grid, and what's far from it is hidden)
+                await page.add_style_tag(content='.g-bar { visibility: hidden } .g-art.g-asleep > * { visibility: visible !important }')
                 for y in range(0, await page.evaluate('document.documentElement.scrollHeight'), h // 2):
-                    await page.evaluate(f'scrollTo(0, {y})')  # (a thing is drawn when it comes near the window)
-                    await page.wait_for_timeout(120)
-                # (what a script paints comes when that's done, and then fades in)
-                await page.wait_for_function(PAINTED, arg=theme)
-                await page.add_style_tag(content=f'{theme}-view {{ animation: none !important }}')
+                    # (a thing is drawn when it comes near the window: on a busy computer that takes a few frames)
+                    await page.evaluate(SCROLLED, y)
+                    await page.wait_for_timeout(60)
+                await painted(page, theme)
                 shots.append(a.out / f'{theme}-grid-{w}x{h}.png')
                 await page.locator('.g-grid').first.screenshot(path=shots[-1])
                 columns, empty = await page.evaluate(PLACES)
@@ -203,6 +221,7 @@ async def pages(a):
                 await page.evaluate("document.querySelector('[data-item]').click()")
                 await page.wait_for_timeout(900)
                 for thing in ids:
+                    await painted(page, theme)
                     await shot(thing)
                     await page.click('.g-look [data-step="1"]')
                     await page.wait_for_timeout(600)
@@ -236,10 +255,7 @@ async def repaints(a):
             for thing in await page.evaluate(ONE_PLACE, theme):
                 await page.evaluate(DRAW, thing)
                 await page.wait_for_timeout(350)
-                # (what a script paints comes when that's done, and then fades in)
-                if await page.evaluate('(theme) => !!document.querySelector(`${theme}-view`)', theme):
-                    await page.wait_for_function(PAINTED, arg=theme)
-                    await page.wait_for_timeout(700)
+                await painted(page, theme)
                 events = await lib.traced(cdp, 'devtools.timeline', lambda: page.wait_for_timeout(400))
                 times = sum(e.get('ph') == 'X' and e['name'] == 'Paint' for e in events)
                 if times > 4:
@@ -340,10 +356,6 @@ WINS = """async (theme) => {
   link.remove();
   return wrong;
 }"""
-
-
-# Has everything on the page that a script paints (Castle's and Treasure's scenes and things) been painted?
-PAINTED = '(theme) => !document.querySelector(`${theme}-view:not(.${theme}-on)`)'
 
 
 async def wins(a):

@@ -1,6 +1,19 @@
 // The names of the things in the Gallery in Filipino, by their English name: an entry
 // for each different one, under the first theme that has it. (See nameOf in gallery.js.)
 export default {
+  // after-hours
+  'Hippo on the board': 'Hippo sa diving board',
+  'Octopus mosaic': 'Mosaic na pugita',
+  'Otter on a doughnut': 'Otter sa donut na salbabida',
+  Capybara: 'Capybara',
+  'Duck family': 'Pamilya ng bibe',
+  Lifeguard: 'Lifeguard',
+  'Hotel at dusk': 'Hotel sa takipsilim',
+  'Crocodile on an air bed': 'Buwaya sa air bed',
+  'Raccoon with a drink': 'Raccoon na may inumin',
+  'Giraffe with floats': 'Giraffe na may salbabida',
+  'Cat on a lounger': 'Pusa sa silyang pahingahan',
+
   // after-the-rain
   'Fox on a bicycle': 'Soro sa bisikleta',
   Hydrangeas: 'Mga hydrangea',
@@ -99,7 +112,7 @@ export default {
   'Striped balloon': 'Lobong may guhit',
   Burner: 'Burner',
   Basket: 'Basket ng lobo',
-  'Heart balloon': 'Lobong may puso',
+  'Heart balloon': 'Lobong hugis-puso',
   'Balloon race': 'Karera ng mga lobo',
   'Starry balloon': 'Lobong may bituin',
   'Sun balloon': 'Lobong may araw',
@@ -1263,6 +1276,31 @@ export default {
   'Patch cords': 'Mga kable',
   'Lighthouse card': 'Card ng parola',
 
+  // silk-yard
+  'Silk in the wind': 'Seda sa hangin',
+  'Baby elephant': 'Munting elepante',
+  'Gate at sunset': 'Tarangkahan sa paglubog ng araw',
+  'Shadow on the silk': 'Anino sa seda',
+  'Hungry goat': 'Gutom na kambing',
+  'Parakeets and marigolds': 'Mga parakeet at marigold',
+  'Dye vat': 'Banga ng tina',
+  'Baskets of powder': 'Mga basket ng pulbos',
+  'Skeins of silk': 'Mga labay ng seda',
+  'Cat on a pole': 'Pusa sa kawayan',
+  'Parakeet in flight': 'Lumilipad na parakeet',
+  'Pink water': 'Rosas na tubig',
+
+  // sky-harbor
+  'Floating town': 'Lumulutang na bayan',
+  'Windmill island': 'Isla ng windmill',
+  'Hedgehog traveler': 'Hedgehog na manlalakbay',
+  'Friends on the pier': 'Magkaibigan sa pantalan',
+  'Small airship': 'Maliit na airship',
+  'Lighthouse island': 'Isla ng parola',
+  'Long airship': 'Mahabang airship',
+  'Airships at dusk': 'Mga airship sa takipsilim',
+  'Pier lamp': 'Ilaw sa pantalan',
+  'Striped airship': 'Guhitang airship',
   // sky-whales
   'Sky whale': 'Balyena sa langit',
   'Whales over the clouds': 'Mga balyena sa ibabaw ng ulap',
@@ -1416,10 +1454,8 @@ export default {
   // valentine
   'Cats on the bridge': 'Mga pusa sa tulay',
   Cupid: 'Kupido',
-  'Heart balloon': 'Lobong hugis-puso',
   Swans: 'Mga sisne',
   'Box of chocolates': 'Kahon ng tsokolate',
-  'Two cats': 'Dalawang pusa',
   'Sleeping otters': 'Mga natutulog na otter',
   'Heart of stars': 'Puso ng mga bituin',
   'Milk chocolate': 'Tsokolateng may gatas',

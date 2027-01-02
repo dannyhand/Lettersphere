@@ -857,6 +857,47 @@ export const THEMES = [
     cellEmpty: '#357a80',
     shadow: '3, 24, 30',
   }),
+  // floating islands over a sea of clouds at twilight, and the airships that dock there
+  theme('sky-harbor', 'Sky Harbor', 'semi', {
+    premium: true,
+    bg: '#302a72',
+    surface: '#3d3686',
+    surface2: '#524b9f',
+    text: '#f5f2ff',
+    muted: '#c3bee8',
+    accent: '#a9a6ff',
+    accentText: '#17123f',
+    accent2: '#ffc56e',
+    cellEmpty: '#574fa6',
+    shadow: '12, 8, 46',
+  }),
+  // a hotel's pool at dusk, lit from below: the animals have it to themselves
+  theme('after-hours', 'After Hours', 'semi', {
+    premium: true,
+    bg: '#0f5560',
+    surface: '#18666f',
+    surface2: '#257c84',
+    text: '#f2fbf7',
+    muted: '#b2dcd6',
+    accent: '#3fe3cf',
+    accentText: '#06302f',
+    accent2: '#ffb48a',
+    shadow: '2, 28, 34',
+  }),
+  // fresh-dyed silk hung up to dry, with the sun behind it: a young elephant and a cat are shadows on the cloth
+  theme('silk-yard', 'Silk Yard', 'semi', {
+    premium: true,
+    bg: '#66194f',
+    surface: '#7a2661',
+    surface2: '#953a78',
+    text: '#fff3f8',
+    muted: '#efc2da',
+    accent: '#ff7cc4',
+    accentText: '#3d0630',
+    accent2: '#ffc04d',
+    cellEmpty: '#9c407c',
+    shadow: '38, 4, 30',
+  }),
 
   // ---------------- dark ----------------
   theme('midnight', 'Midnight', 'dark', {
@@ -1516,6 +1557,9 @@ export const WITHOUT_CARDS = [
   'tea-hills',
   'nautilus',
   'frosted-window',
+  'sky-harbor',
+  'after-hours',
+  'silk-yard',
 ];
 
 /**
@@ -1645,6 +1689,9 @@ const THEME_CODES = {
   bluegrass: '93',
   'emerald-jig': '99',
   valentine: '100',
+  'sky-harbor': '104',
+  'after-hours': '105',
+  'silk-yard': '106',
   'sky-whales': '107',
   bamboo: '108',
   'tea-hills': '109',

@@ -1,0 +1,34 @@
+/*! Sky Harbor, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for sky-harbor.js, which says how to use them. What moves is drawn on
+   small canvases by the script. */
+
+/* the box the scene, or one thing from it, comes in */
+.sky-harbor {
+  position: relative;
+}
+.sky-harbor-scene,
+.sky-harbor-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.sky-harbor-scene {
+  background: #302a72;
+}
+.sky-harbor > * {
+  position: absolute;
+}
+/* what shows its pictures: they're small, and shown big, with every dot sharp */
+sky-harbor-view {
+  top: 0;
+  opacity: 0; /* (until it's painted) */
+  transition: opacity 0.35s ease;
+}
+sky-harbor-view.sky-harbor-on {
+  opacity: 1;
+}
+sky-harbor-view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}

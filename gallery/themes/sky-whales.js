@@ -485,7 +485,7 @@ function tree(s, x, y, tall, z, own, through, list = BLOOM) {
     );
 }
 
-/** A windmill standing at (x, y), its tower `tall` dots high. (Its sails are put on as they turn:.) */
+/** A windmill standing at (x, y), its tower `tall` dots high. (Its sails are put on as they turn.) */
 function mill(s, x, y, tall, z, through) {
   const [x0, y0] = [Math.round(x), Math.round(y)];
   for (let j = 0; j <= tall; j++) {
@@ -1154,7 +1154,7 @@ function drawGlints(on, v, win) {
   }
 }
 
-/** Sky Whales from its painted pieces (whalePictures), w by h dots: returns draw(ctx, t, win) (see. */
+/** Sky Whales from its painted pieces (whalePictures), w by h dots: returns draw(ctx, t, win). */
 function whalesPlay(w, h, pieces, look = {}) {
   const v = whaleView(w, h, pieces[0].wheel, look);
   const q = v.size;
@@ -2534,12 +2534,12 @@ let idle = 0; // the timer that ends it
 function havePainted(what, w, h, place, done) {
   if (!SHOWS[what].paint) {
     done([]);
-    return () => {};
+    return () => {}; // (there's nothing to call off)
   }
   const n = ++asked;
   waiting.set(n, { what, w, h, place, done });
   paintNext();
-  return () => waiting.delete(n);
+  return () => waiting.delete(n); // (it's passed over, if it isn't being painted yet)
 }
 /** Start painting the next thing, if none is being painted. */
 function paintNext() {
@@ -2656,7 +2656,8 @@ if (typeof customElements !== 'undefined' && !customElements.get('sky-whales-vie
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope)
   /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
   globalThis.onmessage = ({ data: { n, what, w, h, place } }) => {
-    const pics = Array.from(SHOWS[what].paint(w, h, place));
+    // (all of each, but for how far off its dots are, which only the painter needs)
+    const pics = Array.from(SHOWS[what].paint(w, h, place), ({ far, ...pic }) => pic);
     postMessage({ n, pics }, [...new Set(pics.map(({ dots }) => dots.buffer))]); // (two can have the same dots)
   };
 

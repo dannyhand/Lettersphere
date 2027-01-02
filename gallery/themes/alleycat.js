@@ -577,7 +577,7 @@ const SHOPLIGHT = [255, 196, 110];
 const LAMP = [255, 222, 168];
 
 /**
- * How the scene is seen on a picture w by h dots: `viewer` in, and
+ * How the scene is seen on a picture w by h dots: `viewer`, and
  *   left, right   where the walls on the two sides are. In a wide window the alley is wider
  *   moon          its middle and its size: [i, j, q]
  * over: what's different, for a look from another spot.
@@ -2168,7 +2168,7 @@ function drawSplashes(pic, v, fell) {
 /** How much of what's round it is seen in the ground: nearly all in a puddle, and on the wet stones more, the further off. */
 const mirrors = (what, z) => (what === PUDDLE ? 0.8 : clamp(0.16 + z / 34, 0, 0.5));
 
-/** Alleycat from its painted pictures (alleyPictures), w by h dots: returns draw(ctx, t, win) (see. over: see alleyView. */
+/** Alleycat from its painted pictures (alleyPictures), w by h dots: returns draw(ctx, t, win). over: see alleyView. */
 function alleyPlay(w, h, [off, pink, green, neon, { dots: map }, mirror, drift], over) {
   const v = alleyView(w, h, over);
   const pic = picture(w, h, map);
@@ -2257,7 +2257,7 @@ function alleyPlay(w, h, [off, pink, green, neon, { dots: map }, mirror, drift],
 /**
  * The sky of a view, onto the dots of a picture where the map has nothing: paint(dots, t) paints it if its
  * clouds have moved by a dot since the last time, and says whether it did. list: the sky's shades, from dark to light
- * (Alleycat's city has another sky:.
+ * (Alleycat's city has another sky).
  */
 function nightSky(v, map, drift, list = SKY) {
   const { w, line } = v;
@@ -2993,12 +2993,12 @@ let idle = 0; // the timer that ends it
 function havePainted(what, w, h, place, done) {
   if (!SHOWS[what].paint) {
     done([]);
-    return () => {};
+    return () => {}; // (there's nothing to call off)
   }
   const n = ++asked;
   waiting.set(n, { what, w, h, place, done });
   paintNext();
-  return () => waiting.delete(n);
+  return () => waiting.delete(n); // (it's passed over, if it isn't being painted yet)
 }
 /** Start painting the next thing, if none is being painted. */
 function paintNext() {
@@ -3115,7 +3115,8 @@ if (typeof customElements !== 'undefined' && !customElements.get('alleycat-view'
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope)
   /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
   globalThis.onmessage = ({ data: { n, what, w, h, place } }) => {
-    const pics = Array.from(SHOWS[what].paint(w, h, place));
+    // (all of each, but for how far off its dots are, which only the painter needs)
+    const pics = Array.from(SHOWS[what].paint(w, h, place), ({ far, ...pic }) => pic);
     postMessage({ n, pics }, [...new Set(pics.map(({ dots }) => dots.buffer))]); // (two can have the same dots)
   };
 

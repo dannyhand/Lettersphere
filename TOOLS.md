@@ -682,7 +682,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 |---|---|
 | Anything players see | `pictures.py`, at 256x560, 412x883, 740x360 and 1280x800, in each language (`--lang es`, `fil`, `vi`), and look at the pictures; and `fits.py` |
 | Text that's new or in another place, or a colour that text is in | `readable.py --themes all --only` that page (all the pages take two hours) |
-| A merge with another new theme in it | `both.py`, then `counts.mjs --fix` and the row for a new theme |
+| A merge with another new theme in it | `both.py`, then `counts.mjs --fix`, `twice.mjs`, and the row for a new theme |
 | A new theme, or its colours | `readable.py` for it, `busy.py --unseen`, and `counts.mjs --fix` |
 | How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
 | A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `wins.py --end`, `wins.py --start`, `moments.py`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `seams.py`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `memory.py`, `clashes.py` and `keyframes.py`; `room.py` if there are faces in it |
@@ -996,7 +996,7 @@ python3 tools/claude/busy.py --themes popup --seconds 30    when the page wakes 
 Three counts of four seconds each, which don't depend on how fast the computer is:
 
 - **By itself**: the frames that the page makes while nobody plays. Nearly every
-  theme has 0, so the page can sleep. Castle, Treasure and the three in pixel art have
+  theme has 0, so the page can sleep. Castle, Treasure and those in pixel art have
   48, as they're painted 12 times a second. Near 240 it never sleeps, which wears down a
   battery.
 - **In play** and **in its win**: how often the browser works out all of its layers
@@ -1051,11 +1051,14 @@ node tools/claude/painted.mjs seaside-station 412x883 --save /tmp --at 1,20:0.9,
                                                                 ...and what players see at these moments:
                                                                 seconds, and after a colon how far into a win
 node tools/claude/painted.mjs --against main                    is every dot the same as it is there?
+node tools/claude/painted.mjs silk-yard --jumps                 does anything jump, as a win begins or ends?
 ```
 
-Night Walk, Seaside Station, After the Rain, Alleycat, Sky Whales, Tea Hills and Frosted Window are
-painted dot by dot by the game's own code (`js/night-walk.js`, `js/station.js`, `js/after-rain.js`, `js/alley.js`,
-`js/sky-whales.js`, `js/tea-hills.js`, `js/frosted.js`, and a `js/backgrounds-*.js` each), so their speed is that of the code. This runs it without a browser. A phone of
+The scenes in pixel art (Night Walk, Seaside Station, After the Rain, Alleycat, Sky Harbor, After Hours, Silk Yard,
+Sky Whales, Tea Hills and Frosted Window) are painted dot by dot by the game's own code (`js/night-walk.js`, `js/station.js`,
+`js/after-rain.js`, `js/alley.js`, `js/sky-harbor.js`, `js/after-hours.js`, `js/silk.js`, `js/sky-whales.js`, `js/tea-hills.js`,
+`js/frosted.js`, and a `js/backgrounds-*.js` each), so their speed is that of the code. This
+runs it without a browser, and hands each picture over as the game does: once it's given, it's gone from the painter. A phone of
 2020 takes about 4 times as long as it says, and has 83 ms for each picture, or 42 in a
 win. `--against` takes any branch or commit: use it after tidying that code, or making
 it faster, to be sure that nothing looks different.
@@ -1155,7 +1158,7 @@ how, and how fast. It also sees whether anything stays behind afterwards.
 before its pieces are taken away, and what only an animation kept hidden is seen in
 between. It holds the win still before, between and after, says how much is different,
 and puts the three pictures side by side where that's a lot. (Castle and Treasure are
-always on its list: they're painted anew all the time. So are the three in pixel art:
+always on its list: they're painted anew all the time. So are those in pixel art:
 what moves in them is all that's different.)
 
 `--start` finds what only a phone shows. The browser paints a scene in layers, and still
@@ -1248,7 +1251,8 @@ node tools/claude/shows.mjs sky-whales leap --wide --moments 0.5,1,1.5,2 --at 3 
 ```
 
 For a Gallery page in pixel art: each thing as it is, and then at a few moments of its own win, in a row. Without a browser, so
-it takes a second. `--at` is how long it has been there already, `--dots` how many dots high it is.
+it takes a second. `--at` is how long it has been there already, `--dots` how many dots high it is. It also says
+what painting it and one picture of it take, and why one goes wrong: on its page that only looks like something that never comes.
 (This one and `draft.mjs` write their pictures with `png.mjs`, which others can use too.)
 
 ### apps.py: the game as its apps have it
@@ -1562,6 +1566,13 @@ a class that one scene's code uses and only another scene's styles have, which w
 there as well: two themes built at the same time can pick the same first letters.
 It should end with "no names used twice".
 
+### twice.mjs: names that are twice in one list
+
+`node tools/claude/twice.mjs` lists the names that stand twice in the same list in the code (`{ puff: ..., puff: ... }`).
+Two sessions that add to one list can pick the same name. Git merges that without a word, a browser doesn't mind, and only
+the last one counts: that's how Sky Whales' swipes nearly left Silk Yard's powder instead of little clouds. It should end
+with "nothing twice".
+
 ### counts.mjs: the numbers of themes, tokens and pets in the docs
 
 ```
@@ -1586,7 +1597,8 @@ Where both branches added lines to a list (`js/themes.js`, `js/trails.js`, `sw.j
 languages), it keeps both; where only numbers are different, it takes the other branch's.
 It leaves the rest for you, and names the theme codes that are used twice. Then run
 `counts.mjs --fix`, Prettier, `clashes.py` (two themes made at the same time may have
-picked the same letter for their classes, and git merges that without a word) and the checks.
+picked the same letter for their classes, and git merges that without a word), `twice.mjs` (the same, for
+the names in the code's lists) and the checks.
 
 ### knot-ring.mjs: the gold braid round Emerald Jig's wheel
 

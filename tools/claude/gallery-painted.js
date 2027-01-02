@@ -1,6 +1,7 @@
 // What make-gallery-theme.mjs puts in the .js of a theme whose scene is painted by a script on a
-// small canvas (its recipe has a part @@painted): Castle and Treasure, whose scenes are 3D, and Night
-// Walk. THEME stands for the theme's id. The recipe gives SHOWS, what there is to show, by name:
+// small canvas (its recipe has a part @@painted): Castle and Treasure, whose scenes are 3D, and those
+// in pixel art. THEME stands for the theme's id. The recipe gives SHOWS, what there is to show, by
+// name:
 //   paint(w, h, place)   gives the pictures it needs, w by h dots ({ w, h, dots }, and anything else that
 //                     belongs to one), one after another; a worker runs this, so it can't use the page
 //                     (left out: it needs none). place: what it fills, { W, H, dot }, in px: how wide and how
@@ -161,12 +162,12 @@ let idle = 0; // the timer that ends it
 function havePainted(what, w, h, place, done) {
   if (!SHOWS[what].paint) {
     done([]);
-    return () => {};
+    return () => {}; // (there's nothing to call off)
   }
   const n = ++asked;
   waiting.set(n, { what, w, h, place, done });
   paintNext();
-  return () => waiting.delete(n);
+  return () => waiting.delete(n); // (it's passed over, if it isn't being painted yet)
 }
 /** Start painting the next thing, if none is being painted. */
 function paintNext() {
@@ -283,6 +284,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('THEME-view'))
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope)
   /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
   globalThis.onmessage = ({ data: { n, what, w, h, place } }) => {
-    const pics = Array.from(SHOWS[what].paint(w, h, place));
+    // (all of each, but for how far off its dots are, which only the painter needs)
+    const pics = Array.from(SHOWS[what].paint(w, h, place), ({ far, ...pic }) => pic);
     postMessage({ n, pics }, [...new Set(pics.map(({ dots }) => dots.buffer))]); // (two can have the same dots)
   };

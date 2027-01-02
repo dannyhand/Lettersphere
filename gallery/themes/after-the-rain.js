@@ -137,7 +137,7 @@ function bend(z) {
   );
 }
 
-/** How the scene is seen on a picture w by h dots (see `viewer` in. over: what's different, for a look from another spot. */
+/** How the scene is seen on a picture w by h dots (see `viewer`). over: what's different, for a look from another spot. */
 function rainView(w, h, over) {
   const wide = w > h;
   return viewer({
@@ -311,7 +311,7 @@ function lit(list) {
   return [list, inSun.get(list)];
 }
 
-/** A clump of leaves in both lights (see `leafy` in. */
+/** A clump of leaves in both lights (see `leafy`). */
 const trees = (s, x, y, rx, ry, z, list, own, { flowers = null, dim = 0 } = {}) =>
   leafy(s, x, y, rx, ry, z, LAND, lit(list), own, { flowers: flowers && lit(flowers), dim });
 
@@ -874,7 +874,7 @@ function drawSwallows(pic, v, t) {
   }
 }
 
-/** After the Rain from its painted pictures (rainPictures), w by h dots: returns draw(ctx, t, win) (see. over: see rainView. */
+/** After the Rain from its painted pictures (rainPictures), w by h dots: returns draw(ctx, t, win). over: see rainView. */
 function rainPlay(w, h, [now, sunlit, { dots: map }, mirror, full, few], over) {
   const v = rainView(w, h, over);
   const pic = picture(w, h, map);
@@ -1878,12 +1878,12 @@ let idle = 0; // the timer that ends it
 function havePainted(what, w, h, place, done) {
   if (!SHOWS[what].paint) {
     done([]);
-    return () => {};
+    return () => {}; // (there's nothing to call off)
   }
   const n = ++asked;
   waiting.set(n, { what, w, h, place, done });
   paintNext();
-  return () => waiting.delete(n);
+  return () => waiting.delete(n); // (it's passed over, if it isn't being painted yet)
 }
 /** Start painting the next thing, if none is being painted. */
 function paintNext() {
@@ -2000,7 +2000,8 @@ if (typeof customElements !== 'undefined' && !customElements.get('after-the-rain
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope)
   /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
   globalThis.onmessage = ({ data: { n, what, w, h, place } }) => {
-    const pics = Array.from(SHOWS[what].paint(w, h, place));
+    // (all of each, but for how far off its dots are, which only the painter needs)
+    const pics = Array.from(SHOWS[what].paint(w, h, place), ({ far, ...pic }) => pic);
     postMessage({ n, pics }, [...new Set(pics.map(({ dots }) => dots.buffer))]); // (two can have the same dots)
   };
 

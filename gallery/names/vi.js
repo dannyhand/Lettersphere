@@ -1,6 +1,19 @@
 // The names of the things in the Gallery in Vietnamese, by their English name: an entry
 // for each different one, under the first theme that has it. (See nameOf in gallery.js.)
 export default {
+  // after-hours
+  'Hippo on the board': 'Hà mã trên ván nhảy',
+  'Octopus mosaic': 'Tranh khảm bạch tuộc',
+  'Otter on a doughnut': 'Rái cá trên phao bánh rán',
+  Capybara: 'Chuột lang nước',
+  'Duck family': 'Gia đình vịt',
+  Lifeguard: 'Cứu hộ',
+  'Hotel at dusk': 'Khách sạn lúc chạng vạng',
+  'Crocodile on an air bed': 'Cá sấu trên đệm hơi',
+  'Raccoon with a drink': 'Gấu mèo uống nước ép',
+  'Giraffe with floats': 'Hươu cao cổ đeo phao',
+  'Cat on a lounger': 'Mèo trên ghế dài',
+
   // after-the-rain
   'Fox on a bicycle': 'Cáo đi xe đạp',
   Hydrangeas: 'Hoa cẩm tú cầu',
@@ -1263,6 +1276,31 @@ export default {
   'Patch cords': 'Dây cắm',
   'Lighthouse card': 'Thẻ hải đăng',
 
+  // silk-yard
+  'Silk in the wind': 'Lụa trong gió',
+  'Baby elephant': 'Voi con',
+  'Gate at sunset': 'Cổng lúc hoàng hôn',
+  'Shadow on the silk': 'Bóng trên lụa',
+  'Hungry goat': 'Dê con háu ăn',
+  'Parakeets and marigolds': 'Vẹt và cúc vạn thọ',
+  'Dye vat': 'Vạc nhuộm',
+  'Baskets of powder': 'Những giỏ bột màu',
+  'Skeins of silk': 'Các con tơ lụa',
+  'Cat on a pole': 'Mèo trên sào',
+  'Parakeet in flight': 'Vẹt đang bay',
+  'Pink water': 'Nước màu hồng',
+
+  // sky-harbor
+  'Floating town': 'Thị trấn lơ lửng',
+  'Windmill island': 'Đảo cối xay gió',
+  'Hedgehog traveler': 'Nhím du lịch',
+  'Friends on the pier': 'Đôi bạn trên cầu tàu',
+  'Small airship': 'Khí cầu nhỏ',
+  'Lighthouse island': 'Đảo hải đăng',
+  'Long airship': 'Khí cầu dài',
+  'Airships at dusk': 'Khí cầu lúc chạng vạng',
+  'Pier lamp': 'Đèn trên cầu tàu',
+  'Striped airship': 'Khí cầu sọc',
   // sky-whales
   'Sky whale': 'Cá voi trên trời',
   'Whales over the clouds': 'Cá voi trên mây',
@@ -1416,10 +1454,8 @@ export default {
   // valentine
   'Cats on the bridge': 'Mèo trên cầu',
   Cupid: 'Thần Tình yêu',
-  'Heart balloon': 'Khinh khí cầu trái tim',
   Swans: 'Thiên nga',
   'Box of chocolates': 'Hộp sô-cô-la',
-  'Two cats': 'Hai chú mèo',
   'Sleeping otters': 'Rái cá ngủ',
   'Heart of stars': 'Trái tim sao',
   'Milk chocolate': 'Sô-cô-la sữa',

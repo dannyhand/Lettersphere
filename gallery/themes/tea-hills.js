@@ -142,7 +142,7 @@ const dotsOf = (rows, inks) =>
 
 /**
  * The train's way: how fast it goes (dots a second), how long it is, and after how many dots it comes round again (with a while in which
- * there's none). The front of its engine is in view as a picture of the scene is made (1 second in: see.
+ * there's none). The front of its engine is in view as a picture of the scene is made (1 second in).
  */
 function runOf(v) {
   const coaches = v.wide ? 5 : 3;
@@ -391,7 +391,7 @@ function beamsIn(v) {
   return found;
 }
 
-/** Tea Hills from its painted pieces (teaPictures), w by h dots: returns draw(ctx, t, win) (see. */
+/** Tea Hills from its painted pieces (teaPictures), w by h dots: returns draw(ctx, t, win). */
 function teaPlay(w, h, [misty, clear, map, mist0, mist1, mist2, steam, ...red], look = {}) {
   const v = teaView(w, h, map.wheel, look);
   const pic = picture(w, h, map.dots);
@@ -2254,12 +2254,12 @@ let idle = 0; // the timer that ends it
 function havePainted(what, w, h, place, done) {
   if (!SHOWS[what].paint) {
     done([]);
-    return () => {};
+    return () => {}; // (there's nothing to call off)
   }
   const n = ++asked;
   waiting.set(n, { what, w, h, place, done });
   paintNext();
-  return () => waiting.delete(n);
+  return () => waiting.delete(n); // (it's passed over, if it isn't being painted yet)
 }
 /** Start painting the next thing, if none is being painted. */
 function paintNext() {
@@ -2376,7 +2376,8 @@ if (typeof customElements !== 'undefined' && !customElements.get('tea-hills-view
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope)
   /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
   globalThis.onmessage = ({ data: { n, what, w, h, place } }) => {
-    const pics = Array.from(SHOWS[what].paint(w, h, place));
+    // (all of each, but for how far off its dots are, which only the painter needs)
+    const pics = Array.from(SHOWS[what].paint(w, h, place), ({ far, ...pic }) => pic);
     postMessage({ n, pics }, [...new Set(pics.map(({ dots }) => dots.buffer))]); // (two can have the same dots)
   };
 

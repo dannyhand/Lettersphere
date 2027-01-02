@@ -87,7 +87,7 @@ export const firefly = (size) =>
 /**
  * The sky of a view, onto the dots of a picture where the map has nothing: paint(dots, t) paints it if its
  * clouds have moved by a dot since the last time, and says whether it did. list: the sky's shades, from dark to light
- * (Alleycat's city has another sky:.
+ * (Alleycat's city has another sky).
  */
 function nightSky(v, map, drift, list = SKY) {
   const { w, line } = v;
@@ -400,7 +400,7 @@ function carAt(win) {
 
 /**
  * How much of a car's headlights falls on a point (0: none, 1: all): x to the right, y up, z on; faces: which
- * way it faces (see.
+ * way it faces.
  */
 function headlights(car, x, y, z, faces = ANY) {
   const dx = x - car.x;
@@ -511,7 +511,7 @@ function nearBranches({ w, h, dots }) {
   return found;
 }
 
-/** Night Walk from its painted pictures (nightPictures), w by h dots: returns draw(ctx, t, win) (see. */
+/** Night Walk from its painted pictures (nightPictures), w by h dots: returns draw(ctx, t, win). */
 function nightPlay(w, h, [now, off, inBeam, { dots: map }, near, drift]) {
   const v = nightView(w, h);
   const pic = picture(w, h, map);
@@ -1836,12 +1836,12 @@ let idle = 0; // the timer that ends it
 function havePainted(what, w, h, place, done) {
   if (!SHOWS[what].paint) {
     done([]);
-    return () => {};
+    return () => {}; // (there's nothing to call off)
   }
   const n = ++asked;
   waiting.set(n, { what, w, h, place, done });
   paintNext();
-  return () => waiting.delete(n);
+  return () => waiting.delete(n); // (it's passed over, if it isn't being painted yet)
 }
 /** Start painting the next thing, if none is being painted. */
 function paintNext() {
@@ -1958,7 +1958,8 @@ if (typeof customElements !== 'undefined' && !customElements.get('night-walk-vie
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope)
   /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
   globalThis.onmessage = ({ data: { n, what, w, h, place } }) => {
-    const pics = Array.from(SHOWS[what].paint(w, h, place));
+    // (all of each, but for how far off its dots are, which only the painter needs)
+    const pics = Array.from(SHOWS[what].paint(w, h, place), ({ far, ...pic }) => pic);
     postMessage({ n, pics }, [...new Set(pics.map(({ dots }) => dots.buffer))]); // (two can have the same dots)
   };
 

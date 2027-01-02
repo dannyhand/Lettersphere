@@ -1,0 +1,302 @@
+@@about
+A harbor high up in the sky, just after sunset, in pixel art: you're standing on a pier over a sea of clouds. Islands float there, with a town, a lighthouse and a windmill on them, and airships come and go. It's painted dot by dot, by a script, on small canvases.
+@@one
+airship
+@@call airship(240)
+@@win Every lamp comes on, the balloons glow, and a whole fleet rises out of the clouds and sets off, while those on the pier jump up and wave.
+@@use
+backgrounds-sky-harbor.js harborPlay drawFlagship flagshipIn drawPropeller drawRisen drawFall fallIn drawMill drawBeams drawTraveller starsIn drawStars drawMoon rowReady putRow SPEEDS
+sky-harbor.js harborPictures harborView shipCut highIsland beaconIsland heaven cloudRow luggage luggageIn millOf ROWS FLEET PIER
+airships.js airship LAMPS ALIGHT
+pixel-sprites.js cutOut ready putOn halo
+pixel-paint.js plate viewer picture clamp eased swell
+@@rename
+airship paintShip airships.js
+GLOW SUNSET sky-folk.js
+@@things
+/** The big airship with its crew of three, `size` px across. Its own win: its lamps come on, its balloon glows, and the crew wave. */
+export const airship = (size) => model('airship', size);
+/** The town on its island, over the clouds, filling a box of `w` x `h` px. Its own win: all its lights come on, and airships sail by. */
+export const town = (w, h) => filling('town', w, h, 130);
+/** A small island with a windmill and a tree in blossom, floating, `size` px across. Its own win: its lights come on. */
+export const windmill = (size) => model('windmill', size);
+/** The lighthouse on its island, `size` px across: its two beams go round. */
+export const lighthouse = (size) => model('lighthouse', size);
+/** A fox and a rabbit at the end of the pier, looking at the ships, filling a box of `w` x `h` px. Their own win: they jump up and wave. */
+export const friends = (w, h) => filling('friends', w, h, 110);
+/** A hedgehog with goggles, on its trunk, `size` px across. Its own win: it waves a flag. */
+export const hedgehog = (size) => model('hedgehog', size);
+/** A small airship by itself, `size` px across, its propellers going. which: 'pink', 'teal', 'gold' or 'plum'. Its own win: it lights up, goes off, and comes round again. */
+export const ship = (size, which = 'pink') => model(which, size);
+/** The sea of clouds under the stars, filling a box of `w` x `h` px. Its own win: airships rise out of it. */
+export const clouds = (w, h) => filling('clouds', w, h, 120);
+/** Airships of all kinds that sail by at dusk, filling a box of `w` x `h` px. Its own win: they light up. */
+export const fleet = (w, h) => filling('fleet', w, h, 120);
+/** A lamp on a post of the pier, filling a box of `w` x `h` px. */
+export const pierLamp = (w, h) => filling('lamp', w, h, 100);
+@@painted
+/** A picture w by h dots with nothing on it: what's put on it is all that's seen. (Like `picture`, and clear() wipes it.) all: its dots as whole numbers. */
+function onNothing(w, h) {
+  const paper = new ImageData(w, h);
+  const { data } = paper;
+  return {
+    w,
+    h,
+    all: new Uint32Array(data.buffer),
+    /** Paint a dot (z isn't used here: what's painted last is in front). */
+    put(i, j, z, colour, a = 1) {
+      if (i < 0 || j < 0 || i >= w || j >= h || a <= 0) return;
+      const k = (j * w + i) * 4;
+      const there = data[k + 3] / 255;
+      for (let n = 0; n < 3; n++) data[k + n] = there ? data[k + n] + (colour[n] - data[k + n]) * Math.max(a, 1 - there) : colour[n];
+      data[k + 3] = (there + (1 - there) * a) * 255;
+    },
+    /** Wipe it. */
+    clear: () => data.fill(0),
+    /** Put it on the canvas. */
+    show: (ctx) => ctx.putImageData(paper, 0, 0),
+  };
+}
+/** How far the lights are on, `win` seconds into a win (null: none is playing). */
+const lightsOn = (win) => (win == null ? 0 : eased(swell(win, 0.1, 0.75, 3.35, 3.95)));
+/** How a place [x, y, z] is seen with nothing else in the picture: `one` dots to a metre, on column i and row j, from so many metres over it. */
+const aimedAt = (w, h, [x, y, z], one, i, j, over) =>
+  viewer({ w, h, wide: false, far: one * z, line: j - over * one, mid: i, eye: { x, y: y + over } });
+/**
+ * For SHOWS: an island by itself, floating. paintIt: paints it (see highIsland); place: where it is, as placesOf has it; tall: how many metres fit in
+ * the height; foot: on which row its top is (in parts of the height); more(pic, v, place, t, on, down): what moves on it, `down` dots lower than it was painted.
+ */
+const island = (paintIt, place, tall, foot, more) => {
+  /** How it's looked at: a bit from above. */
+  const look = (w, h) => aimedAt(w, h, place.at, Math.min(h / tall, (w / place.rx) * 0.4), w / 2, h * foot, 7);
+  return {
+    /** It, as it is and with its lights on. */
+    paint(w, h) {
+      const s = plate(w, h, 2);
+      paintIt(s, look(w, h), place);
+      return cutOut(s);
+    },
+    /** Lets it float up and down. */
+    play(w, h, pics) {
+      const v = look(w, h);
+      const pic = onNothing(w, h);
+      const it = ready(...pics);
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        pic.clear();
+        const on = lightsOn(win);
+        const down = Math.round(Math.sin(t * 0.55) * 1.6);
+        putOn(pic.all, w, h, it, 0, down, on);
+        more(pic, v, place, t, on, down);
+        pic.show(ctx);
+      };
+    },
+  };
+};
+/** For SHOWS: ship n of the fleet by itself, `long` of the picture's width, seen from `yaw`. */
+const byItself = (n, long, yaw) => ({
+  /** It, as it is and with its lamps on. */
+  paint: (w) => shipCut(n, w * long, yaw, 0.06),
+  /** It hangs in the air, a little up and down; for its win it goes off in a shower of sparks, and comes back. */
+  play(w, h, pics) {
+    const pic = onNothing(w, h);
+    const it = { ...ready(...pics), prop: pics[0].prop };
+    const way = yaw > 1.57 ? -1 : 1;
+    /** Draw it for a moment. */
+    return (ctx, t, win) => {
+      pic.clear();
+      const [i, j] = [w / 2, h * 0.44 + Math.sin(t * 0.8) * 1.4];
+      if (win == null) {
+        putOn(pic.all, w, h, it, Math.round(i), Math.round(j));
+        drawPropeller(pic, it.prop, Math.round(i), Math.round(j), t * 7, 0.5);
+      } else {
+        // (out on one side, and in again on the other)
+        const far = win < 1.9 ? clamp((win - 0.35) / 1.55) ** 2 : -((1 - clamp((win - 1.9) / 1.7)) ** 2);
+        drawRisen(pic, pic.all, { it, i: i + way * far * w * 1.2, j: j - Math.abs(far) * h * 0.24, there: 1, age: win, way }, win, ALIGHT[FLEET[n].canvas[0]]);
+      }
+      pic.show(ctx);
+    };
+  },
+});
+/** For SHOWS: the scene as it is in a wide window, seen up close. at: the place that's in the middle ([x, y, z], metres); tall: how many metres of it fit in the height; from: how far to the side we stand. */
+function close([x, y, z], tall, from = -0.3) {
+  /** How it's looked at. */
+  const aim = (w, h) => {
+    const one = h / tall; // dots to a metre there
+    return { far: one * z, line: Math.round(h / 2 - (1.6 - y) * one), mid: w / 2 - (x - from) * one, eye: { x: from, y: 1.6 }, wide: true };
+  };
+  return {
+    /** Its pictures. */
+    paint: (w, h) => harborPictures(w, h, aim(w, h)),
+    /** Plays it. */
+    play: (w, h, pics) => harborPlay(w, h, pics, aim(w, h)),
+  };
+}
+/**
+ * For SHOWS: the open sky over the clouds, and the ships that sail by. line: where the horizon is (in parts of the height); ships: [which of the fleet, how long
+ * (in parts of the height), from where it's seen, how high up (0: the top), dots a second, when], the far ones first. rises: do they only come up in a win?
+ */
+const openSky = (line, ships, rises) => {
+  /** How it's looked at. */
+  const look = (w, h) => harborView(w, h, { line: Math.round(h * line) });
+  return {
+    /** The sky, the rows of clouds and the ships. */
+    *paint(w, h) {
+      const v = look(w, h);
+      yield heaven(v);
+      for (let n = 0; n < ROWS.length; n++) yield cloudRow(v, n);
+      for (const [n, long, yaw] of ships) yield* shipCut(n, h * long, yaw, 0.06);
+    },
+    /** Puts them together. */
+    play(w, h, pics) {
+      const v = look(w, h);
+      const pic = picture(w, h);
+      const all = new Uint32Array(pic.dots.buffer, pic.dots.byteOffset, w * h);
+      const sky = new Uint32Array(pics[0].dots.buffer, pics[0].dots.byteOffset, pics[0].w * pics[0].h);
+      const rows = ROWS.map(([from], n) => rowReady(pics[1 + n], Math.round(v.line + from * (h - v.line))));
+      // (ship n, as it is and with its lamps on)
+      const cuts = ships.map((_, n) => {
+        const [now, lit] = pics.slice(1 + ROWS.length + n * 2);
+        return { ...ready(now, lit), prop: now.prop };
+      });
+      const stars = starsIn(v);
+      /** Draw a ship: on its way, or (see `rises`) coming up in a win. */
+      const sail = (n, t, win, on) => {
+        const [, , yaw, high, speed, when] = ships[n];
+        const it = cuts[n];
+        const way = yaw > 1.57 ? -1 : 1;
+        if (rises) {
+          const age = (win ?? 0) - when;
+          if (age < 0) return;
+          const up = eased(clamp(age / 2.2));
+          const i = w * (0.5 + way * (speed + age * 0.06));
+          drawRisen(pic, all, { it, i, j: rows[4].top + it.h - (rows[4].top + it.h - high * h) * up, there: clamp((3.9 - win) / 0.5), age, way }, win, ALIGHT[FLEET[ships[n][0]].canvas[0]]); // prettier-ignore
+          return;
+        }
+        const span = w + it.w * 2.2;
+        const i = Math.round((((t * speed + when * span) % span) + span) % span - it.w * 1.1);
+        const j = Math.round(high * h + Math.sin(t * 0.7 + n) * 1.2);
+        if (on) halo(pic, i, j, it.w * 0.66, ALIGHT[FLEET[ships[n][0]].canvas[0]][1], 0.4 * on);
+        putOn(all, w, h, it, i, j, on);
+        drawPropeller(pic, it.prop, i, j, t * 7, 0.5);
+      };
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        const on = lightsOn(win);
+        all.set(sky);
+        drawStars(pic, v, stars, t);
+        drawMoon(pic, v);
+        for (let n = 0; n < rows.length; n++) {
+          // (the ships are behind the near clouds)
+          if (n === 4) for (let k = 0; k < ships.length; k++) sail(k, t, win, on);
+          putRow(all, w, h, rows[n], Math.floor(t * SPEEDS[n]) + n * 97);
+        }
+        pic.show(ctx);
+      };
+    },
+  };
+};
+
+const SHOWS = {
+  scene: { paint: harborPictures, play: harborPlay },
+  // (in a function, for what painting and playing it share)
+  airship: (() => {
+    const places = { flagship: { at: [0, 11.4, 34], yaw: 0.42, size: 1 } };
+    /** How it's looked at: from below, as from the pier. */
+    const look = (w, h) => aimedAt(w, h, places.flagship.at, Math.min(w / 25.5, h / 18), w * 0.53, h * 0.42, -9.8);
+    return {
+      /** It, as it is and with its lamps on. */
+      paint(w, h) {
+        const s = plate(w, h, 2);
+        paintShip(s, look(w, h), { ...FLEET[0], ...places.flagship });
+        return cutOut(s);
+      },
+      /** With its flags, its propeller and its crew. */
+      play(w, h, pics) {
+        const v = look(w, h);
+        const pic = onNothing(w, h);
+        const it = ready(...pics);
+        const flag = flagshipIn(v, places);
+        /** Draw it for a moment. */
+        return (ctx, t, win) => {
+          pic.clear();
+          const on = lightsOn(win);
+          const lift = Math.round(Math.sin(t * 0.7) * 1.6 - (win == null ? 0 : eased(swell(win, 0.5, 1.5, 2.8, 3.85)) * h * 0.05));
+          drawFlagship(pic, pic.all, it, flag, t, lift, win, on);
+          pic.show(ctx);
+        };
+      },
+    };
+  })(),
+  windmill: island(highIsland, { at: [0, 54, 112], rx: 11, rz: 8, deep: 21, falls: [-0.3, 1.5] }, 41, 0.43, (pic, v, place, t, on, down) => {
+    // (its waterfall, and its sails)
+    drawFall(pic, fallIn(v, place), t, down);
+    drawMill(pic, v, millOf(v, place), t, down);
+  }),
+  lighthouse: island(beaconIsland, { at: [0, 4, 128], rx: 11.5, rz: 9, deep: 28, tall: 20 }, 54, 0.52, (pic, v, { at, rx, tall }, t, on, down) => {
+    // (its light)
+    const lamp = [v.sx(at[0] + rx * 0.16, at[2]), v.sy(at[1] + 0.7 + tall * 1.08, at[2]) + down];
+    drawBeams(pic, lamp, t, pic.w * 0.5);
+    if (on) drawBeams(pic, lamp, t + 2.9, pic.w * 0.5 * on);
+    halo(pic, ...lamp, 4, LAMPS[3], 0.9);
+  }),
+  pink: byItself(1, 0.72, 0.5),
+  teal: byItself(2, 0.86, 0.22),
+  gold: byItself(3, 0.72, 2.64),
+  plum: byItself(4, 0.84, 2.8),
+  hedgehog: {
+    /** Its trunk, and a small case beside that. */
+    paint(w, h) {
+      const s = plate(w, h, 2);
+      luggage(s, nearTrunk(w, h));
+      return s.pictures.slice(0, 2);
+    },
+    /** With the hedgehog on it. */
+    play(w, h, [now, lit]) {
+      const v = nearTrunk(w, h);
+      const pic = onNothing(w, h);
+      const it = ready({ ...now, x: 0, y: 0 }, lit);
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        pic.clear();
+        putOn(pic.all, w, h, it, 0, 0, lightsOn(win) * 0.5);
+        drawTraveller(pic, v, t, win);
+        pic.show(ctx);
+      };
+    },
+  },
+  town: close([34.5, 2.6, 62], 33, 30),
+  friends: close([-0.34, 0.52, 8.95], 2.3),
+  lamp: close([PIER.left + 0.2, 1, PIER.posts[1] + 0.1], 1.5),
+  clouds: openSky(0.42, [[2, 0.34, 0.25, 0.3, -0.34, 0.9], [3, 0.26, 2.64, 0.2, -0.3, 0.55], [1, 0.42, 0.5, 0.26, -0.06, 1.3]], true),
+  fleet: openSky(0.74, [[4, 0.17, 0.3, 0.2, 1, 0.2], [3, 0.16, 2.6, 0.56, 0.9, 0.55], [2, 0.62, 0.2, 0.62, 2.6, 0.62], [1, 0.42, 0.5, 0.26, 4, 0.3], [5, 0.56, 2.9, 0.36, 3, 0.86]], false),
+};
+/** How the trunk on the pier is seen, big. */
+function nearTrunk(w, h) {
+  const [x, z] = luggageIn({ wide: false });
+  const one = Math.min(w, h) / 0.78;
+  return viewer({ w, h, wide: false, far: one * z, line: h * 0.93 - 1.6 * one * 0.4, mid: w * 0.56 - x * one, eye: { x: 0, y: 1.6 * 0.4 } });
+}
+@@paper linear-gradient(#3a3295, #8f78bb)
+@@items
+{ id: 'airship', name: { en: 'Airship', es: 'Dirigible' }, draw: (s) => airship(s), win },
+{ id: 'town', name: { en: 'Floating town', es: 'Pueblo flotante' }, fills: true, wide: true, draw: (w, h) => town(w, h), win },
+{ id: 'windmill', name: { en: 'Windmill island', es: 'Isla del molino' }, draw: (s) => windmill(s), win },
+{ id: 'hedgehog', name: { en: 'Hedgehog traveler', es: 'Erizo viajero' }, draw: (s) => hedgehog(s), win },
+{ id: 'friends', name: { en: 'Friends on the pier', es: 'Amigos en el muelle' }, fills: true, draw: (w, h) => friends(w, h), win },
+{ id: 'clouds', name: { en: 'Sea of clouds', es: 'Mar de nubes' }, fills: true, wide: true, draw: (w, h) => clouds(w, h), win },
+{ id: 'small-ship', name: { en: 'Small airship', es: 'Dirigible pequeño' }, draw: (s) => ship(s), win },
+{ id: 'lighthouse', name: { en: 'Lighthouse island', es: 'Isla del faro' }, draw: (s) => lighthouse(s), win },
+{ id: 'liner', name: { en: 'Long airship', es: 'Dirigible largo' }, draw: (s) => ship(s, 'teal'), win },
+{ id: 'fleet', name: { en: 'Airships at dusk', es: 'Dirigibles al anochecer' }, fills: true, wide: true, draw: (w, h) => fleet(w, h), win },
+{ id: 'lamp', name: { en: 'Pier lamp', es: 'Farol del muelle' }, fills: true, draw: (w, h) => pierLamp(w, h), win },
+{ id: 'striped', name: { en: 'Striped airship', es: 'Dirigible a rayas' }, draw: (s) => ship(s, 'plum'), win },
+@@edit js
+<<<
+/** Something that fills a box of `w` x `h` px. */
+const filling = (what, w, h) => box(w, h, view(what, w, h, clamp(Math.round(h / LINES), 2, 8)), 'sky-harbor-cut');
+===
+/** Something that fills a box of `w` x `h` px, painted about `rows` dots high (more where it's upright). */
+const filling = (what, w, h, rows = LINES) =>
+  box(w, h, view(what, w, h, clamp(Math.round(Math.min(h, w / 1.33) / rows), 2, 8)), 'sky-harbor-cut');
+>>>

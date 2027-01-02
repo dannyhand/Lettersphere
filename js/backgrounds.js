@@ -37,7 +37,10 @@
 //      js/backgrounds-ship.js, KAYAK_DESIGNS in js/backgrounds-kayak.js,
 //      STATION_DESIGNS in js/backgrounds-station.js, RAIN_DESIGNS in
 //      js/backgrounds-after-rain.js, ALLEY_DESIGNS in
-//      js/backgrounds-alley.js, WHALE_DESIGNS in
+//      js/backgrounds-alley.js, HARBOR_DESIGNS in
+//      js/backgrounds-sky-harbor.js, POOL_DESIGNS in
+//      js/backgrounds-after-hours.js, SILK_DESIGNS in
+//      js/backgrounds-silk-yard.js, WHALE_DESIGNS in
 //      js/backgrounds-sky-whales.js, BAMBOO_DESIGNS in
 //      js/backgrounds-bamboo.js, TEA_DESIGNS in
 //      js/backgrounds-tea-hills.js, NAUTILUS_DESIGNS in
@@ -102,6 +105,9 @@ import { NIGHT_DESIGNS, NIGHT_WINS } from './backgrounds-night-walk.js';
 import { STATION_DESIGNS, STATION_WINS } from './backgrounds-station.js';
 import { RAIN_DESIGNS, RAIN_WINS } from './backgrounds-after-rain.js';
 import { ALLEY_DESIGNS, ALLEY_WINS } from './backgrounds-alley.js';
+import { HARBOR_DESIGNS, HARBOR_WINS } from './backgrounds-sky-harbor.js';
+import { POOL_DESIGNS, POOL_WINS } from './backgrounds-after-hours.js';
+import { SILK_DESIGNS, SILK_WINS } from './backgrounds-silk-yard.js';
 import { WHALE_DESIGNS, WHALE_WINS } from './backgrounds-sky-whales.js';
 import { BAMBOO_DESIGNS, BAMBOO_WINS } from './backgrounds-bamboo.js';
 import { TEA_DESIGNS, TEA_WINS } from './backgrounds-tea-hills.js';
@@ -149,6 +155,9 @@ const DESIGNS = {
   ...STATION_DESIGNS,
   ...RAIN_DESIGNS,
   ...ALLEY_DESIGNS,
+  ...HARBOR_DESIGNS,
+  ...POOL_DESIGNS,
+  ...SILK_DESIGNS,
   ...WHALE_DESIGNS,
   ...BAMBOO_DESIGNS,
   ...TEA_DESIGNS,
@@ -248,6 +257,9 @@ const WINS = {
   ...STATION_WINS,
   ...RAIN_WINS,
   ...ALLEY_WINS,
+  ...HARBOR_WINS,
+  ...POOL_WINS,
+  ...SILK_WINS,
   ...WHALE_WINS,
   ...BAMBOO_WINS,
   ...TEA_WINS,
@@ -486,6 +498,9 @@ const PIXEL_DESIGNS = new Set([
   'starboard',
   'portbound',
   'chart-table',
+  'sky-harbor',
+  'after-hours',
+  'silk-yard',
 ]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;
