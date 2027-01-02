@@ -144,6 +144,7 @@
 
 .nautilus-glint,
 .nautilus-spark {
+  position: absolute;
   opacity: 0;
   animation: nautilus-glint var(--t) ease-in-out var(--d) infinite;
 }

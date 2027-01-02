@@ -168,7 +168,10 @@ function rims(v, r, many) {
 const glints = (r, v, many) =>
   rims(v, r, many)
     .map(([x, y]) =>
-      glint(x, y, between(r, 14, 26), { '--t': `${fx(between(r, 5, 9))}s`, '--d': `${fx(-r() * 9)}s` })
+      glint(x, y, between(r, 14, 26) * Math.max(1, v.q / 150), {
+        '--t': `${fx(between(r, 5, 9))}s`,
+        '--d': `${fx(-r() * 9)}s`,
+      })
     )
     .join('');
 /** The shell with the canvases for its pictures, and something on it. */

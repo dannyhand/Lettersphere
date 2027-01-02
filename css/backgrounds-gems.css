@@ -789,6 +789,7 @@
 }
 .nt-glint,
 .nt-spark {
+  position: absolute;
   opacity: 0;
   animation: nt-glint var(--t) ease-in-out var(--d) infinite;
 }
