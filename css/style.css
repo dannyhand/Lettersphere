@@ -5175,7 +5175,7 @@ body.help-new .stat-help svg {
   color: color-mix(in srgb, var(--muted) 70%, var(--text));
 }
 .help-footer a {
-  color: color-mix(in srgb, var(--accent) 55%, var(--text));
+  color: var(--accent-ink);
 }
 .help-section h3 {
   margin: 0 0 8px;
