@@ -97,6 +97,8 @@ import { NIGHT_DESIGNS, NIGHT_WINS } from './backgrounds-night-walk.js';
 import { STATION_DESIGNS, STATION_WINS } from './backgrounds-station.js';
 import { RAIN_DESIGNS, RAIN_WINS } from './backgrounds-after-rain.js';
 import { ALLEY_DESIGNS, ALLEY_WINS } from './backgrounds-alley.js';
+import { HARBOR_DESIGNS, HARBOR_WINS } from './backgrounds-sky-harbor.js';
+import { POOL_DESIGNS, POOL_WINS } from './backgrounds-after-hours.js';
 
 const NONE = new Set(['contrast', 'mono']);
 
@@ -139,6 +141,8 @@ const DESIGNS = {
   ...STATION_DESIGNS,
   ...RAIN_DESIGNS,
   ...ALLEY_DESIGNS,
+  ...HARBOR_DESIGNS,
+  ...POOL_DESIGNS,
 };
 // theme id -> its seed: always the same, so a theme's layout never changes between visits.
 const SEEDS = {
@@ -233,6 +237,8 @@ const WINS = {
   ...STATION_WINS,
   ...RAIN_WINS,
   ...ALLEY_WINS,
+  ...HARBOR_WINS,
+  ...POOL_WINS,
 };
 
 // The win effect that's playing: { layers (its extra pieces), anims (the theme's
@@ -461,6 +467,8 @@ const PIXEL_DESIGNS = new Set([
   'starboard',
   'portbound',
   'chart-table',
+  'sky-harbor',
+  'after-hours',
 ]);
 let drawnAt = [0, 0];
 let resizeTimer = 0;

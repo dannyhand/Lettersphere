@@ -52,7 +52,7 @@ const TOWEL = [colours('#1d6c78 #2f9a9f #5cc6bd #a4e8d8'), colours('#a8505a #e07
 export const poolIn = (v) =>
   v.wide
     ? { half: 5.4, near: 4.1, end: 24, shallow: 1.25, deep: 3.1 }
-    : { half: 3.9, near: 3.55, end: 24, shallow: 1.25, deep: 3.1 };
+    : { half: 3.9, near: 3.3, end: 24, shallow: 1.25, deep: 3.1 };
 const EDGE = 0.17; // how far its edge and the deck are over the water
 
 /** How the scene is seen on a picture w by h dots (see `viewer` in js/pixel-paint.js). over: what's different, for a look from another spot. */
@@ -420,22 +420,39 @@ function table(s, v, x, z) {
   box(s, v, [x + 0.08, x + 0.18, EDGE + 0.56, EDGE + 0.78, z - 0.1, z - 0.02], [LAMPS[0], LAMPS[0], LAMPS[1], LAMPS[1], LAMPS[2]], 0.2); // prettier-ignore
 }
 
-/** Where the diving tower is, in a view: { x, z (its front), high: how high its board is over the water }. */
+/**
+ * Where the diving tower is in a view: on the deck to the right of the pool, its board out over the water. { x: where whoever jumps stands,
+ * z: how far off its front is, high: how high the board is over the water, foot: the middle of its ladder }.
+ */
 export const towerIn = (v) => {
-  const { end } = poolIn(v);
-  return { x: v.wide ? -0.2 : 0, z: end + 0.5, high: v.wide ? 5.4 : 5.6 };
+  const { half } = poolIn(v);
+  return { x: half - 0.72, z: v.wide ? 12.6 : 13.6, high: 4.5, foot: half + 1.05 };
 };
-/** Paint the diving tower: two legs, a platform with rails, a ladder up its back, and a low springboard beside it. */
+const DEEP = 1.9; // metres: how deep the tower is, from its front to its back
+/** Paint the diving tower: four legs with a ladder between the two in front, a platform with a railing, and its board. */
 function tower(s, v) {
-  const { x, z, high } = towerIn(v);
-  for (const a of [-0.85, 0.65]) box(s, v, [x + a, x + a + 0.2, EDGE, high, z + 1.6, z + 1.9], TRIM, 0.12);
-  for (let y = 0.6; y < high; y += 0.55)
-    box(s, v, [x - 0.65, x + 0.65, y, y + 0.1, z + 1.7, z + 1.8], METAL, 0.1);
-  box(s, v, [x - 1.05, x + 1.05, high - 0.22, high, z - 1.1, z + 2], TRIM, (face) => (face === 'front' ? 0.24 : face === 'under' ? -0.04 : 0.2)); // prettier-ignore
-  for (const side of [-1, 1]) {
-    for (const zz of [z + 0.4, z + 1.9]) box(s, v, [x + side * 1 - 0.04, x + side * 1 + 0.04, high, high + 0.95, zz, zz + 0.08], METAL, 0.12); // prettier-ignore
-    cord(s, v, [x + side, high + 0.95, z + 0.4], [x + side, high + 0.95, z + 1.98], LAND, seen(v, METAL, [0, 1, -0.4], [x, high, z], 1, 1, 0.2), { thick: 0.07 }); // prettier-ignore
-  }
+  const { half } = poolIn(v);
+  const { z, high } = towerIn(v);
+  const [x0, x1] = [half + 0.35, half + 1.75];
+  for (const x of [x0, x1])
+    for (const zz of [z + DEEP - 0.2, z])
+      box(s, v, [x - 0.1, x + 0.1, EDGE, high, zz, zz + 0.2], TRIM, zz > z ? -0.1 : 0.12);
+  for (let y = 0.5; y < high - 0.3; y += 0.5)
+    box(s, v, [x0, x1, y, y + 0.09, z + 0.02, z + 0.12], METAL, 0.14);
+  // the platform, and the board: thinner, out over the water
+  box(s, v, [x0 - 0.35, x1 + 0.25, high - 0.2, high, z - 0.15, z + DEEP + 0.1], TRIM, (face) => (face === 'front' ? 0.24 : face === 'under' ? -0.04 : 0.2)); // prettier-ignore
+  box(s, v, [half - 1.35, x0, high - 0.1, high, z + 0.2, z + 1.3], STRIPES[1], (face) => (face === 'front' ? 0.16 : face === 'under' ? -0.1 : 0.2)); // prettier-ignore
+  // (the railing: round its back and its right end)
+  const rail = seen(v, METAL, [0, 1, -0.4], [x1, high, z], 1, 1, 0.2);
+  const [a, b, c] = [[x0 - 0.3, z + DEEP], [x1 + 0.2, z + DEEP], [x1 + 0.2, z - 0.1]]; // prettier-ignore
+  for (const [x, zz] of [a, [(a[0] + b[0]) / 2, a[1]], b, c]) box(s, v, [x - 0.035, x + 0.035, high, high + 0.95, zz, zz + 0.06], METAL, 0.12); // prettier-ignore
+  for (const up of [0.5, 0.95])
+    for (const [p, q] of [
+      [a, b],
+      [b, c],
+    ])
+      // prettier-ignore
+      cord(s, v, [p[0], high + up, p[1]], [q[0], high + up, q[1]], LAND, rail, { thick: 0.06 });
 }
 
 /** The strings of lights over the pool: each from one point to another ([x, y, z]), and how far it hangs. */
@@ -475,19 +492,21 @@ function furniture(s, v) {
         0.06
       );
   const d = half + 1.9;
-  for (const [x, z, side, which] of [
-    [-d, 19.4, -1, 1],
-    [-d, 15.6, -1, 0],
-    [d, 20.4, 1, 2],
-    [d, 12.4, 1, 1],
-    ...(v.wide ? [[-d, 10.6, -1, 2], [d, 9.9, 1, 0]] : []), // prettier-ignore
-  ])
+  // loungers, parasols and tables on both sides, where there's room for them
+  for (const [x, z, side, which] of v.wide
+    ? [
+        [-d, 10.6, -1, 2],
+        [d, 20.4, 1, 1],
+        [d, 9.9, 1, 0],
+      ]
+    : [])
+    // prettier-ignore
     lounger(s, v, x, z, side, which);
-  parasol(s, v, -d - 1.1, 17.9, 3.1, 1.7);
-  parasol(s, v, d + 1.2, 11.5, 3.1, 1.6);
-  if (v.wide) parasol(s, v, -d - 1.2, 9.4, 3, 1.6);
-  table(s, v, -d - 0.5, 18);
-  table(s, v, d + 0.5, 11.5);
+  if (v.wide) {
+    parasol(s, v, d + 1.4, 11.5, 3.1, 1.6);
+    parasol(s, v, -d - 1.2, 9.4, 3, 1.6);
+    table(s, v, d + 0.5, 11.2);
+  }
   for (const [x, z, high] of [
     [-half - 1, end + 2.2, 1.9],
     [half + 1, end + 2.2, 1.9],
@@ -513,7 +532,7 @@ function furniture(s, v) {
 /** Where the lifeguard's chair is: [x, z]. */
 export const chairIn = (v) => {
   const { half } = poolIn(v);
-  return [half + 1.1, v.wide ? 15.8 : 16.4];
+  return [-half - 1.1, v.wide ? 14.8 : 14.6];
 };
 /** The palms: each { at: its foot, high, lean }. They're painted by themselves, as they sway. */
 export function palmsIn(v) {
@@ -522,7 +541,7 @@ export function palmsIn(v) {
     { at: [-half - 4.4, EDGE, end + 4.5], high: 11.5, lean: 0.9 },
     { at: [half + 4.6, EDGE, end + 3.6], high: 10.6, lean: -1.1 },
     { at: [-half - 4, EDGE, 14.6], high: 9.6, lean: 1.1 },
-    { at: [half + 4.3, EDGE, 15.8], high: 10.4, lean: -0.9 },
+    { at: [half + (v.wide ? 5.8 : 4.3), EDGE, 15.8], high: 10.4, lean: -0.9 },
   ];
 }
 
@@ -598,8 +617,8 @@ export function caustics() {
 export function floatsIn(v) {
   return v.wide
     ? [
-        { kind: 'ring', at: [2.1, 10.4], size: 1.02, yaw: 0.3 },
-        { kind: 'mat', at: [-3.1, 15], size: 1.5, yaw: 0.3 },
+        { kind: 'ring', at: [-3.5, 6.9], size: 1.02, yaw: 0.3 },
+        { kind: 'mat', at: [1.2, 14.6], size: 1.5, yaw: 0.3 },
       ]
     : [
         { kind: 'ring', at: [1.4, 10.8], size: 1.02, yaw: 0.3 },

@@ -23,7 +23,7 @@ import {
   viewer,
 } from './pixel-paint.js';
 import { CANVAS, LAMPS, PLANKS, airship, atDusk, propOf } from './airships.js';
-import { cord, facet, unit } from './pixel-solid.js';
+import { carve, cord, facet, turned, unit } from './pixel-solid.js';
 import { cutOut } from './pixel-sprites.js';
 
 // ---------------- colours ----------------
@@ -614,6 +614,45 @@ function pier(s, v) {
     }
   }
 }
+/** Where the luggage on the pier is in a view: [x, z] of the middle of the trunk's front, near us. */
+export const luggageIn = (v) => (v.wide ? [0.62, 4] : [0.27, 2.17]);
+export const TRUNK = { wide: 0.56, tall: 0.25, deep: 0.34 };
+const LEATHER = colours('#2c1a50 #4c2a66 #7c3f70 #aa6076 #d89284');
+const STICKERS = [CANVAS.teal[3], CANVAS.gold[3], CANVAS.cream[4], CANVAS.rose[3]];
+/** Paint what somebody has put down on the pier: a travel trunk with brass corners and stickers on it, a small case beside it, and a coil of rope. */
+function luggage(s, v) {
+  const [x, z] = luggageIn(v);
+  const way = { front: [0, 0.1, -1], top: [0, 1, 0], left: [-1, 0, 0], right: [1, 0, 0], under: [0, -1, 0] };
+  /** Paint a case: its middle at x0, its front z0 metres off, in a palette, with straps in another. own: which stickers it has. */
+  const box = (x0, z0, { wide, tall, deep }, list, strap, own) =>
+    block(s, v, [x0 - wide / 2, x0 + wide / 2, 0, tall, z0, z0 + deep], 1, (face, a, b, c, i, j) => {
+      // (u: across it, from -1 to 1; up: how high up it is, in parts of it)
+      const [u, up] = [((a - x0) / wide) * 2, b / tall];
+      const n = way[face];
+      if (face === 'top') return both(Math.abs(Math.abs(u) - 0.5) < 0.1 ? strap : list, n, i, j, 0.16, 0.3);
+      if (face !== 'front') return both(list, n, i, j, -0.05, 0.3);
+      const corner = Math.abs(u) > 0.86 && (up < 0.2 || up > 0.84);
+      if (corner) return both(CANVAS.gold, n, i, j, 0.18, 0.3);
+      if (Math.abs(up - 0.68) < 0.035) return both(list, n, i, j, -0.3, 0.3); // (where it opens)
+      if (Math.abs(Math.abs(u) - 0.5) < 0.1) return both(up > 0.5 && up < 0.66 ? CANVAS.gold : strap, n, i, j, up > 0.5 && up < 0.66 ? 0.2 : 0, 0.3);
+      if (Math.abs(u) < 0.13 && up > 0.56 && up < 0.78) return both(CANVAS.gold, n, i, j, 0.24, 0.3); // (its lock)
+      // stickers from where it has been
+      for (const [k, [su, sup, q]] of [[-0.76, 0.34, 0.13], [-0.16, 0.24, 0.15], [0.26, 0.4, 0.13], [0.74, 0.44, 0.1]].entries()) { // prettier-ignore
+        const d = Math.hypot((u - su) * (wide / tall) * 0.5, up - sup);
+        if (d < q && (k + own) % 3) return [STICKERS[(k + own) % 4], mix(STICKERS[(k + own) % 4], LAMPS[2], 0.4)].map((c0) => (d < q * 0.4 ? mix(c0, [60, 40, 110], 0.5) : c0)); // prettier-ignore
+      }
+      return both(list, n, i, j, 0.02, 0.3);
+    }); // prettier-ignore
+  box(x, z, TRUNK, LEATHER, CANVAS.plum, 1);
+  box(x - 0.48, z + 0.12, { wide: 0.34, tall: 0.2, deep: 0.13 }, CANVAS.teal, CANVAS.indigo, 2); // prettier-ignore
+  // the rope: three turns of it, one on top of the other
+  const [rx, rz] = v.wide ? [-1.02, 4.1] : [-0.86, 2.3];
+  const at = [rx, 0.1, rz];
+  carve(s, v, { at, frame: turned(0), reach: 0.34 }, 1, (a, b, c) =>
+    Math.min(...[-0.065, 0, 0.065].map((y, k) => Math.hypot(Math.hypot(a, c) - 0.2 + k * 0.012, b - y) - 0.036)),
+    (p, n, i, j) => both(CANVAS.cream, n, i, j, -0.24 + (Math.floor(Math.atan2(p[2], p[0]) * 9 + p[1] * 30) % 2 ? 0.1 : -0.06), 0.3)
+  ); // prettier-ignore
+}
 /** Where the lamps on the pier are, each [x, y, z]: on top of every other post. */
 export const LAMPPOSTS = [
   [PIER.left + 0.05, 1.02, PIER.posts[1] + 0.1],
@@ -707,7 +746,11 @@ export function* harborPictures(w, h, over) {
   );
   yield* alone((s) => homeIsland(s, v, places.home));
   yield* alone((s) => airship(s, v, { ...FLEET[0], ...places.flagship }));
-  yield* alone((s) => pier(s, v));
+  // (the pier, with what's been put down on it)
+  yield* alone((s) => {
+    pier(s, v);
+    luggage(s, v);
+  });
   for (const [n, long, yaw, below] of SAILING) yield* shipCut(n, Math.max(8, long * v.far / 245), yaw, below); // prettier-ignore
 }
 // The ships that are painted to sail by, and for the win: which of the fleet, how long in dots (in a window where 245 dots are a metre, a metre off), from where it's seen.

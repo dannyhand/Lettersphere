@@ -98,6 +98,53 @@ export const rabbitSits = keeper(
   beastDots(rabbitParts(look, flop, up, wave, breath), tall, { light, marks: eye(0.03 * look, 0.59 + (up ? 0.15 : 0), look) }) // prettier-ignore
 );
 
+// ---------------- the traveller ----------------
+const QUILLS = colours('#22164a #3f2a62 #67476f #96706f #c9a184');
+const OAT = colours('#6f5a88 #a3879c #d6b8ac #f6dfc6');
+const GOGGLES = colours('#1c6a80 #38a6a8 #8fe6d6 #effff6');
+/**
+ * The hedgehog that sits on its trunk, in goggles and a scarf, and looks up at the ships, to the left. look: how far up (0 to 1); flag: how high it
+ * waves its little flag (-1 to 1; 0: it doesn't); breath: 0 or 1; shut: are its eyes shut?
+ */
+export const hedgehogSits = keeper((tall, look, flag, breath, shut) => {
+  const b = breath * 0.02;
+  const [hx, hy] = [-0.16 - look * 0.01, 0.6 + b + look * 0.02];
+  const hand = flag ? [-0.5, 0.62 + flag * 0.1] : [-0.3, 0.36 + b];
+  // (from its back's foot, over its back, to its forehead)
+  const quills = Array.from({ length: 11 }, (_, n) => {
+    const a = ((n / 10) * 1.05 - 0.18) * Math.PI;
+    const [x, y] = [0.08 + Math.cos(a) * 0.38, 0.46 + b + Math.sin(a) * 0.42];
+    return point([[x + Math.sin(a) * 0.09, y - Math.cos(a) * 0.09], [0.08 + Math.cos(a) * 0.54, 0.46 + b + Math.sin(a) * 0.57], [x - Math.sin(a) * 0.09, y + Math.cos(a) * 0.09]], -0.2, QUILLS, { more: n % 2 ? -0.1 : 0.12 }); // prettier-ignore
+  });
+  const top = [hand[0] - 0.1 - flag * 0.14, hand[1] + 0.62];
+  return beastDots(
+    [
+      ...quills,
+      ball(0.1, 0.45 + b, 0.4, 0.42, 0, QUILLS),
+      ball(-0.12, 0.3 + b, 0.25, 0.25, 0.5, OAT),
+      ...[-0.3, -0.08].map((x) => ball(x, 0.06, 0.12, 0.065, 0.9, OAT)),
+      ball(-0.1, 0.44 + b, 0.26, 0.07, 1.1, WOOL),
+      ball(hx, hy, 0.24, 0.2, 1, OAT),
+      ball(hx - 0.22, hy - 0.03 + look * 0.05, 0.11, 0.08, 1.1, OAT),
+      ball(hx - 0.33, hy - 0.01 + look * 0.07, 0.045, 0.045, 1.5, SOOT),
+      ball(hx + 0.13, hy + 0.13, 0.07, 0.075, 1.3, OAT, { dim: 0.12 }),
+      // its goggles, pushed up on its forehead
+      ...limb([[hx - 0.16, hy + 0.14], [hx, hy + 0.2], [hx + 0.2, hy + 0.13]], 0.035, 0.035, 1.35, SOOT), // prettier-ignore
+      ball(hx - 0.13, hy + 0.17, 0.085, 0.085, 1.6, GOGGLES),
+      ball(hx + 0.03, hy + 0.2, 0.085, 0.085, 1.55, GOGGLES),
+      ...(flag
+        ? [
+            ...limb([[hand[0], hand[1] - 0.06], top], 0.045, 0.04, 2.2, SOOT, { flat: 1, edge: false }), // prettier-ignore
+            point([top, [top[0] + 0.05, top[1] - 0.3], [top[0] + flag * 0.42, top[1] - 0.06]], 1.7, WOOL, { more: 0.16 }), // prettier-ignore
+          ]
+        : []),
+      ...limb([[-0.14, 0.38 + b], [(hand[0] - 0.14) / 2, (hand[1] + 0.34) / 2], hand], 0.06, 0.06, 1.8, OAT, { dim: 0.1 }), // prettier-ignore
+    ],
+    tall,
+    { light, marks: [{ x: hx - 0.08, y: hy + 0.03, rows: shut ? ['kk'] : ['kw', 'kk'], small: ['k'], from: 24, ink: INK }] } // prettier-ignore
+  );
+});
+
 // ---------------- the crew ----------------
 // Who looks over the flagship's rail, in rows of dots, for a large ship and a small one: b brown and l light brown, g grey, w white, o
 // orange, p pink, n navy, y gold, k black.

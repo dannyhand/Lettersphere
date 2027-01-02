@@ -376,9 +376,31 @@ export const raccoonSips = keeper((one, sip, look, tail, shut) => {
 });
 
 // ---------------- ducks ----------------
-// Rows of dots, swimming to the right, for near ones and far ones: w white, s its shaded side, o beak, k eye, y yellow, d darker yellow.
-export const DUCK_INK = { w: [250, 250, 240], s: [170, 200, 200], o: [255, 156, 66], k: [20, 20, 38], y: [255, 222, 110], d: [226, 168, 70] }; // prettier-ignore
-export const DUCKS = {
-  mother: { large: ['......www..', '......wkwoo', 's.....www..', 'sww..www...', '.wwwwwwww..', '.sswwwwws..', '..ssssss...'], small: ['....ww.', '....kwo', 's..ww..', 'wwwwww.', '.ssss..'] }, // prettier-ignore
-  little: { large: ['..yy.', '..kyo', 'yyyy.', 'dyyy.', '.dd..'], small: ['.yk', 'yyo', 'dd.'] },
-};
+/** The mother duck, swimming to the right. wag: -1 to 1. */
+export const duckSwims = keeper((one, wag) =>
+  made(
+    [
+      ball(0, 0.1, 0.23, 0.13, 0, WHITE),
+      point([[-0.18, 0.14], [-0.33 - wag * 0.01, 0.27 + wag * 0.02], [-0.14, 0.22]], 0.1, WHITE), // prettier-ignore
+      ball(-0.03, 0.14, 0.15, 0.085, 0.5, WHITE, { dim: 0.14, turn: 0.03 }),
+      ...limb([[0.13, 0.16], [0.18, 0.28], [0.17, 0.38]], 0.07, 0.055, 0.4, WHITE), // prettier-ignore
+      ball(0.18, 0.41, 0.085, 0.075, 0.8, WHITE),
+      point([[0.24, 0.44], [0.36, 0.39], [0.24, 0.37]], 1, ORANGE), // prettier-ignore
+    ],
+    one,
+    [{ x: 0.2, y: 0.43, rows: ['k'], ink: INK }]
+  )
+);
+/** One of her little ones. */
+export const ducklingSwims = keeper((one, wag) =>
+  made(
+    [
+      ball(0, 0.06, 0.125, 0.085, 0, SUNNY),
+      point([[-0.09, 0.09], [-0.17, 0.15 + wag * 0.01], [-0.07, 0.13]], 0.1, SUNNY), // prettier-ignore
+      ball(0.075, 0.18, 0.075, 0.07, 0.6, SUNNY),
+      point([[0.13, 0.2], [0.2, 0.17], [0.13, 0.15]], 0.9, ORANGE), // prettier-ignore
+    ],
+    one,
+    [{ x: 0.095, y: 0.195, rows: ['k'], ink: INK }]
+  )
+);

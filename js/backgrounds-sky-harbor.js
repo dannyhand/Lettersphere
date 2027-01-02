@@ -15,8 +15,10 @@ import {
   PIER,
   ROWS,
   SAILING,
+  TRUNK,
   chimneysOf,
   harborView,
+  luggageIn,
   millOf,
   placesOf,
 } from './sky-harbor.js';
@@ -24,7 +26,7 @@ import { ALIGHT, KINDS, LAMPS, propOf, spot } from './airships.js';
 import { putBeast } from './pixel-beasts.js';
 import { turned } from './pixel-solid.js';
 import { halo, putOn, ready } from './pixel-sprites.js';
-import { BIRD, CREW, CREW_INK, foxSits, rabbitSits } from './sky-folk.js';
+import { BIRD, CREW, CREW_INK, foxSits, hedgehogSits, rabbitSits } from './sky-folk.js';
 
 // ---------------- the clouds ----------------
 
@@ -328,6 +330,17 @@ function drawPair(pic, v, t, win) {
   putBeast(pic, rabbit, Math.round(v.sx(0.18, z)), foot - (up ? Math.round(Math.max(0, Math.sin(win * 8 + 1.7)) * one * 0.09) : 0)); // prettier-ignore
 }
 
+/** The hedgehog on its trunk, near us: it looks at one ship and then another, and in a win it waves its flag at them. */
+function drawTraveller(pic, v, t, win) {
+  const [x, z] = luggageIn(v);
+  const one = v.far / (z + 0.1);
+  const up = win != null && win > 0.5 && win < 3.7;
+  const flag = up ? (Math.sin(win * 13) > 0 ? 1 : -1) : 0;
+  const hop = up ? Math.round(Math.max(0, Math.sin(win * 8 + 0.6)) * one * 0.04) : 0;
+  const dots = hedgehogSits(Math.round(one * 0.36), up || t % 11 > 5 ? 1 : 0, flag, Math.sin(t * 1.9) > 0 ? 1 : 0, (t + 1.1) % 4.1 < 0.16); // prettier-ignore
+  putBeast(pic, dots, Math.round(v.sx(x + 0.05, z + 0.1)), Math.round(v.sy(TRUNK.tall, z + 0.1)) - hop);
+}
+
 // ---------------- the win: the fleet sets off ----------------
 /**
  * The ships that rise out of the clouds in a win: which of the cut-outs (SAILING), in front of which row of clouds, from which column (in parts of the
@@ -490,6 +503,7 @@ export function harborPlay(w, h, pics, over) {
     putOn(all, w, h, pier, 0, 0, on);
     for (const [x, y, z] of LAMPPOSTS) drawLamp(pic, v, [x, y, z], t, on);
     drawPair(pic, v, t, win);
+    drawTraveller(pic, v, t, win);
     pic.show(ctx);
   };
 }

@@ -786,6 +786,34 @@ export const THEMES = [
     cellEmpty: '#357a80',
     shadow: '3, 24, 30',
   }),
+  // floating islands over a sea of clouds at twilight, and the airships that dock there
+  theme('sky-harbor', 'Sky Harbor', 'semi', {
+    premium: true,
+    bg: '#302a72',
+    surface: '#3d3686',
+    surface2: '#524b9f',
+    text: '#f5f2ff',
+    muted: '#c3bee8',
+    accent: '#a9a6ff',
+    accentText: '#17123f',
+    accent2: '#ffc56e',
+    cellEmpty: '#574fa6',
+    shadow: '12, 8, 46',
+  }),
+  // a hotel's pool at dusk, lit from below: the animals have it to themselves
+  theme('after-hours', 'After Hours', 'semi', {
+    premium: true,
+    bg: '#0f5560',
+    surface: '#18666f',
+    surface2: '#257c84',
+    text: '#f2fbf7',
+    muted: '#b2dcd6',
+    accent: '#3fe3cf',
+    accentText: '#06302f',
+    accent2: '#ffb48a',
+    cellEmpty: '#2a868c',
+    shadow: '2, 28, 34',
+  }),
 
   // ---------------- dark ----------------
   theme('midnight', 'Midnight', 'dark', {
@@ -1567,6 +1595,8 @@ const THEME_CODES = {
   bluegrass: '93',
   'emerald-jig': '99',
   valentine: '100',
+  'sky-harbor': '104',
+  'after-hours': '105',
 };
 /** The theme with this code (null if none has it). */
 export function themeByCode(code) {

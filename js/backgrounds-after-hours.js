@@ -13,7 +13,7 @@ import { BEATS, COBALT, LAMPS, NEON, RIPPLE, ROSY, VIOLET, WATER, chairIn, float
 import { PUDDLE, ringsOn, waterIn } from './pixel-water.js';
 import { putBeast } from './pixel-beasts.js';
 import { halo, putOn, ready } from './pixel-sprites.js';
-import { DUCKS, DUCK_INK, capybaraSoaks, crocodileReads, giraffeStands, hippoStands, hippoSwims, hippoTucks, otterDozes, penguinSits, raccoonSips } from './pool-guests.js'; // prettier-ignore
+import { capybaraSoaks, crocodileReads, duckSwims, ducklingSwims, giraffeStands, hippoStands, hippoSwims, hippoTucks, otterDozes, penguinSits, raccoonSips } from './pool-guests.js'; // prettier-ignore
 
 // ---------------- the pool under its water ----------------
 /**
@@ -150,43 +150,45 @@ const mirrors = (v) => (what, z) => {
 // ---------------- the jump ----------------
 const LANDS = 1.2; // how far into a win the hippo lands
 /** Where it lands in a view: [x, z]. */
-const landing = (v) => (v.wide ? [-0.7, 13.2] : [-0.3, 13.4]);
-const UP = [-0.35, 7.4]; // where it comes up again, [x, z]: near us
+const landing = (v) => (v.wide ? [3.3, 10.6] : [2, 12.4]);
+/** Where it comes up again, near us, and how big it's drawn there: [x, z, how big]. (On a phone that's under the win's card.) */
+const comesUp = (v) => (v.wide ? [3.4, 6.2, 1.25] : [0.5, 3.62, 0.64]);
 /** The hippo during a win: { pose, x, y (its feet), z, ... }, or null: it's out of sight. */
 function jumpAt(v, win) {
-  const { x: x0, z: z0, high } = towerIn(v);
+  const { x: x0, z, high } = towerIn(v);
+  const z0 = z + 0.6;
   const [x1, z1] = landing(v);
   const off = 0.3;
-  if (win < off)
-    return { pose: 'stands', x: x0, y: high, z: z0 - 0.5, crouch: Math.sin((win / off) * Math.PI) };
+  if (win < off) return { pose: 'stands', x: x0, y: high, z: z0, crouch: Math.sin((win / off) * Math.PI) };
   if (win < LANDS) {
     const t = (win - off) / (LANDS - off);
     // up first, and then down, faster and faster
     const y = high + 2.3 * 4 * t * (1 - t) * 0.86 - high * t * t - t * 0.9;
-    return { pose: t < 0.2 ? 'leaps' : 'tucks', x: x0 + (x1 - x0) * t, y, z: z0 - 0.5 + (z1 - z0 + 0.5) * t, turn: clamp((t - 0.2) / 0.8) }; // prettier-ignore
+    return { pose: t < 0.2 ? 'leaps' : 'tucks', x: x0 + (x1 - x0) * t, y, z: z0 + (z1 - z0) * t, turn: clamp((t - 0.2) / 0.8) }; // prettier-ignore
   }
+  const [x2, z2] = comesUp(v);
   if (win < 2.2) {
     // it swims towards us along the floor
     const t = eased(clamp((win - LANDS - 0.1) / 0.85));
-    return { pose: 'dives', x: x1 + (UP[0] - x1) * t, y: 0, z: z1 + (UP[1] - z1) * t };
+    return { pose: 'dives', x: x1 + (x2 - x1) * t, y: 0, z: z1 + (z2 - z1) * t };
   }
   if (win > 3.76) return null;
   const up = swell(win, 2.2, 2.42, 3.48, 3.76);
-  return { pose: 'swims', x: UP[0], y: (up - 1) * 1.1, z: UP[1], open: win > 2.4 && win < 3.44 ? 1 : 0 };
+  return { pose: 'swims', x: x2, y: up - 1, z: z2, open: win > 2.4 && win < 3.44 ? 1 : 0 };
 }
 /** After a win it climbs up to its board again: how it does, `since` seconds after the win (as from jumpAt). */
 function climbAt(v, since) {
-  const { x, z, high } = towerIn(v);
-  const [from, long, steps1] = [0.5, 4.2, 9];
+  const { x, z, high, foot } = towerIn(v);
+  const [from, long, rungs] = [0.5, 4, 9];
   if (since < from) return null;
-  const k = ((since - from) / long) * steps1;
-  if (k < steps1) {
-    const step = Math.floor(k);
-    return { pose: 'climbs', x, y: -0.4 + ((high + 0.4) * (step + eased(clamp((k - step) * 1.6)))) / steps1, z: z + 2.4, hand: step % 2 ? 1 : -1 }; // prettier-ignore
+  const k = ((since - from) / long) * rungs;
+  if (k < rungs) {
+    const rung = Math.floor(k);
+    return { pose: 'climbs', x: foot, y: 0.2 + ((high - 0.2) * (rung + eased(clamp((k - rung) * 1.6)))) / rungs, z: z + 0.6, hand: rung % 2 ? 1 : -1 }; // prettier-ignore
   }
-  // (up there it steps to the front, and cheers)
-  const on = clamp((since - from - long) / 0.7);
-  return { pose: 'stands', x, y: high, z: z + 2.4 - 2.9 * on, crouch: 0, cheers: on === 1 };
+  // (up there it walks out along the board, and cheers)
+  const on = clamp((since - from - long) / 1.1);
+  return { pose: 'stands', x: foot + (x - foot) * on, y: high, z: z + 0.6, crouch: on < 1 ? 0.5 + 0.5 * Math.sin(since * 16) : 0, cheers: on === 1 }; // prettier-ignore
 }
 const BACK = 7; // seconds after a win: by then it's as it was
 const FOAM = [[255, 255, 255], [214, 250, 240], [150, 234, 220]]; // prettier-ignore
@@ -347,54 +349,52 @@ function wade(pic, v, map, dots, x, z, sink, t, { flip = false, ring = 0.5, mirr
 }
 const HOPS = [1.98, 2.46, 3.42, 3.88]; // when in a win the ducks fly up on the wave, land on the hippo, hop off it, and are back
 // where on the hippo each of them sits: metres aside and up from the water under its middle (the last two go to either side of it)
-const SEATS = [[0, 1.2], [-0.82, 0.3], [0.82, 0.3], [-1.3, 0], [1.3, 0]]; // prettier-ignore
+const SEATS = [[0, 1], [-0.66, 0.24], [0.66, 0.24], [-1.1, 0], [1.1, 0]]; // prettier-ignore
 /**
  * The ducks: a mother and her little ones behind her, going to and fro across the pool; in a win the wave throws them up, and the hippo comes up
- * under them. Gives where each is: { x, y, z, way (1: it swims to the right, -1: to the left) }.
+ * under them. Gives where each is: { x, y, z, way (1: it swims to the right, -1: to the left), big }.
  */
 function ducksAt(v, t, win) {
-  const { half } = poolIn(v);
-  const [left, far] = v.wide ? [-half + 3.1, half - 0.8] : [-0.95, 3]; // (how far they go, to each side)
+  // (how far they go, to each side; how far off; how far it is from one to the next)
+  const [left, far, off, gap] = v.wide ? [0.7, 4.7, 6.5, 0.42] : [-0.95, 1.05, 3.72, 0.27];
   const mid = (left + far) / 2;
   const reach = far - mid;
+  const [x2, z2, big] = comesUp(v);
   const [a0, a1, b0, b1] = HOPS;
   const on = win == null ? 0 : clamp((win - a0) / (a1 - a0)) - clamp((win - b0) / (b1 - b0)); // how far onto the hippo
   const found = [];
-  for (let n = 0; n < (v.wide ? 5 : 4); n++) {
-    const s = t * 0.42 - (n ? 0.75 + n * 0.5 : 0);
+  for (let n = 0; n < 5; n++) {
+    const s = t * (v.wide ? 0.36 : 0.22) - (n ? gap * (0.5 + n) : 0);
     const a = (((s / (reach * 2)) % 2) + 2) % 2; // 0 to 1: to the right, 1 to 2: back
     const turn = Math.sin(a * Math.PI) * 0.5; // (they come round in a loop)
-    const [x, z] = [
-      mid + (a < 1 ? a * 2 - 1 : 3 - a * 2) * reach,
-      (v.wide ? 8.5 : 8.1) + turn * 0.7 + Math.sin(s * 1.3) * 0.08,
-    ];
+    const x = mid + (a < 1 ? a * 2 - 1 : 3 - a * 2) * reach;
+    const z = off + turn * off * 0.07 + Math.sin(s * 3) * 0.04;
     const [sx, sy] = SEATS[n];
     found.push({
-      x: x + (UP[0] + sx - x) * on,
-      y: sy * on + (1.5 + n * 0.16) * 4 * on * (1 - on),
-      z: z + (UP[1] - 0.1 - z) * on,
+      x: x + (x2 + sx * big - x) * on,
+      y: sy * big * on + (1.3 + n * 0.16) * big * 4 * on * (1 - on),
+      z: z + (z2 - 0.06 - z) * on,
       way: a < 1 ? 1 : -1,
+      big: v.wide ? 1 : 0.64,
     });
   }
   return found;
 }
-/** Those ducks on a picture. scared: they've been splashed (0 to 1). */
+/** Those ducks on a picture, the last one first. scared: they've been splashed (0 to 1). */
 function drawDucks(pic, v, ducks, t, scared) {
-  for (const [n, { x, y, z, way }] of ducks.entries()) {
+  for (let n = ducks.length - 1; n >= 0; n--) {
+    const { x, y, z, way, big } = ducks[n];
     const one = v.far / z;
-    const rows = DUCKS[n ? 'little' : 'mother'][one > 15 ? 'large' : 'small'];
-    const hop = y > 0.1 ? 0 : Math.round(Math.abs(Math.sin(t * 12 + n)) * scared * one * 0.2);
-    const bob = y > 0.1 || Math.sin(t * 2 + n * 1.3) < 0.2 ? 0 : 1;
-    const [i, j] = [Math.round(v.sx(x, z) - rows[0].length / 2), Math.round(v.sy(y, z)) + bob - hop];
-    // (its rows of dots, mirrored if it swims to the left)
-    rows.forEach((row, b) => {
-      for (let k = 0; k < row.length; k++) {
-        const c = DUCK_INK[row[way > 0 ? k : row.length - 1 - k]];
-        if (!c) continue;
-        pic.put(i + k, j - rows.length + b, 0, c);
-        if (b > rows.length - 4 && y < 0.1) pic.put(i + k, j + rows.length - 1 - b, z, c, 0.3); // (and mirrored in the water)
-      }
-    });
+    const inIt = y < 0.1; // (in the water)
+    const hop = inIt ? Math.round(Math.abs(Math.sin(t * 12 + n)) * scared * one * 0.08) : 0;
+    const [i, j] = [Math.round(v.sx(x, z)), Math.round(v.sy(y, z))];
+    const down = (inIt && Math.sin(t * 2 + n * 1.3) > 0.2 ? 1 : 0) - hop;
+    const dots = (n ? ducklingSwims : duckSwims)(Math.round(one * big), Math.round(Math.sin(t * 7 + n)));
+    for (const [a, b, c] of dots) {
+      const at = i + (way > 0 ? a : -1 - a);
+      if (b < 0 || !inIt) pic.put(at, j + b + down, 0, c);
+      if (inIt && b < 0 && b > -one * big * 0.2) pic.put(at, j - b - 1, 0, c, 0.22); // (and mirrored in the water)
+    }
   }
 }
 
@@ -580,7 +580,7 @@ export function poolPlay(w, h, pics, over) {
     sway(palms[0], 0, t, on);
     sway(palms[1], 1, t, on);
     drawNeon(pic, v, t, win);
-    const waits = { pose: 'stands', x: tower.x, y: tower.high, z: tower.z - 0.5, crouch: 0 };
+    const waits = { pose: 'stands', x: tower.x, y: tower.high, z: tower.z + 0.6, crouch: 0 };
     const hippo = win != null ? jumpAt(v, win) : since > 0 && since < BACK ? climbAt(v, since) : waits;
     if (hippo?.pose === 'stands' || hippo?.pose === 'climbs') drawHippo(pic, v, hippo, t, win);
     drawBulbs(pic, strings, t, win, on);
@@ -594,19 +594,24 @@ export function poolPlay(w, h, pics, over) {
     /** Something that goes from -1 to 1 and back in `secs` seconds. when: where in that it is at first. */
     const drift = (secs, when) => Math.sin((t / secs) * 6.283 + when);
     // (the wave pushes the ring aside)
-    const aside = win == null ? 0 : swell(win, LANDS + 0.8, LANDS + 1.3, 3.1, 3.95) * 0.55;
+    const aside = win == null ? 0 : swell(win, LANDS + 0.8, LANDS + 1.3, 3.1, 3.95) * (v.wide ? -0.5 : 0.5);
     const [rx, mx] = [
       ring.at[0] + drift(23, 0) * (v.wide ? 0.5 : 0.35) + aside,
       mat.at[0] + drift(31, 2) * 0.45,
     ];
     shadow(rx, ring.at[1], ring.size, ring.size, 0.2);
     shadow(mx, mat.at[1], mat.size, mat.size * 0.5, 0.2);
-    if (hippo?.pose === 'dives') shadow(hippo.x, hippo.z + 0.5, 1, 1.5, 0.42);
+    if (hippo?.pose === 'dives') shadow(hippo.x, hippo.z + 0.5, v.wide ? 1 : 0.7, v.wide ? 1.5 : 1, 0.42);
     // rings on the water: from the ducks, a drip from the ladder, and what falls in
     for (const [n, d] of ducks.entries())
       for (let k = 0; k < 2 && d.y < 0.1; k++) {
         const age = ((t * 0.9 + n * 0.23 + k * 0.5) % 1) * 1.1;
-        ringsOn(v, water, off, shines, { x: d.x - d.way * age * 0.42, z: d.z, age, big: 0.45 });
+        ringsOn(v, water, off, shines, {
+          x: d.x - d.way * age * 0.3,
+          z: d.z,
+          age: age * (v.wide ? 1 : 0.8),
+          big: v.wide ? 0.42 : 0.15,
+        });
       }
     const drip = (t * 0.7) % 3;
     if (drip < 1.1)
@@ -637,8 +642,7 @@ export function poolPlay(w, h, pics, over) {
     const toss = (d) => (win == null ? 0 : throwUp(win - LANDS - d / 7.2));
     /** Does somebody blink just now? when: so that they don't all do it at once. */
     const blink = (when) => (t + when) % 4.7 < 0.16;
-    const gx = pool.half - (v.wide ? 1.5 : 1.15);
-    const gz = v.wide ? 20.4 : 20;
+    const [gx, gz] = v.wide ? [3.3, 20.6] : [1.4, 20.4];
     wade(pic, v, map, giraffeStands(v.far / gz, shut ? -1 : turnOf(t, 13, 0), shut || blink(1), Math.sin(t * 3) > 0 && t % 9 < 5 ? 1 : 0), gx, gz, 1, t, { ring: 0.5 }); // prettier-ignore
     drawPlume(pic, v, win ?? -1);
     {
@@ -653,12 +657,13 @@ export function poolPlay(w, h, pics, over) {
       if (!awake) drawSnores(pic, i - one * 0.5, j - one * 0.9, t, one);
     }
     if (win == null) drawDucks(pic, v, ducks, t, 0);
-    const [ax, az] = v.wide ? [-3.1, 7.6] : [-2.35, 8.6];
+    const [ax, az] = v.wide ? [-3.9, 9.9] : [-2.35, 8.6];
     wade(pic, v, map, capybaraSoaks(Math.round((v.far / az) * 1.25), win != null && win > LANDS && win < 3.4, t % 6 < 0.3 ? 1 : 0), ax, az, 1 + (Math.sin(t * 0.9) > 0 ? 1 : 0), t, { ring: 0.62 }); // prettier-ignore
 
     if (hippo?.pose === 'swims') {
-      const one = v.far / hippo.z;
-      wade(pic, v, map, hippoSwims(Math.round(one * 1.25), hippo.open, hippo.open > 0), hippo.x, hippo.z, -Math.round(hippo.y * one), t, { ring: 1.2 }); // prettier-ignore
+      const big = comesUp(v)[2];
+      const one = (v.far / hippo.z) * big;
+      wade(pic, v, map, hippoSwims(Math.round(one), hippo.open, hippo.open > 0), hippo.x, hippo.z, -Math.round(hippo.y * one), t, { ring: big }); // prettier-ignore
       if (hippo.open) drawSnort(pic, v, hippo, win);
     }
     if (win != null) drawDucks(pic, v, ducks, t, wet);
@@ -667,7 +672,7 @@ export function poolPlay(w, h, pics, over) {
     const one = v.far / cz;
     const jumpy = win != null && win > 0.25 && win < 3.5;
     putBeast(pic, penguinSits(Math.round(one * 1.15), jumpy ? (Math.sin(win * 14) > 0 ? 1 : 0.6) : 0, jumpy ? 0 : turnOf(t, 9, 1), jumpy, shut || blink(2)), Math.round(v.sx(cx, cz)), Math.round(v.sy(2.08, cz))); // prettier-ignore
-    drawDryOnes(pic, v, t, win, { shut, wet, blink });
+    drawDryOnes(pic, v, t, win, { shut, wet, blink, ducks });
     sway(palms[2], 2, t, on);
     sway(palms[3], 3, t, on);
     if (hippo?.pose === 'leaps' || hippo?.pose === 'tucks') drawHippo(pic, v, hippo, t, win);
@@ -703,13 +708,14 @@ function drawHippo(pic, v, { pose, x, y, z, crouch = 0, turn = 0, hand = 0, chee
 }
 /** Water that the hippo snorts out of its nose, to both sides, once it's had its jump. */
 function drawSnort(pic, v, { x, z }, win) {
+  const big = comesUp(v)[2] * 0.8;
   for (let n = 0; n < 36; n++) {
     const s = (win * 1.7 + n / 18) % 1;
     const way = n % 2 ? 1 : -1;
     const own = ((n * 7) % 11) / 11;
     const y = 0.5 + 1.9 * s * (0.8 + own * 0.4) - 2.6 * s * s;
     if (y < 0) continue;
-    const [i, j] = [Math.round(v.sx(x + way * (0.2 + (1 + own * 0.5) * s), z)), Math.round(v.sy(y, z))];
+    const [i, j] = [Math.round(v.sx(x + way * (0.2 + (1 + own * 0.5) * s) * big, z)), Math.round(v.sy(y * big, z))]; // prettier-ignore
     pic.put(i, j, 0, FOAM[n % 3], 0.95);
     pic.put(i, j + 1, 0, FOAM[1 + ((n >> 1) % 2)], 0.9);
   }
@@ -745,22 +751,29 @@ function drawSnores(pic, i, j, t, one) {
     rows.forEach((row, y) => [...row].forEach((c, x) => c === 'x' && pic.put(a + x, b + y, 0, WATER[9], swell(age, 0, 0.15, 0.6, 1)))); // prettier-ignore
   }
 }
-/** The cat on its lounger, and (in a wide window) the raccoon at the table. wet: how wet they are (0 to 1), shut: are their eyes shut? */
-function drawDryOnes(pic, v, t, win, { wet, shut, blink }) {
+/**
+ * The cat, and (in a wide window) the raccoon at the table. The cat is asleep on a lounger there; in an upright window it sits at the near
+ * edge, and looks at the ducks. wet: how wet they are (0 to 1), shut: are their eyes shut?
+ */
+function drawDryOnes(pic, v, t, win, { wet, shut, blink, ducks }) {
   const d = poolIn(v).half + 1.9;
-  const [x, z] = v.wide ? [-d + 0.25, 10.9] : [-d + 0.3, 19.7];
+  const [x, y, z, big] = v.wide ? [-d + 0.25, 0.55, 10.9, 0.66] : [-1.04, 0.17, 3.12, 0.6];
   const one = v.far / z;
   const up = win != null && win > LANDS + 0.15 && win < 3.75;
   const shakes = up && win > 3 && win < 3.6;
-  const tall = one * (v.wide ? 0.66 : 0.95);
-  const how = { tail: (t * (up ? 2 : 0.3)) % 1, breath: Math.sin(t * 1.4) > 0 ? 1 : 0, turn: shakes ? Math.sin(win * 40) * 0.8 : 0.4, ears: up && !shakes ? 1 : 0, blink: shut }; // prettier-ignore
+  const tall = one * big;
+  // (up there its head goes from side to side, or after the mother duck)
+  const turn = shakes
+    ? Math.sin(win * 40) * 0.8
+    : v.wide || up
+      ? 0.4
+      : clamp((ducks[0].x - x) * 0.5, -0.2, 1);
+  const how = { tail: (t * (up ? 2 : 0.3)) % 1, breath: Math.sin(t * 1.4) > 0 ? 1 : 0, turn: Math.round(turn * 5) / 5, ears: up && !shakes ? 1 : 0, blink: shut || (!v.wide && blink(0.7)) }; // prettier-ignore
   const light = [null, [255, 196, 156]];
-  const cat = catDots(up ? 'sit' : 'sleep', 'cream', tall, how, light);
-  const [i, j] = [
-    Math.round(v.sx(x, z)) + (shakes ? Math.round(Math.sin(win * 60)) : 0),
-    Math.round(v.sy(0.55, z)),
-  ];
-  for (const [a, b, c] of cat) pic.put(i + a, j + b, z - 0.4, wet ? mix(c, WATER[2], 0.38 * wet) : c);
+  const cat = catDots(up || !v.wide ? 'sit' : 'sleep', 'cream', tall, how, light);
+  const [i, j] = [Math.round(v.sx(x, z)) + (shakes ? Math.round(Math.sin(win * 60)) : 0), Math.round(v.sy(y, z))]; // prettier-ignore
+  for (const [a, b, c] of cat)
+    pic.put(i + a, j + b, v.wide ? z - 0.4 : 0, wet ? mix(c, WATER[2], 0.38 * wet) : c);
   if (wet > 0)
     for (let n = 0; n < 16; n++) {
       // (it drips, and then it shakes itself)
@@ -773,10 +786,10 @@ function drawDryOnes(pic, v, t, win, { wet, shut, blink }) {
       pic.put(Math.round(a), Math.round(b), 0, FOAM[n % 3], wet);
     }
   if (!v.wide) return;
-  const rz = 11.3;
+  const rz = 10.9;
   const sips = win == null && t % 8 > 5.4 && t % 8 < 7.2 ? 1 : 0;
   const raccoon = raccoonSips(Math.round((v.far / rz) * 1.05), sips, sips ? 0 : up ? -1 : turnOf(t, 11, 2), Math.round(Math.sin(t * 1.9) * 2) / 2, shut || blink(3)); // prettier-ignore
-  const at = [Math.round(v.sx(d - 0.5, rz)), Math.round(v.sy(0.17, rz))];
+  const at = [Math.round(v.sx(d - 0.35, rz)), Math.round(v.sy(0.17, rz))];
   for (const [a, b, c] of raccoon) pic.put(at[0] + a, at[1] + b, rz, wet ? mix(c, WATER[2], 0.3 * wet) : c);
 }
 
