@@ -1051,6 +1051,7 @@ node tools/claude/painted.mjs seaside-station 412x883 --save /tmp --at 1,20:0.9,
                                                                 ...and what players see at these moments:
                                                                 seconds, and after a colon how far into a win
 node tools/claude/painted.mjs --against main                    is every dot the same as it is there?
+node tools/claude/painted.mjs silk-yard --jumps                 does anything jump, as a win begins or ends?
 ```
 
 Night Walk, Seaside Station, After the Rain, Alleycat, Sky Harbor, After Hours and Silk Yard are painted dot by

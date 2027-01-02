@@ -1404,6 +1404,8 @@ function gustOn(win, aside) {
 const breeze = (t, x) =>
   0.012 + 0.012 * Math.sin(t * 0.9 + x * 5) + 0.055 * swell((t - x * 2.2 + 13) % 13, 0.4, 1.8, 2.2, 4.4);
 
+const BACK = 3.4;
+
 /**
  * Where the young elephant stands, and how big it is: { x, z, size (metres), flip: does it look to the right?, way: how far on it has to go to look round the edge of
  * its silk, out: and how far it comes out in a win }. Its head, and no more, is where the light falls on the silk.
@@ -1426,9 +1428,9 @@ function goatIn(v) {
 
 /**
  * What the young elephant does, t seconds on, and `since` seconds after the last win: it plays with its trunk behind the silk, and goes and looks round the edge of that.
- * Gives { on: how far it has gone, in metres, how: what elephantStands takes after its size }. way, out: see elephantIn.
+ * Gives { on: how far it has gone, in metres, how: what elephantStands takes after its size }. way, out: see elephantIn; from: how far it had gone when this win began.
  */
-function elephantAt(t, win, since, { way, out }) {
+function elephantAt(t, win, since, { way, out }, from = 0) {
   /** Where it is in a stride, if it walks. */
   const stride = inSteps((t * 0.85) % 1, 12) % 1;
   if (win != null && win > 0.3) {
@@ -1438,15 +1440,15 @@ function elephantAt(t, win, since, { way, out }) {
     const ear = [0, 0.5, 1, 1, 0.5, 0][beat];
     const curl = win > 1.1 && win < 3.2 ? [-1, 0, 1, 1, 0, -1][beat] : 0;
     return {
-      on: out * eased(clamp((win - 0.35) / 0.8)),
+      on: from + (out - from) * eased(clamp((win - 0.35) / 0.8)),
       how: [inSteps(2 * up, 6), curl, ear, win < 1.1 ? stride : null, win > 1 && win < 3.6, win > 0.9 && win < 3.7, [-1, -1, 0, 1, 1, 0][beat]], // prettier-ignore
     };
   }
-  if (since < 3.4) {
+  if (since < BACK) {
     // (the silk is down again: it goes back behind it)
     return { on: out * (1 - eased(clamp((since - 0.4) / 2.6))), how: [0, 0, since < 0.4 ? 0.5 : 0, since > 0.4 && since < 3 ? 1 - stride : null, false, false, 0] }; // prettier-ignore
   }
-  const s = t % 28;
+  const s = (since - BACK) % 28;
   const walks = (s > 11 && s < 14) || (s > 20 && s < 23);
   const on = eased(clamp((s - 11) / 3)) * (1 - eased(clamp((s - 20) / 3)));
   // (behind the silk it holds its trunk up, for its shadow's sake)
@@ -1467,8 +1469,8 @@ function elephantAt(t, win, since, { way, out }) {
   };
 }
 
-/** What the goat does: { tug: how hard it pulls (0 to 1), how: what goatNibbles takes after its size }. */
-function goatAt(t, win) {
+/** What the goat does, `since` seconds after the last win: { tug: how hard it pulls (0 to 1), how: what goatNibbles takes after its size }. */
+function goatAt(t, win, since) {
   if (win != null && win > 0.25) {
     const up = eased(swell(win, 0.3, 0.55, 3.3, 3.8));
     const bleats = win > 0.5 && win < 3.2 && win % 0.8 < 0.45;
@@ -1478,7 +1480,7 @@ function goatAt(t, win) {
     };
   }
   const s = t % 9;
-  const tug = swell(s, 6, 6.4, 7.4, 7.7) * (0.8 + 0.2 * Math.sin(t * 16));
+  const tug = swell(s, 6, 6.4, 7.4, 7.7) * (0.8 + 0.2 * Math.sin(t * 16)) * clamp(since - 0.5);
   return { tug, how: [inSteps(tug, 4), s < 5.4 && Math.sin(t * 9) > 0 ? 1 : 0, s > 5.5 && s < 5.9 ? 1 : 0, 0, false, (t + 1.7) % 3.7 < 0.15] }; // prettier-ignore
 }
 
@@ -1809,8 +1811,8 @@ function drawFire(pic, v, t) {
   }
 }
 
-/** Steam that goes up from the vat. */
-function drawSteam(pic, v, t, win) {
+/** Steam that goes up from the vat. on: how far the silk is up (0 to 1): the wind blows it away. */
+function drawSteam(pic, v, t, on) {
   const { x, z, r, tall, foot } = vatIn(v);
   const one = v.far / z;
   for (let n = 0; n < 7; n++) {
@@ -1818,7 +1820,7 @@ function drawSteam(pic, v, t, win) {
     const q = r * one * (0.2 + 0.42 * s);
     const cx = v.sx(x, z) + r * one * (0.5 * Math.sin(n * 2.4) * (1 - s) + 0.42 * Math.sin(t * 0.7 + n * 1.9 + s * 3) * s + s * 0.5); // prettier-ignore
     const cy = v.sy(foot + tall, z) - s * one * 1.5;
-    const strong = 0.36 * swell(s, 0, 0.2, 0.35, 1) * (win == null ? 1 : 0.5);
+    const strong = 0.36 * swell(s, 0, 0.2, 0.35, 1) * (1 - on * 0.5);
     for (let j = Math.floor(cy - q); j <= cy + q; j++)
       for (let i = Math.floor(cx - q); i <= cx + q; i++) {
         const d = 1 - Math.hypot(i + 0.5 - cx, j + 0.5 - cy) / q;
@@ -1963,12 +1965,13 @@ function silkPlay(w, h, pics, over) {
   ); // prettier-ignore
   const puffs = puffsIn(v);
   const [elephant, goat, rail] = [elephantIn(v), goatIn(v), railIn(v)];
-  const own = { last: 0, clock: 0, won: -1e9 }; // (how long the cat has been walking: not in a win; and when the last win was)
+  const own = { last: 0, clock: 0, won: -BACK - 2800, since: 1e4, on: 0 }; // (how long the cat has been walking: not in a win; when the last win was, and how far the elephant had gone as it began)
 
   /** What everybody does at a moment, and where on the picture they are. */
   const nowAt = (t, win) => {
-    const since = t - own.won; // (the last win)
-    const young = elephantAt(t, win, since, elephant);
+    const since = win == null ? t - own.won : own.since + win; // (as if this win weren't there yet)
+    const young = elephantAt(t, win, since, elephant, own.on);
+    if (win == null) [own.on, own.since] = [young.on, since];
     const cat = catOn(v, own.clock);
     return {
       t,
@@ -1982,7 +1985,7 @@ function silkPlay(w, h, pics, over) {
       cat: catLooks(cat, v.far / rail.z, t, win),
       ci: Math.round(v.sx(cat.x, rail.z)),
       cj: Math.round(v.sy(rail.y + 0.045, rail.z)),
-      kid: goatAt(t, win),
+      kid: goatAt(t, win, since),
     };
   };
   const sizes = { elephant: Math.round((v.far / elephant.z) * elephant.size), goat: Math.round((v.far / goat.z) * goat.size) }; // prettier-ignore
@@ -1990,19 +1993,18 @@ function silkPlay(w, h, pics, over) {
   const drawSilk = (it, { t, win, young, ei, ej, cat, ci, cj, kid }) => {
     const { sheet, full, light, x, aside } = it;
     const gust = gustOn(win, aside);
-    const hangs = gust.up < 0.25;
     if (sheet.arch) {
       light.sun.set(full.sun);
       light.sky.set(full.sky);
       const [trunk, curl, ear, step, , , tail] = young;
-      if (hangs) {
+      if (gust.up < 0.6) {
         castOn(v, way, light, sheet.z, elephantShade(sizes.elephant, trunk, curl, ear, step, tail), ei, ej, elephant.z, elephant.flip); // prettier-ignore
         castOn(v, way, light, sheet.z, cat, ci, cj, rail.z);
       }
     }
     // (the goat has a corner of the nearest one in its mouth)
-    const tug = it === silks.at(-1) && hangs ? (goat.flip ? -1 : 1) * (0.03 + kid.tug * 0.13) : 0;
-    it.draw(all, walls, t / BREEZE + sheet.seed * 0.13, Math.max(gust.up, win == null ? breeze(t, x) : 0.012), gust.beat, tug); // prettier-ignore
+    const tug = it === silks.at(-1) && gust.up < 0.1 ? (goat.flip ? -1 : 1) * (0.03 + kid.tug * 0.13) : 0;
+    it.draw(all, walls, t / BREEZE + sheet.seed * 0.13, gust.up + (1 - gust.up) * breeze(t, x), gust.beat, tug); // prettier-ignore
   };
   /** Put an animal on the picture, z metres off, and note where: the powder of a win goes up behind it. */
   const stand = (dots, i, j, z, flip) => {
@@ -2025,10 +2027,10 @@ function silkPlay(w, h, pics, over) {
     stand(dusted(it, hides ? 0 : powdered, sizes.elephant, [-0.28, 0.75, 0.25]), ei, ej, elephant.z - 0.3, elephant.flip); // prettier-ignore
   };
   /** The vat's dye, its fire, and its steam. */
-  const drawVat = ({ t, win }) => {
+  const drawVat = ({ t, on }) => {
     drawBath(pic, v, bath, t);
     drawFire(pic, v, t);
-    drawSteam(pic, v, t, win);
+    drawSteam(pic, v, t, on);
   };
   /** The goat. */
   const drawGoat = ({ kid, powdered }) => {
@@ -2044,7 +2046,7 @@ function silkPlay(w, h, pics, over) {
     ...(v.bare ? [] : [[elephant.z, drawElephant]]), // (with no silk, nobody hides behind it)
     [vatIn(v).z, drawVat],
     [poleIn(v).z, ({ t, win }) => drawParakeets(pic, v, t, win)], // (the parakeets)
-    [3.9, ({ t, win }) => win == null && drawMotes(pic, v, t)], // (the dust in the sunlight)
+    [3.9, ({ t }) => drawMotes(pic, v, t)], // (the dust in the sunlight)
     [goat.z, drawGoat],
     // (and the silk)
     ...silks.map((it, n) => [it.sheet.z, (at) => (covered[n] ? drawCovered : drawSilk)(it, at)]),

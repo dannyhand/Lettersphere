@@ -14,6 +14,9 @@
 //                                                       how far into its win
 //   node tools/claude/painted.mjs --against HEAD        is every dot of them the same as in that commit (or branch)?
 //                                                       For after tidying their code, or making it faster
+//   node tools/claude/painted.mjs silk-yard --jumps     how much of it changes from one picture to the next, in nearly two
+//                                                       minutes with three wins: where something jumps, as it
+//                                                       may when a win begins or ends, that's far more than usual
 //
 // "painting" is done off the game's own thread, so it only says how long the scene is in coming. "getting ready"
 // holds the game up, once. "calm" and "win" are for one picture: a phone of 2020 takes about 4 times as long, and has
@@ -62,6 +65,7 @@ const args = process.argv.slice(2);
 const against = args.includes('--against') ? args.splice(args.indexOf('--against'), 2)[1] : null;
 const folder = args.includes('--save') ? args.splice(args.indexOf('--save'), 2)[1] : null;
 const moments = args.includes('--at') ? args.splice(args.indexOf('--at'), 2)[1].split(',') : [];
+const jumps = args.includes('--jumps');
 const themes = args.filter((a) => SCENES[a]);
 const sizes = args.filter((a) => /^\d+x\d+$/.test(a));
 
@@ -157,6 +161,41 @@ function prints([pictures, play, names], size) {
   return all;
 }
 
+/** Play a theme in a window of this size for a while, with a win now and then, and say how much changes from one picture to the next: usually, where it's most, and as its wins begin and end. */
+function findJumps([pictures, play], name, size) {
+  const [w, h] = dotsIn(size);
+  const draw = play(w, h, handedOver(pictures, w, h));
+  const wins = [20, 46.5, 75.2]; // when they begin: in the middle of whatever is going on
+  const changes = []; // [when, how far into a win, how much of the picture (%)]
+  let was = null;
+  for (let t = 1; t < 110;) {
+    const began = wins.find((at) => t >= at && t < at + 4);
+    const win = began == null ? null : t - began;
+    draw(
+      {
+        /** Compare it with the one before. */
+        putImageData({ data }) {
+          const now = data.slice();
+          let n = 0;
+          for (let k = 0; was && k < now.length; k += 4)
+            if (Math.abs(now[k] - was[k]) + Math.abs(now[k + 1] - was[k + 1]) + Math.abs(now[k + 2] - was[k + 2]) > 150) n++; // prettier-ignore
+          if (was) changes.push([t, win, (n / (w * h)) * 100]);
+          was = now;
+        },
+      },
+      t,
+      win
+    );
+    t += win == null ? 1 / 12 : 1 / 24;
+  }
+  /** Changes in words, the largest first. */
+  const words = (list) => list.sort(([, , a], [, , b]) => b - a).slice(0, 4).map(([t, win, n]) => `${n.toFixed(1)}% at ${t.toFixed(2)} s${win == null ? '' : ` (${win.toFixed(2)} s into a win)`}`).join(', '); // prettier-ignore
+  // (the first picture of a win, and the first one after it, are where it may jump)
+  const ends = changes.filter(([, win], n) => (win == null) !== ((changes[n - 1]?.[1] ?? null) == null));
+  const calm = changes.filter(([, win]) => win == null).map(([, , n]) => n).sort((a, b) => a - b); // prettier-ignore
+  console.log(`${name} ${size}: usually ${calm[calm.length >> 1].toFixed(1)}%\n  most while it's calm: ${words(changes.filter(([, win]) => win == null))}\n  as a win begins or ends: ${words(ends)}`); // prettier-ignore
+}
+
 const chosen = themes.length ? themes : Object.keys(SCENES);
 if (against) {
   const old = fs.mkdtempSync(path.join(os.tmpdir(), 'painted-'));
@@ -178,6 +217,9 @@ if (against) {
   }
   fs.rmSync(old, { recursive: true });
   process.exitCode = wrong ? 1 : 0;
+} else if (jumps) {
+  for (const theme of chosen)
+    for (const size of sizes.length ? sizes : ['412x883', '1280x800']) findJumps(SCENES[theme], theme, size);
 } else
   for (const theme of chosen)
     for (const size of sizes.length ? sizes : ['412x883', '1280x800', '1920x1080', '2560x1440'])
