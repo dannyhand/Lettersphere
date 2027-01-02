@@ -26,6 +26,9 @@
 // What's in it: background, win, cartoon, carInFront, cheer, rocketShip,
 // blastOff, popcornBox, popAll, dice, speedometer, speedUp, backSeat, filmMoon,
 // steeringWheel, carRadio, windowSpeaker, soda, dinerAtNight, CAR_COLORS.
+//
+// (Where a style has `--dots` in it, that does nothing by itself. It tells js/slim.js, in Lettersphere's
+// repo, what it can make smaller for a phone with little memory.)
 
 // ---------------- the whole background ----------------
 
@@ -344,7 +347,8 @@ function drawWin(r, W, H) {
     far * 2,
     far * 2,
     '-100 -100 200 200',
-    area(rays, 'url(#drive-in-filmray)')
+    area(rays, 'url(#drive-in-filmray)'),
+    { '--dots': 1.2 }
   );
   // ---- their headlights on the ground ahead of them, and their red lights: every other car's together, by turns
   /** What `art` draws for a car, on the spot, for the ones whose turn it is: up to `above` and down to `below` its wheels. */

@@ -23,6 +23,9 @@
 //
 // What's in it: background, win, sunflower, sunflowerPlant, field, barn,
 // windPump, goldfinch, bee, sun, cloud, leaf, farm, petals.
+//
+// (Where a style has `--dots` in it, that does nothing by itself. It tells js/slim.js, in Lettersphere's
+// repo, what it can make smaller for a phone with little memory.)
 
 // ---------------- the whole background ----------------
 
@@ -361,6 +364,7 @@ function drawWin(r, W, H) {
         {
           '--spin': deg(k ? -80 : 80),
           '--t': `${fx(0.1 + i * 0.22 + k * 0.85)}s`,
+          '--dots': 1.8,
         }
       );
     }

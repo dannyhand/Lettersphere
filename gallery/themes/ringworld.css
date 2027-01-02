@@ -168,7 +168,9 @@
 }
 
 /* the planet, on a sheet of its own, so that the win can put light behind it */
+/* (the planet is wider than the window, and what's past its edges needn't be kept) */
 .ringworld-planet-by-night {
+  overflow: hidden;
   will-change: transform;
 }
 
@@ -257,7 +259,6 @@
 /* waves of light in the win: they grow until they meet the ring */
 .ringworld-wave {
   position: absolute;
-  border-radius: 50%;
   opacity: 0;
   will-change: transform, opacity;
   animation: ringworld-wave 2.1s ease-out var(--t) both;

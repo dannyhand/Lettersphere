@@ -554,6 +554,7 @@ js/
   backgrounds.js        the theme backgrounds and win effects of the first themes...
   backgrounds-*.js      ...and of the rest, a few themes per file (each says which)
   bg-kit.js             helpers the background files share
+  slim.js               makes a background's lights and largest pieces small enough for a phone
   pixel-stage.js        plays Castle's, Treasure's and the pixel-art backgrounds on a small canvas
   retro-scenes.js, lowpoly.js  Castle's and Treasure's 3D scenes, and what draws them
   night-walk.js, station.js, after-rain.js, alley.js, alley-cats.js  the scenes in pixel art

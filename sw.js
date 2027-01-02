@@ -142,6 +142,7 @@ const SHELL = [
     'painting',
     'paint-worker',
     'bg-kit',
+    'slim',
     'board',
     'boosts',
     'config',

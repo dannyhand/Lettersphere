@@ -23,6 +23,9 @@
 //
 // What's in it: background, win, balloon, lightUp, valley, burner, roar, race,
 // basket, geese, sandbag.
+//
+// (Where a style has `--dots` in it, that does nothing by itself. It tells js/slim.js, in Lettersphere's
+// repo, what it can make smaller for a phone with little memory.)
 
 // ---------------- the whole background ----------------
 
@@ -343,7 +346,8 @@ function drawWin(r, W, H) {
     far * 2,
     far * 2,
     '-100 -100 200 200',
-    area(rays, 'url(#balloons-hray)')
+    area(rays, 'url(#balloons-hray)'),
+    { '--dots': 1 }
   );
   /** One that rises. k: how wide, from the ground at y0 up out of sight. */
   const rises = (k, x, y0, t, secs, art, lit) => {

@@ -31,6 +31,7 @@ import { applyTheme, getTheme, THEMES, EXTRAS, MODES, WITHOUT_CARDS } from '../j
 import { tr, language, loadLanguage, pickLanguage } from '../js/i18n.js';
 import { Motion } from '../js/motion.js';
 import { Native } from '../js/native.js';
+import { slim } from '../js/slim.js';
 
 /** The themes that are in the Gallery so far. */
 const READY = [
@@ -360,6 +361,8 @@ function watch(art) {
     const top = sheet.getBoundingClientRect().top;
     bar.classList.toggle('g-solid', top < bar.offsetHeight);
     scene?.classList.toggle('g-asleep', top <= 0);
+    // (further down it isn't kept at all, and it's back in time on the way up)
+    scene?.classList.toggle('g-away', top < -innerHeight * 0.4);
   };
   addEventListener('scroll', slide, { passive: true });
   open = {
@@ -377,12 +380,14 @@ function watch(art) {
 
 /** A tap on a place, or Enter or the space bar, plays the win of what's drawn there (`win` ignores one while it's playing). */
 function playOnTap(place, win) {
-  place.addEventListener('click', () => win(place));
+  /** Its win, made small enough for a phone (js/slim.js). */
+  const plays = () => win(place) && slim(place);
+  place.addEventListener('click', plays);
   place.addEventListener('keydown', (e) => {
     // (these two do what a tap does)
     if (e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault(); // (the space bar would scroll the page)
-    win(place);
+    plays();
   });
 }
 
@@ -399,6 +404,7 @@ let stopScene = null;
 function drawScene(scene, art) {
   stopScene?.();
   scene.innerHTML = art.background(...sizeOf(scene));
+  slim(scene);
   stopScene = art.begin?.(scene) ?? null;
 }
 
@@ -425,6 +431,7 @@ function drawTile(tile, art) {
   const item = find(art, tile.parentElement.dataset.item);
   const [w, h] = sizeOf(tile);
   tile.innerHTML = item.fills ? (item.still ?? item.draw)(w, h) : drawOne(art, item, w * 0.9, h * 0.9);
+  slim(tile);
 }
 
 /** A thing or a card of a theme, by its id. */
@@ -448,6 +455,7 @@ function drawItem() {
   place.innerHTML = item.fills
     ? item.draw(innerWidth, innerHeight)
     : drawOne(art, item, Math.min(w * 0.94, 760), Math.min(h * 0.94, 760));
+  slim(place);
   place.classList.toggle('g-edges', !!item.fills);
   for (const button of main.querySelectorAll('.g-suits button'))
     button.setAttribute('aria-pressed', button.dataset.suit === (chosen ?? item.suit));

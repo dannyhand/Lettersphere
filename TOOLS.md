@@ -685,7 +685,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | A merge with another new theme in it | `both.py`, then `counts.mjs --fix` and the row for a new theme |
 | A new theme, or its colours | `readable.py` for it, `busy.py --unseen`, and `counts.mjs --fix` |
 | How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
-| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `wins.py --end`, `wins.py --start`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `seams.py`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `memory.py`, `clashes.py` and `keyframes.py` |
+| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `wins.py --end`, `wins.py --start`, `moments.py`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `seams.py`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `memory.py`, `clashes.py` and `keyframes.py` |
 | A background's code, but not how it looks | `same-scene.mjs` |
 | What's on Neon Yellow's pinball table | `pinball.mjs`, besides those for a background |
 | The code that all the wins share (`js/backgrounds.js`) | `wins.py`: every theme's win should be the same as on main |
@@ -954,22 +954,35 @@ that it can't run by itself; the top of the file says what was wrong each time.
 ### memory.py: does a theme fit in a phone's memory?
 
 ```
-python3 tools/claude/memory.py bakery                  by itself, in its win, and down its list in the Gallery
-python3 tools/claude/memory.py all                     every theme (half an hour), and which take the most
+python3 tools/claude/memory.py bakery                  in the Gallery by itself, in its win, and down its list, and in the game's win
+python3 tools/claude/memory.py all                     every theme (an hour and a half), and which take the most
 python3 tools/claude/memory.py bakery --who 10         and the 10 elements that take the most
-python3 tools/claude/memory.py bakery --short 40       play it with only 40 MB, and see what breaks
+python3 tools/claude/memory.py bakery --short 195      play it with only 195 MB, and see what breaks
+python3 tools/claude/memory.py bakery --slim           what js/slim.js made small in it, and what it couldn't
 python3 tools/claude/memory.py bakery --against main
 ```
 
 A browser keeps a picture of every part of a page that moves by itself. On a phone it may only
 use so much memory for those (195 MB in the Android app, 256 in Chrome), and leaves parts of the
 page out when that's not enough: they flash, or stay away. Nothing of that shows on a computer.
-It draws in pieces as large as a phone's here, but a phone still needs several times as much as this says, so look
-twice at a theme over 40 MB, and at anything small that takes more than 5: an animation with a big `scale()` or a
-`skew()` near 90 degrees. (Neon's gates did: CLAUDE.md says what helps.)
+Here it's measured as a phone would do it, and most themes stay under 130 MB. One element as big as the window
+is 10.6 MB, so look twice at anything small that takes more than 10: an animation with a big `scale()` or a
+`skew()` near 90 degrees. CLAUDE.md and `js/slim.js` say what helps.
 `--short` shows here what a phone does when it runs out: it counts the times there was too little,
 then saves pictures in `/tmp/memory` (they need memory too, so they can look worse than it was).
-With 40 MB there should be none.
+With 195 MB there should be none.
+
+### moments.py: does a theme look the same as before?
+
+```
+python3 tools/claude/moments.py neon,storm                                          0, 700 and 1500 ms into the win
+python3 tools/claude/moments.py neon --at 0,500,2100 --size 1280x800 --engine webkit
+python3 tools/claude/moments.py all --at 0 --against v1.0.9
+```
+
+For a change that nobody should see, such as how a light is drawn. It holds the scene and its win still at the very
+same moments, with the same "random" numbers, before and after, and says how much of the picture differs by more than
+an eye can see. `/tmp/moments` has a picture of each: before, after, and the difference 8 times as strong.
 
 ### busy.py: does a theme keep the browser busy?
 

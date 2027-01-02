@@ -23,6 +23,9 @@
 //
 // What's in it: background, win, sunset, car, palm, gate, mountains, road,
 // gates, spikyPlant, fallingStars.
+//
+// (Where a style has `--dots` in it, that does nothing by itself. It tells js/slim.js, in Lettersphere's
+// repo, what it can make smaller for a phone with little memory.)
 
 // ---------------- the whole background ----------------
 
@@ -230,7 +233,8 @@ function drawWin(r, W, H) {
     R * 5.4,
     R * 5.4,
     '-50 -50 100 100',
-    '<circle r="50" style="fill:url(#neon-halo)"/>'
+    '<circle r="50" style="fill:url(#neon-halo)"/>',
+    { '--dots': 0.2 }
   );
   sky += sprite(
     'neon-shape',
@@ -763,7 +767,7 @@ function flyingGate(W, H, hz, gap, colour, t) {
     h + pad,
     `${fx(-w - pad)} ${fx(-h - pad)} ${fx((w + pad) * 2)} ${fx(h + pad)}`,
     lightGate(w, h, colour),
-    { ...roadsEnd(W, hz, x, y), '--t': `${fx(t)}s` }
+    { ...roadsEnd(W, hz, x, y), '--t': `${fx(t)}s`, '--dots': 2 }
   );
 }
 

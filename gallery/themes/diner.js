@@ -26,6 +26,9 @@
 // What's in it: background, win, jukeboxOf, throwRecords, record, pancakeBear,
 // tossMore, counterGuest, turnRound, milkshake, pieCase, coffeeMachine,
 // shakeMixer, neonLight, driveInSign, sundownRoad, counterLamp, counterThings.
+//
+// (Where a style has `--dots` in it, that does nothing by itself. It tells js/slim.js, in Lettersphere's
+// repo, what it can make smaller for a phone with little memory.)
 
 // ---------------- the whole background ----------------
 
@@ -341,7 +344,9 @@ function drawWin(r, W, H) {
     );
   }
   const long = far * 0.76; // (what turns costs the more to draw the bigger it is)
-  let back = sprite('diner-beams', cx - long, cy - long, long * 2, long, '-100 -100 200 100', beams);
+  let back = sprite('diner-beams', cx - long, cy - long, long * 2, long, '-100 -100 200 100', beams, {
+    '--dots': 1.2,
+  });
   for (let i = 0; i < 12; i++) {
     const a = ((i + between(r, 0.1, 0.9)) / 12 - 0.5) * (wide ? 2.6 : 2);
     const size = M * between(r, 0.055, 0.1);

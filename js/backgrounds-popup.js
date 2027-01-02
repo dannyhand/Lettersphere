@@ -1114,16 +1114,19 @@ function popupWin(r) {
     }) +
     sprite('bi-pcover', 0, sheets[0][0], W, sheets[0][1], sheets[0][2], sheets[0][3], { '--t': '0.02s' });
   const flying = FLYING.map((colour, i) => [0.02 + i * 0.11, blankPages(p, colour)]);
-  for (const [t, [, up]] of flying)
+  // (--dots: twelve pages at once are a lot for a phone, and they're there for a moment. Only the last one stays)
+  for (const [i, [t, [, up]]] of flying.entries())
     h += sprite('bi-pflapup', 0, up[0], W, up[1], up[2], up[3], {
       'transform-origin': '50% 100%',
       '--t': `${fx(t + 0.13)}s`,
+      '--dots': i < FLYING.length - 1 ? 1 : 2.6,
     });
   // (the first to go lies on top)
   for (const [t, [flat]] of flying.toReversed())
     h += sprite('bi-pflap', 0, flat[0], W, flat[1], flat[2], flat[3], {
       'transform-origin': '50% 0',
       '--t': `${fx(t)}s`,
+      '--dots': 1,
     });
   h += sprite('bi-pcover', 0, sheets[1][0], W, sheets[1][1], sheets[1][2], rayBurst(p), { '--t': '0.95s' });
   // ---- the tree
