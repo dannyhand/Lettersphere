@@ -272,6 +272,7 @@ function lonely(v) {
           base: y * h,
           wide: wide * q,
           tall: tall * q,
+          whole: tall * q < 25,
         });
     const heap = heaped(line, all, shades, seed, 0.3, across);
     const dots = new Uint8ClampedArray(heap.dots.length);

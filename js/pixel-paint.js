@@ -254,16 +254,18 @@ export const DRIFT = 800; // how many dots wide the clouds are, before they come
  * Heaped clouds as a picture DRIFT dots wide and h high, that comes round again: each of `clouds` is { x, base,
  * wide, tall }, its middle, the row of its flat underside, and its size in dots. list: their shades, from dark
  * to light. The sun is up on the left. (Where there's no cloud, nothing is.) split: how much smaller the heaps of
- * a big one are, for its size, and so how many more it has (0 to 0.6). across: another width than DRIFT.
+ * a big one are, for its size, and so how many more it has (0 to 0.6). across: another width than DRIFT. A small
+ * cloud can be `whole`: of more heaps and with a smoother edge, as it would have gaps in it otherwise.
  */
 export function heaped(h, clouds, list, seed = 3, split = 0, across = DRIFT) {
   const dots = new Uint8ClampedArray(across * h * 4);
   const r = dice(seed);
-  for (const { x, base, wide, tall } of clouds) {
+  for (const { x, base, wide, tall, whole } of clouds) {
     // a cloud is a heap of balls: small ones along its foot, big ones above them, more on one side
     const balls = [];
     const fine = 1 - clamp((wide - 50) / 220) * split;
-    const many = Math.round((16 + wide / 5) / fine);
+    const many = Math.round(((16 + wide / 5) / fine) * (whole ? 2 : 1));
+    const ragged = whole ? 0.45 : 1;
     const peak = 0.3 + r() * 0.4;
     for (let n = 0; n < many; n++) {
       const low = split && n % 4 === 0; // (these stand along its foot, so that there's no gap in that)
@@ -287,7 +289,8 @@ export function heaped(h, clouds, list, seed = 3, split = 0, across = DRIFT) {
       const near = balls.filter(([bx, , q]) => Math.abs(i - bx) < q + 3);
       if (!near.length) continue;
       for (let j = Math.max(0, Math.floor(base - tall * 1.25)); j < Math.min(h, base - 1.5); j++) {
-        const rough = (noise(i / 3.1, j / 2.6, 31) - 0.5) * 2.2 + (noise(i / 7, j / 6, 32) - 0.5) * 3;
+        const rough =
+          ((noise(i / 3.1, j / 2.6, 31) - 0.5) * 2.2 + (noise(i / 7, j / 6, 32) - 0.5) * 3) * ragged;
         let [front, light] = [-1e9, 0];
         for (const [bx, by, q, ahead, own] of near) {
           const [a, b] = [(i - bx) / q, (j - by) / q];
