@@ -171,6 +171,8 @@ change, or a new one is added.
   gets places (and sizes) of its own for a narrow one, as `slim` does in `js/backgrounds-popup.js`.
 - **Something round behind the letter wheel** (Diner's record, Bakery's cake) asks
   `letterSpot(W, H)` in `js/bg-kit.js` where the wheel is.
+- **The classes of a background** start with two letters for its file. `ba-` to `bz-` are all taken: new ones are like
+  `gv-` (Bamboo), and have to be added to `make-gallery-theme.mjs`, `clashes.py` and `unused.py` (`tools/claude/`).
 - **Painting on canvases** for a background goes in `js/painting.js`, which runs
   in a worker (`js/painter.js`) so the game never waits for it: nothing there
   may use the page (`document`, `window`, CSS variables).
@@ -192,9 +194,11 @@ change, or a new one is added.
   A new kind of card or button needs a look there too. In the Gallery, their
   scenes and 3D models are played by `tools/claude/gallery-painted.js`, which
   goes into both of their files.
-- **Night Walk, Seaside Station, After the Rain and Alleycat** are played on such a canvas too
-  (`js/backgrounds-night-walk.js`, `-station.js`, `-after-rain.js`, `-alley.js`), but they're
-  painted dot by dot (`js/night-walk.js`, `js/station.js`, `js/after-rain.js`, `js/alley.js`, with
+- **The scenes in pixel art** (Night Walk, Seaside Station, After the Rain, Alleycat, Sky Whales, Tea Hills and
+  Frosted Window) are played on such a canvas too (`js/backgrounds-night-walk.js`, `-station.js`, `-after-rain.js`,
+  `-alley.js`, `-sky-whales.js`, `-tea-hills.js`, `-frosted.js`), but they're
+  painted dot by dot (`js/night-walk.js`, `js/station.js`, `js/after-rain.js`, `js/alley.js`, `js/sky-whales.js`,
+  `js/tea-hills.js`, `js/frosted.js`, with
   what they share in `js/pixel-paint.js`, and water that mirrors in `js/pixel-water.js`), with a
   map of how far off each dot is. What moves is put on with its distance, so it goes behind the
   trees and poles by itself. Their code runs 12 times a second (24 in a win):
@@ -204,7 +208,17 @@ change, or a new one is added.
   times, once for each set of lights that's on, and `lightOn` adds those up for a moment; its cats
   are made of round parts, in any pose and coat (`js/alley-cats.js`), and sit on things, never on the
   wet stones, as what those mirror is put on last.
+  The animals made of round parts since (a whale, red pandas, cardinals: `js/whale.js`, `js/red-panda.js`, `js/cardinals.js`)
+  take them from `js/round-parts.js`.
   Their files have no `const [A, B] =` at the top level, as the Gallery's maker can't read those.
+- **Bamboo and Nautilus** are painted in the worker too (`js/bamboo.js` with the brush of `js/ink.js`, `js/nautilus.js`),
+  but as smooth pictures, one for each piece that moves by itself. Their designs give `{ html, paint(box) }`: elements with
+  empty canvases, and what puts the pictures in (`pictureKeeper` in `js/painter.js`). CSS moves them
+  (`css/backgrounds-gems.css`). Nautilus' colours are a map that a canvas is coloured in from, a dozen times a second.
+- **Nobody's face may be behind the crossword, the wheel or a button**, at any size of window and in any level. The next
+  level's crossword may reach much lower than the one you look at: `tools/claude/room.py` goes over all of them. In a tall
+  window there's always room right above the wheel and beside its round top (`roomBeside` in `js/pixel-paint.js` gives
+  the numbers), and on a phone on its side at the wheel's shoulders. The top 100 px fade out behind the top bar.
 - **A new theme with only a few colours** (like High contrast or Night Red)
   needs its own line in `js/pet-colours.js`, so the pets keep to them.
 - **Words in a theme's colours**: write a word in the accent with `--accent-ink`, one

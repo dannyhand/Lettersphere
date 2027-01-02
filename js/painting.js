@@ -15,6 +15,11 @@ import { nightPictures } from './night-walk.js';
 import { stationPictures } from './station.js';
 import { rainPictures } from './after-rain.js';
 import { alleyPictures } from './alley.js';
+import { whalePictures } from './sky-whales.js';
+import { grovePictures } from './bamboo.js';
+import { teaPictures } from './tea-hills.js';
+import { shellPictures } from './nautilus.js';
+import { frostPictures } from './frosted.js';
 
 /** A blank canvas: an ordinary one on the page, one without a page in a worker. */
 function newCanvas(w, h) {
@@ -567,4 +572,15 @@ export const PICTURES = {
   station: ({ w, h }) => stationPictures(w, h)[Symbol.iterator](), // (Seaside Station)
   afterRain: ({ w, h }) => rainPictures(w, h)[Symbol.iterator](), // (After the Rain)
   alley: ({ w, h }) => alleyPictures(w, h)[Symbol.iterator](), // (Alleycat)
+  skyWhales: ({ w, h, wheel }) => whalePictures(w, h, wheel), // (Sky Whales)
+  teaHills: ({ w, h, wheel }) => teaPictures(w, h, wheel), // (Tea Hills)
+  frosted: ({ w, h, wheel }) => frostPictures(w, h, wheel), // (Frosted Window)
+  // (painted with a brush: see js/ink.js)
+  *bamboo(job) {
+    for (const picture of grovePictures(job)) yield onCanvas(picture);
+  },
+  *nautilus(job) {
+    // (the map of its colours is numbers, not a picture: see js/nautilus.js)
+    for (const picture of shellPictures(job)) yield picture.pos ? picture : onCanvas(picture);
+  },
 };

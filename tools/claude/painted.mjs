@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// What the scenes in pixel art cost (Night Walk, Seaside Station, After the Rain, Alleycat), and the pictures
-// they're made of. Such a scene is painted once (js/night-walk.js, js/station.js, js/after-rain.js, js/alley.js),
+// What the scenes in pixel art cost (Night Walk, Seaside Station, After the Rain, Alleycat, Sky Whales, Tea Hills, Frosted
+// Window), and the pictures they're made of. Such a scene is painted once (js/night-walk.js, js/station.js, js/after-rain.js...),
 // and then put together dot by dot, 12 times a second (24 in a win: js/backgrounds-*.js). This runs both without
 // a browser.
 //
@@ -45,9 +45,15 @@ async function scenesIn(js) {
     ['seaside-station', 'station.js', 'stationPictures', 'backgrounds-station.js', 'stationPlay', ['scene', 'map', 'far-clouds', 'clouds']], // prettier-ignore
     ['alleycat', 'alley.js', 'alleyPictures', 'backgrounds-alley.js', 'alleyPlay', ['signs-off', 'pink', 'green', 'neon-cat', 'map', 'mirrored', 'drifting']], // prettier-ignore
     ['after-the-rain', 'after-rain.js', 'rainPictures', 'backgrounds-after-rain.js', 'rainPlay', ['scene', 'in-the-sun', 'map', 'mirrored', 'clouds', 'clouds-open']], // prettier-ignore
+    ['sky-whales', 'sky-whales.js', 'whalePictures', 'backgrounds-sky-whales.js', 'whalesPlay', ['sky', 'lonely-clouds', 'lonely-clouds-2', ...[1, 2, 3, 4, 5, 6, 7].map((n) => `clouds-${n}`), 'island-1', 'island-2', 'island-3', 'grass', 'mother', 'calf', 'far-off', 'mother-leaps', 'calf-leaps']], // prettier-ignore
+    ['tea-hills', 'tea-hills.js', 'teaPictures', 'backgrounds-tea-hills.js', 'teaPlay', ['in-the-mist', 'clear', 'map', 'mist-1', 'mist-2', 'mist-3', 'steam', 'red-panda-1', 'red-panda-2', 'red-panda-3']], // prettier-ignore
+    ['frosted-window', 'frosted.js', 'frostPictures', 'backgrounds-frosted.js', 'frostPlay', ['dawn', 'morning', 'map', 'ice', 'ice-in-a-win', 'cardinal', 'hen', 'flying', 'flying-hen']], // prettier-ignore
   ])
-    if (fs.existsSync(new URL(painter, js)))
-      scenes[theme] = [(await import(js + painter))[pictures], (await import(js + player))[play], names];
+    if (fs.existsSync(new URL(painter, js))) {
+      const paint = (await import(js + painter))[pictures];
+      // (what paints it gives its pictures one by one, or as a list: a list, here)
+      scenes[theme] = [(...size) => [...paint(...size)], (await import(js + player))[play], names];
+    }
   return scenes;
 }
 const SCENES = await scenesIn(JS);
@@ -69,9 +75,10 @@ function timed(it) {
 /** Save a painted picture as a .ppm file, on dark blue where nothing is. */
 function save({ w, h, dots }, file) {
   const colours = Buffer.alloc(w * h * 3);
+  const one = dots.length === w * h; // (mist: only how thick it is)
   for (let k = 0; k < w * h; k++)
     for (let c = 0; c < 3; c++)
-      colours[k * 3 + c] = dots[k * 4 + 3] || w === 800 ? dots[k * 4 + c] : [10, 26, 53][c];
+      colours[k * 3 + c] = one ? dots[k] : dots[k * 4 + 3] || w === 800 ? dots[k * 4 + c] : [10, 26, 53][c];
   fs.writeFileSync(file, Buffer.concat([Buffer.from(`P6 ${w} ${h} 255\n`), colours]));
 }
 

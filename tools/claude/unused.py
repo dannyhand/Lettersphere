@@ -30,7 +30,7 @@ recipes = '\n'.join(p.read_text() for p in sorted((ROOT / 'tools' / 'claude' / '
 everything = '\n'.join(scripts.values()) + pages + gallery + recipes
 # how the names begin that are put together from pieces: at-${side} (not two letters alone, like
 # bx-${name}: those are gradients in a background's file, and every style of the file begins so)
-beginnings = tuple({m for m in re.findall(r'(?<![\w-])([a-zA-Z][\w]*-(?:[\w]+-)*[\w]*)\$\{', everything) if not re.fullmatch('b[a-z]-', m)})
+beginnings = tuple({m for m in re.findall(r'(?<![\w-])([a-zA-Z][\w]*-(?:[\w]+-)*[\w]*)\$\{', everything) if not re.fullmatch('(b[a-z]|gv|nt)-', m)})
 found = 0
 
 

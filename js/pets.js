@@ -66,15 +66,15 @@ const DEBUG_ON = 'petDebug'; // is pet debug mode on? (true, or not there)
 /** Each pet and the themes that are its home, in the order the Pets page shows them. */
 export const PETS = {
   // the sea
-  octopus: ['coral', 'deep-sea', 'reef', 'seaside-station'],
+  octopus: ['coral', 'deep-sea', 'reef', 'seaside-station', 'nautilus'],
   // ice and snow
-  penguin: ['glacier', 'aurora', 'winter-lights'],
+  penguin: ['glacier', 'aurora', 'winter-lights', 'frosted-window'],
   // the woods
   hedgehog: ['sage', 'forest', 'autumn', 'burrow', 'night-walk'],
-  // gardens
-  rabbit: ['daylight', 'mint', 'greenhouse'],
-  // ponds
-  turtle: ['lagoon', 'swamp', 'prehistoric'],
+  // gardens (and a grassy edge above the clouds, where two others sit)
+  rabbit: ['daylight', 'mint', 'greenhouse', 'sky-whales'],
+  // ponds (and the basin of a bamboo fountain)
+  turtle: ['lagoon', 'swamp', 'prehistoric', 'bamboo'],
   // rainy days (and Airmail: snail mail)
   snail: ['storm', 'rainy-window', 'watercolor', 'airmail', 'after-the-rain'],
   // the desert
@@ -128,7 +128,7 @@ export const PETS = {
   // sweet smells, for once (and roses)
   skunk: ['lilac', 'lavender', 'citrus', 'valentine'],
   // the farm (and somebody's picnic, a green coast, and a country evening)
-  goat: ['sunflower', 'meadow', 'picnic', 'emerald-jig', 'bluegrass'],
+  goat: ['sunflower', 'meadow', 'picnic', 'emerald-jig', 'bluegrass', 'tea-hills'],
 };
 // The themes in no list (High contrast, Monochrome, Color-safe, Night Red, and
 // any new one not given a home yet) are home to all of them: a player who needs

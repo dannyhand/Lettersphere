@@ -409,6 +409,22 @@ const FAMILIES = {
     ],
     step: 4.4,
   },
+  // high up: little clouds
+  puffs: {
+    colours: ['#b692ea', '#cfb3f4', '#f5ae8c', '#a47fe0'],
+    pick: [
+      piece('puff', 'up', 4, [5, 7.6], [800, 1200], [6, 12], { spread: 7, sway: [0.8, 2], s: [0.5, 1.1] }),
+      piece('dot', 'burst', 3, [0.9, 1.6], [480, 760], [8, 14], { s: [1, 0.4] }),
+    ],
+    move: [
+      piece('puff', 'up', 1, [3.4, 5.2], [750, 1100], [3, 7], {
+        spread: 2,
+        sway: [0.6, 1.6],
+        s: [0.6, 1.15],
+      }),
+    ],
+    step: 7,
+  },
   // little balloons that rise, with their baskets
   balloons: {
     colours: ['#e8594c', '#f0a92e', '#2f93b5', '#7d6bc9', '#35a07f', '#ea6f92'],
@@ -581,6 +597,11 @@ const THEMES = {
   balloons: 'balloons',
   popup: ['paper', ['#f2664b', '#f6b93b', '#2f9aa0', '#7ab55c', '#f49ab0']], // (cut from its pages)
   bakery: 'sprinkles',
+  'sky-whales': 'puffs',
+  nautilus: ['bubbles', ['#e9a9c8', '#a99be6', '#7fc4de', '#f3b995']], // (pearls)
+  'frosted-window': ['snow', ['#6fb0e6', '#a98fe6', '#ee93bd', '#5cc4c4']], // (the colours in its ice)
+  'tea-hills': ['leaves', ['#86b82a', '#b4d943', '#5d8f1f', '#d6ec6e']], // (young tea)
+  bamboo: ['ink', ['#1b2012', '#587f1e', '#8fae2a', '#c43d2c']], // (off the brush)
   // semi-dark
   dusk: 'stars',
   sage: ['petals', ['#b9adff', '#f6c26b', '#8fdcb4']], // (sage flowers and honey)
@@ -791,6 +812,20 @@ const SHAPES = {
     c.globalAlpha = 0.8;
     c.beginPath();
     c.arc(0.33, 0.31, 0.085, 0, TAU);
+    c.fill();
+  },
+  // a little cloud: round above, and flat below
+  puff(c) {
+    c.beginPath();
+    for (const [x, y, r] of [
+      [0.24, 0.6, 0.2],
+      [0.5, 0.45, 0.28],
+      [0.77, 0.59, 0.21],
+    ]) {
+      c.moveTo(x + r, y);
+      c.arc(x, y, r, 0, TAU);
+    }
+    c.rect(0.24, 0.55, 0.53, 0.25);
     c.fill();
   },
   // a snowflake: three bars crossing

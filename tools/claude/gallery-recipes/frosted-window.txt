@@ -1,0 +1,317 @@
+@@about
+A garden under snow at sunrise, in pixel art, seen through a window with ferns of ice on it that shimmer like opals. Snow falls, the chimney smokes, and two cardinals on a branch look about and sing to each other. It's painted dot by dot, by a script, on small canvases.
+@@one cardinal
+@@call cardinal(200, 200)
+@@win Frost races over the whole pane. Then it melts and runs down the glass, the sun is up, and a flock of cardinals flies over the garden.
+@@use
+pixel-stage.js wheelOn
+backgrounds-frosted.js frostPlay drawSinger drawBird drawSmoke drawSnow opalRow layIce drawDrops drawGlints
+frosted.js frostPictures frostView garden freeze glaze glintsIn sheetOf POSES POSE BEATS branch cottage fir fern sky ROUND SNOW FIR
+cardinals.js cardinalDots flyingDots
+pixel-paint.js plate dice mix swell eased
+@@things
+/** A cardinal on a snowy branch, in a box of `w` x `h` px: it looks about, puffs in the cold, and sings. hen: the brown one. Its own win: it hops and sings. */
+export const cardinal = (w, h, hen = false) => closeBy(hen ? 'hen' : 'cardinal', w, h);
+/** Two cardinals who sing to each other, with the garden behind them, filling a box of `w` x `h` px. Their own win, like the garden's: the sun comes up, and a flock flies over. */
+export const pair = (w, h) => filling('pair', w, h);
+/** The garden under the snow, filling a box of `w` x `h` px. */
+export const snowyGarden = (w, h) => filling('garden', w, h);
+/** Ice on a window, filling a box of `w` x `h` px: it shimmers in the colours of an opal. Its own win: frost races over all of it, and melts. */
+export const frost = (w, h) => filling('frost', w, h);
+/** A cardinal that flies on the spot, `size` px across. Its own win: a whole flock. */
+export const flying = (size) => box(size, size, view('flying', size, size, clamp(Math.round(size / 40), 2, 12)));
+/** A fern of ice, `size` px across. Its own win: it melts, and grows again. */
+export const iceFern = (size) => box(size, size, view('fern', size, size, clamp(Math.round(size / 58), 2, 8)));
+/** The cottage under the snow with its lamps on and its chimney smoking, `size` px across. Its own win: the sun comes up. */
+export const snowyCottage = (size) => box(size, size, view('cottage', size, size, clamp(Math.round(size / 50), 2, 10)));
+/** A fir with snow on its boughs, `size` px high. Its own win: the snow slides off. */
+export const snowyFir = (size) => box(size, size, view('fir', size, size, clamp(Math.round(size / 54), 2, 10)));
+/** Ice that melts off a window and runs down it, again and again, filling a box of `w` x `h` px. Its own win: it freezes over, and melts again. */
+export const meltingIce = (w, h) => filling('melting', w, h);
+/** A branch with snow on it, across a box of `w` x `h` px. Its own win: a cardinal comes to sit on it, sings, and flies on. */
+export const snowyBranch = (w, h) => closeBy('branch', w, h);
+/** The sun coming up over the trees, filling a box of `w` x `h` px. Its own win: it's up. */
+export const sunrise = (w, h) => filling('sunrise', w, h);
+/** Snow coming down, filling a box of `w` x `h` px. Its own win: a flurry. */
+export const snowfall = (w, h) => filling('snowfall', w, h);
+@@painted
+/** Something seen from close by, in large dots, that fills a box of w x h px. */
+const closeBy = (what, w, h) => box(w, h, view(what, w, h, clamp(Math.round(Math.min(w, h) / 48), 2, 12)), 'frosted-window-cut');
+/** How far the morning has come in something's own win (0 to 1, and back again). */
+const dayIn = (win) => (win == null ? 0 : eased(swell(win, 0.15, 0.9, 3.1, 3.9)));
+/** Between two pictures of the same: `much` of the way from one to the other. */
+function between2(out, a, b, much) {
+  for (let k = 0; k < out.length; k++) out[k] = a[k] + (b[k] - a[k]) * much;
+  return out;
+}
+/** For SHOWS: a cardinal on its branch; for its win it hops and sings. n: which of the two (1: the hen). */
+const perched = (n) => ({
+  /** It does what it does in the scene. */
+  play(w, h) {
+    const pic = bare(w, h);
+    // (there's room in front of it for what it sings)
+    const m = Math.min(w, h);
+    const [x, foot, q] = [w / 2 + m * (n ? 0.09 : -0.09), h / 2 + m * 0.28, m * 0.215];
+    const v = { size: m / 52, birds: [[x, foot, q], [x, foot, q]] };
+    const sheet = sheetOf(POSES.map((pose) => cardinalDots(q, { flip: !n, hen: n > 0, ...pose })));
+    const s = plate(w, h);
+    const ends = [[-3, foot + m * 0.05, m * 0.05], [w * 0.34, foot + m * 0.045, m * 0.042], [w * 0.7, foot + m * 0.03, m * 0.032], [w * 0.95, foot + m * 0.075, m * 0.014]];
+    branch(s, n ? ends.map(([i, ...more]) => [w - i, ...more]) : ends, 12, 5);
+    /** Draw it for a moment. */
+    return (ctx, t, win) => {
+      pic.begin(s.pictures[0].dots);
+      drawSinger(pic, v, sheet, n, t, win == null ? null : Math.min(win + 1.6, 3.99));
+      pic.show(ctx);
+    };
+  },
+});
+/**
+ * For SHOWS: a part of the scene. tall: how much higher it's painted than there's room for, and from: where what's seen of it
+ * starts (a share of that). look(w, h): what's different in it (see frostView).
+ */
+const part = (tall, from, look) => ({
+  /** Its pictures. */
+  paint: (w, h) => frostPictures(w, Math.round(h * tall), undefined, look(w, Math.round(h * tall))),
+  /** Plays it, moved up by what isn't seen. */
+  play(w, h, pics) {
+    const high = Math.round(h * tall);
+    const draw = frostPlay(w, high, pics, look(w, high));
+    /** Draw it for a moment. */
+    return (ctx, t, win) => draw({ putImageData: (paper) => ctx.putImageData(paper, 0, -Math.round(high * from)) }, t, win);
+  },
+});
+/** Without the window, and without anyone on a branch. */
+const outside = (more) => ({ glass: false, clear: [], branches: [], birds: [[-99, -99, 4, {}], [-99, -99, 4, {}]], ...more });
+/** For SHOWS: something by itself, painted once by draw(plate, w, h), at dawn and in the morning, which comes for its win. over(pic, t, win): what moves. */
+const inBoth = (draw, over = () => {}) => ({
+  /** It in both lights. */
+  paint(w, h) {
+    const s = plate(w, h, 2);
+    draw(s, w, h);
+    return s.pictures.slice(0, 2);
+  },
+  /** Shows it. */
+  play(w, h, [dawn, morning]) {
+    const pic = bare(w, h);
+    const now = new Uint8ClampedArray(dawn.dots);
+    /** Draw it for a moment. */
+    return (ctx, t, win) => {
+      pic.begin(win == null ? dawn.dots : between2(now, dawn.dots, morning.dots, dayIn(win)));
+      over(pic, t, win);
+      pic.show(ctx);
+    };
+  },
+});
+/** The view of a window that's all glass, with the garden behind it. */
+const iceOnly = (w, h) =>
+  outside({ glass: true, size: h / 110, line: Math.round(h * 0.46), panes: [[0, 0, w, h]], bar: [-9, -9, -9, -9], thick: 0, house: [-99, -99], suns: [[w * 0.5, h * 1.5], [w * 0.5, h * 0.42]] });
+/** Where the cottage is by itself, and how big. */
+const lone = (w, h) => ({ w, h, size: w / 35, house: [Math.round(w * 0.47), Math.round(h * 0.86)] });
+const SHOWS = {
+  // (all of it, as in the game: what's in it keeps clear of where the letter wheel would be)
+  scene: { paint: (w, h, { W, H, dot }) => frostPictures(w, h, wheelOn(W, H, dot)), play: (w, h, pics) => frostPlay(w, h, pics) },
+  cardinal: perched(0),
+  hen: perched(1),
+  pair: part(1.75, 0.16, (w, h) => {
+    const [q, y] = [h / 130, h * 0.56];
+    const [a, b] = [w / 2 - 25 * q, w / 2 + 27 * q];
+    return outside({
+      size: h / 190,
+      wide: false,
+      line: Math.round(h * 0.5),
+      birds: [[a, y, 9.5 * q, { flip: true }], [b, y + 1.5 * q, 9 * q, { hen: true }]],
+      branches: [[[[w + 4, y + 6 * q, 3.4 * q], [b + 8 * q, y + 5 * q, 2.9 * q], [w / 2, y + 2.6 * q, 2.2 * q], [a - 6 * q, y + 3 * q, 1.5 * q], [a - 30 * q, y + 7 * q, 0.6 * q]], 12, 5]],
+      house: [-99, -99],
+      suns: [[w * 0.5, h * 0.46], [w * 0.5, h * 0.3]],
+    });
+  }),
+  garden: part(1.75, 0.27, (w, h) => outside({ wide: true, size: h / 215, line: Math.round(h * 0.46), house: [Math.round(w * 0.24), Math.round(h * 0.505)], suns: [[w * 0.5, h * 0.4], [w * 0.52, h * 0.34]] })),
+  sunrise: part(1.95, 0.02, (w, h) => outside({ wide: true, size: h / 190, line: Math.round(h * 0.5), house: [-99, -99], suns: [[w * 0.52, h * 0.335], [w * 0.52, h * 0.2]] })),
+  frost: part(1, 0, iceOnly),
+  flying: {
+    /** It flies on the spot; for its win a flock comes by. */
+    play(w, h) {
+      const pic = bare(w, h);
+      const [big, ...small] = [[h * 0.2, false], [h * 0.1, false], [h * 0.1, true]].map(([q, hen]) => sheetOf(BEATS.map((beat) => flyingDots(q, beat, { hen, flip: true }))));
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        pic.begin();
+        drawBird(pic, big, Math.floor(t * (win == null ? 9 : 13)) % BEATS.length, w * 0.5 + Math.sin(t * 1.1) * w * 0.04, h * 0.52 - Math.sin(t * 2.3) * h * 0.05, 10);
+        if (win != null)
+          for (let n = 0; n < 9; n++)
+            drawBird(
+              pic,
+              small[n % 3 ? 0 : 1],
+              Math.floor(win * 14 + n * 2.3) % BEATS.length,
+              w * (-0.25 + (win - n * 0.17) * 0.62),
+              h * (0.14 + ((n * 0.37) % 0.8)) - Math.sin(win * 4 + n) * h * 0.04,
+              20 + n
+            );
+        pic.show(ctx);
+      };
+    },
+  },
+  fern: {
+    /** It shimmers; for its win it melts, and grows again. */
+    play(w, h) {
+      const pic = bare(w, h);
+      const opal = opalRow();
+      const ice = { w, h, grid: new Float32Array(w * h), when: new Float32Array(w * h).fill(1e9) };
+      const r = dice(9);
+      fern(ice, w * 0.24, h * 0.98, -1.25, h * 1.12, 0.75, r);
+      fern(ice, w * 0.3, h * 0.98, -0.5, h * 0.62, -0.9, r, h * 0.16);
+      fern(ice, w * 0.16, h * 0.98, -1.95, h * 0.5, 0.9, r, h * 0.1);
+      const last = h * 1.45;
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        pic.begin();
+        const grown = win == null ? last : win < 0.9 ? last * (1 - eased(win / 0.9)) : last * eased(clamp((win - 1) / 2.2));
+        for (let j = 0, k = 0; j < h; j++)
+          for (let i = 0; i < w; i++, k++) {
+            const much = ice.grid[k];
+            if (!much || ice.when[k] > grown) continue;
+            const p = (Math.round(((i * 0.7 + j) / w) * 0.9 * ROUND + t * 60) & (ROUND - 1)) * 3;
+            const new2 = clamp(1 - (grown - ice.when[k]) / 9);
+            const white = Math.max(much > 0.9 ? 0.62 : much > 0.7 ? 0.24 : 0.06, win == null ? 0 : new2);
+            pic.put(i, j, 1, mix([opal[p], opal[p + 1], opal[p + 2]], [255, 255, 255], white), much > 0.7 ? 1 : 0.85);
+          }
+        pic.show(ctx);
+      };
+    },
+  },
+  cottage: inBoth(
+    (s, w, h) => {
+      const v = lone(w, h);
+      // (the snow it stands in)
+      for (let i = 0; i < w; i++) {
+        const top = h * 0.84 + ((i - w / 2) / (w * 0.5)) ** 2 * h * 0.1;
+        for (let j = Math.round(top); j < h * 0.97 - ((i - w / 2) / (w * 0.5)) ** 2 * h * 0.02; j++)
+          s.put(i, j, 101, 1, ...SNOW.map((list) => list[j < top + 1.5 ? 6 : 5 - Math.min(2, Math.floor((j - top) / (h * 0.045)))]));
+      }
+      cottage(s, v, v.house, 100);
+    },
+    (pic, t) => {
+      const v = lone(pic.w, pic.h);
+      drawSmoke(pic, { ...v, size: v.size * 0.7 }, chimneyOf(v), t);
+    }
+  ),
+  fir: {
+    ...inBoth((s, w, h) => {
+      for (let i = Math.round(w * 0.14); i < w * 0.86; i++)
+        for (let j = Math.round(h * 0.9 + ((i - w / 2) / (w * 0.36)) ** 2 * h * 0.05); j < h * 0.97; j++) s.put(i, j, 101, 1, SNOW[0][5], SNOW[1][5]);
+      fir(s, w / 2, h * 0.93, h * 0.86, 90, 7);
+    }),
+    /** It stands there, in the light of the morning; for its win the snow on it comes down. */
+    play(w, h, [, dawn]) {
+      const pic = bare(w, h);
+      const r = dice(5);
+      // (each dot of snow on it, how long it holds, and where it's blown)
+      const snow = [];
+      for (let j = 0, k = 0; j < h * 0.88; j++)
+        for (let i = 0; i < w; i++, k += 4)
+          if (dawn.dots[k + 3] && dawn.dots[k] > 160) snow.push({ i, j, c: [...dawn.dots.subarray(k, k + 3)], holds: 0.15 + (j / h) * 0.9 + r() * 0.25, off: (r() - 0.5) * 7 });
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        pic.begin(dawn.dots);
+        if (win != null)
+          for (const { i, j, c, holds, off } of snow) {
+            const age = win - holds;
+            if (age < 0) continue;
+            pic.put(i, j, 2, FIR[1][(i * 7 + j * 3) % 5 ? 1 : 2], clamp((3.9 - win) / 0.6));
+            const down = age * age * h * 0.9;
+            if (j + down < h * 0.93) pic.put(Math.round(i + off * age), Math.round(j + down), 1, c);
+          }
+        pic.show(ctx);
+      };
+    },
+  },
+  branch: {
+    /** Snow lies on it; for its win somebody comes by. */
+    play(w, h) {
+      const pic = bare(w, h);
+      const s = plate(w, h);
+      const m = Math.min(w, h);
+      /** How low something is: this share of a square in the middle. */
+      const at = (part) => h / 2 + m * (part - 0.5);
+      branch(s, [[-3, at(0.72), m * 0.055], [w * 0.3, at(0.66), m * 0.045], [w * 0.64, at(0.68), m * 0.032], [w * 0.97, at(0.56), m * 0.012]], 12, 5);
+      branch(s, [[w * 0.26, at(0.67), m * 0.028], [w * 0.42, at(0.43), m * 0.018], [w * 0.6, at(0.3), m * 0.008]], 12.5, 7);
+      const q = m * 0.165;
+      const [sits, flies] = [sheetOf(POSES.map((pose) => cardinalDots(q, { flip: true, ...pose }))), sheetOf(BEATS.map((beat) => flyingDots(q * 0.72, beat, { flip: true })))];
+      const [x, foot] = [w * 0.55, at(0.65)];
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        pic.begin(s.pictures[0].dots);
+        if (win != null) {
+          const come = clamp(win / 0.9);
+          const go = clamp((win - 3) / 0.9);
+          const beat = Math.floor(win * 15) % BEATS.length;
+          if (come < 1) drawBird(pic, flies, beat, -w * 0.25 + (x + w * 0.25) * eased(come), at(0.18) + (foot - q - at(0.18)) * come ** 2, 11);
+          else if (go) drawBird(pic, flies, beat, x + go * go * w * 0.75, foot - q - go * m * 0.5, 11);
+          else drawBird(pic, sits, win < 1.5 ? (win % 0.5 < 0.25 ? POSE.ahead : POSE.away) : win < 2.6 ? (win % 0.4 < 0.2 ? POSE.sings : POSE.calls) : POSE.flicks, x, foot - q * 0.95, 11);
+        }
+        pic.show(ctx);
+      };
+    },
+  },
+  melting: {
+    /** The garden in the morning, and the ice. */
+    paint(w, h) {
+      const v = frostView(w, h, undefined, iceOnly(w, h));
+      const s = plate(w, h, 2);
+      garden(s, v);
+      return [s.pictures[1], glaze(v, freeze(v, true), true)];
+    },
+    /** It freezes and melts, over and over. */
+    play(w, h, [{ dots }, ice]) {
+      const v = frostView(w, h, undefined, iceOnly(w, h));
+      const pic = picture(w, h);
+      const [opal, runs] = [opalRow(), runsIn(v)];
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        const s = win == null ? (t + 1.6) % 9 : win < 0.6 ? 6.4 + win * 3.5 : win < 0.9 ? 9 : 0.7 + (win - 0.9) * 1.25;
+        const [frozen, melted] = s > 6.4 ? [eased(clamp((s - 6.4) / 1.7)) * 1.06, 0] : [1.06, clamp((s - 0.7) / 3.9) * 1.08];
+        pic.dots.set(dots);
+        if (melted < 1.07) layIce(pic.dots, ice.dots, opal, Math.round(t * 30), frozen, melted);
+        if (melted) drawDrops(pic, v, runs, melted);
+        pic.show(ctx);
+      };
+    },
+  },
+  snowfall: {
+    /** The sky it comes from. */
+    paint(w, h) {
+      const s = plate(w, h, 2);
+      sky(s, { w, h, size: h / 120, wide: true, line: h * 1.25, suns: [[w * 0.5, h * 1.7], [w * 0.5, h * 1.7]] });
+      return s.pictures.slice(0, 1);
+    },
+    /** It comes down; for its win much faster, and across. */
+    play(w, h, [{ dots }]) {
+      const pic = picture(w, h);
+      const flakes = flakesIn({ w, h, wide: true, size: h / 74 });
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        pic.dots.set(dots);
+        // (how much further it has come by a gust)
+        const more = win == null ? 0 : eased(clamp(win / 4)) * 10;
+        drawSnow(pic, { w, h, size: h / 74 }, flakes, t + more);
+        if (win != null) drawSnow(pic, { w, h, size: h / 74 }, flakes.slice(0, Math.round(flakes.length * swell(win, 0, 1, 3, 4))), (t + more) * 1.7 + 31);
+        pic.show(ctx);
+      };
+    },
+  },
+};
+@@paper linear-gradient(#a8c3ee, #c9cdf0)
+@@items
+{ id: 'cardinal', name: { en: 'Cardinal', es: 'Cardenal' }, fills: true, draw: (w, h) => cardinal(w, h), win },
+{ id: 'frost', name: { en: 'Frost on the glass', es: 'Escarcha en el cristal' }, fills: true, wide: true, draw: (w, h) => frost(w, h), win },
+{ id: 'hen', name: { en: 'Cardinal hen', es: 'Cardenal hembra' }, fills: true, draw: (w, h) => cardinal(w, h, true), win },
+{ id: 'cottage', name: { en: 'Snowy cottage', es: 'Casita nevada' }, draw: (s) => snowyCottage(s), win },
+{ id: 'pair', name: { en: 'Singing together', es: 'Cantando juntos' }, fills: true, wide: true, draw: (w, h) => pair(w, h), win },
+{ id: 'fern', name: { en: 'Fern of ice', es: 'Helecho de hielo' }, draw: (s) => iceFern(s), win },
+{ id: 'flying', name: { en: 'Cardinal flying', es: 'Cardenal volando' }, draw: (s) => flying(s), win },
+{ id: 'garden', name: { en: 'Garden in the snow', es: 'Jardín nevado' }, fills: true, wide: true, draw: (w, h) => snowyGarden(w, h), win },
+{ id: 'fir', name: { en: 'Snowy fir', es: 'Abeto nevado' }, draw: (s) => snowyFir(s), win },
+{ id: 'snowfall', name: { en: 'Snowfall', es: 'Nevada' }, fills: true, draw: (w, h) => snowfall(w, h), win },
+{ id: 'melting', name: { en: 'Melting ice', es: 'Hielo que se derrite' }, fills: true, wide: true, draw: (w, h) => meltingIce(w, h), win },
+{ id: 'branch', name: { en: 'Snowy branch', es: 'Rama nevada' }, fills: true, draw: (w, h) => snowyBranch(w, h), win },
+{ id: 'sunrise', name: { en: 'Winter sunrise', es: 'Amanecer de invierno' }, fills: true, wide: true, draw: (w, h) => sunrise(w, h), win },

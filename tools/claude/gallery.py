@@ -4,6 +4,9 @@ the quick check, which the release runs; this one opens them in a browser.
 
     python3 tools/claude/gallery.py things reef           every thing in it on one sheet, in tiles
     python3 tools/claude/gallery.py big reef crab clam    some of its things, 620 px each
+    python3 tools/claude/gallery.py big kayak trout bear --moments 300,900     the same, in rows: that many ms
+                                                          after a tap (for what CSS moves: for pixel art,
+                                                          see shows.mjs)
     python3 tools/claude/gallery.py pages reef,swamp      the page itself: the scene, the win, all of
                                                           it, and each thing opened big
     python3 tools/claude/gallery.py grid reef --sizes 412x883,wide     its things as they lie on its page:
@@ -17,7 +20,8 @@ the quick check, which the release runs; this one opens them in a browser.
     python3 tools/claude/gallery.py behaves reef          does the page do what it should? (a list of
                                                           ✓ and ✗, tried on that theme)
 
-pages --cards: only its cards, and each of them opened big. pages and grid: --sizes, --lang es, --engine firefox. pages says when a name is cut off, a page scrolls
+pages --cards: only its cards, and each of them opened big. pages and grid: --sizes, --lang es, --engine firefox. grid --scale 2
+for sharp pictures, to show someone. pages says when a name is cut off, a page scrolls
 sideways or the bars run into each other. compare: the two should match to a few hundredths of
 a percent; where they don't, it saves both pictures and a third with the differences lit up.
 "all" is every theme in the Gallery. Pictures go in --out. Needs what lib.py needs.
@@ -49,6 +53,14 @@ TILES = """async ([theme, ids, size]) => {
   }
 }"""
 
+# Play the wins that those things have of their own.
+TAP = """async ([theme, ids]) => {
+  window.setTimeout = () => 0;
+  const { items } = await import(`/gallery/themes/${theme}.js`);
+  const shown = items.filter((i) => ids.includes(i.id));
+  [...document.body.children].forEach((place, k) => shown[k].win?.(place.firstChild));
+}"""
+
 
 def report(theme, problems):
     """Print what went wrong since the last time, and forget it."""
@@ -67,8 +79,21 @@ async def tiles(a, ids=(), size=0):
             if wrong:
                 raise SystemExit(f'{theme}: {wrong}')
             await page.wait_for_timeout(1000)
+            # (pixel art is painted by a worker, one thing after another)
+            await page.wait_for_function("[...document.querySelectorAll('[data-shows]')].every((n) => /-on$/.test(n.className))", timeout=60000)
+            await page.wait_for_timeout(600)
             file = a.out / f'{theme}-{"big" if size else "things"}.png'
-            await page.screenshot(path=file, full_page=True)
+            if size and a.moments:
+                # (their own wins, held at each of those moments: without timers, nothing is taken away meanwhile)
+                await page.evaluate(TAP, [theme, list(ids)])
+                rows = []
+                for ms in a.moments.split(','):
+                    await lib.hold_at(page, int(ms) / 1000)
+                    rows.append(a.out / f'{theme}-big-{ms}.png')
+                    await page.screenshot(path=rows[-1], full_page=True)
+                lib.sheet(rows, file, 1, 0.5)
+            else:
+                await page.screenshot(path=file, full_page=True)
             report(theme, problems)
             print(file)
 
@@ -110,7 +135,7 @@ PLACES = """() => {
 
 async def grid(a):
     """grid: all of each theme's things as they lie on its page, in each size of window."""
-    async with lib.browser(a.engine) as (page, problems):
+    async with lib.browser(a.engine, scale=a.scale) as (page, problems):
         for theme in a.themes:
             shots = []
             for w, h in lib.sizes(a.sizes):
@@ -121,6 +146,9 @@ async def grid(a):
                 for y in range(0, await page.evaluate('document.documentElement.scrollHeight'), h // 2):
                     await page.evaluate(f'scrollTo(0, {y})')  # (a thing is drawn when it comes near the window)
                     await page.wait_for_timeout(120)
+                # (what a script paints comes when that's done, and then fades in)
+                await page.wait_for_function(PAINTED, arg=theme)
+                await page.add_style_tag(content=f'{theme}-view {{ animation: none !important }}')
                 shots.append(a.out / f'{theme}-grid-{w}x{h}.png')
                 await page.locator('.g-grid').first.screenshot(path=shots[-1])
                 columns, empty = await page.evaluate(PLACES)
@@ -208,6 +236,10 @@ async def repaints(a):
             for thing in await page.evaluate(ONE_PLACE, theme):
                 await page.evaluate(DRAW, thing)
                 await page.wait_for_timeout(350)
+                # (what a script paints comes when that's done, and then fades in)
+                if await page.evaluate('(theme) => !!document.querySelector(`${theme}-view`)', theme):
+                    await page.wait_for_function(PAINTED, arg=theme)
+                    await page.wait_for_timeout(700)
                 events = await lib.traced(cdp, 'devtools.timeline', lambda: page.wait_for_timeout(400))
                 times = sum(e.get('ph') == 'X' and e['name'] == 'Paint' for e in events)
                 if times > 4:
@@ -577,9 +609,11 @@ options.add_argument('what', choices=['things', 'big', 'pages', 'grid', 'wins', 
 options.add_argument('themes', help='one or more ids, with commas between, or all')
 options.add_argument('ids', nargs='*', help='big: which things')
 options.add_argument('--cards', action='store_true', help='pages: only its cards')
+options.add_argument('--moments', help='big: show their own wins, this many ms after a tap: 300,900')
 options.add_argument('--sizes', help=f'windows, in CSS pixels, or any of: {" ".join(lib.SIZES)} all (pages: 412x883; compare: 412x883,1280x800,256x560)')
 options.add_argument('--lang', default='en-US', help='the tag of one of the game\'s languages (js/i18n/)')
 options.add_argument('--engine', default='chromium', help='chromium, firefox or webkit')
+options.add_argument('--scale', type=float, default=1, help='grid: how many dots of the picture to a CSS pixel')
 options.add_argument('--out', default=lib.OUT, help='the folder for the pictures')
 asked = options.parse_args()
 asked.sizes = asked.sizes or ('412x883,1280x800,256x560' if asked.what == 'compare' else '412x883')

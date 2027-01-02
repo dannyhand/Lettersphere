@@ -1,8 +1,8 @@
 // Plays a theme's background that's made of big square dots: Castle's and
-// Treasure's (js/backgrounds-retro.js), Night Walk's
-// (js/backgrounds-night-walk.js), Seaside Station's
-// (js/backgrounds-station.js), After the Rain's
-// (js/backgrounds-after-rain.js) and Alleycat's (js/backgrounds-alley.js).
+// Treasure's (js/backgrounds-retro.js), and those in pixel art, Night Walk,
+// Seaside Station, After the Rain, Alleycat, Sky Whales, Tea Hills and Frosted
+// Window (js/backgrounds-night-walk.js, -station.js, -after-rain.js, -alley.js,
+// -sky-whales.js, -tea-hills.js and -frosted.js).
 //
 // Such a scene is painted once, off the game's own thread, as a few small
 // pictures (js/painting.js). Then it's put together from those on one canvas of
@@ -13,7 +13,7 @@
 // Everything drawn depends only on the time: nothing is kept from one picture
 // to the next, so nothing can pile up or drift.
 
-import { el, fx, pictureOf } from './bg-kit.js';
+import { el, fx, pictureOf, letterSpot } from './bg-kit.js';
 import { paintPictures } from './painter.js';
 import { Motion } from './motion.js';
 
@@ -31,6 +31,15 @@ export function sketch(w, h, draw) {
   return c;
 }
 
+/**
+ * Where the letter wheel is on a canvas that fills a window of W x H px, in its dots of `dot` px:
+ * [column, row, half its width, px to a dot].
+ */
+export function wheelOn(W, H, dot) {
+  const [x, y, q] = letterSpot(W, H);
+  return [(x - (W - Math.ceil(W / dot) * dot) / 2) / dot, y / dot, q / dot, dot];
+}
+
 // The painted pictures, kept for the size of window they were made for, so
 // coming back to a theme shows it at once: theme -> { key, pics }.
 const painted = new Map();
@@ -39,10 +48,11 @@ const painted = new Map();
  * Have a theme's pictures painted (kind: which of PICTURES in js/painting.js
  * does it; count: how many it gives), w by h dots, if they aren't already, and
  * give them to onReady: each an image, or { w, h, dots } where that's what is
- * painted. Returns a function that stops the painting.
+ * painted. wheel: where the letter wheel is, for what shouldn't be behind it (wheelOn).
+ * Returns a function that stops the painting.
  */
-function paintScene({ theme, kind, count }, w, h, onReady) {
-  const key = `${w}x${h}`;
+function paintScene({ theme, kind, count }, w, h, wheel, onReady) {
+  const key = `${w}x${h} ${wheel}`;
   const kept = painted.get(theme);
   if (kept?.key === key) {
     onReady(kept.pics);
@@ -70,7 +80,7 @@ function paintScene({ theme, kind, count }, w, h, onReady) {
     };
     img.decode().then(read, read);
   };
-  const stop = paintPictures(kind, { scene: theme, w, h }, onPicture);
+  const stop = paintPictures(kind, { scene: theme, w, h, wheel }, onPicture);
   /** Stop the painting. */
   return () => {
     stopped = true;
@@ -128,7 +138,7 @@ export function pixelStage({ play, ...what }) {
           tick();
         };
       };
-      const stopPainting = paintScene(what, w, h, start);
+      const stopPainting = paintScene(what, w, h, wheelOn(W, H, size), start);
       playing = mine;
       /** Stop it all. */
       return () => {
