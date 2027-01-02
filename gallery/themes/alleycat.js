@@ -3115,10 +3115,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlob
   /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
   globalThis.onmessage = ({ data: { n, what, w, h, place } }) => {
     const pics = Array.from(SHOWS[what].paint(w, h, place));
-    postMessage(
-      { n, pics },
-      pics.map(({ dots }) => dots.buffer)
-    );
+    postMessage({ n, pics }, [...new Set(pics.map(({ dots }) => dots.buffer))]); // (two can have the same dots)
   };
 
 // ---------------- for Lettersphere's Gallery page ----------------

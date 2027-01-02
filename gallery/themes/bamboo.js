@@ -3040,7 +3040,8 @@ if (typeof customElements !== 'undefined' && !customElements.get('bamboo-view'))
       disconnectedCallback() {
         this.callOff?.();
         this.stop?.();
-        this.addresses.forEach((address) => URL.revokeObjectURL(address));
+        const { addresses } = this;
+        setTimeout(() => addresses.forEach((address) => URL.revokeObjectURL(address)), 2000); // (they may still be being read)
       }
     }
   );
