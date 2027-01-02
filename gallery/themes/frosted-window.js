@@ -17,7 +17,7 @@
 //     const scene = document.getElementById('scene');
 //     scene.innerHTML = background(800, 500); // the whole scene
 //     scene.onclick = () => win(scene); // its win animation, when it's tapped
-//     document.getElementById('thing').innerHTML = cardinal(200); // one thing from it
+//     document.getElementById('thing').innerHTML = cardinal(200, 200); // one thing from it
 //   </script>
 //
 // (Open the page from a web server: browsers don't load modules from a file.)
@@ -53,15 +53,14 @@ const still = () =>
 
 // ---------------- one thing at a time ----------------
 
-/** A cardinal on a snowy branch, `size` px across: it looks about, puffs in the cold, and sings. hen: the brown one. Its own win: it hops and sings. */
-export const cardinal = (size, hen = false) =>
-  box(size, size, view(hen ? 'hen' : 'cardinal', size, size, clamp(Math.round(size / 46), 2, 12)));
+/** A cardinal on a snowy branch, in a box of `w` x `h` px: it looks about, puffs in the cold, and sings. hen: the brown one. Its own win: it hops and sings. */
+export const cardinal = (w, h, hen = false) => closeBy(hen ? 'hen' : 'cardinal', w, h);
 /** Two cardinals who sing to each other, with the garden behind them, filling a box of `w` x `h` px. Their own win, like the garden's: the sun comes up, and a flock flies over. */
-export const pair = (w, h) => filling('pair', w, h, 74);
+export const pair = (w, h) => filling('pair', w, h);
 /** The garden under the snow, filling a box of `w` x `h` px. */
-export const snowyGarden = (w, h) => filling('garden', w, h, 84);
+export const snowyGarden = (w, h) => filling('garden', w, h);
 /** Ice on a window, filling a box of `w` x `h` px: it shimmers in the colours of an opal. Its own win: frost races over all of it, and melts. */
-export const frost = (w, h) => filling('frost', w, h, 92);
+export const frost = (w, h) => filling('frost', w, h);
 /** A cardinal that flies on the spot, `size` px across. Its own win: a whole flock. */
 export const flying = (size) =>
   box(size, size, view('flying', size, size, clamp(Math.round(size / 40), 2, 12)));
@@ -75,14 +74,13 @@ export const snowyCottage = (size) =>
 export const snowyFir = (size) =>
   box(size, size, view('fir', size, size, clamp(Math.round(size / 54), 2, 10)));
 /** Ice that melts off a window and runs down it, again and again, filling a box of `w` x `h` px. Its own win: it freezes over, and melts again. */
-export const meltingIce = (w, h) => filling('melting', w, h, 84);
-/** A branch with snow on it, `size` px across. Its own win: a cardinal comes to sit on it, sings, and flies on. */
-export const snowyBranch = (size) =>
-  box(size, size, view('branch', size, size, clamp(Math.round(size / 48), 2, 12)));
+export const meltingIce = (w, h) => filling('melting', w, h);
+/** A branch with snow on it, across a box of `w` x `h` px. Its own win: a cardinal comes to sit on it, sings, and flies on. */
+export const snowyBranch = (w, h) => closeBy('branch', w, h);
 /** The sun coming up over the trees, filling a box of `w` x `h` px. Its own win: it's up. */
-export const sunrise = (w, h) => filling('sunrise', w, h, 80);
+export const sunrise = (w, h) => filling('sunrise', w, h);
 /** Snow coming down, filling a box of `w` x `h` px. Its own win: a flurry. */
-export const snowfall = (w, h) => filling('snowfall', w, h, 70);
+export const snowfall = (w, h) => filling('snowfall', w, h);
 
 // ---------------- how they're drawn ----------------
 
@@ -1612,6 +1610,9 @@ function partsSheet(q, { left, up, down, seed = 1, light = -1 }) {
 
 // ---------------- what there is to show ----------------
 
+/** Something seen from close by, in large dots, that fills a box of w x h px. */
+const closeBy = (what, w, h) =>
+  box(w, h, view(what, w, h, clamp(Math.round(Math.min(w, h) / 48), 2, 12)), 'frosted-window-cut');
 /** How far the morning has come in something's own win (0 to 1, and back again). */
 const dayIn = (win) => (win == null ? 0 : eased(swell(win, 0.15, 0.9, 3.1, 3.9)));
 /** Between two pictures of the same: `much` of the way from one to the other. */
@@ -1624,9 +1625,11 @@ const perched = (n) => ({
   /** It does what it does in the scene. */
   play(w, h) {
     const pic = bare(w, h);
-    const [x, foot, q] = [w * (n ? 0.45 : 0.55), h * 0.8, h * 0.225];
+    // (there's room in front of it for what it sings)
+    const m = Math.min(w, h);
+    const [x, foot, q] = [w / 2 + m * (n ? 0.09 : -0.09), h / 2 + m * 0.28, m * 0.215];
     const v = {
-      size: h / 52,
+      size: m / 52,
       birds: [
         [x, foot, q],
         [x, foot, q],
@@ -1635,10 +1638,10 @@ const perched = (n) => ({
     const sheet = sheetOf(POSES.map((pose) => cardinalDots(q, { flip: !n, hen: n > 0, ...pose })));
     const s = plate(w, h);
     const ends = [
-      [-3, foot + h * 0.05, h * 0.05],
-      [w * 0.34, foot + h * 0.045, h * 0.042],
-      [w * 0.7, foot + h * 0.03, h * 0.032],
-      [w * 0.95, foot + h * 0.075, h * 0.014],
+      [-3, foot + m * 0.05, m * 0.05],
+      [w * 0.34, foot + m * 0.045, m * 0.042],
+      [w * 0.7, foot + m * 0.03, m * 0.032],
+      [w * 0.95, foot + m * 0.075, m * 0.014],
     ];
     branch(s, n ? ends.map(([i, ...more]) => [w - i, ...more]) : ends, 12, 5);
     /** Draw it for a moment. */
@@ -1917,13 +1920,16 @@ const SHOWS = {
     play(w, h) {
       const pic = bare(w, h);
       const s = plate(w, h);
+      const m = Math.min(w, h);
+      /** How low something is: this share of a square in the middle. */
+      const at = (part) => h / 2 + m * (part - 0.5);
       branch(
         s,
         [
-          [-3, h * 0.72, h * 0.055],
-          [w * 0.3, h * 0.66, h * 0.045],
-          [w * 0.64, h * 0.68, h * 0.032],
-          [w * 1.02, h * 0.56, h * 0.012],
+          [-3, at(0.72), m * 0.055],
+          [w * 0.3, at(0.66), m * 0.045],
+          [w * 0.64, at(0.68), m * 0.032],
+          [w * 0.97, at(0.56), m * 0.012],
         ],
         12,
         5
@@ -1931,19 +1937,19 @@ const SHOWS = {
       branch(
         s,
         [
-          [w * 0.26, h * 0.67, h * 0.028],
-          [w * 0.42, h * 0.43, h * 0.018],
-          [w * 0.6, h * 0.3, h * 0.008],
+          [w * 0.26, at(0.67), m * 0.028],
+          [w * 0.42, at(0.43), m * 0.018],
+          [w * 0.6, at(0.3), m * 0.008],
         ],
         12.5,
         7
       );
-      const q = h * 0.165;
+      const q = m * 0.165;
       const [sits, flies] = [
         sheetOf(POSES.map((pose) => cardinalDots(q, { flip: true, ...pose }))),
         sheetOf(BEATS.map((beat) => flyingDots(q * 0.72, beat, { flip: true }))),
       ];
-      const [x, foot] = [w * 0.55, h * 0.65];
+      const [x, foot] = [w * 0.55, at(0.65)];
       /** Draw it for a moment. */
       return (ctx, t, win) => {
         pic.begin(s.pictures[0].dots);
@@ -1957,10 +1963,10 @@ const SHOWS = {
               flies,
               beat,
               -w * 0.25 + (x + w * 0.25) * eased(come),
-              h * 0.18 + (foot - q - h * 0.18) * come ** 2,
+              at(0.18) + (foot - q - at(0.18)) * come ** 2,
               11
             );
-          else if (go) drawBird(pic, flies, beat, x + go * go * w * 0.75, foot - q - go * h * 0.5, 11);
+          else if (go) drawBird(pic, flies, beat, x + go * go * w * 0.75, foot - q - go * m * 0.5, 11);
           else
             drawBird(
               pic,
@@ -2303,7 +2309,13 @@ export const paper = 'linear-gradient(#a8c3ee, #c9cdf0)';
 
 /** Its things, in the Gallery's order: names in English and Spanish, and what draws each, `size` px across. fills: it's drawn edge to edge instead, `w` x `h` px; wide: its tile is two wide. */
 export const items = [
-  { id: 'cardinal', name: { en: 'Cardinal', es: 'Cardenal' }, draw: (s) => cardinal(s), win },
+  {
+    id: 'cardinal',
+    name: { en: 'Cardinal', es: 'Cardenal' },
+    fills: true,
+    draw: (w, h) => cardinal(w, h),
+    win,
+  },
   {
     id: 'frost',
     name: { en: 'Frost on the glass', es: 'Escarcha en el cristal' },
@@ -2312,7 +2324,13 @@ export const items = [
     draw: (w, h) => frost(w, h),
     win,
   },
-  { id: 'hen', name: { en: 'Cardinal hen', es: 'Cardenal hembra' }, draw: (s) => cardinal(s, true), win },
+  {
+    id: 'hen',
+    name: { en: 'Cardinal hen', es: 'Cardenal hembra' },
+    fills: true,
+    draw: (w, h) => cardinal(w, h, true),
+    win,
+  },
   { id: 'cottage', name: { en: 'Snowy cottage', es: 'Casita nevada' }, draw: (s) => snowyCottage(s), win },
   {
     id: 'pair',
@@ -2348,7 +2366,13 @@ export const items = [
     draw: (w, h) => meltingIce(w, h),
     win,
   },
-  { id: 'branch', name: { en: 'Snowy branch', es: 'Rama nevada' }, draw: (s) => snowyBranch(s), win },
+  {
+    id: 'branch',
+    name: { en: 'Snowy branch', es: 'Rama nevada' },
+    fills: true,
+    draw: (w, h) => snowyBranch(w, h),
+    win,
+  },
   {
     id: 'sunrise',
     name: { en: 'Winter sunrise', es: 'Amanecer de invierno' },

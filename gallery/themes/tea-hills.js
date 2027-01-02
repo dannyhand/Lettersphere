@@ -61,18 +61,18 @@ export const redPanda = (size) =>
 export const peekingPanda = (size) =>
   box(size, size, view('peeking', size, size, clamp(Math.round(size / 46), 2, 12)));
 /** Two of them at work among the tea, filling a box of `w` x `h` px. Their own win: the mist lifts, and they throw their leaves up. */
-export const pickingTogether = (w, h) => filling('pair', w, h, 84);
+export const pickingTogether = (w, h) => filling('pair', w, h);
 /** The little train on its viaduct, filling a box of `w` x `h` px: it comes by now and then. Its own win: it hurries by. */
-export const train = (w, h) => filling('train', w, h, 78);
+export const train = (w, h) => filling('train', w, h);
 /** The hills with their rows of tea, filling a box of `w` x `h` px. Their own win, like the mountains': the mist lifts. */
-export const teaHills = (w, h) => filling('hills', w, h, 90);
+export const teaHills = (w, h) => filling('hills', w, h);
 /** Mountains far off in the morning mist, filling a box of `w` x `h` px. */
-export const mountains = (w, h) => filling('mountains', w, h, 90);
+export const mountains = (w, h) => filling('mountains', w, h);
 /** The engine by itself, `size` px across, steaming. Its own win: it's in a hurry. */
 export const engine = (size) =>
   box(size, size, view('engine', size, size, clamp(Math.round(size / 30), 2, 16)));
 /** A red panda on the train, looking out of its window, filling a box of `w` x `h` px. Its own win: it waves. */
-export const passenger = (w, h) => filling('passenger', w, h, 52);
+export const passenger = (w, h) => filling('passenger', w, h);
 /** Young tea: two leaves and a bud, `size` px across, with a drop of dew that falls now and then. Its own win: it's shaken, and all the dew falls. */
 export const sprig = (size) =>
   box(size, size, view('sprig', size, size, clamp(Math.round(size / 54), 2, 10)));
@@ -88,7 +88,7 @@ export const teapot = (size) =>
 export const shadeTree = (size) =>
   box(size, size, view('tree', size, size, clamp(Math.round(size / 54), 2, 10)));
 /** Dew on a hedge of tea, filling a box of `w` x `h` px. Its own win: the sun makes all of it sparkle. */
-export const dew = (w, h) => filling('dew', w, h, 56);
+export const dew = (w, h) => filling('dew', w, h);
 
 // ---------------- how they're drawn ----------------
 

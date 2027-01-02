@@ -15,9 +15,9 @@ export const whale = (size) => box(size, size, view('whale', size, size, clamp(M
 /** Her calf, `size` px across. Its own win: it dives, and leaps. */
 export const calf = (size) => box(size, size, view('calf', size, size, clamp(Math.round(size / 62), 2, 10)));
 /** The two over the sea of clouds, filling a box of `w` x `h` px. Their own win: they leap out of it. */
-export const leap = (w, h) => filling('leap', w, h, 84);
+export const leap = (w, h) => filling('leap', w, h);
 /** The sea of clouds, filling a box of `w` x `h` px. Its own win: a wave runs through it, and birds fly up. */
-export const seaOfClouds = (w, h) => filling('clouds', w, h, 84);
+export const seaOfClouds = (w, h) => filling('clouds', w, h);
 /** An island in the air with a windmill, `size` px across. Its own win: a gust makes the sails spin. */
 export const windmillIsland = (size) => box(size, size, view('windmill', size, size, clamp(Math.round(size / 76), 2, 8)));
 /** An island with a cottage, `size` px across. Its own win: somebody lights a big fire. */
@@ -27,13 +27,13 @@ export const blossomIsland = (size) => box(size, size, view('blossom', size, siz
 /** Two rabbits in scarves on an island of their own, `size` px across. Their own win: they hop for joy. */
 export const rabbits = (size) => box(size, size, view('rabbits', size, size, clamp(Math.round(size / 48), 2, 12)));
 /** The rabbits who watch the whales go by, filling a box of `w` x `h` px. Their own win: the whales leap. */
-export const watching = (w, h) => filling('watching', w, h, 100);
+export const watching = (w, h) => filling('watching', w, h);
 /** A thin moon over the clouds, filling a box of `w` x `h` px. Its own win: the stars come out. */
-export const moon = (w, h) => filling('moon', w, h, 62);
+export const moon = (w, h) => filling('moon', w, h);
 /** A whale's tail over the clouds as she goes down, filling a box of `w` x `h` px. Its own win: it slaps down, and comes up again. */
-export const whaleTail = (w, h) => filling('tail', w, h, 74);
+export const whaleTail = (w, h) => filling('tail', w, h);
 /** Birds who fly by over the clouds, filling a box of `w` x `h` px. Their own win: a great flock of them. */
-export const birds = (w, h) => filling('birds', w, h, 66);
+export const birds = (w, h) => filling('birds', w, h);
 /** A cloud, `size` px across. Its own win: it rains. */
 export const cloud = (size) => box(size, size, view('cloud', size, size, clamp(Math.round(size / 60), 2, 10)));
 @@painted
