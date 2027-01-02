@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // What the scenes in pixel art cost (Night Walk, Seaside Station, After the Rain, Alleycat, Sky Harbor, After
-// Hours, Silk Yard), and the pictures they're made of. Such a scene is painted once (js/night-walk.js,
-// js/station.js, js/after-rain.js, js/alley.js, js/sky-harbor.js, js/after-hours.js, js/silk.js), and then put
-// together dot by dot, 12 times a second (24 in a win: js/backgrounds-*.js). This runs both without a browser.
+// Hours, Silk Yard, Sky Whales, Tea Hills, Frosted Window), and the pictures they're made of. Such a scene is painted
+// once (js/night-walk.js, js/station.js, js/after-rain.js...), and then put together dot by dot, 12 times a second
+// (24 in a win: js/backgrounds-*.js). This runs both without a browser.
 //
 //   node tools/claude/painted.mjs                       how long each part takes, at four sizes of window
 //   node tools/claude/painted.mjs after-the-rain 412x883 1280x800      one theme (or more), at these sizes
@@ -53,9 +53,15 @@ async function scenesIn(js) {
     ['sky-harbor', 'sky-harbor.js', 'harborPictures', 'backgrounds-sky-harbor.js', 'harborPlay', ['sky', ...[1, 2, 3, 4, 5, 6].map((n) => `clouds-${n}`), ...lit('far-islands', 'lighthouse', 'windmill', 'town', 'flagship', 'pier')]], // prettier-ignore
     ['after-hours', 'after-hours.js', 'poolPictures', 'backgrounds-after-hours.js', 'poolPlay', ['sky', ...lit('scene'), 'map', 'ripples', ...lit('palm-1', 'palm-2', 'palm-3', 'palm-4', 'doughnut', 'air-bed')]], // prettier-ignore
     ['silk-yard', 'silk.js', 'silkPictures', 'backgrounds-silk-yard.js', 'silkPlay', [...lit('scene'), 'map']], // prettier-ignore
+    ['sky-whales', 'sky-whales.js', 'whalePictures', 'backgrounds-sky-whales.js', 'whalesPlay', ['sky', 'lonely-clouds', 'lonely-clouds-2', ...[1, 2, 3, 4, 5, 6, 7].map((n) => `clouds-${n}`), 'island-1', 'island-2', 'island-3', 'grass', 'mother', 'calf', 'far-off', 'mother-leaps', 'calf-leaps']], // prettier-ignore
+    ['tea-hills', 'tea-hills.js', 'teaPictures', 'backgrounds-tea-hills.js', 'teaPlay', ['in-the-mist', 'clear', 'map', 'mist-1', 'mist-2', 'mist-3', 'steam', 'red-panda-1', 'red-panda-2', 'red-panda-3']], // prettier-ignore
+    ['frosted-window', 'frosted.js', 'frostPictures', 'backgrounds-frosted.js', 'frostPlay', ['dawn', 'morning', 'map', 'ice', 'ice-in-a-win', 'cardinal', 'hen', 'flying', 'flying-hen']], // prettier-ignore
   ])
-    if (fs.existsSync(new URL(painter, js)))
-      scenes[theme] = [(await import(js + painter))[pictures], (await import(js + player))[play], names];
+    if (fs.existsSync(new URL(painter, js))) {
+      const paint = (await import(js + painter))[pictures];
+      // (what paints it gives its pictures one by one, or as a list: a list, here)
+      scenes[theme] = [(...size) => [...paint(...size)], (await import(js + player))[play], names];
+    }
   return scenes;
 }
 const SCENES = await scenesIn(JS);
@@ -84,9 +90,10 @@ function timed(it) {
 /** Save a painted picture as a .ppm file, on dark blue where nothing is. */
 function save({ w, h, dots }, file) {
   const colours = Buffer.alloc(w * h * 3);
+  const one = dots.length === w * h; // (mist: only how thick it is)
   for (let k = 0; k < w * h; k++)
     for (let c = 0; c < 3; c++)
-      colours[k * 3 + c] = dots[k * 4 + 3] || w === 800 ? dots[k * 4 + c] : [10, 26, 53][c];
+      colours[k * 3 + c] = one ? dots[k] : dots[k * 4 + 3] || w === 800 ? dots[k * 4 + c] : [10, 26, 53][c];
   fs.writeFileSync(file, Buffer.concat([Buffer.from(`P6 ${w} ${h} 255\n`), colours]));
 }
 

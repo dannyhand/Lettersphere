@@ -69,28 +69,35 @@ export function paintPictures(kind, job, onPicture) {
  * second or so. They're let go when the window has changed size and they're
  * painted afresh. Returns fill(places, key, makeJob):
  *   places   what each picture is for, in order: the element it takes the
- *            place of, or a function that's given its address
+ *            place of, or a function that's given its address (or the
+ *            picture itself, { w, h, dots }, if it's plain dots)
  *   key      what they depend on (the window's size): another key, other pictures
  *   makeJob  gives the job for PICTURES, when there's something to paint
  * fill returns a function that stops the painting (or null: none to do).
  */
 export function pictureKeeper(kind) {
-  let urls = []; // the pictures' addresses, one per place (a hole: not painted yet)
+  let urls = []; // the pictures' addresses, one per place (a hole: not painted yet), or what's plain dots
   let madeFor = ''; // their key
-  /** Put a picture that's ready where it goes. */
-  const show = (place, url, img = pictureOf(url)) =>
-    typeof place === 'function' ? place(url) : place.isConnected && place.replaceWith(img);
+  /** Put a picture that's ready where it goes. img: the element for it, if there is one already. */
+  const show = (place, url, img) =>
+    typeof place === 'function' ? place(url) : place.isConnected && place.replaceWith(img ?? pictureOf(url));
   /** Put the pictures in `places`: those it has, or freshly painted ones if `key` is another than last time (see above). */
   return function fill(places, key, makeJob) {
     if (key === madeFor && places.every((_, i) => urls[i])) {
       places.forEach((place, i) => show(place, urls[i]));
       return null;
     }
-    urls.forEach((url) => url && URL.revokeObjectURL(url));
+    urls.forEach((url) => url && !url.dots && URL.revokeObjectURL(url));
     const mine = (urls = new Array(places.length));
     madeFor = key;
+    // (the i-th picture is here: an address is made for it, unless it is plain dots)
     return paintPictures(kind, makeJob(), (i, blob) => {
       if (mine !== urls) return; // (being painted for another window now)
+      if (blob.dots) {
+        urls[i] = blob;
+        places[i](blob);
+        return;
+      }
       urls[i] = URL.createObjectURL(blob);
       const img = pictureOf(urls[i]);
       // into its place, if the background is still up

@@ -443,6 +443,77 @@ export const THEMES = [
     shadow: '90, 60, 60',
   }),
 
+  // a whale and her calf that swim over a sea of clouds, in pixel art (js/backgrounds-sky-whales.js)
+  theme('sky-whales', 'Sky Whales', 'light', {
+    premium: true,
+    bg: '#eee4fb',
+    surface: '#fffbff',
+    surface2: '#e6d9f6',
+    text: '#35215c',
+    muted: '#705f96',
+    accent: '#8a4bc6',
+    accentText: '#ffffff',
+    accent2: '#f08a55',
+    cellEmpty: '#c9b3ea',
+    shadow: '70, 40, 120',
+  }),
+  // a sunlit grove with a family of pandas, in ink on rice paper (js/backgrounds-bamboo.js)
+  theme('bamboo', 'Bamboo', 'light', {
+    premium: true,
+    bg: '#f5f5dc',
+    surface: '#fdfdf1',
+    surface2: '#e6eac4',
+    text: '#252f12',
+    muted: '#656f48',
+    accent: '#b3cc3c',
+    accentText: '#1f2a08',
+    accent2: '#c43d2c',
+    cellEmpty: '#dbe2ac',
+    shadow: '50, 60, 20',
+  }),
+  // misty hills with rows of tea, red pandas and a little train, in pixel art (js/backgrounds-tea-hills.js)
+  theme('tea-hills', 'Tea Hills', 'light', {
+    premium: true,
+    bg: '#f2f6dd',
+    surface: '#fdfef3',
+    surface2: '#e0eabd',
+    text: '#22340f',
+    muted: '#5d7045',
+    accent: '#a7c526',
+    accentText: '#1c2a05',
+    accent2: '#c9502c',
+    cellEmpty: '#c6d78c',
+    shadow: '50, 70, 20',
+  }),
+  // the inside of a pearly shell, round the letter wheel (js/backgrounds-nautilus.js)
+  theme('nautilus', 'Nautilus', 'light', {
+    premium: true,
+    bg: '#f3eff8',
+    surface: '#ffffff',
+    surface2: '#e7e3f4',
+    text: '#2c2f55',
+    muted: '#686c93',
+    accent: '#8fd3e2',
+    accentText: '#143a4a',
+    accent2: '#f6a77c',
+    cellEmpty: '#d3d2ec',
+    shadow: '70, 66, 120',
+  }),
+  // a snowy garden at sunrise, through a window with ferns of ice on it, in pixel art (js/backgrounds-frosted.js)
+  theme('frosted-window', 'Frosted Window', 'light', {
+    premium: true,
+    bg: '#eceefa',
+    surface: '#fdfdff',
+    surface2: '#dee2f5',
+    text: '#26315a',
+    muted: '#5f6a94',
+    accent: '#8cc8f0',
+    accentText: '#12345a',
+    accent2: '#e0474f',
+    cellEmpty: '#c6cdea',
+    shadow: '60, 70, 120',
+  }),
+
   // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
   theme('dusk', 'Dusk', 'semi', {
     bg: '#3b4660',
@@ -1479,7 +1550,17 @@ export const THEMES = [
  * The themes that Atmospheric Solitaire has no deck for yet, so there are no cards of them in gallery/cards/:
  * the Gallery and the menu's small card (js/menu-card.js) don't ask for those.
  */
-export const WITHOUT_CARDS = ['codebreaker', 'sky-harbor', 'after-hours', 'silk-yard'];
+export const WITHOUT_CARDS = [
+  'codebreaker',
+  'sky-whales',
+  'bamboo',
+  'tea-hills',
+  'nautilus',
+  'frosted-window',
+  'sky-harbor',
+  'after-hours',
+  'silk-yard',
+];
 
 /**
  * Themes that aren't in the game: only the Gallery has them, under Extras
@@ -1611,6 +1692,11 @@ const THEME_CODES = {
   'sky-harbor': '104',
   'after-hours': '105',
   'silk-yard': '106',
+  'sky-whales': '107',
+  bamboo: '108',
+  'tea-hills': '109',
+  nautilus: '110',
+  'frosted-window': '111',
 };
 /** The theme with this code (null if none has it). */
 export function themeByCode(code) {

@@ -1,0 +1,416 @@
+@@about
+A violet morning above the clouds, in pixel art. A whale and her calf swim through the air, little islands hang there with a windmill, a cottage and waterfalls, the sea of clouds drifts by, and two rabbits watch from the grass. It's painted dot by dot, by a script, on small canvases.
+@@one whale
+@@call whale(240)
+@@win Both whales dive into the clouds, and burst out of them in a great leap, far bigger and close by, while the clouds heave and a flock of birds flies up.
+@@use
+pixel-stage.js wheelOn
+backgrounds-sky-whales.js whalesPlay table ready ink drawSails drawFall drawSmoke drawRabbit drawBreath drawFlock drawBursts heaveAt BIRD
+sky-whales.js whalePictures whaleView swimming leaping cutOut island tree mill cottage chimneyOf spotOn groundOf STROKE LEAPS BLOOM WATER SKY FARCLOUD CREAM
+pixel-paint.js plate heaped colours mix swell eased steps dice
+bg-kit.js seeded
+@@things
+/** A whale, `size` px across, swimming on the spot: now and then she blows. Her own win: she dives, and leaps. */
+export const whale = (size) => box(size, size, view('whale', size, size, clamp(Math.round(size / 84), 2, 8)));
+/** Her calf, `size` px across. Its own win: it dives, and leaps. */
+export const calf = (size) => box(size, size, view('calf', size, size, clamp(Math.round(size / 62), 2, 10)));
+/** The two over the sea of clouds, filling a box of `w` x `h` px. Their own win: they leap out of it. */
+export const leap = (w, h) => filling('leap', w, h);
+/** The sea of clouds, filling a box of `w` x `h` px. Its own win: a wave runs through it, and birds fly up. */
+export const seaOfClouds = (w, h) => filling('clouds', w, h);
+/** An island in the air with a windmill, `size` px across. Its own win: a gust makes the sails spin. */
+export const windmillIsland = (size) => box(size, size, view('windmill', size, size, clamp(Math.round(size / 76), 2, 8)));
+/** An island with a cottage, `size` px across. Its own win: somebody lights a big fire. */
+export const cottageIsland = (size) => box(size, size, view('cottage', size, size, clamp(Math.round(size / 62), 2, 10)));
+/** An island with trees in flower, `size` px across. Its own win: the wind takes their petals. */
+export const blossomIsland = (size) => box(size, size, view('blossom', size, size, clamp(Math.round(size / 62), 2, 10)));
+/** Two rabbits in scarves on an island of their own, `size` px across. Their own win: they hop for joy. */
+export const rabbits = (size) => box(size, size, view('rabbits', size, size, clamp(Math.round(size / 48), 2, 12)));
+/** The rabbits who watch the whales go by, filling a box of `w` x `h` px. Their own win: the whales leap. */
+export const watching = (w, h) => filling('watching', w, h);
+/** A thin moon over the clouds, filling a box of `w` x `h` px. Its own win: the stars come out. */
+export const moon = (w, h) => filling('moon', w, h);
+/** A whale's tail over the clouds as she goes down, filling a box of `w` x `h` px. Its own win: it slaps down, and comes up again. */
+export const whaleTail = (w, h) => filling('tail', w, h);
+/** Birds who fly by over the clouds, filling a box of `w` x `h` px. Their own win: a great flock of them. */
+export const birds = (w, h) => filling('birds', w, h);
+/** A cloud, `size` px across. Its own win: it rains. */
+export const cloud = (size) => box(size, size, view('cloud', size, size, clamp(Math.round(size / 60), 2, 10)));
+@@painted
+/** A table (see `table`) with nothing on it, for something by itself: only what's put on it is seen. Call begin() first. */
+function emptyTable(w, h) {
+  const pic = bare(w, h);
+  /** A dot's number (see `ink`) as [red, green, blue]. */
+  const colour = (c) => [c & 255, (c >> 8) & 255, (c >> 16) & 255];
+  const on = {
+    begin: pic.begin,
+    show: pic.show,
+    /** A dot. */
+    put: (i, j, c) => pic.put(i, j, 1, colour(c)),
+    /** One that lets some through. */
+    lay: (i, j, c, a) => pic.put(i, j, 1, c, a),
+    /** A piece with its corner at (x, y). */
+    piece({ all, at = 0, w: pw, h: ph }, x, y) {
+      for (let j = 0; j < ph; j++) for (let i = 0; i < pw; i++) if (all[at + j * pw + i]) on.put(x + i, y + j, all[at + j * pw + i]);
+    },
+    /** One of a sheet's poses, its middle at (x, y). */
+    pose(sheet, n, x, y) {
+      const one = sheet.list[n];
+      on.piece({ all: sheet.all, at: one.at, w: one.w, h: one.h }, Math.round(x) + one.x, Math.round(y) + one.y);
+    },
+  };
+  return on;
+}
+/** For SHOWS: a whale by itself. long: how long, as a share of the picture's width; swims: how it's seen; yaw: in its leap; beat: how fast its tail goes; blows: does it blow now and then? */
+const byItself = (long, swims, yaw, beat, blows) => ({
+  /** It as it swims, and as it leaps. */
+  *paint(w) {
+    yield swimming(Math.round(w * long), swims);
+    yield leaping(Math.round(w * long * 0.98), LEAPS[1], yaw);
+  },
+  /** It swims on the spot; for its win it goes down, and comes up in a leap. */
+  play(w, h, pics) {
+    const on = emptyTable(w, h);
+    const [one, leaps] = pics.map(ready);
+    /** Draw it for a moment. */
+    return (ctx, t, win) => {
+      on.begin();
+      const down = win == null ? 0 : win < 0.6 ? eased(win / 0.6) : win < 3 ? 1 : 1 - eased(clamp((win - 3) / 0.9));
+      const [x, y] = [w * 0.51 + Math.sin(t * 0.4) * w * 0.012, h * 0.52 + Math.sin(t * 0.9) * h * 0.02 + down * h];
+      if (down < 1) on.pose(one, Math.floor(t * beat) % STROKE, x, y);
+      const a = win == null ? -1 : (win - 0.55) / 2.5;
+      if (a > 0 && a < 1) on.pose(leaps, Math.round(a * (LEAPS[1] - 1)), w * (0.3 + a * 0.42), h * 1.55 - h * 1.06 * 4 * a * (1 - a));
+      if (blows && !down) drawBreath(on, x + w * long * 0.2, y - w * long * 0.13, ((t + 2) % 6) - 0.5, w / 96);
+      on.show(ctx);
+    };
+  },
+});
+/** For SHOWS: an island by itself. isle(w, h): its place (see whaleView), grow(plate, isle, w): what's on it, over(table, isle, w, t, win): what moves. */
+const aloft = (isle, grow, over) => ({
+  /** The island. */
+  paint(w, h) {
+    const s = plate(w, h);
+    const it = isle(w, h);
+    island(s, it);
+    grow(s, it, w);
+    return [s.pictures[0]];
+  },
+  /** It bobs on the air. */
+  play(w, h, pics) {
+    const on = emptyTable(w, h);
+    const pic = ready(pics[0]);
+    /** Draw it for a moment. */
+    return (ctx, t, win) => {
+      on.begin();
+      const bob = Math.round(Math.sin(t * 0.9) * h * 0.012);
+      on.piece(pic, 0, bob);
+      const it = isle(w, h);
+      over(on, { ...it, top: it.top + bob }, w, t, win);
+      on.show(ctx);
+    };
+  },
+});
+const clear = (c) => c; // (no haze before these)
+const RAIN = [[104, 92, 204], [142, 132, 226]];
+/** Where an island is that's by itself: its grass on this row (a share of the height). */
+const isleAt = (top, deep, own) => (w, h) => ({ cx: w / 2, top: Math.round(h * top), half: w * 0.42, deep: h * deep, own, hazy: 0 });
+/** For SHOWS: a part of the scene. tall: how much higher it's painted than there's room for, from: where what's seen of it starts (a share of that), look(w, h): what's different in it (see whaleView). */
+const part = (tall, from, look) => ({
+  /** Its pictures. */
+  paint: (w, h) => whalePictures(w, Math.round(h * tall), undefined, look(w, Math.round(h * tall))),
+  /** Plays it, moved up by what isn't seen. */
+  play(w, h, pics) {
+    const high = Math.round(h * tall);
+    const draw = whalesPlay(w, high, pics, look(w, high));
+    /** Draw it for a moment. */
+    return (ctx, t, win) => draw({ putImageData: (paper) => ctx.putImageData(paper, 0, -Math.round(high * from)) }, t, win);
+  },
+});
+/** The islands, out of sight. */
+const noIslands = () => [1, 2, 3].map((own) => ({ cx: -900, top: -900, half: 4, deep: 4, own, hazy: 0, after: 9 }));
+/** The whales in a view of which one dot of the game is q dots. */
+const whalesAt = (w, h, q, line) => ({
+  line,
+  islands: noIslands(),
+  mother: { long: Math.round(96 * q), x: w * 0.56, y: line - 12 * q },
+  calf: { long: Math.round(44 * q), x: w * 0.2, y: line - 30 * q },
+  leap: [Math.round(112 * q), Math.round(54 * q)],
+  foam: line + 40 * q,
+});
+const SHOWS = {
+  // (all of it, as in the game: what's in it keeps clear of where the letter wheel would be)
+  scene: { paint: (w, h, { W, H, dot }) => whalePictures(w, h, wheelOn(W, H, dot)), play: (w, h, pics) => whalesPlay(w, h, pics) },
+  whale: byItself(0.93, { yaw: 0.62, pitch: 0.11, roll: 0.3 }, 0.45, 9, true),
+  calf: byItself(0.84, { yaw: 0.6, pitch: 0.2, roll: 0.25 }, 0.55, 14, false),
+  leap: part(1.3, 0.1, (w, h) => ({ wide: true, size: h / 160, rabbits: false, ...whalesAt(w, h, h / 160, Math.round(h * 0.56)) })),
+  watching: part(1.5, 0.27, (w, h) => ({
+    wide: false,
+    size: h / 168,
+    ...whalesAt(w, h, h / 168, Math.round(h * 0.56)),
+    mother: { long: Math.round((96 * h) / 168), x: w * 0.6, y: h * 0.5 },
+    calf: { long: Math.round((44 * h) / 168), x: w * 0.16, y: h * 0.42 },
+  })),
+  clouds: {
+    /** The sky, and the rows of clouds. */
+    *paint(w, h) {
+      const v = cloudView(w, h);
+      const s = plate(w, h);
+      sky(s, v);
+      yield s.pictures[0];
+      for (const [n, row] of v.rows.entries()) yield cloudRow(row, v.across, n, Math.max(4, (v.rows[n + 1]?.base ?? h + 40) - row.base));
+    },
+    /** They drift; for their win a wave runs through them from two places. */
+    play(w, h, pics) {
+      const v = cloudView(w, h);
+      const on = table(w, h);
+      const [back, ...rows] = pics.map(ready);
+      const heave = new Int16Array(w);
+      const breaks = [[0.3, w * 0.3], [1.5, w * 0.72]];
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        on.dots.set(back.all);
+        for (const [n, row] of rows.entries()) {
+          const moved = win != null && n > 1;
+          if (moved) heaveAt(v, win, heave, 0.3 + (n - 2) * 0.22, breaks);
+          on.belt(row, t * v.rows[n].speed * 1.6, moved ? heave : undefined);
+          if (n === 3 && win != null) drawFlock(on, v, win, breaks[0]);
+        }
+        on.show(ctx);
+      };
+    },
+  },
+  windmill: aloft(
+    isleAt(0.56, 0.5, 71),
+    (s, isle, w) => {
+      const q = w / 68;
+      mill(s, ...spotOn(isle, 0.16), 25 * q, 8, clear);
+      for (const [f, tall, own] of [[-0.42, 17, 901], [-0.76, 11, 911], [0.74, 11, 921]]) tree(s, ...spotOn(isle, f), tall * q, 8, own, clear);
+    },
+    (on, isle, w, t, win) => {
+      const q = w / 68;
+      const [x, y] = spotOn(isle, 0.16).map(Math.round);
+      drawFall(on, ...spotOn(isle, -0.18).map(Math.round), Math.round(30 * q), Math.max(2, Math.round(3 * q)), t, clear);
+      // (a gust: fast at first, then ever less. It's a whole number of quarters in all, so they end where they'd be)
+      const gust = win == null ? 0 : (1 - (1 - clamp(win / 3.9)) ** 3) * Math.PI * 7.5;
+      drawSails(on, x, y - Math.round(25 * q * 1.07), 23 * q, 3.8 * q, 0.5 + t * 0.62 + gust, clear);
+    }
+  ),
+  cottage: aloft(
+    isleAt(0.56, 0.46, 81),
+    (s, isle, w) => {
+      const q = w / 54;
+      cottage(s, ...spotOn(isle, 0.08), Math.round(17 * q), 8, clear);
+      for (const [f, tall, own] of [[-0.5, 19, 931], [0.68, 14, 941]]) tree(s, ...spotOn(isle, f), tall * q, 8, own, clear);
+    },
+    (on, isle, w, t, win) => {
+      const q = w / 54;
+      drawFall(on, ...spotOn(isle, 0.42).map(Math.round), Math.round(24 * q), Math.max(1, Math.round(2 * q)), t, clear);
+      const [x, y] = chimneyOf(...spotOn(isle, 0.08), Math.round(17 * q));
+      drawSmoke(on, x, y, t, clear);
+      // (a big fire: more smoke, and sparks)
+      if (win == null) return;
+      for (const more of [1.3, 2.9, 4.1]) if (win > 0.2 && win < 3.5) drawSmoke(on, x, y, win * 3 + more, clear);
+      const r = seeded(4);
+      for (let n = 0; n < 26; n++) {
+        const [late, side] = [r() * 2.9, r() - 0.5];
+        const age = win - late;
+        if (age > 0 && age < 1) on.lay(Math.round(x + side * age * 22 + 1), Math.round(y - age * w * 0.34), n % 2 ? [255, 226, 140] : [251, 162, 135], 1 - age);
+      }
+    }
+  ),
+  blossom: aloft(
+    isleAt(0.6, 0.42, 91),
+    (s, isle, w) => {
+      const q = w / 54;
+      for (const [f, tall, own] of [[-0.06, 29, 951], [0.56, 19, 961], [-0.64, 16, 971]]) tree(s, ...spotOn(isle, f), tall * q, 8, own, clear);
+    },
+    (on, isle, w, t, win) => {
+      const r = seeded(12);
+      // petals: one now and then, and many in its win
+      for (let n = 0; n < 110; n++) {
+        const [x, y, late, fast] = [w * (0.16 + r() * 0.62), w * (0.12 + r() * 0.4), r(), 0.7 + r() * 0.5];
+        const age = n < 3 ? ((t * 0.16 + late) % 1) * 2.4 : win == null ? -1 : win - late * 2;
+        if (age < 0 || age > 2.4) continue;
+        const a = Math.min(1, age * 5, (2.4 - age) * 3);
+        const i = Math.round(x + age * w * 0.2 * fast * (n < 3 ? 0.5 : 1.3));
+        const j = Math.round(y + age * w * 0.12 * fast + Math.sin(age * 5 + n) * 2);
+        for (const [dx, dy, c] of [[0, 0, 5], [1, 0, 4], [0, 1, 3], [1, 1, 2]]) if (dy < 1 || n % 2) on.lay(i + dx, j + dy, BLOOM[c], a);
+      }
+    }
+  ),
+  rabbits: aloft(
+    isleAt(0.66, 0.36, 75),
+    () => {},
+    (on, isle, w, t, win) => {
+      /** How high rabbit n is off the ground. */
+      const jump = (n) => (win == null || win > 3.6 ? 0 : Math.abs(Math.sin(win * 5.4 + n * 1.5)) * 8 * Math.min(1, win * 4, (3.6 - win) * 3));
+      for (const [f, n] of [[-0.42, 1], [0.44, 0]]) {
+        const [x, y] = spotOn(isle, f);
+        drawRabbit(on, x, y, n, t, jump(n));
+      }
+    }
+  ),
+  moon: {
+    /** The sky with the moon in it, and some clouds. */
+    *paint(w, h) {
+      const v = moonView(w, h);
+      const s = plate(w, h);
+      sky(s, v);
+      yield s.pictures[0];
+      for (const [n, [x, y, wide, tall]] of [[w * 0.3, h * 1.02, w * 0.95, h * 0.34], [w * 1.3, h * 0.82, w * 0.7, h * 0.22]].entries()) {
+        const across = Math.round(w * 2);
+        const heap = heaped(h, [{ x: across - x, base: y, wide, tall, whole: true }], n ? FARCLOUD : CLOUD, 7 + n, 0, across);
+        const dots = new Uint8ClampedArray(heap.dots.length);
+        for (let j = 0; j < h; j++) for (let i = 0; i < across; i++) for (let c = 0; c < 4; c++) dots[(j * across + i) * 4 + c] = heap.dots[(j * across + across - 1 - i) * 4 + c];
+        yield { w: across, h, dots, top: 0 };
+      }
+    },
+    /** They drift by; for its win the stars come out. */
+    play(w, h, pics) {
+      const on = table(w, h);
+      const [back, near, far] = pics.map(ready);
+      const r = seeded(21);
+      const stars = Array.from({ length: Math.round((w * h) / 130) }, () => [Math.floor(r() * w), Math.floor(r() * h * 0.8), 0.1 + r() * 1.4, r()]);
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        on.dots.set(back.all);
+        if (win != null)
+          for (const [i, j, when, big] of stars) {
+            const a = swell(win, when, when + 0.3, 3.1 + big * 0.5, 3.5 + big * 0.45) * (0.75 + 0.25 * Math.sin(win * 9 + big * 20));
+            on.lay(i, j, [255, 250, 232], a);
+            if (big > 0.72) for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) on.lay(i + x, j + y, [255, 244, 220], a * 0.6);
+          }
+        on.belt(far, t * 1.6);
+        on.belt(near, t * 2.4 + w * 0.35);
+        on.show(ctx);
+      };
+    },
+  },
+  tail: {
+    /** The sky, the clouds, and the last part of a leap. */
+    *paint(w, h) {
+      const s = plate(w, h);
+      sky(s, { ...whaleView(w, h, undefined, { wide: true, size: h / 74, line: Math.round(h * 0.8), sun: [w * 1.4, h * 0.7] }), h: h * 9 });
+      yield s.pictures[0];
+      for (const [n, [base, long, tall]] of [[0.84, 0.5, 0.2], [1.06, 0.66, 0.26]].entries())
+        yield cloudRow({ base: Math.round(h * base), long: h * long, tall: h * tall, list: n ? CLOUD : FARCLOUD }, Math.round(w * 2), 3 + n, Math.round(h * 0.25));
+      yield leaping(Math.round(Math.min(w, h) * 1.5), LEAPS[1], 0.45);
+    },
+    /** It sways; for its win it slaps the clouds, so that puffs of them fly up. */
+    play(w, h, pics) {
+      const on = table(w, h);
+      const [back, far, near, sheet] = pics.map(ready);
+      const m = Math.min(w, h);
+      const [x, foot] = [w * 0.5 + m * 0.2, h * 0.86];
+      const r = seeded(8);
+      const puffs = Array.from({ length: 46 }, (_, n) => {
+        const a = (r() - 0.5) * 2;
+        return { when: 0.5 + r() * 0.16, x: x + a * m * 0.2, y: foot, fast: [a * m * (0.3 + r() * 0.5), -m * (0.7 + r() * 1.2) * (1 - Math.abs(a) * 0.35)], big: m * (0.02 + r() ** 2 * 0.06), last: 0.9 + r() * 0.7, front: n % 2 > 0 };
+      });
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        on.dots.set(back.all);
+        on.belt(far, t * 1.2);
+        const down = win == null ? 0 : win < 0.5 ? (win / 0.5) ** 2 : win < 2.2 ? 1 : 1 - eased(clamp((win - 2.2) / 1.5));
+        const one = sheet.list[20 + Math.round(down * 2 + 0.5 + Math.sin(t * 1.1) * 0.5)];
+        on.piece({ all: sheet.all, at: one.at, w: one.w, h: one.h }, Math.round(x + Math.sin(t * 0.7) * m * 0.02) + one.x, Math.round(h * 1.02 + down * h * 0.66 + Math.sin(t * 0.9) * h * 0.02) + one.y);
+        if (win != null) drawBursts(on, puffs, win, false);
+        on.belt(near, t * 2);
+        if (win != null) drawBursts(on, puffs, win, true);
+        on.show(ctx);
+      };
+    },
+  },
+  birds: {
+    /** The morning sky, and the clouds under them. */
+    *paint(w, h) {
+      const v = whaleView(w, h, undefined, { wide: true, size: h / 74, line: Math.round(h * 0.86), sun: [w * 0.72, h * 0.66], rows: [] });
+      const s = plate(w, h);
+      sky(s, { ...v, h: h * 9 });
+      yield s.pictures[0];
+      yield cloudRow({ base: Math.round(h * 0.95), long: h * 0.5, tall: h * 0.2, list: FARCLOUD }, Math.round(w * 2), 3, Math.round(h * 0.1));
+    },
+    /** A few at a time; for their win all of them. */
+    play(w, h, pics) {
+      const on = table(w, h);
+      const [back, row] = pics.map(ready);
+      const [wing, body] = [ink([88, 64, 158]), ink([122, 98, 190])];
+      /** One of them, its middle at (x, y); beat: where its wings are. */
+      const bird = (x, y, beat) =>
+        BIRD[[0, 1, 2, 1][Math.floor(beat) & 3]].forEach((line, j) => {
+          for (let i = 0; i < 7; i++) if (line[i] === 'x') on.put(Math.round(x) + i - 3, Math.round(y) + j, j > 1 ? body : wing);
+        });
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        on.dots.set(back.all);
+        on.belt(row, t * 2);
+        // (one in front, and the others behind it to both sides)
+        const x = ((t * 15 + w * 0.5) % (w + 70)) - 10;
+        for (let n = 0; n < 7; n++) bird(x - Math.ceil(n / 2) * 8, h * 0.36 + (n % 2 ? -1 : 1) * Math.ceil(n / 2) * 5 + Math.sin(t * 1.3) * 3, t * 9 + n * 1.3);
+        if (win != null) {
+          const r = seeded(6);
+          for (let n = 0; n < 46; n++) {
+            const [late, high, fast, beat] = [r() * 1.3, r(), 0.85 + r() * 0.4, r() * 4];
+            bird(-12 + (win - late) * fast * (w + 24) * 0.46, h * (0.06 + high * 0.66) - Math.sin(win * 2 + n) * 3, win * 12 + beat);
+          }
+        }
+        on.show(ctx);
+      };
+    },
+  },
+  cloud: {
+    /** One heap of it. */
+    paint(w, h) {
+      const heap = heaped(h, [{ x: w * 0.5, base: h * 0.66, wide: w * 0.9, tall: h * 0.46, whole: true }], CLOUD, 5, 0, w);
+      const dots = new Uint8ClampedArray(heap.dots.length);
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) for (let c = 0; c < 4; c++) dots[(j * w + i) * 4 + c] = heap.dots[(j * w + w - 1 - i) * 4 + c];
+      return [{ w, h, dots }];
+    },
+    /** It bobs; for its win a shower falls from it. */
+    play(w, h, pics) {
+      const on = emptyTable(w, h);
+      const pic = ready(pics[0]);
+      const r = seeded(3);
+      const drops = Array.from({ length: 70 }, () => [w * (0.14 + r() * 0.72), r() * 2.6, 0.8 + r() * 0.5]);
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        on.begin();
+        if (win != null)
+          for (const [x, when, fast] of drops) {
+            const age = win - when;
+            const j = Math.round(h * 0.6 + age * h * 0.62 * fast);
+            if (age > 0) for (let n = 0; n < 4; n++) on.lay(Math.round(x), j - n, n ? RAIN[1] : RAIN[0], n > 2 ? 0.5 : 1);
+          }
+        on.piece(pic, Math.round(Math.sin(t * 0.5) * w * 0.02), Math.round(Math.sin(t * 0.9) * h * 0.02));
+        on.show(ctx);
+      };
+    },
+  },
+};
+/** How the scene lies where only its sea of clouds is shown. */
+const cloudView = (w, h) => whaleView(w, h, undefined, { wide: true, size: h / 120, line: Math.round(h * 0.3), rows: cloudRows(h, h / 120), across: Math.max(400, Math.round(w * 1.5)), sun: [w * 0.8, h * 0.24] });
+/** And for the moon by itself: only the sky, and a small part of that. */
+const moonView = (w, h) => whaleView(w, Math.round(h * 2.4), undefined, { h, wide: true, size: h / 40, line: Math.round(h * 2), sun: [w * 2, h * 2] });
+/** The rows of clouds for a picture h dots high whose horizon is nearly at its top. */
+const cloudRows = (h, q) =>
+  whaleView(300, 200, [200, 100, 50]).rows.map((row, n) => ({
+    ...row,
+    base: Math.round(h * 0.3 + [1, 7, 18, 34, 54, 78, 104][n] * q),
+    long: [30, 46, 70, 92, 112, 132, 140][n] * q,
+    tall: [8, 15, 24, 33, 42, 50, 54][n] * q,
+  }));
+@@paper linear-gradient(#b9a1ea, #f0dcf2)
+@@items
+{ id: 'whale', name: { en: 'Sky whale', es: 'Ballena del cielo' }, draw: (s) => whale(s), win },
+{ id: 'leap', name: { en: 'Whales over the clouds', es: 'Ballenas sobre las nubes' }, fills: true, wide: true, draw: (w, h) => leap(w, h), win },
+{ id: 'windmill', name: { en: 'Windmill in the air', es: 'Molino en el aire' }, draw: (s) => windmillIsland(s), win },
+{ id: 'rabbits', name: { en: 'Rabbits in scarves', es: 'Conejos con bufanda' }, draw: (s) => rabbits(s), win },
+{ id: 'calf', name: { en: 'Whale calf', es: 'Cría de ballena' }, draw: (s) => calf(s), win },
+{ id: 'clouds', name: { en: 'Sea of clouds', es: 'Mar de nubes' }, fills: true, wide: true, draw: (w, h) => seaOfClouds(w, h), win },
+{ id: 'cottage', name: { en: 'Cottage in the air', es: 'Casita en el aire' }, draw: (s) => cottageIsland(s), win },
+{ id: 'moon', name: { en: 'Morning moon', es: 'Luna de la mañana' }, fills: true, wide: true, draw: (w, h) => moon(w, h), win },
+{ id: 'watching', name: { en: 'Watching the whales', es: 'Mirando las ballenas' }, fills: true, wide: true, draw: (w, h) => watching(w, h), win },
+{ id: 'blossom', name: { en: 'Blossom island', es: 'Isla en flor' }, draw: (s) => blossomIsland(s), win },
+{ id: 'tail', name: { en: 'Whale tail', es: 'Cola de ballena' }, fills: true, draw: (w, h) => whaleTail(w, h), win },
+{ id: 'birds', name: { en: 'Birds over the clouds', es: 'Pájaros sobre las nubes' }, fills: true, wide: true, draw: (w, h) => birds(w, h), win },
+{ id: 'cloud', name: { en: 'Rain cloud', es: 'Nube de lluvia' }, draw: (s) => cloud(s), win },

@@ -227,22 +227,22 @@ way round, there's a switch in Options.
 
 ## Themes, tokens and perks
 
-**102 themes** (`js/themes.js`), all original designs. All but three have their
+**107 themes** (`js/themes.js`), all original designs. All but three have their
 own animated background and a win effect that plays for 4 seconds when a level
 is finished. They're drawn with CSS and inline SVG (Castle's and Treasure's are
-small 3D scenes in big pixels, and seven more are pixel art, such as Night Walk
-and Sky Harbor), with no image files. The three without are High contrast,
+small 3D scenes in big pixels, ten others are pixel art, and Bamboo and
+Nautilus are painted by code), with no image files. The three without are High contrast,
 Monochrome and Color-safe, which are for seeing the game clearly;
 Night Red's background keeps still. Reduce motion (in Options,
 or the device's own setting) holds every background still.
 
 | Group     | Themes | Free | Unlocked with a token |
 | --------- | ------ | ---- | --------------------- |
-| Light     | 27     | 6    | 21                    |
+| Light     | 32     | 6    | 26                    |
 | Semi-dark | 30     | 6    | 24                    |
 | Dark      | 27     | 6    | 21                    |
 | Special   | 18     | 7    | 11                    |
-| **All**   | **102** | **25** | **77**              |
+| **All**   | **107** | **25** | **82**              |
 
 The Special themes also change how the squares and the wheel are drawn
 (`css/themes-special.css`, `css/themes-retro.css`). Free: High contrast,
@@ -275,7 +275,7 @@ through Reset and are in backups.
 | Golden Letters    | 1      | Gold letters on the wheel, in Art Deco lettering. |
 | Neon Everywhere   | 2      | The Neon themes' glow on any theme, in that theme's own colours. |
 
-77 themes + 18 for the perks = **95 tokens**, so earning all 149 leaves 54 spare
+82 themes + 18 for the perks = **100 tokens**, so earning all 149 leaves 49 spare
 for now.
 
 Under Theme Shuffle, Light, Semi-dark, Dark, Neon and Special choose which
@@ -545,7 +545,7 @@ js/
   progress.js           what spans levels: free hints and rockets, words found, stats, backups
   scores.js             this device's scores, per level
   storage.js            localStorage wrapper
-  themes.js             the 102 themes
+  themes.js             the 107 themes
   unlocks.js            tokens and perks
   shuffle.js            the Theme Shuffle perk
   achievements.js       the 42 achievements
@@ -557,11 +557,13 @@ js/
   slim.js               makes a background's lights and largest pieces small enough for a phone
   pixel-stage.js        plays Castle's, Treasure's and the pixel-art backgrounds on a small canvas
   retro-scenes.js, lowpoly.js  Castle's and Treasure's 3D scenes, and what draws them
-  night-walk.js, station.js, after-rain.js, alley.js, alley-cats.js  the scenes in pixel art,
-  sky-harbor.js, airships.js, sky-folk.js, after-hours.js, pool-guests.js,
-  silk.js, silk-cloth.js, silk-folk.js  ...more of them
-  pixel-*.js            ...and what they're painted with
-  painting.js           Plumage's, Castle's, Treasure's and the pixel-art scenes' pictures, painted by...
+  night-walk.js, station.js, after-rain.js, alley.js, alley-cats.js, sky-harbor.js, airships.js, sky-folk.js,
+  after-hours.js, pool-guests.js, silk.js, silk-cloth.js, silk-folk.js, sky-whales.js, whale.js,
+  tea-hills.js, red-panda.js, frosted.js, cardinals.js  the scenes in pixel art
+  pixel-*.js, round-parts.js  ...and what they're painted with
+  bamboo.js, ink.js     Bamboo, painted with a brush and ink
+  nautilus.js           Nautilus' shell and pearls
+  painting.js           the pictures of Plumage, Castle, Treasure and all of the scenes above, painted by...
   painter.js, paint-worker.js  ...a background thread, so the game doesn't wait
   motion.js             reduced motion
   leaderboard.js        online leaderboard (api/leaderboard.php)

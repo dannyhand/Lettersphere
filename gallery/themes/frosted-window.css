@@ -1,0 +1,34 @@
+/*! Frosted Window, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for frosted-window.js, which says how to use them. What moves is drawn on
+   small canvases by the script. */
+
+/* the box the scene, or one thing from it, comes in */
+.frosted-window {
+  position: relative;
+}
+.frosted-window-scene,
+.frosted-window-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.frosted-window-scene {
+  background: #eceefa;
+}
+.frosted-window > * {
+  position: absolute;
+}
+/* what shows its pictures: they're small, and shown big, with every dot sharp */
+frosted-window-view {
+  top: 0;
+  opacity: 0; /* (until it's painted) */
+  transition: opacity 0.35s ease;
+}
+frosted-window-view.frosted-window-on {
+  opacity: 1;
+}
+frosted-window-view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}

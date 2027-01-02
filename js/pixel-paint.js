@@ -255,16 +255,18 @@ export const DRIFT = 800; // how many dots wide the clouds are, before they come
  * Heaped clouds as a picture DRIFT dots wide and h high, that comes round again: each of `clouds` is { x, base,
  * wide, tall }, its middle, the row of its flat underside, and its size in dots. list: their shades, from dark
  * to light. The sun is up on the left. (Where there's no cloud, nothing is.) split: how much smaller the heaps of
- * a big one are, for its size, and so how many more it has (0 to 0.6).
+ * a big one are, for its size, and so how many more it has (0 to 0.6). across: another width than DRIFT. A small
+ * cloud can be `whole`: of more heaps and with a smoother edge, as it would have gaps in it otherwise.
  */
-export function heaped(h, clouds, list, seed = 3, split = 0) {
-  const dots = new Uint8ClampedArray(DRIFT * h * 4);
+export function heaped(h, clouds, list, seed = 3, split = 0, across = DRIFT) {
+  const dots = new Uint8ClampedArray(across * h * 4);
   const r = dice(seed);
-  for (const { x, base, wide, tall } of clouds) {
+  for (const { x, base, wide, tall, whole } of clouds) {
     // a cloud is a heap of balls: small ones along its foot, big ones above them, more on one side
     const balls = [];
     const fine = 1 - clamp((wide - 50) / 220) * split;
-    const many = Math.round((16 + wide / 5) / fine);
+    const many = Math.round(((16 + wide / 5) / fine) * (whole ? 2 : 1));
+    const ragged = whole ? 0.45 : 1;
     const peak = 0.3 + r() * 0.4;
     for (let n = 0; n < many; n++) {
       const low = split && n % 4 === 0; // (these stand along its foot, so that there's no gap in that)
@@ -288,7 +290,8 @@ export function heaped(h, clouds, list, seed = 3, split = 0) {
       const near = balls.filter(([bx, , q]) => Math.abs(i - bx) < q + 3);
       if (!near.length) continue;
       for (let j = Math.max(0, Math.floor(base - tall * 1.25)); j < Math.min(h, base - 1.5); j++) {
-        const rough = (noise(i / 3.1, j / 2.6, 31) - 0.5) * 2.2 + (noise(i / 7, j / 6, 32) - 0.5) * 3;
+        const rough =
+          ((noise(i / 3.1, j / 2.6, 31) - 0.5) * 2.2 + (noise(i / 7, j / 6, 32) - 0.5) * 3) * ragged;
         let [front, light] = [-1e9, 0];
         for (const [bx, by, q, ahead, own] of near) {
           const [a, b] = [(i - bx) / q, (j - by) / q];
@@ -305,11 +308,14 @@ export function heaped(h, clouds, list, seed = 3, split = 0) {
         if (front < -1e8 || j > base - 1.5 - noise(i / 6, 3, 33) * 3) continue;
         const low = (base - j) / tall; // its foot is in its own shade
         const v = light * 0.8 + 0.1 + clamp(low * 1.3) * 0.26 - 0.1 * clamp(0.35 - low) * 3;
-        dots.set([...shade(list, v, i & 3, j, 0.9), 255], (j * DRIFT + (((i % DRIFT) + DRIFT) % DRIFT)) * 4);
+        dots.set(
+          [...shade(list, v, i & 3, j, 0.9), 255],
+          (j * across + (((i % across) + across) % across)) * 4
+        );
       }
     }
   }
-  return { w: DRIFT, h, dots };
+  return { w: across, h, dots };
 }
 
 /**
@@ -331,4 +337,24 @@ export function leafy(s, x, y, rx, ry, z, what, lists, own, { flowers = null, di
       const from = bloom ? flowers : lists;
       s.put(i, j, z, what, ...from.map((list) => shade(list, bloom ? v + 0.12 : v, i, j, bloom ? 0.6 : 0.7)));
     }
+}
+
+/** About where the letter wheel is on a picture of w by h dots, if nobody says (for trying a scene out): [column, row, half its width]. */
+export const wheelIn = (w, h) =>
+  w > h * 1.15 ? [w * 0.772, h * 0.583, h * 0.262] : [w / 2, h * 0.787, w * 0.4];
+
+/**
+ * Where there's room for a face in a tall window, however big a level's crossword is (tools/claude/room.py shows it). wheel: where the letter
+ * wheel is, [column, row, half its width, px to a dot]; h: how many rows the window has. Gives { small: a short phone?, end: the row that the
+ * crossword comes down to at most, low(off, half): the lowest row to stand on beside the wheel, clear of it, `off` to the side of its
+ * middle, for something that reaches `half` towards it }.
+ */
+export function roomBeside([, cy, q, px = 3], h) {
+  const small = h * px <= 700; // (in a taller window there's a strip of 66 px between the crossword and the wheel; here it's 19)
+  return {
+    small,
+    end: cy - q - (small ? 19 : 66) / px,
+    /** How low something can stand beside the wheel: on its round edge, there. */
+    low: (off, half) => cy - Math.sqrt(Math.max(0, q * q - Math.max(0, off - half) ** 2)),
+  };
 }

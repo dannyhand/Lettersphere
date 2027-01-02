@@ -2,13 +2,15 @@
 // small canvas (its recipe has a part @@painted): Castle and Treasure, whose scenes are 3D, and those
 // in pixel art. THEME stands for the theme's id. The recipe gives SHOWS, what there is to show, by
 // name:
-//   paint(w, h)       gives the pictures it needs, w by h dots ({ w, h, dots }, and whatever else goes
-//                     with one), one after another; a worker runs this, so it can't use the page (left
-//                     out: it needs none)
+//   paint(w, h, place)   gives the pictures it needs, w by h dots ({ w, h, dots }, and anything else that
+//                     belongs to one), one after another; a worker runs this, so it can't use the page
+//                     (left out: it needs none). place: what it fills, { W, H, dot }, in px: how wide and how
+//                     high that is, and how big a dot is
 //   play(w, h, pics)  returns draw(ctx, t, win): draws it on a canvas for the time t (seconds); win:
 //                     how far its win has got (null: none is playing)
 // `wholeScene` and `turning` below make the usual two kinds of 3D ones. They're left out, with the 3D
-// code they need, for a theme whose SHOWS uses neither.
+// code they need, for a theme whose SHOWS uses neither. `bare` is for pixel art: a picture with nothing
+// on it, for something by itself. It's left out as well where it isn't used.
 //
 // The rest of this file is copied as it is, from the line below on.
 // ----------------
@@ -22,7 +24,7 @@
 /** The HTML for something in SHOWS, `w` x `h` px, each of its dots `dot` px big. */
 function view(what, w, h, dot) {
   const [across, down] = [Math.ceil(w / dot), Math.ceil(h / dot)];
-  return `<THEME-view data-shows="${what}" data-across="${across}" data-down="${down}" style="left:${fx((w - across * dot) / 2)}px;width:${across * dot}px;height:${down * dot}px"></THEME-view>`;
+  return `<THEME-view data-shows="${what}" data-across="${across}" data-down="${down}" data-place="${fx(w)} ${fx(h)} ${dot}" style="left:${fx((w - across * dot) / 2)}px;width:${across * dot}px;height:${down * dot}px"></THEME-view>`;
 }
 /** One thing from the scene, `size` px across. */
 const model = (what, size) => box(size, size, view(what, size, size, clamp(Math.round(size / 90), 2, 6)));
@@ -113,7 +115,43 @@ function turning([up, reach], light, draw, over) {
 }
 
 // ---- (to here) ----
-const waiting = new Map(); // what's to be painted: its number -> { what, w, h, done }
+// ---- only for things by themselves ----
+/**
+ * A picture w by h dots for something by itself: only what's put on it is seen, and the nearest is in front (z). begin(base)
+ * wipes it, and puts on what's there from the start, if anything is (the dots of a picture: red, green, blue, alpha).
+ */
+function bare(w, h) {
+  const paper = new ImageData(w, h);
+  const { data } = paper;
+  const near = new Float32Array(w * h);
+  return {
+    w,
+    h,
+    dots: data,
+    /** Start with this. */
+    begin(base) {
+      if (base) data.set(base);
+      else data.fill(0);
+      near.fill(1e9);
+    },
+    /** Paint a dot, see-through if a is less than 1. */
+    put(i, j, z, colour, a = 1) {
+      if (i < 0 || j < 0 || i >= w || j >= h || a <= 0) return;
+      const n = j * w + i;
+      if (z > near[n]) return;
+      if (a >= 1) near[n] = z;
+      const there = data[n * 4 + 3] / 255;
+      const all = there + (1 - there) * Math.min(1, a);
+      for (let c = 0; c < 3; c++)
+        data[n * 4 + c] = there ? data[n * 4 + c] + ((colour[c] - data[n * 4 + c]) * a) / all : colour[c];
+      data[n * 4 + 3] = all * 255;
+    },
+    /** Put it on the canvas. */
+    show: (ctx) => ctx.putImageData(paper, 0, 0),
+  };
+}
+// ---- (to here, too) ----
+const waiting = new Map(); // what's to be painted: its number -> { what, w, h, place, done }
 let asked = 0; // how many things have been, so far
 let busy = 0; // the number of the one that's being painted
 let worker = null; // the thread that paints them, while there are any
@@ -121,13 +159,13 @@ let alone = false; // has it failed? Then they're painted on the page, a picture
 let idle = 0; // the timer that ends it
 
 /** Have the pictures of something in SHOWS painted, w by h dots, and given to done(pics). Returns a function that calls it off. */
-function havePainted(what, w, h, done) {
+function havePainted(what, w, h, place, done) {
   if (!SHOWS[what].paint) {
     done([]);
     return () => {}; // (there's nothing to call off)
   }
   const n = ++asked;
-  waiting.set(n, { what, w, h, done });
+  waiting.set(n, { what, w, h, place, done });
   paintNext();
   return () => waiting.delete(n); // (it's passed over, if it isn't being painted yet)
 }
@@ -140,7 +178,7 @@ function paintNext() {
     idle = setTimeout(endWorker, 4000); // (its thread and memory are given back)
     return;
   }
-  const [n, { what, w, h }] = first;
+  const [n, { what, w, h, place }] = first;
   busy = n;
   if (!worker && !alone)
     try {
@@ -150,8 +188,8 @@ function paintNext() {
     } catch {
       alone = true; // (no workers here, or this file is from another site)
     }
-  if (worker) worker.postMessage({ n, what, w, h });
-  else paintHere(n, what, w, h);
+  if (worker) worker.postMessage({ n, what, w, h, place });
+  else paintHere(n, what, w, h, place);
 }
 /** Something has been painted: give it to whoever still wants it, and go on. */
 function painted(n, pics) {
@@ -174,9 +212,9 @@ function noWorker() {
   paintNext();
 }
 /** Paint something on the page, with a pause after each picture. */
-async function paintHere(n, what, w, h) {
+async function paintHere(n, what, w, h, place) {
   const pics = [];
-  for (const pic of SHOWS[what].paint(w, h)) {
+  for (const pic of SHOWS[what].paint(w, h, place)) {
     pics.push(pic);
     await new Promise((on) => setTimeout(on));
     if (!waiting.has(n)) break; // (it isn't wanted any more)
@@ -202,8 +240,9 @@ if (typeof customElements !== 'undefined' && !customElements.get('THEME-view'))
         const { shows, across, down } = this.dataset;
         const canvas = sketch(+across, +down, (ctx) => (this.ctx = ctx));
         this.replaceChildren(canvas);
-        // (and once it's there:)
-        this.callOff = havePainted(shows, +across, +down, (pics) => {
+        const [W, H, dot] = this.dataset.place.split(' ').map(Number);
+        // (when it's painted: show it, and have it played)
+        this.callOff = havePainted(shows, +across, +down, { W, H, dot }, (pics) => {
           this.draw = SHOWS[shows].play(+across, +down, pics);
           this.draw(this.ctx, 1, null);
           this.classList.add('THEME-on');
@@ -244,11 +283,8 @@ if (typeof customElements !== 'undefined' && !customElements.get('THEME-view'))
 // In the worker, this file paints what it's asked for.
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope)
   /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
-  globalThis.onmessage = ({ data: { n, what, w, h } }) => {
+  globalThis.onmessage = ({ data: { n, what, w, h, place } }) => {
     // (all of each, but for how far off its dots are, which only the painter needs)
-    const pics = Array.from(SHOWS[what].paint(w, h), ({ far, ...pic }) => pic);
-    postMessage(
-      { n, pics },
-      pics.map(({ dots }) => dots.buffer)
-    );
+    const pics = Array.from(SHOWS[what].paint(w, h, place), ({ far, ...pic }) => pic);
+    postMessage({ n, pics }, [...new Set(pics.map(({ dots }) => dots.buffer))]); // (two can have the same dots)
   };

@@ -51,6 +51,8 @@
 //   @@painted    for a theme that's painted by a script on a small canvas (Castle, or one in pixel art): SHOWS,
 //                what there is to show, and what it needs. tools/claude/gallery-painted.js, which
 //                plays them, comes along, and says what SHOWS has in it
+//   @@player     for a theme whose pieces are painted by a script, but moved by CSS like any others (Bamboo): gallery-inked.js,
+//                the file next to this one that paints them comes along, and says what the recipe has to give it
 //   @@edit js    changes to the finished .js (or @@edit css), each written as
 //                <<<, the text that's there, ===, the text to put instead, >>>
 import fs from 'node:fs';
@@ -333,7 +335,9 @@ let winner = null; // the win's drawing
 let speed = 1; // how fast the scene's own animations go while it plays
 let into = []; // where its pieces go in the scene, if not on top of it all
 if (win) {
-  for (const p of win.found.value.properties) {
+  // (the table has the win itself, or only names it)
+  const named = win.found.value.type === 'Identifier' && win.module.tops.get(win.found.value.name);
+  for (const p of (named ? named.node.declarations[0].init : win.found.value).properties) {
     const key = keyOf(p);
     if (key === 'speed') speed = textIn(win.module, p.value);
     else if (key === 'into')
@@ -360,9 +364,20 @@ if (painted) {
   player = in3D
     ? player.replace(/\/\/ ---- (only for 3D|\(to here\)) ----\n/g, '')
     : player.replace(/\/\/ ---- only for 3D ----\n[\s\S]*?\/\/ ---- \(to here\) ----\n/, '');
+  // (and so does what's for things by themselves)
+  player = /\bbare\(/.test(recipe.painted)
+    ? player.replace(/\/\/ ---- (only for things by themselves|\(to here, too\)) ----\n/g, '')
+    : player.replace(
+        /\/\/ ---- only for things by themselves ----\n[\s\S]*?\/\/ ---- \(to here, too\) ----\n/,
+        ''
+      );
   recipe.use = `pixel-stage.js sketch LINES
 ${in3D ? 'lowpoly.js Shapes camera blank paint clamp\nretro-scenes.js layout frameAt\nbackgrounds-retro.js sceneDrawer TAU' : 'pixel-paint.js clamp'}
 ${recipe.use ?? ''}`;
+}
+if (recipe.player) {
+  player = fs.readFileSync(path.join(ROOT, 'tools/claude', recipe.player), 'utf8');
+  player = player.slice(player.indexOf('// ---------------- painting')).replaceAll('THEME', id).trim();
 }
 // (the game's helpers that the recipe uses)
 const byHand = ['things', 'drawn', 'painted', 'extras', 'items']
@@ -397,8 +412,9 @@ function rename(old) {
   newName.set(old, name);
   return name;
 }
-// The game's names for its backgrounds' classes, animations and ids: b, a letter for the file, -name.
-const NAMES = /(?<![\w/-])b[a-z]-(?!kit\b)([A-Za-z][\w]*(?:-[\w]+)*)/g;
+// The game's names for its backgrounds' classes, animations and ids: b, a letter for the file, -name. (Those letters have run out:
+// Bamboo's begin with gv-, and Nautilus' with nt-. A new file has two letters of its own, added here, below, and in clashes.py and unused.py.)
+const NAMES = /(?<![\w/-])(?:b[a-z]|gv|nt)-(?!kit\b)([A-Za-z][\w]*(?:-[\w]+)*)/g;
 // (the classes that the recipe has a style of its own for, by themselves: checked below against the game's)
 const ownClasses = new Set(
   [
@@ -446,8 +462,10 @@ function settled(code, module) {
 /** The game's code, changed to stand by itself. */
 function change(code) {
   // (a painted theme comes from many files, and here it's all in one)
-  if (painted)
-    code = code.replace(/ \((see )?js\/(?!bg-kit)[\w-]+\.js\)|( in|:)? js\/(?!bg-kit)[\w-]+\.js/g, '');
+  if (painted || recipe.player)
+    code = code
+      .replace(/(\/\/|\*) \(js\/(?!bg-kit)[\w-]+\.js\),? /g, '$1 ') // (at the start of a line)
+      .replace(/ \((see )?js\/(?!bg-kit)[\w-]+\.js\)|(:? see| in|:)? js\/(?!bg-kit)[\w-]+\.js/g, '');
   for (const line of (recipe.rename ?? '').split('\n').filter(Boolean)) {
     const [old, name, file] = line.trim().split(/\s+/);
     if (file) continue; // (see `apart`)
@@ -976,7 +994,7 @@ for (const rule of sheets) {
     continue;
   }
   if (/\[class/.test(rule.head)) {
-    const file = rule.head.match(/class[\^*]='\s*(b[a-z])-/)?.[1];
+    const file = rule.head.match(/class[\^*]='\s*(b[a-z]|gv|nt)-/)?.[1];
     if (file && [...used].some((c) => c.startsWith(`${file}-`))) always.push(rule);
     continue;
   }
@@ -989,7 +1007,7 @@ for (const rule of sheets) {
   if (!kept.length) continue;
   (/reduce-motion/.test(rule.head) ? reduced : normal).push({ ...rule, selectors: kept });
   for (const line of rule.body.matchAll(/animation(?:-name)?:([^;]*)/g))
-    for (const name of line[1].matchAll(/b[a-z]-[\w-]+/g)) animations.add(name[0]);
+    for (const name of line[1].matchAll(/(?<![\w-])(?:b[a-z]|gv|nt)-[\w-]+/g)) animations.add(name[0]);
 }
 const keyframes = sheets.filter(
   (rule) => rule.head.startsWith('@keyframes') && animations.has(rule.head.split(/\s+/)[1])

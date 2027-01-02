@@ -365,6 +365,37 @@
     0 1px 3px rgba(30, 60, 100, 0.16);
 }
 
+/* these themes' empty squares are paler than what's behind them, with a thin edge to set them off */
+:root[data-theme='sky-whales'] {
+  --pale-cell: #f6f0fe;
+  --pale-edge: rgba(90, 50, 160, 0.3);
+}
+:root[data-theme='bamboo'] {
+  --pale-cell: #fdfdf0;
+  --pale-edge: rgba(74, 99, 24, 0.34);
+}
+:root[data-theme='tea-hills'] {
+  --pale-cell: #fdfdee;
+  --pale-edge: rgba(64, 96, 26, 0.36);
+}
+:root:is([data-theme='nautilus'], [data-theme='frosted-window']) {
+  --pale-cell: #fbf9ff;
+  --pale-edge: rgba(94, 88, 160, 0.26);
+}
+:root:is(
+    [data-theme='sky-whales'],
+    [data-theme='bamboo'],
+    [data-theme='tea-hills'],
+    [data-theme='nautilus'],
+    [data-theme='frosted-window']
+  )
+  .cell:not(.void):not(.filled):not(.hinted) {
+  background: var(--pale-cell);
+  box-shadow:
+    inset 0 0 0 1px var(--pale-edge),
+    0 1px 3px rgba(40, 30, 60, 0.16);
+}
+
 /* ---------- keep the background quiet where people read ---------- */
 /* a soft veil behind the crossword, and one at the top behind the top bar +
    stats row. The token themes' backgrounds are the show, so theirs is lighter,

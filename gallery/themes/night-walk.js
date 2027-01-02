@@ -1814,7 +1814,7 @@ const box = (w, h, inside, cls = '') =>
 /** The HTML for something in SHOWS, `w` x `h` px, each of its dots `dot` px big. */
 function view(what, w, h, dot) {
   const [across, down] = [Math.ceil(w / dot), Math.ceil(h / dot)];
-  return `<night-walk-view data-shows="${what}" data-across="${across}" data-down="${down}" style="left:${fx((w - across * dot) / 2)}px;width:${across * dot}px;height:${down * dot}px"></night-walk-view>`;
+  return `<night-walk-view data-shows="${what}" data-across="${across}" data-down="${down}" data-place="${fx(w)} ${fx(h)} ${dot}" style="left:${fx((w - across * dot) / 2)}px;width:${across * dot}px;height:${down * dot}px"></night-walk-view>`;
 }
 /** One thing from the scene, `size` px across. */
 const model = (what, size) => box(size, size, view(what, size, size, clamp(Math.round(size / 90), 2, 6)));
@@ -1825,7 +1825,7 @@ const filling = (what, w, h, rows = LINES) =>
 /** A painted picture, as a canvas. */
 const canvasOf = ({ w, h, dots }) => sketch(w, h, (ctx) => ctx.putImageData(new ImageData(dots, w, h), 0, 0));
 
-const waiting = new Map(); // what's to be painted: its number -> { what, w, h, done }
+const waiting = new Map(); // what's to be painted: its number -> { what, w, h, place, done }
 let asked = 0; // how many things have been, so far
 let busy = 0; // the number of the one that's being painted
 let worker = null; // the thread that paints them, while there are any
@@ -1833,13 +1833,13 @@ let alone = false; // has it failed? Then they're painted on the page, a picture
 let idle = 0; // the timer that ends it
 
 /** Have the pictures of something in SHOWS painted, w by h dots, and given to done(pics). Returns a function that calls it off. */
-function havePainted(what, w, h, done) {
+function havePainted(what, w, h, place, done) {
   if (!SHOWS[what].paint) {
     done([]);
     return () => {}; // (there's nothing to call off)
   }
   const n = ++asked;
-  waiting.set(n, { what, w, h, done });
+  waiting.set(n, { what, w, h, place, done });
   paintNext();
   return () => waiting.delete(n); // (it's passed over, if it isn't being painted yet)
 }
@@ -1852,7 +1852,7 @@ function paintNext() {
     idle = setTimeout(endWorker, 4000); // (its thread and memory are given back)
     return;
   }
-  const [n, { what, w, h }] = first;
+  const [n, { what, w, h, place }] = first;
   busy = n;
   if (!worker && !alone)
     try {
@@ -1862,8 +1862,8 @@ function paintNext() {
     } catch {
       alone = true; // (no workers here, or this file is from another site)
     }
-  if (worker) worker.postMessage({ n, what, w, h });
-  else paintHere(n, what, w, h);
+  if (worker) worker.postMessage({ n, what, w, h, place });
+  else paintHere(n, what, w, h, place);
 }
 /** Something has been painted: give it to whoever still wants it, and go on. */
 function painted(n, pics) {
@@ -1886,9 +1886,9 @@ function noWorker() {
   paintNext();
 }
 /** Paint something on the page, with a pause after each picture. */
-async function paintHere(n, what, w, h) {
+async function paintHere(n, what, w, h, place) {
   const pics = [];
-  for (const pic of SHOWS[what].paint(w, h)) {
+  for (const pic of SHOWS[what].paint(w, h, place)) {
     pics.push(pic);
     await new Promise((on) => setTimeout(on));
     if (!waiting.has(n)) break; // (it isn't wanted any more)
@@ -1914,8 +1914,9 @@ if (typeof customElements !== 'undefined' && !customElements.get('night-walk-vie
         const { shows, across, down } = this.dataset;
         const canvas = sketch(+across, +down, (ctx) => (this.ctx = ctx));
         this.replaceChildren(canvas);
-        // (and once it's there:)
-        this.callOff = havePainted(shows, +across, +down, (pics) => {
+        const [W, H, dot] = this.dataset.place.split(' ').map(Number);
+        // (when it's painted: show it, and have it played)
+        this.callOff = havePainted(shows, +across, +down, { W, H, dot }, (pics) => {
           this.draw = SHOWS[shows].play(+across, +down, pics);
           this.draw(this.ctx, 1, null);
           this.classList.add('night-walk-on');
@@ -1956,13 +1957,10 @@ if (typeof customElements !== 'undefined' && !customElements.get('night-walk-vie
 // In the worker, this file paints what it's asked for.
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope)
   /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
-  globalThis.onmessage = ({ data: { n, what, w, h } }) => {
+  globalThis.onmessage = ({ data: { n, what, w, h, place } }) => {
     // (all of each, but for how far off its dots are, which only the painter needs)
-    const pics = Array.from(SHOWS[what].paint(w, h), ({ far, ...pic }) => pic);
-    postMessage(
-      { n, pics },
-      pics.map(({ dots }) => dots.buffer)
-    );
+    const pics = Array.from(SHOWS[what].paint(w, h, place), ({ far, ...pic }) => pic);
+    postMessage({ n, pics }, [...new Set(pics.map(({ dots }) => dots.buffer))]); // (two can have the same dots)
   };
 
 // ---------------- for Lettersphere's Gallery page ----------------

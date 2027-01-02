@@ -122,6 +122,21 @@ export default {
   Sandbag: 'Bao cát',
   'Orange balloon': 'Khinh khí cầu cam',
 
+  // bamboo
+  'Munching panda': 'Gấu trúc đang ăn',
+  'Climbing cub': 'Gấu trúc con leo cây',
+  'Bamboo grove': 'Rừng tre',
+  'Cub on its back': 'Gấu trúc con nằm ngửa',
+  'Bamboo fountain': 'Đài nước bằng tre',
+  'Rolling cubs': 'Gấu trúc con lăn tròn',
+  'Panda cub': 'Gấu trúc con',
+  'Bamboo stalk': 'Thân tre',
+  'Panda family': 'Gia đình gấu trúc',
+  'Leaves in black ink': 'Lá vẽ bằng mực đen',
+  'Gust of wind': 'Cơn gió mạnh',
+  'Ink circle': 'Vòng tròn mực',
+  'Red seal': 'Con dấu đỏ',
+
   // blanket-fort
   'Rabbit shadow': 'Bóng thỏ',
   'Dog shadow': 'Bóng chó',
@@ -568,6 +583,20 @@ export default {
   'Mossy stone': 'Đá phủ rêu',
   Fireflies: 'Đom đóm',
 
+  // frosted-window
+  Cardinal: 'Chim hồng y',
+  'Frost on the glass': 'Sương giá trên kính',
+  'Cardinal hen': 'Chim hồng y mái',
+  'Snowy cottage': 'Nhà tranh phủ tuyết',
+  'Singing together': 'Cùng nhau hót',
+  'Fern of ice': 'Dương xỉ băng',
+  'Cardinal flying': 'Chim hồng y bay',
+  'Garden in the snow': 'Khu vườn trong tuyết',
+  Snowfall: 'Mưa tuyết',
+  'Melting ice': 'Băng tan',
+  'Snowy branch': 'Cành cây phủ tuyết',
+  'Winter sunrise': 'Bình minh mùa đông',
+
   // glacier
   Iceberg: 'Tảng băng trôi',
   Penguin: 'Chim cánh cụt',
@@ -847,6 +876,21 @@ export default {
   Captain: 'Thuyền trưởng',
   Scholar: 'Học giả',
   Duchess: 'Nữ công tước',
+
+  // nautilus
+  'Nautilus shell': 'Vỏ ốc anh vũ',
+  'White pearl': 'Ngọc trai trắng',
+  'Mother-of-pearl': 'Xà cừ',
+  'String of pearls': 'Chuỗi ngọc trai',
+  'Opal letter': 'Chữ cái opal',
+  Chambers: 'Các khoang trong vỏ ốc',
+  Pearls: 'Ngọc trai',
+  Glints: 'Ánh lấp lánh',
+  'Rolling pearls': 'Ngọc trai lăn',
+  'Gold pearl': 'Ngọc trai vàng',
+  'Opal word': 'Từ bằng opal',
+  Nautilus: 'Ốc anh vũ',
+  'Pearl in a shell': 'Ngọc trong vỏ sò',
 
   // needlework
   Bird: 'Chim',
@@ -1257,6 +1301,19 @@ export default {
   'Airships at dusk': 'Khí cầu lúc chạng vạng',
   'Pier lamp': 'Đèn trên cầu tàu',
   'Striped airship': 'Khí cầu sọc',
+  // sky-whales
+  'Sky whale': 'Cá voi trên trời',
+  'Whales over the clouds': 'Cá voi trên mây',
+  'Windmill in the air': 'Cối xay gió trên không',
+  'Rabbits in scarves': 'Thỏ quàng khăn',
+  'Whale calf': 'Cá voi con',
+  'Cottage in the air': 'Nhà tranh trên không',
+  'Morning moon': 'Trăng buổi sáng',
+  'Watching the whales': 'Ngắm cá voi',
+  'Blossom island': 'Đảo hoa',
+  'Whale tail': 'Đuôi cá voi',
+  'Birds over the clouds': 'Chim trên mây',
+  'Rain cloud': 'Mây mưa',
 
   // sonata
   'Piano keys': 'Phím đàn piano',
@@ -1339,6 +1396,19 @@ export default {
   Larder: 'Kho thực phẩm',
   Dice: 'Xúc xắc',
 
+  // tea-hills
+  'Red panda': 'Gấu trúc đỏ',
+  'Little red train': 'Đoàn tàu nhỏ màu đỏ',
+  'Young tea': 'Búp chè non',
+  'Basket of tea': 'Giỏ chè',
+  'Peeking panda': 'Gấu trúc hé nhìn',
+  'Hills of tea': 'Đồi chè',
+  'Picking together': 'Cùng nhau hái chè',
+  'On the train': 'Trên tàu',
+  'Mountains in the mist': 'Núi trong sương',
+  'Shade tree': 'Cây che bóng',
+  'Dew on the tea': 'Sương trên lá chè',
+
   // temple
   'Rose window': 'Cửa sổ hoa hồng',
   'Stained glass': 'Kính màu',
@@ -1384,10 +1454,8 @@ export default {
   // valentine
   'Cats on the bridge': 'Mèo trên cầu',
   Cupid: 'Thần Tình yêu',
-  'Heart balloon': 'Khinh khí cầu trái tim',
   Swans: 'Thiên nga',
   'Box of chocolates': 'Hộp sô-cô-la',
-  'Two cats': 'Hai chú mèo',
   'Sleeping otters': 'Rái cá ngủ',
   'Heart of stars': 'Trái tim sao',
   'Milk chocolate': 'Sô-cô-la sữa',

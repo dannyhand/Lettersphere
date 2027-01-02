@@ -38,7 +38,7 @@ def borrowed():
         starts = {name[:3] for name, files in styled.items() if own in files}
         code = re.sub(r'(?m)//.*$|/\*.*?\*/', '', open(path, encoding='utf-8').read())
         code = re.sub(r'''\b(?:rad|lin|paint)\(\s*['"][\w-]+|\bid="[\w-]+''', '', code)  # (a gradient's name isn't a class)
-        for name in sorted(set(re.findall(r'(?<![\w#(-])(b[a-z]-[\w-]+)', code))):
+        for name in sorted(set(re.findall(r'(?<![\w#(-])((?:b[a-z]|gv|nt)-[\w-]+)', code))):
             files = styled.get(name)
             if files and own not in files and name[:3] in starts and name not in BORROWED:
                 found.append((name, os.path.basename(path), sorted(files)))
