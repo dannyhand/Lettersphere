@@ -325,9 +325,17 @@
   .nautilus * {
     animation: none !important;
   }
+  .nautilus .nautilus-glint {
+    opacity: 0.8;
+    transform: scale(0.75) rotate(10deg);
+  }
 }
 .reduce-motion .nautilus * {
   animation: none !important;
+}
+.reduce-motion .nautilus .nautilus-glint {
+  opacity: 0.8;
+  transform: scale(0.75) rotate(10deg);
 }
 
 /* ---------- extras: things that aren't in the scene (see the end of nautilus.js) ---------- */

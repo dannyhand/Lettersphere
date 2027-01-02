@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// What the scenes in pixel art cost (Night Walk, Seaside Station, After the Rain, Alleycat, Sky Whales, Tea Hills), and
-// the pictures they're made of. Such a scene is painted once (js/night-walk.js, js/station.js, js/after-rain.js...),
+// What the scenes in pixel art cost (Night Walk, Seaside Station, After the Rain, Alleycat, Sky Whales, Tea Hills, Frosted
+// Window), and the pictures they're made of. Such a scene is painted once (js/night-walk.js, js/station.js, js/after-rain.js...),
 // and then put together dot by dot, 12 times a second (24 in a win: js/backgrounds-*.js). This runs both without
 // a browser.
 //

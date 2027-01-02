@@ -685,7 +685,7 @@ Claude for Claude, but they're ordinary commands, and anyone can run them.
 | A merge with another new theme in it | `both.py`, then `counts.mjs --fix` and the row for a new theme |
 | A new theme, or its colours | `readable.py` for it, `busy.py --unseen`, and `counts.mjs --fix` |
 | How the page is built (`index.html`, `css/style.css`, a new screen) | `pictures.py --screens all --still --against main`: the pages that you didn't mean to change should say 0% |
-| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `wins.py --end`, `wins.py --start`, `moments.py`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `seams.py`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `memory.py`, `clashes.py` and `keyframes.py` |
+| A theme's background or win | `make-gallery-theme.mjs`, `gallery.py compare`, `gallery.py wins`, `gallery.py repaints`, `wins.py --end`, `wins.py --start`, `moments.py`, `gallery-previews.py`, `pictures.py --scene --still --sizes all --tall 500`, `pictures.py --win`, `seams.py`, `nearest.py` for things that move close to each other, `speed.py game` and `speed.py showing` with `--against main` (and `cost.py` where a win is slow) and `tiles.py` for it, `busy.py`, `memory.py`, `clashes.py` and `keyframes.py`; `room.py` if there are faces in it |
 | A background's code, but not how it looks | `same-scene.mjs` |
 | What's on Neon Yellow's pinball table | `pinball.mjs`, besides those for a background |
 | The code that all the wins share (`js/backgrounds.js`) | `wins.py`: every theme's win should be the same as on main |
@@ -1053,9 +1053,9 @@ node tools/claude/painted.mjs seaside-station 412x883 --save /tmp --at 1,20:0.9,
 node tools/claude/painted.mjs --against main                    is every dot the same as it is there?
 ```
 
-Night Walk, Seaside Station, After the Rain and Alleycat are painted dot by dot by the
-game's own code (`js/night-walk.js`, `js/station.js`, `js/after-rain.js`, `js/alley.js`, and
-a `js/backgrounds-*.js` each), so their speed is that of the code. This runs it without a browser. A phone of
+Night Walk, Seaside Station, After the Rain, Alleycat, Sky Whales, Tea Hills and Frosted Window are
+painted dot by dot by the game's own code (`js/night-walk.js`, `js/station.js`, `js/after-rain.js`, `js/alley.js`,
+`js/sky-whales.js`, `js/tea-hills.js`, `js/frosted.js`, and a `js/backgrounds-*.js` each), so their speed is that of the code. This runs it without a browser. A phone of
 2020 takes about 4 times as long as it says, and has 83 ms for each picture, or 42 in a
 win. `--against` takes any branch or commit: use it after tidying that code, or making
 it faster, to be sure that nothing looks different.
@@ -1081,6 +1081,20 @@ timers and animations left after each. Names what goes on growing. `levels` also
 plays 42 levels through to the end, and `screens` opens every screen, so they
 find errors too. `gallery` is the Gallery as a page of its own; `apps` opens and
 closes it over the game, as it is in the apps.
+
+### room.py: where does the puzzle leave room?
+
+```
+python3 tools/claude/room.py --theme tea-hills --sizes 412x883,360x640,844x390
+python3 tools/claude/room.py --sizes 360x640 --find 56x60                      where something this big (px) is hidden least
+python3 tools/claude/room.py --sizes 360x640 --spots 5,58,19,67 80,58,95,67    how often are these hidden?
+```
+
+Nobody's face may be behind the puzzle, and a picture of one level says little: the next one's crossword may be twice as
+high. This goes over all the levels, and shows for each spot of the window how often it's behind a square
+(red: the more often, the redder), and what's always behind the letter wheel, a button or the top bar (blue).
+`--spots` are boxes, `x0,y0,x1,y1` in hundredths of the window. What it found is in `roomBeside` (`js/pixel-paint.js`),
+which the scenes with animals in them go by: in a tall window there's always room right above the letter wheel, and beside its round top.
 
 ### nearest.py: do two moving things touch?
 
@@ -1219,8 +1233,22 @@ python3 tools/claude/gallery.py behaves reef            does the page do what it
 `repaints` should find nothing: what moves should move by `transform` and
 `opacity` alone, or a phone has to paint it 60 times a second. `compare` should
 find a few hundredths of a percent at most (half a percent for Plumage, whose
-feathers are painted a second time). `behaves` tries the taps, keys, swipes, the browser's
+feathers are painted a second time). `big` with `--moments 300,900,2000` shows their own wins too, a
+row for each of those moments (ms after a tap). For things in pixel art, [shows.mjs](#showsmjs-the-painted-things-of-a-theme-and-their-wins)
+does that. `behaves` tries the taps, keys, swipes, the browser's
 Back button, a file that won't load, and less motion, and prints a ✓ or ✗ each.
+
+### shows.mjs: the painted things of a theme, and their wins
+
+```
+node tools/claude/shows.mjs tea-hills                                  everything that its recipe has under SHOWS
+node tools/claude/shows.mjs frosted-window cardinal,fern               only these
+node tools/claude/shows.mjs sky-whales leap --wide --moments 0.5,1,1.5,2 --at 3 --dots 90 --out /tmp/leap.png
+```
+
+For a Gallery page in pixel art: each thing as it is, and then at a few moments of its own win, in a row. Without a browser, so
+it takes a second. `--at` is how long it has been there already, `--dots` how many dots high it is.
+(This one and `draft.mjs` write their pictures with `png.mjs`, which others can use too.)
 
 ### apps.py: the game as its apps have it
 
@@ -1278,10 +1306,19 @@ Things taken out of a scene that are still worth having go in its `@@extras`
 (and `@@extrascss`): they stay on its Gallery page, in a part of their own at the
 end of both files. Seaside's umbrella and sandcastle are there.
 
-Castle's, Treasure's and the pixel-art scenes (Night Walk's, Seaside Station's and After
-the Rain's) aren't SVG: a script paints them on small canvases. Their recipes have a part
-`@@painted`, which lists what there is to show, and `tools/claude/gallery-painted.js` goes into their files to paint and play
-it (what's only for 3D scenes is left out of a theme that has none). Change it there.
+Castle's, Treasure's and the pixel-art scenes (Night Walk's, Alleycat's, Tea Hills'...) aren't SVG: a script
+paints them on small canvases. Their recipes have a part `@@painted`, which lists what there is to
+show, and `tools/claude/gallery-painted.js` goes into their files to paint and play it. What's only
+for 3D scenes is left out of a theme that has none, and so is `bare()`, for something by itself with nothing behind it.
+
+Bamboo's and Nautilus' pieces are painted by a script too, but then they're ordinary elements that CSS moves.
+Their recipes say `@@player gallery-inked.js`: that file, next to the other one, goes into theirs, and its
+top says what the recipe has to give it. Change these two players in `tools/claude/`, never in a theme's file,
+and then make all the themes that have them again.
+
+A class of a background starts with two letters for its file, and the script knows which those are: `ba-` to `bz-`
+(all taken by now), `gv-` (Bamboo) and `nt-` (Nautilus). Two new ones have to be added to it, and to `clashes.py` and
+`unused.py`.
 
 Afterwards: `gallery-previews.py`, `check-gallery.mjs` and `gallery.py compare`.
 
@@ -1318,6 +1355,18 @@ python3 tools/claude/show.py Ideas.jpg --numbers "Sheep=a.png" "Birds=b.png" / c
 Puts pictures (from `pictures.py`, say, with `--scale 2` or more) on one tidy sheet: each row
 at one height, round corners, a dark ground, and a line above each if it's given one. `/`
 starts a new row. The `sheet.png` that the other scripts make is only for looking through.
+
+### draft.mjs: a painted scene while it's being made
+
+```
+node tools/claude/draft.mjs js/tea-hills.js teaPictures 138x295 427x267 --times 4 --out /tmp/tea.png
+node tools/claude/draft.mjs js/sky-whales.js whalePictures 138x295 --part 0,150,138,60 --times 6    a close look
+```
+
+For scenes that code paints dot by dot: it runs the function that paints one, and puts what comes out at each size side by side in one
+`.png`, in about a second. It needs no browser, and the scene needn't be in the game yet. The sizes are in the scene's own dots:
+138x295 is a phone of 412x883, and 427x267 a window of 1280x800. Once a scene is finished, `painted.mjs` says what
+it costs.
 
 ### sketch.py: a drawing before it goes into the game
 

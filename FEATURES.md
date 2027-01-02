@@ -94,7 +94,7 @@ goes away.
 
 ## Themes, tokens and perks
 
-- 99 themes: 27 light, 27 semi-dark, 27 dark and 18 special, with their own
+- 104 themes: 32 light, 27 semi-dark, 27 dark and 18 special, with their own
   animated backgrounds and win effects (`js/themes.js`, `js/backgrounds*.js`);
   High contrast, Monochrome and Color-safe have none, to keep the game clear.
   Most are moving scenes (Daylight: a raccoon and a skunk flying kites above the clouds;
@@ -183,6 +183,19 @@ goes away.
   bread steams on the shelves, a sparrow pecks at crumbs, and a mouse pipes rosettes round the
   big cake behind the letter wheel (win: its layers pile up into a tall, wobbly tower while
   sprinkles rain; `js/backgrounds-bakery.js`).
+  Five light ones have the colours of gems (`css/backgrounds-gems.css` and a `js/backgrounds-*.js` each).
+  Three of those are in pixel art: Sky Whales (amethyst: a whale and her calf swim over a sea of clouds, past
+  islands with a windmill and a cottage, and two rabbits in scarves watch; win: both dive, and leap
+  out of the clouds close by; `js/sky-whales.js`, `js/whale.js`), Tea Hills (peridot: red pandas
+  pick tea in the morning mist, and a little train crosses a viaduct; win: the mist lifts, and they throw
+  their leaves in the air; `js/tea-hills.js`, `js/red-panda.js`) and Frosted Window (opal: a snowy garden with two
+  cardinals that sing to each other, seen through ferns of ice; win: frost covers the
+  glass and melts, and a flock of cardinals flies by; `js/frosted.js`, `js/cardinals.js`). Bamboo (peridot) is painted
+  with brush and ink: a panda who munches, a cub on a stalk, another on its back, and a bamboo fountain that
+  tips over (win: a gust bends the whole grove, the cubs roll down the hill and their mother laughs;
+  `js/bamboo.js`, `js/ink.js`). Nautilus (opal) is the inside of a shell whose chambers go round the letter wheel,
+  and the colours of mother-of-pearl flow over it (win: a shimmer runs along the spiral with a stream of pearls
+  behind it; `js/nautilus.js`). In Nautilus and Frosted Window the letters of a found word are on squares of opal.
   A new background fades in a moment after the theme changes.
   Locked themes can be tried before unlocking.
 - Special themes also change how the squares and wheel look
@@ -225,14 +238,15 @@ goes away.
   theme, then the theme's whole moving background (a tap plays its win; taps
   while it plays do nothing) over a grid of everything in it. Each thing opens
   to fill the window, with arrows, swipes
-  and arrow keys to the next one. Every theme that has a scene is there: 27 light,
+  and arrow keys to the next one. Every theme that has a scene is there: 32 light,
   27 semi-dark, 27 dark and 15 special (all but High contrast, Monochrome and
   Color-safe, whose pages have only their cards). Under Extras, last, are themes that aren't in the game (`EXTRAS` in
   `js/themes.js`): Codebreaker, a cipher machine at work (win: its wheels stop at
   stars and tape flies out). Cosmos and Rainy Window also have their older scene there, as
   "Classic", and Seaside the beach things that aren't in its scene. Castle's and
   Treasure's things are 3D models that turn round. Below the things are the
-  theme's cards from Atmospheric Solitaire (every theme but Codebreaker): the back,
+  theme's cards from Atmospheric Solitaire (every theme but Codebreaker and the five that have no deck there yet:
+  `WITHOUT_CARDS` in `js/themes.js`): the back,
   the ace, the jack, the queen and the king. In the big view, a tap or the four
   buttons change the suit, and all of that theme's cards follow.
   Each theme is a JS and a CSS file of its own (`gallery/themes/`), and one for its
@@ -261,7 +275,7 @@ goes away.
   GitHub APK keep the links. Not tried in a real store yet.
 - Special tokens: 149 earned at level milestones up to 2000, quickest up to
   level 80 (`TOKEN_LEVELS`).
-  74 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
+  79 themes cost 1 token each. Refund all tokens. Tokens survive Reset.
 - Perks (`PERKS` in `js/unlocks.js`): Theme Shuffle (free, on by default: a new
   token theme every 2 levels and each day, with group filters: Light,
   Semi-dark, Dark, Neon, Special; the free Neon takes its turn in the Neon
@@ -273,7 +287,7 @@ goes away.
   much faster or slower; every fastest run's word times are kept, perk or
   not: `Pace` in `js/progress.js`), Second Pet and Third Pet (1 token each: one
   more pet out at once; Third Pet can't be unlocked before Second Pet), Swipe
-  Trails (a swipe leaves little pieces on the wheel that suit the theme: 37 looks shared by the 99 themes, such as
+  Trails (a swipe leaves little pieces on the wheel that suit the theme: 38 looks shared by the 104 themes, such as
   bubbles on the sea themes, embers on the fire ones, stars on the night
   skies, leaves, petals, snow, confetti, cogs, little envelopes, notes of
   music, stitches that lie along the swipe, beads threaded on it, hearts, hieroglyphs,

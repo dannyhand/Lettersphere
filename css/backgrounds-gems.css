@@ -390,6 +390,14 @@
   }
 }
 
+/* (without motion, they hang in the air) */
+:root.reduce-motion #bg .gv-fall {
+  transform: translateY(var(--rs));
+}
+:root.reduce-motion #bg .gv-fall > .gv-leaf {
+  transform: rotate(var(--r1));
+}
+
 /* ---- Bamboo's win: a gust of wind from the left ---- */
 .gv-grove:has(.bg-win) .gv-s {
   animation:
@@ -804,6 +812,11 @@
     opacity: 1;
     transform: scale(1) rotate(10deg);
   }
+}
+
+:root.reduce-motion #bg .nt-glint {
+  opacity: 0.8;
+  transform: scale(0.75) rotate(10deg);
 }
 
 /* ---- its win ---- */
