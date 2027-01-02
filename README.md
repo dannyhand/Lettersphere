@@ -227,7 +227,7 @@ way round, there's a switch in Options.
 
 ## Themes, tokens and perks
 
-**99 themes** (`js/themes.js`), all original designs. All but three have their
+**102 themes** (`js/themes.js`), all original designs. All but three have their
 own animated background and a win effect that plays for 4 seconds when a level
 is finished. They're drawn with CSS and inline SVG (Castle's and Treasure's are
 small 3D scenes in big pixels, and Night Walk, Seaside Station and After the
@@ -239,10 +239,10 @@ or the device's own setting) holds every background still.
 | Group     | Themes | Free | Unlocked with a token |
 | --------- | ------ | ---- | --------------------- |
 | Light     | 27     | 6    | 21                    |
-| Semi-dark | 27     | 6    | 21                    |
+| Semi-dark | 30     | 6    | 24                    |
 | Dark      | 27     | 6    | 21                    |
 | Special   | 18     | 7    | 11                    |
-| **All**   | **99** | **25** | **74**              |
+| **All**   | **102** | **25** | **77**              |
 
 The Special themes also change how the squares and the wheel are drawn
 (`css/themes-special.css`, `css/themes-retro.css`). Free: High contrast,
@@ -275,7 +275,7 @@ through Reset and are in backups.
 | Golden Letters    | 1      | Gold letters on the wheel, in Art Deco lettering. |
 | Neon Everywhere   | 2      | The Neon themes' glow on any theme, in that theme's own colours. |
 
-74 themes + 18 for the perks = **92 tokens**, so earning all 149 leaves 57 spare
+77 themes + 18 for the perks = **95 tokens**, so earning all 149 leaves 54 spare
 for now.
 
 Under Theme Shuffle, Light, Semi-dark, Dark, Neon and Special choose which
@@ -545,7 +545,7 @@ js/
   progress.js           what spans levels: free hints and rockets, words found, stats, backups
   scores.js             this device's scores, per level
   storage.js            localStorage wrapper
-  themes.js             the 99 themes
+  themes.js             the 102 themes
   unlocks.js            tokens and perks
   shuffle.js            the Theme Shuffle perk
   achievements.js       the 42 achievements

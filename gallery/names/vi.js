@@ -1,6 +1,19 @@
 // The names of the things in the Gallery in Vietnamese, by their English name: an entry
 // for each different one, under the first theme that has it. (See nameOf in gallery.js.)
 export default {
+  // after-hours
+  'Hippo on the board': 'Hà mã trên ván nhảy',
+  'Octopus mosaic': 'Tranh khảm bạch tuộc',
+  'Otter on a doughnut': 'Rái cá trên phao bánh rán',
+  Capybara: 'Chuột lang nước',
+  'Duck family': 'Gia đình vịt',
+  Lifeguard: 'Cứu hộ',
+  'Hotel at dusk': 'Khách sạn lúc chạng vạng',
+  'Crocodile on an air bed': 'Cá sấu trên đệm hơi',
+  'Raccoon with a drink': 'Gấu mèo uống nước ép',
+  'Giraffe with floats': 'Hươu cao cổ đeo phao',
+  'Cat on a lounger': 'Mèo trên ghế dài',
+
   // after-the-rain
   'Fox on a bicycle': 'Cáo đi xe đạp',
   Hydrangeas: 'Hoa cẩm tú cầu',
@@ -1218,6 +1231,32 @@ export default {
   Switches: 'Công tắc',
   'Patch cords': 'Dây cắm',
   'Lighthouse card': 'Thẻ hải đăng',
+
+  // silk-yard
+  'Silk in the wind': 'Lụa trong gió',
+  'Baby elephant': 'Voi con',
+  'Arches at sunset': 'Mái vòm lúc hoàng hôn',
+  'Shadow on the silk': 'Bóng trên lụa',
+  'Yard cat': 'Mèo trong sân',
+  'Parakeets and marigolds': 'Vẹt và cúc vạn thọ',
+  'Dye vat': 'Vạc nhuộm',
+  'Basket of powder': 'Giỏ bột màu',
+  'Skeins of silk': 'Các con tơ lụa',
+  'Cat on a pole': 'Mèo trên sào',
+  'Parakeet in flight': 'Vẹt đang bay',
+  'Pink powder': 'Bột màu hồng',
+
+  // sky-harbor
+  'Floating town': 'Thị trấn lơ lửng',
+  'Windmill island': 'Đảo cối xay gió',
+  'Hedgehog traveler': 'Nhím du lịch',
+  'Friends on the pier': 'Đôi bạn trên cầu tàu',
+  'Small airship': 'Khí cầu nhỏ',
+  'Lighthouse island': 'Đảo hải đăng',
+  'Long airship': 'Khí cầu dài',
+  'Airships at dusk': 'Khí cầu lúc chạng vạng',
+  'Pier lamp': 'Đèn trên cầu tàu',
+  'Striped airship': 'Khí cầu sọc',
 
   // sonata
   'Piano keys': 'Phím đàn piano',

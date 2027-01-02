@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// What the scenes in pixel art cost (Night Walk, Seaside Station, After the Rain, Alleycat), and the pictures
-// they're made of. Such a scene is painted once (js/night-walk.js, js/station.js, js/after-rain.js, js/alley.js),
-// and then put together dot by dot, 12 times a second (24 in a win: js/backgrounds-*.js). This runs both without
-// a browser.
+// What the scenes in pixel art cost (Night Walk, Seaside Station, After the Rain, Alleycat, Sky Harbor, After
+// Hours), and the pictures they're made of. Such a scene is painted once (js/night-walk.js, js/station.js,
+// js/after-rain.js, js/alley.js, js/sky-harbor.js, js/after-hours.js), and then put together dot by dot, 12 times a
+// second (24 in a win: js/backgrounds-*.js). This runs both without a browser.
 //
 //   node tools/claude/painted.mjs                       how long each part takes, at four sizes of window
 //   node tools/claude/painted.mjs after-the-rain 412x883 1280x800      one theme (or more), at these sizes
@@ -17,7 +17,7 @@
 //
 // "painting" is done off the game's own thread, so it only says how long the scene is in coming. "getting ready"
 // holds the game up, once. "calm" and "win" are for one picture: a phone of 2020 takes about 4 times as long, and has
-// 83 ms for each, or 42 in a win. (Castle and Treasure are drawn by the browser: speed.py measures those.)
+// 83 ms for each, or 42 in a win. (Castle, Treasure and Silk Yard are drawn by the browser: speed.py measures those.)
 import { execFileSync, execSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -37,7 +37,9 @@ globalThis.document = { documentElement: { classList: { toggle() {} } }, addEven
 globalThis.localStorage = { getItem: () => null, setItem() {} };
 
 const JS = new URL('../../js/', import.meta.url).href;
-/** What paints each theme, what plays it, and the names of its pictures: from the game's files in the folder `js` (a URL). A theme that isn't there is left out. */
+/** The names of pictures that come in twos: as it is, and with its lights on. */
+const lit = (...names) => names.flatMap((name) => [name, `${name}-lit`]);
+/** What paints each theme, what plays it, and the names of its pictures (as many as have one): from the game's files in the folder `js` (a URL). A theme that isn't there is left out. */
 async function scenesIn(js) {
   const scenes = {};
   for (const [theme, painter, pictures, player, play, names] of [
@@ -45,6 +47,8 @@ async function scenesIn(js) {
     ['seaside-station', 'station.js', 'stationPictures', 'backgrounds-station.js', 'stationPlay', ['scene', 'map', 'far-clouds', 'clouds']], // prettier-ignore
     ['alleycat', 'alley.js', 'alleyPictures', 'backgrounds-alley.js', 'alleyPlay', ['signs-off', 'pink', 'green', 'neon-cat', 'map', 'mirrored', 'drifting']], // prettier-ignore
     ['after-the-rain', 'after-rain.js', 'rainPictures', 'backgrounds-after-rain.js', 'rainPlay', ['scene', 'in-the-sun', 'map', 'mirrored', 'clouds', 'clouds-open']], // prettier-ignore
+    ['sky-harbor', 'sky-harbor.js', 'harborPictures', 'backgrounds-sky-harbor.js', 'harborPlay', ['sky', ...[1, 2, 3, 4, 5, 6].map((n) => `clouds-${n}`), ...lit('far-islands', 'lighthouse', 'windmill', 'town', 'flagship', 'pier')]], // prettier-ignore
+    ['after-hours', 'after-hours.js', 'poolPictures', 'backgrounds-after-hours.js', 'poolPlay', ['sky', ...lit('scene'), 'map', 'ripples', ...lit('palm-1', 'palm-2', 'palm-3', 'palm-4', 'doughnut', 'air-bed')]], // prettier-ignore
   ])
     if (fs.existsSync(new URL(painter, js)))
       scenes[theme] = [(await import(js + painter))[pictures], (await import(js + player))[play], names];
@@ -59,6 +63,12 @@ const folder = args.includes('--save') ? args.splice(args.indexOf('--save'), 2)[
 const moments = args.includes('--at') ? args.splice(args.indexOf('--at'), 2)[1].split(',') : [];
 const themes = args.filter((a) => SCENES[a]);
 const sizes = args.filter((a) => /^\d+x\d+$/.test(a));
+
+/** Have a theme's pictures painted, and take each as the game does: it goes to another thread, and is gone from where it was painted. (So a painter that looks at one again later paints something else here too.) */
+const handedOver = (pictures, w, h) =>
+  Array.from(pictures(w, h), (pic) => structuredClone(pic, { transfer: [pic.dots.buffer] }));
+/** What picture n of a theme is called. */
+const nameOf = (names, n) => names[n] ?? `picture-${n + 1}`;
 
 /** How long something takes, in ms, and what it gives. */
 function timed(it) {
@@ -86,8 +96,9 @@ function dotsIn(size) {
 function measure(theme, size) {
   const [pictures, play, names] = SCENES[theme];
   const [w, h] = dotsIn(size);
-  const [painting, pics] = timed(() => pictures(w, h));
-  if (folder) pics.forEach((pic, n) => save(pic, path.join(folder, `${theme}-${size}-${names[n]}.ppm`)));
+  const [painting, pics] = timed(() => handedOver(pictures, w, h));
+  if (folder)
+    pics.forEach((pic, n) => save(pic, path.join(folder, `${theme}-${size}-${nameOf(names, n)}.ppm`)));
   const [ready, draw] = timed(() => play(w, h, pics));
   if (folder)
     for (const moment of moments) {
@@ -123,8 +134,8 @@ function prints([pictures, play, names], size) {
   const [w, h] = dotsIn(size);
   /** A number that's different for any other dots. */
   const print = (dots) => crypto.createHash('md5').update(dots).digest('hex');
-  const pics = pictures(w, h);
-  const all = pics.map(({ dots }, n) => [names[n], print(dots)]);
+  const pics = handedOver(pictures, w, h);
+  const all = pics.map(({ dots }, n) => [nameOf(names, n), print(dots)]);
   const draw = play(w, h, pics);
   for (const [t, win] of [
     [1],

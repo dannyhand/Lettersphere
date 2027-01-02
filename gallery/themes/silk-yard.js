@@ -554,7 +554,7 @@ function sketch(w, h, draw) {
 }
 
 /** How big a fine dot is in a window, in px: a bit less than one on a phone's sharp screen, and one or more on others. */
-const fineDot = (W, H) => Math.max(window.devicePixelRatio > 1.4 ? 0.8 : 1, Math.sqrt((W * H) / MOST));
+const fineDot = (W, H) => Math.max(globalThis.devicePixelRatio > 1.4 ? 0.8 : 1, Math.sqrt((W * H) / MOST));
 
 /** A number between two: t of the way from a to b. */
 const partway = (a, b, t) => a + (b - a) * t;

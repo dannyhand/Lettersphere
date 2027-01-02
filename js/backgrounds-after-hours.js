@@ -9,143 +9,11 @@ import { seeded } from './bg-kit.js';
 import { pixelStage, pixelWin } from './pixel-stage.js';
 import { catDots } from './alley-cats.js';
 import { chance, clamp, eased, grain, mix, noise, picture, steps, swell } from './pixel-paint.js';
-import { BEATS, COBALT, LAMPS, NEON, RIPPLE, ROSY, VIOLET, WATER, chairIn, floatsIn, poolIn, poolView, stringsIn, towerIn } from './after-hours.js'; // prettier-ignore
-import { PUDDLE, ringsOn, waterIn } from './pixel-water.js';
+import { BEATS, COBALT, FINE, LAMPS, NEON, RIPPLE, ROSY, VIOLET, WATER, chairIn, floatsIn, poolIn, poolView, stringsIn, towerIn } from './after-hours.js'; // prettier-ignore
+import { PUDDLE, ringsOn } from './pixel-water.js';
 import { putBeast } from './pixel-beasts.js';
 import { halo, putOn, ready } from './pixel-sprites.js';
 import { capybaraSoaks, crocodileReads, duckSwims, ducklingSwims, giraffeStands, hippoStands, hippoSwims, hippoTucks, otterDozes, penguinSits, raccoonSips } from './pool-guests.js'; // prettier-ignore
-
-// ---------------- the pool under its water ----------------
-/**
- * What's known of each dot of the pool's water, worked out once: where on its floor (or its wall) the line of sight ends up, how light it
- * is there, and how far a ripple shifts it. lamps: where the lamps in its walls are, each { x, y, z, i, j } (i, j: where they're seen).
- */
-function depths(v, water) {
-  const { half, near, end, shallow, deep } = poolIn(v);
-  const { n } = water;
-  const it = {
-    u: new Float32Array(n), // across the floor, in metres
-    w: new Float32Array(n), // along it
-    x: new Float32Array(n), // and where the surface is that it's seen through
-    z: new Float32Array(n),
-    light: new Float32Array(n),
-    shift: new Float32Array(n), // how far the surface's lean moves what's seen, in metres
-    line: new Float32Array(n), // how wide a line between two tiles is, in parts of a tile (0: too far off to see)
-    lamp: new Float32Array(n), // how much of the lamps' own light there is
-  };
-  const lamps = [];
-  const every = (end - near - 3) / 3;
-  for (const side of [-1, 1]) for (let k = 0; k < 4; k++) lamps.push({ x: side * half, y: -0.5, z: near + 2.4 + k * every }); // prettier-ignore
-  for (const x of [-half * 0.5, half * 0.5]) lamps.push({ x, y: -0.55, z: end });
-  /** How deep the pool is, z metres on. */
-  const bottom = (z) => shallow + (deep - shallow) * eased(clamp((z - near - 5) / 9));
-  for (let m = 0; m < n; m++) {
-    const [dx, dy] = [(water.i[m] + 0.5 - v.mid) / v.far, (water.j[m] + 0.5 - v.line) / v.far];
-    const z = v.eye.y / dy;
-    const x = dx * z;
-    // the line of sight bends down as it goes in
-    const long = Math.hypot(dx, dy, 1);
-    const [hx, hz] = [dx / long / 1.33, 1 / long / 1.33];
-    const down = Math.sqrt(1 - hx * hx - hz * hz);
-    let t = bottom(z) / down;
-    for (let k = 0; k < 2; k++) t = bottom(z + hz * t) / down;
-    let [u, w] = [x + hx * t, z + hz * t];
-    let wall = 0;
-    // (or it comes to a wall first)
-    if (Math.abs(u) > half) {
-      const s = (Math.sign(u) * half - x) / hx;
-      wall = 1;
-      w = z + hz * s;
-      u = Math.sign(u) * (half + down * s);
-      t = s;
-    }
-    if (w > end) {
-      const s = (end - z) / hz;
-      if (s < t) {
-        wall = 2;
-        u = x + hx * s;
-        w = end + down * s;
-        t = s;
-      }
-    }
-    it.u[m] = u;
-    it.w[m] = w;
-    it.x[m] = x;
-    it.z[m] = z;
-    it.shift[m] = 0.02 + t * 0.036;
-    const one = v.far / z;
-    const flat = (one * v.eye.y) / z; // rows to a metre
-    it.line[m] = flat * 0.5 < 2.2 ? 0 : clamp(0.9 / (flat * 0.5), 0.06, 0.34);
-    // how light it is: from the lamps, and less at the deep end
-    let glow = 0;
-    const [px, pz] = [wall === 1 ? Math.sign(u) * half : u, wall === 2 ? end : w];
-    for (const l of lamps) {
-      const d = Math.hypot(px - l.x * 0.72, (pz - Math.min(l.z, end - 1.2)) * 0.8);
-      glow += 0.5 / (1 + (d / 1.5) ** 2.4);
-    }
-    it.lamp[m] = clamp(glow);
-    it.light[m] = 0.2 + clamp(glow) * 0.34 - clamp((z - 14) / 14) * 0.05 + (wall ? 0.05 : 0) - (wall && Math.abs(t * down) < 0.16 ? 0.16 : 0); // prettier-ignore
-  }
-  // where the lamps are seen: as if the pool were a quarter less deep
-  for (const l of lamps) {
-    l.i = v.sx(l.x * (Math.abs(l.x) === half ? 0.985 : 1), l.z);
-    l.j = v.sy(l.y * 0.75, l.z);
-  }
-  return { ...it, lamps: lamps.filter(({ i, j }) => i > -6 && i < v.w + 6 && j < v.h) };
-}
-const FINE = 16; // dots to a metre on the map below
-/**
- * The pool's floor as a map: where there are blue tiles and not pale ones, for its lanes and for a mosaic of an octopus. Gives { at, across,
- * along, x0, z0 }: 1 or 0 for each of its dots, how many there are across and along, and where its corner is.
- */
-function floorOf({ half, near, end }) {
-  const [x0, z0] = [-half - 5, near - 4];
-  const [across, along] = [Math.ceil((half * 2 + 10) * FINE), Math.ceil((end - near + 10) * FINE)];
-  const at = new Uint8Array(across * along);
-  for (let b = 0, k = 0; b < along; b++)
-    for (let a = 0; a < across; a++, k++) {
-      const [u, w] = [x0 + (a + 0.5) / FINE, z0 + (b + 0.5) / FINE];
-      const lane = Math.abs(Math.abs(u) - half * 0.72);
-      const ends = Math.min(Math.abs(w - near - 1.6), Math.abs(w - end + 1.6)) < 0.15 && lane < 0.6;
-      if (Math.abs(u) < half && w < end && (ends || (lane < 0.15 && w > near + 1.6 && w < end - 1.6)))
-        at[k] = 1;
-    }
-  // the octopus: its head away from us. It's drawn longer than it is wide, as we look along it
-  const [size, long, mid] = [half * 0.27, half * 0.27 * 1.75, near + 4.6];
-  /** A round patch of tiles at (x, y), r across (in parts of its size): blue ones, or pale ones again. */
-  const dab = (x, y, r, blue = 1) => {
-    const [cx, cz] = [(x * size - x0) * FINE, (mid + y * long - z0) * FINE];
-    const [rx, rz] = [r * size * FINE, r * long * FINE];
-    for (let b = Math.ceil(cz - rz); b <= cz + rz; b++)
-      for (let a = Math.ceil(cx - rx); a <= cx + rx; a++)
-        if (((a - cx) / rx) ** 2 + ((b - cz) / rz) ** 2 <= 1) at[b * across + a] = blue;
-  };
-  for (let n = 0; n < 8; n++) {
-    // (an arm goes out from under its head, and curls at its end)
-    const side = n < 4 ? -1 : 1;
-    const own = n < 4 ? 3 - n : n - 4; // 0: the innermost one
-    let [x, y, way] = [side * (0.1 + own * 0.17), 0.42 + own * 0.08, [-1.5, -1.15, -0.72, -0.05][own]];
-    const curl = [1.5, 2.5, 3.1, 3.9][own] * (own === 3 ? 1 : -1);
-    for (let t = 0; t < 1; t += 0.012) {
-      dab(x, y, 0.2 * (1 - t * 0.72));
-      way += (t < 0.45 ? 0.35 : 1.5) * curl * 0.012;
-      x += Math.cos(way) * side * 0.03;
-      y += Math.sin(way) * 0.03;
-    }
-  }
-  for (let t = 0; t <= 1; t += 0.05) dab(0, 0.62 + t * 1.02, 0.58 + 0.3 * Math.sin(t * 2.4));
-  for (const x of [-0.34, 0.34]) {
-    dab(x, 0.98, 0.21, 0);
-    dab(x * 0.9, 0.93, 0.1);
-  }
-  return { at, across, along, x0, z0 };
-}
-
-/** How much of what's above is seen in the water, z metres off: more, the flatter we look over it. */
-const mirrors = (v) => (what, z) => {
-  const up = v.eye.y / Math.hypot(v.eye.y, z);
-  return clamp(0.02 + 0.98 * (1 - up) ** 5 * 0.95, 0, 0.62);
-};
 
 // ---------------- the jump ----------------
 const LANDS = 1.2; // how far into a win the hippo lands
@@ -408,7 +276,7 @@ const BLUE = flat(COBALT);
 /**
  * Put the water on a picture: each dot of it is the pool's floor as it's seen through the ripples, with the net of light on it (light: its
  * pictures, see `caustics` in js/after-hours.js), and what's `above` mirrored in it. water and deep: what's known of each dot (see waterIn
- * and depths), floor: see floorOf. The rest: t, the time; on, how far the lamps have changed colour (0 to 1); splash, how many seconds ago the
+ * and depths), floor: see floorOf (all in js/after-hours.js). The rest: t, the time; on, how far the lamps have changed colour (0 to 1); splash, how many seconds ago the
  * hippo went in, at lx, lz; and for each dot how far rings shift it (off), how they shine (shines), and the shadow on it (dark).
  */
 function flood(pic, water, deep, floor, light, above, { t, on, splash, off, shines, dark, lx, lz }) {
@@ -527,7 +395,8 @@ function sway(all, w, h, it, n, t, on) {
 /** After Hours from its painted pictures (poolPictures), w by h dots: returns draw(ctx, t, win) (see js/pixel-stage.js). over: see poolView. */
 export function poolPlay(w, h, pics, over) {
   const v = poolView(w, h, over);
-  const [sky, now, party, { dots: map }, mirror, net, ...cuts] = pics;
+  const [sky, now, party, { dots: map }, net, ...cuts] = pics;
+  const { water, deep, floor } = net; // (what's known of each dot of water, and the pool's floor)
   const pic = picture(w, h, map);
   const { dots } = pic;
   const all = new Uint32Array(dots.buffer, dots.byteOffset, dots.length / 4);
@@ -540,10 +409,7 @@ export function poolPlay(w, h, pics, over) {
     for (let k = 0; k < full.length; k++) full[k] = map[k * 4] ? from[k] : over2[Math.min(k, over2.length - w + (k % w))]; // prettier-ignore
     return full;
   });
-  const water = waterIn(v, map, mirror.dots, mirrors(v));
   const pool = poolIn(v);
-  const deep = depths(v, water);
-  const floor = floorOf(pool);
   const palms = [0, 1, 2, 3].map((n) => ready(cuts[n * 2], cuts[n * 2 + 1]));
   const floats = floatsIn(v).map((it, n) => ({ ...it, cut: ready(cuts[8 + n * 2], cuts[9 + n * 2]) }));
   const [ring, mat] = floats;
@@ -792,7 +658,7 @@ function drawDryOnes(pic, v, t, win, { wet, shut, blink, ducks }) {
 }
 
 /** The theme's background (see js/pixel-stage.js). (Its pictures are painted by poolPictures in js/after-hours.js.) */
-const afterHours = () => pixelStage({ theme: 'after-hours', kind: 'afterHours', count: 18, play: poolPlay });
+const afterHours = () => pixelStage({ theme: 'after-hours', kind: 'afterHours', count: 17, play: poolPlay });
 
 export const POOL_DESIGNS = { 'after-hours': afterHours };
 export const POOL_WINS = { 'after-hours': pixelWin };

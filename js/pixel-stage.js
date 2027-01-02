@@ -87,7 +87,7 @@ function paintScene({ theme, kind, count, fine }, w, h, onReady) {
 let playing = null; // the scene on the page: { celebrate() } once it's painted
 
 /** How big a fine dot is in a window, in px: a bit less than one on a phone's sharp screen, and one or more on others. */
-const fineDot = (W, H) => Math.max(window.devicePixelRatio > 1.4 ? 0.8 : 1, Math.sqrt((W * H) / MOST));
+const fineDot = (W, H) => Math.max(globalThis.devicePixelRatio > 1.4 ? 0.8 : 1, Math.sqrt((W * H) / MOST));
 
 /**
  * A theme's background (see js/backgrounds.js): a canvas, empty (the theme's
