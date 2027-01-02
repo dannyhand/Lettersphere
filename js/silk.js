@@ -256,7 +256,7 @@ function wallAt(x, y, [a, it], d, one) {
   return light;
 }
 
-/** Paint everything behind the yard: the sky, the town, and the wall with its gate and arches, and the garden that's seen through them. */
+/** Paint everything behind the yard: the sky, the palace on its hill, and the wall with its gate and arches, and the garden that's seen through them. */
 function behind(s, v) {
   const { w, h, far, line, mid, eye } = v;
   const one = far / WALL;
@@ -300,7 +300,7 @@ function behind(s, v) {
       } else {
         const light = y > at[1].top + 3 ? null : wallAt(x, y, at, d, one);
         if (light == null) {
-          // the sky, and the town's roofs in front of it
+          // the sky, and the palace in front of it
           c = skyAt(v, i, j);
           z = 0;
           // (the far parts of the palace, then the near ones)

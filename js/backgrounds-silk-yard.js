@@ -43,9 +43,16 @@ const BACK = 3.4; // seconds after a win: by then the elephant is behind its sil
  */
 function elephantIn(v) {
   const silk = sheetsIn(v).find((it) => it.arch);
-  return v.wide
-    ? { x: silk.x + 0.4, z: 6.1, size: 1.3, flip: false, way: 1.26, out: 0.2 }
-    : { x: silk.x - 0.3, z: 3.2, size: 0.7, flip: true, way: 0.78, out: 0.4 };
+  if (!v.wide) return { x: silk.x - 0.3, z: 3.2, size: 0.7, flip: true, way: 0.84, out: 0.4 };
+  const it = { x: silk.x + 0.4, z: 6.1, size: 1.3, flip: false, way: 1.5, out: 0.2 };
+  // (in a very wide window there's a post beside the silk: then it goes on until its face is past that)
+  const pole = poleIn(v);
+  const post = v.sx(postsIn(v)[1] - 0.06, pole.z) - 1;
+  if (post < v.sx(silk.x - silk.wide / 2, silk.z)) {
+    const face = it.x - 0.055 * it.size; // (where that ends, before it goes anywhere)
+    it.way = Math.max(it.way, face - v.eye.x - ((post - v.mid) * it.z) / v.far);
+  }
+  return it;
 }
 /** Where the goat stands: { x, z, size, flip: does it look to the right? }. It has the silk's corner in its mouth. */
 function goatIn(v) {
@@ -82,13 +89,13 @@ function elephantAt(t, win, since, { way, out }, from = 0) {
   const on = eased(clamp((s - 11) / 3)) * (1 - eased(clamp((s - 20) / 3)));
   // (behind the silk it holds its trunk up, for its shadow's sake)
   const hides = s < 11 || s > 23;
-  const plays = hides ? 0.75 + 0.25 * Math.sin(t * 1.1) + swell(s, 3, 4, 7.6, 8.6) : walks ? 0.2 : 0.7 * swell(s, 15.4, 16.2, 18.2, 19.2); // prettier-ignore
+  const plays = hides ? 1.08 + 0.2 * Math.sin(t * 1.1) + 0.8 * swell(s, 3, 4, 7.6, 8.6) : walks ? 0.2 : 0.7 * swell(s, 15.4, 16.2, 18.2, 19.2); // prettier-ignore
   const flaps = (s > 9 && s < 10.6) || (s > 14.2 && s < 15.3) || (s > 24.4 && s < 26);
   return {
     on: way * on,
     how: [
       inSteps(plays, 6),
-      plays > (hides ? 1.2 : 0.5) ? inSteps(Math.sin(t * 2.4), 1) : 0,
+      plays > (hides ? 1.35 : 0.5) ? inSteps(Math.sin(t * 2.4), 1) : 0,
       flaps ? inSteps(Math.abs(Math.sin(t * 5)), 2) : 0,
       walks ? (s < 16 ? stride : 1 - stride) : null,
       !walks && (t + 0.6) % 4.1 < 0.15,
@@ -290,9 +297,10 @@ function drawBeams(pic, { strong, side }, win, on) {
       if (!a) continue;
       const m = k * 4;
       const b = a > 0.72 ? 0.72 : a;
+      // (light that's added to what's there, and pink, as the powder is: a veil of one colour makes the dark folds of the silk grey)
       dots[m] += (255 - dots[m]) * b;
-      dots[m + 1] += (204 - dots[m + 1]) * b;
-      dots[m + 2] += (164 - dots[m + 2]) * b;
+      dots[m + 1] += (255 - dots[m + 1]) * b * 0.5;
+      dots[m + 2] += (255 - dots[m + 2]) * b * 0.5;
     }
 }
 const PETALS = [[255, 181, 46], [244, 128, 31], [255, 215, 106], [255, 111, 184], [232, 52, 154]]; // prettier-ignore
@@ -423,10 +431,10 @@ function drawSteam(pic, v, t, on) {
       }
   }
 }
-// The paper kites over the town: where each is ([part of the width, part of the height over the horizon], in a wide window and in an upright one), and its dyes.
+// The paper kites over the palace: where each is ([part of the width, part of the height over the horizon], in a wide window and in an upright one), and its dyes.
 const KITES = [
-  { wide: [0.47, 0.84], tall: [0.69, 0.67], dyes: ['saffron', 'fuchsia'], size: 1 },
-  { wide: [0.61, 0.9], tall: [0.8, 0.93], dyes: ['rose', 'saffron'], size: 0.8 },
+  { wide: [0.575, 0.84], tall: [0.69, 0.67], dyes: ['saffron', 'fuchsia'], size: 1 },
+  { wide: [0.645, 0.93], tall: [0.86, 0.96], dyes: ['rose', 'saffron'], size: 0.8 },
   { wide: [0.2, 0.9], tall: [0.16, 0.8], dyes: ['violet', 'rose'], size: 0.9 },
 ];
 /** The kites: they hang in the wind, pull aside, and dance in a win. */
@@ -555,7 +563,7 @@ export function silkPlay(w, h, pics, over) {
   ); // prettier-ignore
   const puffs = puffsIn(v);
   const [elephant, goat, rail] = [elephantIn(v), goatIn(v), railIn(v)];
-  const own = { last: 0, clock: 0, won: -BACK - 2800, since: 1e4, on: 0 }; // (how long the cat has been walking: not in a win; when the last win was, and how far the elephant had gone as it began)
+  const own = { last: 0, clock: 0, won: -BACK - 2800, since: 1e4, on: 0 }; // (how long the cat has been walking: not in a win; when the last win was, how long ago the one before was as it began, and how far the elephant had gone then)
 
   /** What everybody does at a moment, and where on the picture they are. */
   const nowAt = (t, win) => {
