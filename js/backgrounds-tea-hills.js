@@ -243,6 +243,7 @@ function drawLeaves(pic, sheets, v, win) {
         const y = sheet.y + 8 + (down * 19 - (1 - (1 - f) ** 2) * up) * v.size;
         const a = clamp((1.7 - age) / 0.35);
         const [light, dark] = YOUNG[p % 3];
+        // (it tumbles: one of four pictures)
         LEAF[Math.floor(age * 7 + late) & 3].forEach((row, j) =>
           [...row].forEach(
             (c, i) =>
@@ -307,16 +308,19 @@ export function teaPlay(w, h, [misty, clear, map, mist0, mist1, mist2, steam, ..
   const run = runOf(v);
   const inks = Object.fromEntries(Object.entries(INKS).map(([k, c]) => [k, mix(colours(c)[0], MIST, 0.06)]));
   const art = { engine: dotsOf(ENGINE, inks), coach: dotsOf(COACH, inks), rod: inks.s, link: inks.k };
+  // (each bank of mist, and which dots of the picture it can be in front of)
   const veils = [mist0, mist1, mist2].map((strip, n) => ({
     strip,
     spots: dotsBehind(v, map.dots, strip, v.mists[n].z),
     speed: v.mists[n].speed,
   }));
   const pickers = red.filter((sheet) => sheet.w);
+  // (the red pandas far off, in the colours they have through the haze)
   const small = map.small.map(([x, y, z, haze, flip]) => ({
     x: Math.round(x),
     y: Math.round(y),
     z,
+    // (as they work, and with their arms up)
     art: SMALL.map((rows) =>
       dotsOf(
         flip ? rows.map((row) => [...row].reverse().join('')) : rows,
@@ -373,6 +377,7 @@ export function teaPlay(w, h, [misty, clear, map, mist0, mist1, mist2, steam, ..
     drawSteam(pic, v, run, steam, t, win);
     mist(2, 3);
     drawDew(pic, dew, t, gone > 0.5 ? 2.2 : 1);
+    // (those far off: now and then one lifts its arms, and in a win they all do, and hop)
     small.forEach(({ x: at, y, z, art: poses }, n) => {
       const cheers = win != null && win > 0.7 && win < 3.4;
       const up = cheers ? Math.round(hopAt(win, n + 3) * 2) : 0;

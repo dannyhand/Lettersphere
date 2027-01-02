@@ -270,6 +270,7 @@ const SHOWS = {
   },
   sprig: still2(
     (s, w, h) => {
+      /** A place, given in shares of the tile. */
       const at = (x, y) => [w * x, h * y];
       for (let n = 0; n < h * 0.5; n++) {
         const t = n / (h * 0.5);
@@ -306,7 +307,8 @@ const SHOWS = {
       for (let j = Math.round(top); j < low; j++) {
         const t = (j - top) / (low - top);
         const half = w * (0.35 - t * 0.09);
-        const sag = (i) => Math.sqrt(Math.max(0, 1 - (i / half) ** 2)) * h * 0.05;
+        /** How much lower the basket's rim is there than at its sides. */
+      const sag = (i) => Math.sqrt(Math.max(0, 1 - (i / half) ** 2)) * h * 0.05;
         for (let i = -Math.round(half); i <= half; i++) {
           const y = Math.round(j + sag(i));
           // (woven: each strand goes over one and under the next)

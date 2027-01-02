@@ -90,6 +90,7 @@ export function pictureKeeper(kind) {
     urls.forEach((url) => url && !url.dots && URL.revokeObjectURL(url));
     const mine = (urls = new Array(places.length));
     madeFor = key;
+    // (the i-th picture is here: an address is made for it, unless it is plain dots)
     return paintPictures(kind, makeJob(), (i, blob) => {
       if (mine !== urls) return; // (being painted for another window now)
       if (blob.dots) {

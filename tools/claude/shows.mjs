@@ -60,8 +60,10 @@ for (const name of only ? only.split(',') : Object.keys(shows)) {
   const draw = shows[name].play(w, h, pics);
   let shot = null;
   const ctx = {
+    /** Keep what it puts on its canvas. */
     putImageData: (paper, x, y) => (shot = { dots: paper.data.slice(), from: -y, across: paper.width }),
   };
+  // (as it is, and then at each of those moments of its win)
   const row = [null, ...moments].map((win) => {
     draw(ctx, at + (win ?? 0), win);
     return shot;

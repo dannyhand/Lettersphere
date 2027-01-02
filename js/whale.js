@@ -151,6 +151,7 @@ function whalePose({ stroke = 0, lift = 0, bend = 0 } = {}) {
       return [x, wave(x) + 0.098 + y, Math.sin(turn) * 0.014 * q];
     },
   };
+  // (wave: how it's bent, along its length; sheets: its parts, in the order in which they're drawn)
   return { wave, sheets: () => [body, fin, fluke(1), fluke(-1), arm(1), arm(-1)] };
 }
 

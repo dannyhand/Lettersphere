@@ -15,6 +15,7 @@ import { BEATS, PARTS, PARTS_OF_ICE, POSE, ROUND, chimneyOf, frostView, runsIn }
 /** The snowflakes: where each is at first, how far off, how fast it falls (dots a second) and how it sways. */
 function flakesIn(v) {
   const r = seeded(18);
+  // (one in six is close by, and a third of them are halfway)
   return Array.from({ length: v.wide ? 190 : 84 }, (_, n) => {
     const near = n % 6 === 0;
     const mid = !near && n % 2 === 0;

@@ -174,13 +174,15 @@ function whaleView(w, h, wheel = wheelIn(w, h), look = {}) {
           [106, 130, 62, NEAR, 2.5],
           [142, 150, 66, NEAR, 3.4],
         ]
-    ).map(([down, long, tall, list, speed]) => ({
-      base: line + Math.max(1, Math.round(down * size)),
-      long: long * size,
-      tall: tall * size,
-      list,
-      speed,
-    })),
+    )
+      // (those numbers are for a phone: `size` makes them fit this window)
+      .map(([down, long, tall, list, speed]) => ({
+        base: line + Math.max(1, Math.round(down * size)),
+        long: long * size,
+        tall: tall * size,
+        list,
+        speed,
+      })),
     // the windmill's, the cottage's and the one with trees
     islands: wide
       ? [
@@ -271,6 +273,7 @@ function cloudRow({ base, long, tall, list }, across, n, more) {
   };
   const own = Math.ceil(tall * 1.8);
   const many = Math.max(4, Math.round(across / (long * 0.44)));
+  // (heaps of cloud side by side, no two alike)
   const clouds = Array.from({ length: many }, (_, i) => {
     const wide = long * (0.7 + r() * 0.65);
     return {
@@ -286,6 +289,7 @@ function cloudRow({ base, long, tall, list }, across, n, more) {
   const dots = new Uint8ClampedArray(across * h * 4);
   // (the sun is on the right here, and heaped() has it on the left: so it's turned round)
   const from = (i, j) => (j * across + across - 1 - i) * 4;
+  // (the first dot of cloud in each column)
   const tops = Array.from({ length: across }, (_, i) => {
     let j = 0;
     while (j < own - 1 && !heap.dots[from(i, j) + 3]) j++;
@@ -408,6 +412,7 @@ function lonely(v) {
 /** What makes an island's things paler with the morning before it: through(colour). */
 const hazeOf =
   ({ hazy }) =>
+  /** A colour, through it. */
   (c) =>
     hazy ? mix(c, SKY[6], hazy) : c;
 
@@ -658,6 +663,7 @@ const pitchAt = (t) => 1.18 * Math.cos(Math.PI * (0.06 + t * 0.9));
 const leaping = (long, many, yaw) =>
   poses(
     long,
+    // (moment by moment)
     Array.from({ length: many }, (_, n) => {
       const t = n / (many - 1);
       return {
@@ -934,6 +940,7 @@ function drawRabbit(on, x, y, n, t, hop) {
   const top = foot - RABBIT.length + 1;
   /** A dot of it: this many to the right, and this many down. */
   const dot = (i, j, c) => on.put(left + i, top + j, coat[c]);
+  // (line by line, with an ear that may have turned aside)
   RABBIT.forEach((line, j) => {
     for (let i = 0; i < 14; i++) {
       const c = line[i];
@@ -1483,6 +1490,7 @@ function roomBeside([, cy, q, px = 3], h) {
   return {
     small,
     end: cy - q - (small ? 19 : 66) / px,
+    /** How low something can stand beside the wheel: on its round edge, there. */
     low: (off, half) => cy - Math.sqrt(Math.max(0, q * q - Math.max(0, off - half) ** 2)),
   };
 }
@@ -1659,6 +1667,7 @@ function whalePose({ stroke = 0, lift = 0, bend = 0 } = {}) {
       return [x, wave(x) + 0.098 + y, Math.sin(turn) * 0.014 * q];
     },
   };
+  // (wave: how it's bent, along its length; sheets: its parts, in the order in which they're drawn)
   return { wave, sheets: () => [body, fin, fluke(1), fluke(-1), arm(1), arm(-1)] };
 }
 
@@ -2378,7 +2387,7 @@ const SHOWS = {
     },
   },
 };
-/** How the sea of clouds is seen, and the moon. */
+/** How the scene lies where only its sea of clouds is shown. */
 const cloudView = (w, h) =>
   whaleView(w, h, undefined, {
     wide: true,
@@ -2388,6 +2397,7 @@ const cloudView = (w, h) =>
     across: Math.max(400, Math.round(w * 1.5)),
     sun: [w * 0.8, h * 0.24],
   });
+/** And for the moon by itself: only the sky, and a small part of that. */
 const moonView = (w, h) =>
   whaleView(w, Math.round(h * 2.4), undefined, {
     h,
@@ -2598,6 +2608,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('sky-whales-vie
         const canvas = sketch(+across, +down, (ctx) => (this.ctx = ctx));
         this.replaceChildren(canvas);
         const [W, H, dot] = this.dataset.place.split(' ').map(Number);
+        // (when it's painted: show it, and have it played)
         this.callOff = havePainted(shows, +across, +down, { W, H, dot }, (pics) => {
           this.draw = SHOWS[shows].play(+across, +down, pics);
           this.draw(this.ctx, 1, null);

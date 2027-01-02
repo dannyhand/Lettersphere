@@ -142,8 +142,7 @@
   animation-iteration-count: infinite;
 }
 
-.nautilus-glint,
-.nautilus-spark {
+.nautilus-glint {
   position: absolute;
   opacity: 0;
   animation: nautilus-glint var(--t) ease-in-out var(--d) infinite;
@@ -163,6 +162,8 @@
 
 /* ---- its win ---- */
 .nautilus-spark {
+  position: absolute;
+  opacity: 0;
   animation: nautilus-spark var(--t) ease-out var(--d);
 }
 @keyframes nautilus-spark {

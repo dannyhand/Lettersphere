@@ -227,6 +227,7 @@ function sky(s, v) {
     for (let i = 0; i < v.w; i++) {
       const long = noise(i / (46 * v.size), j / (5.5 * v.size), 7);
       const streak = clamp((long - 0.56) * 3.4) * clamp(1 - Math.abs(j / v.line - 0.55) * 1.7); // (a few long thin clouds, lit from below)
+      // (its colour here at dawn, and once the sun is up)
       const both = v.suns.map(([sx, sy], n) => {
         const d = Math.hypot(i - sx, (j - sy) * (n ? 1 : 1.25));
         const near = clamp(1 - d / (v.size * (v.wide ? 170 : 105)));
@@ -306,6 +307,7 @@ function snowfield(s, v) {
       for (let j = Math.max(0, Math.round(y)); j < v.h; j++) {
         const drift = cloudy(i / (22 * v.size), j / (7 * v.size), own) - 0.5;
         const sparkle = chance(i, j, own + 40) > 0.9965;
+        // (the same for the snow)
         const both = v.suns.map(([sx], k) => {
           if (sparkle) return [255, 255, 255];
           const toSun = clamp(1 - Math.abs(i - sx) / (v.w * 0.55));
@@ -629,6 +631,7 @@ function glaze(v, ice, full) {
 export function runsIn(v) {
   const r = dice(91);
   const many = Math.round(v.w / (11 * v.size));
+  // (spread out evenly, each a little to the side of its place)
   return Array.from({ length: many }, (_, n) => {
     const x = Math.round(((n + 0.2 + r() * 0.6) / many) * v.w);
     return [x, Math.round(v.h * (0.04 + r() * 0.5)), 0.05 + r() * 0.45, v.h * (1.3 + r() * 1.2)];
@@ -668,6 +671,7 @@ function sheetOf(poses) {
   const [one, h] = [x1 - x0 + 1, y1 - y0 + 1];
   const w = one * poses.length;
   const dots = new Uint8ClampedArray(w * h * 4);
+  // (one beside the other)
   poses.forEach((list, n) => {
     for (const [i, j, c] of list) {
       const k = ((j - y0) * w + n * one + i - x0) * 4;

@@ -353,6 +353,7 @@ export function roomBeside([, cy, q, px = 3], h) {
   return {
     small,
     end: cy - q - (small ? 19 : 66) / px,
+    /** How low something can stand beside the wheel: on its round edge, there. */
     low: (off, half) => cy - Math.sqrt(Math.max(0, q * q - Math.max(0, off - half) ** 2)),
   };
 }

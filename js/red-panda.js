@@ -3,7 +3,7 @@
 // any size, look another way, and move its paws.
 //
 // Places are measured from the middle of its head, in halves of its head's width: x to the right, y up.
-import { clamp, colours, grain, mix, noise, shade } from './pixel-paint.js';
+import { colours, mix, noise, shade } from './pixel-paint.js';
 import { toLine } from './round-parts.js';
 
 // each from dark to light
@@ -56,6 +56,7 @@ export function pandaDots(
   const ball = (cx, cy, rx, ry, list, { dim = 0, rough = 0, turned = 0 } = {}) => {
     const [c, s] = [Math.cos(turned), Math.sin(turned)];
     const r = Math.max(rx, ry) * (1 + rough);
+    // (each dot that's in it)
     over(cx - r, cx + r, cy - r, cy + r, (k, x, y, i, j) => {
       const [dx, dy] = [x - cx, y - cy];
       const [a, b] = [(dx * c + dy * s) / rx, (dy * c - dx * s) / ry];
@@ -75,6 +76,7 @@ export function pandaDots(
         Math.max(a[0], b[0]) + r,
         Math.min(a[1], b[1]) - r,
         Math.max(a[1], b[1]) + r,
+        // (each dot that's near enough to the line)
         (k, x, y, i, j) => {
           const [d, t] = toLine(x, y, a, b);
           const own = r0 + (r1 - r0) * ((n - 1 + t) / (pts.length - 1));
@@ -108,6 +110,7 @@ export function pandaDots(
     }
   }
   const [bx, by] = [-1.08, -1.5];
+  // (the basket: woven, wider at its rim, with tea heaped up in it)
   over(bx - 0.8, bx + 0.8, by - 1.1, by + 0.75, (k, x, y, i, j) => {
     const t = (y - by + 1.1) / 1.85; // (0 at its foot, 1 at its rim)
     const half = 0.5 + t * 0.2;
@@ -168,6 +171,7 @@ export function pandaDots(
   }
   const skull = [0, 0, 1.02, 0.77];
   const cheeks = [-1, 1].map((side) => [side * 0.68, -0.22, 0.5, 0.42]);
+  // (the head: its skull and cheeks are one, with a ragged edge)
   over(-1.25, 1.25, -0.95, 0.95, (k, x, y, i, j) => {
     const near =
       Math.min(...[skull, ...cheeks].map(([cx, cy, rx, ry]) => Math.hypot((x - cx) / rx, (y - cy) / ry))) +
@@ -224,7 +228,9 @@ export function pandaDots(
   const size = look[0].length;
   for (const side of [-1, 1]) {
     const i0 = Math.round((t + side * 0.43) * q - (size - 1) / 2);
+    // (dot by dot)
     look.forEach((line, b) =>
+      // (and across)
       [...line].forEach((c, a) => {
         if (c !== '.')
           put(i0 + a, b - 1 - Math.round(0.02 * q) + (size < 3 ? 1 : 0), c === 'w' ? GLINT : INK);

@@ -30,6 +30,7 @@ function havePainted(job) {
   const n = ++asked;
   waiting.set(n, job);
   paintNext();
+  /** Call it off. */
   return () => waiting.delete(n);
 }
 /** Start painting the next thing, if none is being painted. */
@@ -120,6 +121,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('THEME-view'))
         canvas.height = h;
         canvas.getContext('2d').putImageData(new ImageData(dots, w, h), 0, 0);
         if (typeof to === 'string')
+          // (an address for it, that the styles can use)
           canvas.toBlob((blob) => {
             const address = URL.createObjectURL(blob);
             this.addresses.push(address);

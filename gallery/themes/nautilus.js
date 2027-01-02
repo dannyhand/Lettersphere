@@ -446,13 +446,13 @@ const pearlAt = (x, y, big, kind, cls = '', more = '') => {
   return `<i class="nautilus-pearl ${cls}" style="left:${px(x - reach)};top:${px(y - reach)};width:${px(reach * 2)};height:${px(reach * 2)};background-image:var(--nt-pearl${kind});${more}"></i>`;
 };
 
+const TURNS = 3.6;
+
 /**
  * A pearl that rolls out along the spiral, between its walls: from near its middle to outside the window, in TURNS turns. It grows as it
  * comes, as the chambers do. ahead: how many chambers further than the others it gets; across: how far it is from the inner wall (0 to 1);
  * big: how large it is, for how far out it is.
  */
-const TURNS = 3.6;
-
 function rolling(v, { ahead = 0, across = 0.45, kind, big = 0.05, start, secs, cls = '' }) {
   const [x, y, r] = spotAt(v, chambersAt(v, v.far * 0.8) + ahead, across);
   const way = (Math.atan2(y - v.cy, x - v.cx) * 180) / Math.PI;
@@ -480,6 +480,7 @@ function rims(v, r, many) {
 /** A few glints on the rims, each now and then: `many` of them. */
 const glints = (r, v, many) =>
   rims(v, r, many)
+    // (each in a time of its own)
     .map(([x, y]) =>
       glint(x, y, between(r, 14, 26) * Math.max(1, v.q / 150), {
         '--t': `${fx(between(r, 5, 9))}s`,
@@ -501,6 +502,7 @@ function stream(r, v) {
   // (js/backgrounds.js), so those that set out together are apart because they don't get as far)
   const secs = 2.25;
   const row = Math.round(((TURNS * 15) / secs) * 0.25); // (how many chambers they go in a quarter of a second)
+  // (six rows, each pearl a little to one side or the other)
   const pearls = Array.from({ length: row * 6 }, (_, i) =>
     rolling(v, {
       ahead: -(i % row) + between(r, -0.15, 0.15),
@@ -517,13 +519,16 @@ function stream(r, v) {
 /** Glints on the rims as the shimmer passes them, `many`. */
 function sparks(r, v, many) {
   const seen = [chambersAt(v, v.q * 0.1), chambersAt(v, v.far * 1.1)];
-  return rims(v, seeded((r() * 1e9) | 0), many)
-    .map(([x, y, at]) => {
-      const when = FRONTS[0][0] + ((at - seen[0]) / (seen[1] - seen[0])) * 1.3;
-      const spark = glint(x, y, between(r, 24, 46), { '--t': '0.75s', '--d': `${fx(when)}s` });
-      return spark.replace('nautilus-glint', 'nautilus-spark');
-    })
-    .join('');
+  return (
+    rims(v, seeded((r() * 1e9) | 0), many)
+      // (each when the first shimmer is there)
+      .map(([x, y, at]) => {
+        const when = FRONTS[0][0] + ((at - seen[0]) / (seen[1] - seen[0])) * 1.3;
+        const spark = glint(x, y, between(r, 24, 46), { '--t': '0.75s', '--d': `${fx(when)}s` });
+        return spark.replace('nautilus-glint', 'nautilus-spark');
+      })
+      .join('')
+  );
 }
 
 /** `n`, but no less than `a` and no more than `b`. */
@@ -538,6 +543,7 @@ const ease = (a, b, n) => {
 /** Chance numbers from a seed: a function that gives the next one, 0 up to 1. */
 function dice(seed) {
   let n = seed >>> 0;
+  /** The next one. */
   return () => {
     n = (n + 0x6d2b79f5) >>> 0;
     let t = Math.imul(n ^ (n >>> 15), 1 | n);
@@ -970,6 +976,7 @@ const opal = (letter, x, y, side, n = 0) =>
 /** What a script has to paint here (see havePainted). */
 const INKED = {
   scene: {
+    /** The shell, and a pearl of each kind. */
     paint: (w, h, k) => shellParts(SHELLS.scene(w, h), k, [0, 1, 2, 3], 34),
     put: keepMap,
     begin: startFlow,
@@ -987,11 +994,13 @@ const INKED = {
     begin: startFlow,
   },
   chambers: {
+    /** Part of the shell, and a pearl of each kind. */
     paint: (w, h, k) => shellParts(SHELLS.chambers(w, h), k, [0, 1, 2, 3], h * 0.07),
     put: keepMap,
     begin: startFlow,
   },
   out: {
+    /** The same, for the one with the pearls that roll out. */
     paint: (w, h, k) => shellParts(SHELLS.out(w, h), k, [0, 1, 2, 3], h * 0.05),
     put: keepMap,
     begin: startFlow,
@@ -1166,6 +1175,7 @@ function havePainted(job) {
   const n = ++asked;
   waiting.set(n, job);
   paintNext();
+  /** Call it off. */
   return () => waiting.delete(n);
 }
 /** Start painting the next thing, if none is being painted. */
@@ -1256,6 +1266,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('nautilus-view'
         canvas.height = h;
         canvas.getContext('2d').putImageData(new ImageData(dots, w, h), 0, 0);
         if (typeof to === 'string')
+          // (an address for it, that the styles can use)
           canvas.toBlob((blob) => {
             const address = URL.createObjectURL(blob);
             this.addresses.push(address);

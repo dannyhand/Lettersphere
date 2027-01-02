@@ -51,6 +51,7 @@ async function scenesIn(js) {
   ])
     if (fs.existsSync(new URL(painter, js))) {
       const paint = (await import(js + painter))[pictures];
+      // (what paints it gives its pictures one by one, or as a list: a list, here)
       scenes[theme] = [(...size) => [...paint(...size)], (await import(js + player))[play], names];
     }
   return scenes;

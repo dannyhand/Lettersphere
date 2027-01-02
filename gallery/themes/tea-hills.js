@@ -333,6 +333,7 @@ function drawLeaves(pic, sheets, v, win) {
         const y = sheet.y + 8 + (down * 19 - (1 - (1 - f) ** 2) * up) * v.size;
         const a = clamp((1.7 - age) / 0.35);
         const [light, dark] = YOUNG[p % 3];
+        // (it tumbles: one of four pictures)
         LEAF[Math.floor(age * 7 + late) & 3].forEach((row, j) =>
           [...row].forEach(
             (c, i) =>
@@ -396,16 +397,19 @@ function teaPlay(w, h, [misty, clear, map, mist0, mist1, mist2, steam, ...red], 
   const run = runOf(v);
   const inks = Object.fromEntries(Object.entries(INKS).map(([k, c]) => [k, mix(colours(c)[0], MIST, 0.06)]));
   const art = { engine: dotsOf(ENGINE, inks), coach: dotsOf(COACH, inks), rod: inks.s, link: inks.k };
+  // (each bank of mist, and which dots of the picture it can be in front of)
   const veils = [mist0, mist1, mist2].map((strip, n) => ({
     strip,
     spots: dotsBehind(v, map.dots, strip, v.mists[n].z),
     speed: v.mists[n].speed,
   }));
   const pickers = red.filter((sheet) => sheet.w);
+  // (the red pandas far off, in the colours they have through the haze)
   const small = map.small.map(([x, y, z, haze, flip]) => ({
     x: Math.round(x),
     y: Math.round(y),
     z,
+    // (as they work, and with their arms up)
     art: SMALL.map((rows) =>
       dotsOf(
         flip ? rows.map((row) => [...row].reverse().join('')) : rows,
@@ -462,6 +466,7 @@ function teaPlay(w, h, [misty, clear, map, mist0, mist1, mist2, steam, ...red], 
     drawSteam(pic, v, run, steam, t, win);
     mist(2, 3);
     drawDew(pic, dew, t, gone > 0.5 ? 2.2 : 1);
+    // (those far off: now and then one lifts its arms, and in a win they all do, and hop)
     small.forEach(({ x: at, y, z, art: poses }, n) => {
       const cheers = win != null && win > 0.7 && win < 3.4;
       const up = cheers ? Math.round(hopAt(win, n + 3) * 2) : 0;
@@ -648,6 +653,7 @@ function roomBeside([, cy, q, px = 3], h) {
   return {
     small,
     end: cy - q - (small ? 19 : 66) / px,
+    /** How low something can stand beside the wheel: on its round edge, there. */
     low: (off, half) => cy - Math.sqrt(Math.max(0, q * q - Math.max(0, off - half) ** 2)),
   };
 }
@@ -730,6 +736,7 @@ function pandaDots(
   const ball = (cx, cy, rx, ry, list, { dim = 0, rough = 0, turned = 0 } = {}) => {
     const [c, s] = [Math.cos(turned), Math.sin(turned)];
     const r = Math.max(rx, ry) * (1 + rough);
+    // (each dot that's in it)
     over(cx - r, cx + r, cy - r, cy + r, (k, x, y, i, j) => {
       const [dx, dy] = [x - cx, y - cy];
       const [a, b] = [(dx * c + dy * s) / rx, (dy * c - dx * s) / ry];
@@ -749,6 +756,7 @@ function pandaDots(
         Math.max(a[0], b[0]) + r,
         Math.min(a[1], b[1]) - r,
         Math.max(a[1], b[1]) + r,
+        // (each dot that's near enough to the line)
         (k, x, y, i, j) => {
           const [d, t] = toLine(x, y, a, b);
           const own = r0 + (r1 - r0) * ((n - 1 + t) / (pts.length - 1));
@@ -782,6 +790,7 @@ function pandaDots(
     }
   }
   const [bx, by] = [-1.08, -1.5];
+  // (the basket: woven, wider at its rim, with tea heaped up in it)
   over(bx - 0.8, bx + 0.8, by - 1.1, by + 0.75, (k, x, y, i, j) => {
     const t = (y - by + 1.1) / 1.85; // (0 at its foot, 1 at its rim)
     const half = 0.5 + t * 0.2;
@@ -842,6 +851,7 @@ function pandaDots(
   }
   const skull = [0, 0, 1.02, 0.77];
   const cheeks = [-1, 1].map((side) => [side * 0.68, -0.22, 0.5, 0.42]);
+  // (the head: its skull and cheeks are one, with a ragged edge)
   over(-1.25, 1.25, -0.95, 0.95, (k, x, y, i, j) => {
     const near =
       Math.min(...[skull, ...cheeks].map(([cx, cy, rx, ry]) => Math.hypot((x - cx) / rx, (y - cy) / ry))) +
@@ -898,7 +908,9 @@ function pandaDots(
   const size = look[0].length;
   for (const side of [-1, 1]) {
     const i0 = Math.round((t + side * 0.43) * q - (size - 1) / 2);
+    // (dot by dot)
     look.forEach((line, b) =>
+      // (and across)
       [...line].forEach((c, a) => {
         if (c !== '.')
           put(i0 + a, b - 1 - Math.round(0.02 * q) + (size < 3 ? 1 : 0), c === 'w' ? GLINT : INK);
@@ -1041,6 +1053,7 @@ function sky(s, v) {
       const d = Math.hypot(i - sx, (j - sy) * 1.15);
       const near = clamp(1 - d / (v.size * 120));
       const n = 0.1 + clamp(j / (v.line * 1.5)) * 0.52 + near * 0.5;
+      // (its colour here through the mist, and without it)
       const both = [SKY, BLUE].map((list, k) => {
         const c = shade(list, n - k * 0.06, i, j, 1);
         return d < q ? SUN : d < q * 1.45 ? mix(c, SUN, 0.6) : c;
@@ -1101,6 +1114,7 @@ const HILLS = {
 
 /** The hills as they're used: where each top is from our eyes, and the shades it has in the haze, and without it. */
 function hillsOf(v) {
+  // (a hill's numbers are shares of the picture, and how far off it is)
   return HILLS[v.wide ? 'wide' : 'tall'].map(([col, row, z, half, steep, gap, haze, seed, aside, behind]) => {
     const q = z / v.far; // (how wide a dot is, there)
     return {
@@ -1264,12 +1278,12 @@ function viaduct(s, v) {
   }
 }
 
-/** Puffs of steam, in KINDS sizes (each the same one as the last, but larger): on a sheet, `side` dots each. See drawSteam. */
 const KINDS = 9;
 
 /** How big a puff is, of kind n (half as wide, in dots on a phone). */
 const puffSize = (n) => 1.6 + n * 1.05;
 
+/** Puffs of steam, in KINDS sizes (each the same one as the last, but larger): on a sheet, `side` dots each. See drawSteam. */
 function puffs(v) {
   const side = Math.ceil(puffSize(KINDS - 1) * 2 * v.size) + 2;
   const list = colours('#c3cfb2 #d6debf #e7ebd0 #f5f6e2 #fffef6');
@@ -1360,6 +1374,7 @@ function picker(s, x, y, q, { deep = 2.45, ...more }) {
   const [one, h] = [x1 - x0 + 1, y1 - y0 + 1];
   const w = one * poses.length;
   const dots = new Uint8ClampedArray(w * h * 4);
+  // (one beside the other)
   poses.forEach((list, n) => {
     for (const [i, j, c] of list) {
       const k = ((j - y0) * w + n * one + i - x0) * 4;
@@ -1391,6 +1406,7 @@ function* teaPictures(w, h, wheel = wheelIn(w, h), look = {}) {
         [0.375, 50, 36],
         [0.41, 36, 28],
       ];
+  // (the one farthest off first)
   peaks.forEach(([row, tall, long], n) =>
     ridge(s, v, {
       line: h * row,
@@ -1751,6 +1767,7 @@ const SHOWS = {
   },
   sprig: still2(
     (s, w, h) => {
+      /** A place, given in shares of the tile. */
       const at = (x, y) => [w * x, h * y];
       for (let n = 0; n < h * 0.5; n++) {
         const t = n / (h * 0.5);
@@ -1812,6 +1829,7 @@ const SHOWS = {
       for (let j = Math.round(top); j < low; j++) {
         const t = (j - top) / (low - top);
         const half = w * (0.35 - t * 0.09);
+        /** How much lower the basket's rim is there than at its sides. */
         const sag = (i) => Math.sqrt(Math.max(0, 1 - (i / half) ** 2)) * h * 0.05;
         for (let i = -Math.round(half); i <= half; i++) {
           const y = Math.round(j + sag(i));
@@ -2312,6 +2330,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('tea-hills-view
         const canvas = sketch(+across, +down, (ctx) => (this.ctx = ctx));
         this.replaceChildren(canvas);
         const [W, H, dot] = this.dataset.place.split(' ').map(Number);
+        // (when it's painted: show it, and have it played)
         this.callOff = havePainted(shows, +across, +down, { W, H, dot }, (pics) => {
           this.draw = SHOWS[shows].play(+across, +down, pics);
           this.draw(this.ctx, 1, null);

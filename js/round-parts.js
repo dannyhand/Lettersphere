@@ -3,7 +3,7 @@
 //
 // An animal's places are measured from a point of its own (the middle of its head, say) in a size of its own (half its
 // head's width): x to the right, y up.
-import { clamp, grain, mix, noise, shade } from './pixel-paint.js';
+import { clamp, mix, noise, shade } from './pixel-paint.js';
 
 /** How far (x, y) is from the line from a to b, and how far along that line: [far, 0 to 1]. */
 export function toLine(x, y, [ax, ay], [bx, by]) {
@@ -32,6 +32,7 @@ export function partsSheet(q, { left, up, down, seed = 1, light = -1 }) {
     ball(cx, cy, rx, ry, list, { dim = 0, rough = 0, turned = 0 } = {}) {
       const [c, s] = [Math.cos(turned), Math.sin(turned)];
       const r = Math.max(rx, ry) * (1 + rough);
+      // (each dot that's in it)
       sheet.over(cx - r, cx + r, cy - r, cy + r, (k, x, y, i, j) => {
         const [dx, dy] = [x - cx, y - cy];
         const [a, b] = [(dx * c + dy * s) / rx, (dy * c - dx * s) / ry];
@@ -57,6 +58,7 @@ export function partsSheet(q, { left, up, down, seed = 1, light = -1 }) {
           Math.max(a[0], b[0]) + r,
           Math.min(a[1], b[1]) - r,
           Math.max(a[1], b[1]) + r,
+          // (each dot that's near enough to the line)
           (k, x, y, i, j) => {
             const [d, t] = toLine(x, y, a, b);
             const own = r0 + (r1 - r0) * ((n - 1 + t) / (pts.length - 1));
@@ -76,8 +78,9 @@ export function partsSheet(q, { left, up, down, seed = 1, light = -1 }) {
     /** A flat three-cornered part: an ear, a beak, a crest. */
     corner([a, b, c], list, dim = 0) {
       const [xs, ys] = [0, 1].map((n) => [a[n], b[n], c[n]]);
-      /** On which side of the line from p to q a place is. */
+      /** On which side of the line from p to e a place is. */
       const side = (p, e, x, y) => (e[0] - p[0]) * (y - p[1]) - (e[1] - p[1]) * (x - p[0]);
+      // (each dot that's on the same side of all three)
       sheet.over(Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys), (k, x, y, i, j) => {
         const [d, e, f] = [side(a, b, x, y), side(b, c, x, y), side(c, a, x, y)];
         if (!((d >= 0 && e >= 0 && f >= 0) || (d <= 0 && e <= 0 && f <= 0))) return;

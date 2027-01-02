@@ -24,6 +24,7 @@ export const ease = (a, b, n) => {
 /** Chance numbers from a seed: a function that gives the next one, 0 up to 1. */
 export function dice(seed) {
   let n = seed >>> 0;
+  /** The next one. */
   return () => {
     n = (n + 0x6d2b79f5) >>> 0;
     let t = Math.imul(n ^ (n >>> 15), 1 | n);
@@ -196,6 +197,7 @@ export function smooth(pts, step = 4, round = false) {
     for (let k = 0; k < many; k++) {
       const t = k / many;
       out.push(
+        // (a curve that goes through all the points: for across, for down, and for how wide it is)
         b.map(
           (_, q) =>
             0.5 *
@@ -448,6 +450,7 @@ export function patch(s, pts, opts = {}) {
 /** An oval as points for patch(). */
 export function oval(cx, cy, rx, ry, turn = 0, many = 12) {
   const [c, q] = [Math.cos(turn), Math.sin(turn)];
+  // (evenly round it)
   return Array.from({ length: many }, (_, i) => {
     const a = (i / many) * Math.PI * 2;
     const [x, y] = [Math.cos(a) * rx, Math.sin(a) * ry];

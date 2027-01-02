@@ -795,8 +795,7 @@
 .nt-now > .nt-pearl {
   animation-iteration-count: infinite;
 }
-.nt-glint,
-.nt-spark {
+.nt-glint {
   position: absolute;
   opacity: 0;
   animation: nt-glint var(--t) ease-in-out var(--d) infinite;
@@ -821,6 +820,8 @@
 
 /* ---- its win ---- */
 .nt-spark {
+  position: absolute;
+  opacity: 0;
   animation: nt-spark var(--t) ease-out var(--d);
 }
 @keyframes nt-spark {

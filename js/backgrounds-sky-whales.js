@@ -214,6 +214,7 @@ function drawRabbit(on, x, y, n, t, hop) {
   const top = foot - RABBIT.length + 1;
   /** A dot of it: this many to the right, and this many down. */
   const dot = (i, j, c) => on.put(left + i, top + j, coat[c]);
+  // (line by line, with an ear that may have turned aside)
   RABBIT.forEach((line, j) => {
     for (let i = 0; i < 14; i++) {
       const c = line[i];

@@ -29,8 +29,10 @@ function piece({ pic, pivot }, cls = '', { on = [0, 0], inner = '', vars = '' } 
 function swaying(one, i, across, held) {
   // (the gust comes from the left: the stalks there bend first. The thick ones close by hardly do)
   const vars = `--t:${fx(5.5 + ((i * 1.7) % 3))}s;--d:${fx(-i * 2.3)}s;--g:${fx((one.x / across) * 0.45)}s;`;
+  // (from its top down: each part has those above it inside it)
   return one.parts.reduceRight((above, part, k) => {
     const corner = part.pic.box;
+    // (the twigs that grow on it)
     const boughs = part.boughs.map((bough, j) =>
       piece(bough, 'gv-bough', {
         on: corner,
@@ -66,6 +68,7 @@ function climberOf({ body, head, lids, foot }, on) {
 /** The cub on its back, that kicks its legs. */
 function rollerOf({ shade, farLeg, farArm, body, nearLeg, nearArm, head, lids }) {
   const on = body.pic.box;
+  /** An arm or a leg, kicking in a time of its own. */
   const paw = (one, i) =>
     piece(one, 'gv-kick', { on, vars: `--t:${[1.5, 1.9, 1.7, 2.1][i]}s;--d:${-i * 0.6}s;` });
   // (the two paws on its far side go behind its body, so that's in an element of its own, as big as the one it's in)
@@ -86,6 +89,7 @@ function rollerOf({ shade, farLeg, farArm, body, nearLeg, nearArm, head, lids })
 
 /** The fountain: its tube fills, tips over, and knocks on the stone as it comes back. */
 function fountainOf({ still, tube, drip, fall, pour, pool: [x, y, wide] }) {
+  /** A ring that spreads over the water when the tube is emptied into it. */
   const ring = (i) =>
     `<i class="gv-ring" style="left:${px(x - wide)};top:${px(y - wide * 0.24)};width:${px(wide * 2)};height:${px(wide * 0.48)};--d:${i * 0.7}s"></i>`;
   return (
@@ -119,6 +123,7 @@ const leafOf = (n, size, style, cls = '') =>
 /** All of the grove, from its plan (see grovePlan). */
 function groveOf(r, plan) {
   const { W, back, far, mist, shine, stalks, near, mother, climber, roller, fountain } = plan;
+  // (who sits on the last stalk)
   const held = { part: climber.on, html: (corner) => climberOf(climber, corner) };
   /** Stalks from one to another. */
   const some = (from, to) =>
@@ -128,6 +133,7 @@ function groveOf(r, plan) {
       .join('');
   const html = [
     piece({ pic: back }),
+    // (the pale ones: in a win each lot of them leans over from its foot)
     ...far.map((pic, i) => {
       const foot = [(pic.box[0] + pic.box[2]) / 2, pic.box[3]];
       return piece({ pic, pivot: foot }, 'gv-far', { vars: `--b:${[-3.4, -5][i]}deg;--g:${i * 0.12}s;` });
@@ -165,6 +171,7 @@ const bamboo = (r) => {
     paint(box) {
       const scene = box.firstElementChild;
       const loose = new Map(looseOf(plan).map(([{ n }, name]) => [n, name]));
+      // (where each picture goes: to be a style's background, or in the place of its canvas)
       const places = plan.parts.map(({ n }) =>
         loose.has(n)
           ? (url) => scene.style.setProperty(loose.get(n), `url("${url}")`)
@@ -235,6 +242,7 @@ function blown(r, { W, H, unit }) {
 /** What the wind brings: gusts, drawn with a brush, and a cloud of leaves. */
 function airborne(r, plan) {
   const { W, H, unit, mother } = plan;
+  // (one after another)
   const gusts = [0.05, 0.5, 1.15, 1.9].map((start, i) => {
     const size = unit * between(r, 0.8, 1.25);
     const top = Math.min(H * [0.14, 0.36, 0.05, 0.27][i], mother.head.pic.box[1] - 90 * size); // (not in front of the mother's face)

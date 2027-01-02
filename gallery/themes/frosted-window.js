@@ -89,6 +89,7 @@ export const snowfall = (w, h) => filling('snowfall', w, h, 70);
 /** The snowflakes: where each is at first, how far off, how fast it falls (dots a second) and how it sways. */
 function flakesIn(v) {
   const r = seeded(18);
+  // (one in six is close by, and a third of them are halfway)
   return Array.from({ length: v.wide ? 190 : 84 }, (_, n) => {
     const near = n % 6 === 0;
     const mid = !near && n % 2 === 0;
@@ -779,6 +780,7 @@ function sky(s, v) {
     for (let i = 0; i < v.w; i++) {
       const long = noise(i / (46 * v.size), j / (5.5 * v.size), 7);
       const streak = clamp((long - 0.56) * 3.4) * clamp(1 - Math.abs(j / v.line - 0.55) * 1.7); // (a few long thin clouds, lit from below)
+      // (its colour here at dawn, and once the sun is up)
       const both = v.suns.map(([sx, sy], n) => {
         const d = Math.hypot(i - sx, (j - sy) * (n ? 1 : 1.25));
         const near = clamp(1 - d / (v.size * (v.wide ? 170 : 105)));
@@ -858,6 +860,7 @@ function snowfield(s, v) {
       for (let j = Math.max(0, Math.round(y)); j < v.h; j++) {
         const drift = cloudy(i / (22 * v.size), j / (7 * v.size), own) - 0.5;
         const sparkle = chance(i, j, own + 40) > 0.9965;
+        // (the same for the snow)
         const both = v.suns.map(([sx], k) => {
           if (sparkle) return [255, 255, 255];
           const toSun = clamp(1 - Math.abs(i - sx) / (v.w * 0.55));
@@ -1182,6 +1185,7 @@ function glaze(v, ice, full) {
 function runsIn(v) {
   const r = dice(91);
   const many = Math.round(v.w / (11 * v.size));
+  // (spread out evenly, each a little to the side of its place)
   return Array.from({ length: many }, (_, n) => {
     const x = Math.round(((n + 0.2 + r() * 0.6) / many) * v.w);
     return [x, Math.round(v.h * (0.04 + r() * 0.5)), 0.05 + r() * 0.45, v.h * (1.3 + r() * 1.2)];
@@ -1223,6 +1227,7 @@ function sheetOf(poses) {
   const [one, h] = [x1 - x0 + 1, y1 - y0 + 1];
   const w = one * poses.length;
   const dots = new Uint8ClampedArray(w * h * 4);
+  // (one beside the other)
   poses.forEach((list, n) => {
     for (const [i, j, c] of list) {
       const k = ((j - y0) * w + n * one + i - x0) * 4;
@@ -1469,6 +1474,7 @@ function roomBeside([, cy, q, px = 3], h) {
   return {
     small,
     end: cy - q - (small ? 19 : 66) / px,
+    /** How low something can stand beside the wheel: on its round edge, there. */
     low: (off, half) => cy - Math.sqrt(Math.max(0, q * q - Math.max(0, off - half) ** 2)),
   };
 }
@@ -1520,6 +1526,7 @@ function partsSheet(q, { left, up, down, seed = 1, light = -1 }) {
     ball(cx, cy, rx, ry, list, { dim = 0, rough = 0, turned = 0 } = {}) {
       const [c, s] = [Math.cos(turned), Math.sin(turned)];
       const r = Math.max(rx, ry) * (1 + rough);
+      // (each dot that's in it)
       sheet.over(cx - r, cx + r, cy - r, cy + r, (k, x, y, i, j) => {
         const [dx, dy] = [x - cx, y - cy];
         const [a, b] = [(dx * c + dy * s) / rx, (dy * c - dx * s) / ry];
@@ -1545,6 +1552,7 @@ function partsSheet(q, { left, up, down, seed = 1, light = -1 }) {
           Math.max(a[0], b[0]) + r,
           Math.min(a[1], b[1]) - r,
           Math.max(a[1], b[1]) + r,
+          // (each dot that's near enough to the line)
           (k, x, y, i, j) => {
             const [d, t] = toLine(x, y, a, b);
             const own = r0 + (r1 - r0) * ((n - 1 + t) / (pts.length - 1));
@@ -1564,8 +1572,9 @@ function partsSheet(q, { left, up, down, seed = 1, light = -1 }) {
     /** A flat three-cornered part: an ear, a beak, a crest. */
     corner([a, b, c], list, dim = 0) {
       const [xs, ys] = [0, 1].map((n) => [a[n], b[n], c[n]]);
-      /** On which side of the line from p to q a place is. */
+      /** On which side of the line from p to e a place is. */
       const side = (p, e, x, y) => (e[0] - p[0]) * (y - p[1]) - (e[1] - p[1]) * (x - p[0]);
+      // (each dot that's on the same side of all three)
       sheet.over(Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys), (k, x, y, i, j) => {
         const [d, e, f] = [side(a, b, x, y), side(b, c, x, y), side(c, a, x, y)];
         if (!((d >= 0 && e >= 0 && f >= 0) || (d <= 0 && e <= 0 && f <= 0))) return;
@@ -2238,6 +2247,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('frosted-window
         const canvas = sketch(+across, +down, (ctx) => (this.ctx = ctx));
         this.replaceChildren(canvas);
         const [W, H, dot] = this.dataset.place.split(' ').map(Number);
+        // (when it's painted: show it, and have it played)
         this.callOff = havePainted(shows, +across, +down, { W, H, dot }, (pics) => {
           this.draw = SHOWS[shows].play(+across, +down, pics);
           this.draw(this.ctx, 1, null);

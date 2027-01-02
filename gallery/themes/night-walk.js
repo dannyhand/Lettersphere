@@ -1915,6 +1915,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('night-walk-vie
         const canvas = sketch(+across, +down, (ctx) => (this.ctx = ctx));
         this.replaceChildren(canvas);
         const [W, H, dot] = this.dataset.place.split(' ').map(Number);
+        // (when it's painted: show it, and have it played)
         this.callOff = havePainted(shows, +across, +down, { W, H, dot }, (pics) => {
           this.draw = SHOWS[shows].play(+across, +down, pics);
           this.draw(this.ctx, 1, null);

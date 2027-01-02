@@ -386,8 +386,9 @@ const SHOWS = {
     },
   },
 };
-/** How the sea of clouds is seen, and the moon. */
+/** How the scene lies where only its sea of clouds is shown. */
 const cloudView = (w, h) => whaleView(w, h, undefined, { wide: true, size: h / 120, line: Math.round(h * 0.3), rows: cloudRows(h, h / 120), across: Math.max(400, Math.round(w * 1.5)), sun: [w * 0.8, h * 0.24] });
+/** And for the moon by itself: only the sky, and a small part of that. */
 const moonView = (w, h) => whaleView(w, Math.round(h * 2.4), undefined, { h, wide: true, size: h / 40, line: Math.round(h * 2), sun: [w * 2, h * 2] });
 /** The rows of clouds for a picture h dots high whose horizon is nearly at its top. */
 const cloudRows = (h, q) =>

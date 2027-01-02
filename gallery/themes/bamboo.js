@@ -201,8 +201,10 @@ function piece({ pic, pivot }, cls = '', { on = [0, 0], inner = '', vars = '' } 
 function swaying(one, i, across, held) {
   // (the gust comes from the left: the stalks there bend first. The thick ones close by hardly do)
   const vars = `--t:${fx(5.5 + ((i * 1.7) % 3))}s;--d:${fx(-i * 2.3)}s;--g:${fx((one.x / across) * 0.45)}s;`;
+  // (from its top down: each part has those above it inside it)
   return one.parts.reduceRight((above, part, k) => {
     const corner = part.pic.box;
+    // (the twigs that grow on it)
     const boughs = part.boughs.map((bough, j) =>
       piece(bough, 'bamboo-bough', {
         on: corner,
@@ -241,6 +243,7 @@ function climberOf({ body, head, lids, foot }, on) {
 /** The cub on its back, that kicks its legs. */
 function rollerOf({ shade, farLeg, farArm, body, nearLeg, nearArm, head, lids }) {
   const on = body.pic.box;
+  /** An arm or a leg, kicking in a time of its own. */
   const paw = (one, i) =>
     piece(one, 'bamboo-kick', { on, vars: `--t:${[1.5, 1.9, 1.7, 2.1][i]}s;--d:${-i * 0.6}s;` });
   // (the two paws on its far side go behind its body, so that's in an element of its own, as big as the one it's in)
@@ -261,6 +264,7 @@ function rollerOf({ shade, farLeg, farArm, body, nearLeg, nearArm, head, lids })
 
 /** The fountain: its tube fills, tips over, and knocks on the stone as it comes back. */
 function fountainOf({ still, tube, drip, fall, pour, pool: [x, y, wide] }) {
+  /** A ring that spreads over the water when the tube is emptied into it. */
   const ring = (i) =>
     `<i class="bamboo-ring" style="left:${px(x - wide)};top:${px(y - wide * 0.24)};width:${px(wide * 2)};height:${px(wide * 0.48)};--d:${i * 0.7}s"></i>`;
   return (
@@ -295,6 +299,7 @@ const leafOf = (n, size, style, cls = '') =>
 /** All of the grove, from its plan (see grovePlan). */
 function groveOf(r, plan) {
   const { W, back, far, mist, shine, stalks, near, mother, climber, roller, fountain } = plan;
+  // (who sits on the last stalk)
   const held = { part: climber.on, html: (corner) => climberOf(climber, corner) };
   /** Stalks from one to another. */
   const some = (from, to) =>
@@ -304,6 +309,7 @@ function groveOf(r, plan) {
       .join('');
   const html = [
     piece({ pic: back }),
+    // (the pale ones: in a win each lot of them leans over from its foot)
     ...far.map((pic, i) => {
       const foot = [(pic.box[0] + pic.box[2]) / 2, pic.box[3]];
       return piece({ pic, pivot: foot }, 'bamboo-far', { vars: `--b:${[-3.4, -5][i]}deg;--g:${i * 0.12}s;` });
@@ -389,6 +395,7 @@ function blown(r, { W, H, unit }) {
 /** What the wind brings: gusts, drawn with a brush, and a cloud of leaves. */
 function airborne(r, plan) {
   const { W, H, unit, mother } = plan;
+  // (one after another)
   const gusts = [0.05, 0.5, 1.15, 1.9].map((start, i) => {
     const size = unit * between(r, 0.8, 1.25);
     const top = Math.min(H * [0.14, 0.36, 0.05, 0.27][i], mother.head.pic.box[1] - 90 * size); // (not in front of the mother's face)
@@ -409,6 +416,7 @@ const ease = (a, b, n) => {
 /** Chance numbers from a seed: a function that gives the next one, 0 up to 1. */
 function dice(seed) {
   let n = seed >>> 0;
+  /** The next one. */
   return () => {
     n = (n + 0x6d2b79f5) >>> 0;
     let t = Math.imul(n ^ (n >>> 15), 1 | n);
@@ -581,6 +589,7 @@ function smooth(pts, step = 4, round = false) {
     for (let k = 0; k < many; k++) {
       const t = k / many;
       out.push(
+        // (a curve that goes through all the points: for across, for down, and for how wide it is)
         b.map(
           (_, q) =>
             0.5 *
@@ -834,6 +843,7 @@ function patch(s, pts, opts = {}) {
 /** An oval as points for patch(). */
 function oval(cx, cy, rx, ry, turn = 0, many = 12) {
   const [c, q] = [Math.cos(turn), Math.sin(turn)];
+  // (evenly round it)
   return Array.from({ length: many }, (_, i) => {
     const a = (i / many) * Math.PI * 2;
     const [x, y] = [Math.cos(a) * rx, Math.sin(a) * ry];
@@ -1058,7 +1068,9 @@ function bough(s, k, pts, { half = 1.5, long = 54, ink, load = 0.9, seed, tufts 
  */
 function frame(x, y, size, turn = 0, flip = 1) {
   const [c, q] = [Math.cos(turn), Math.sin(turn)];
+  /** Places in its own units, put where it is. */
   return (pts) =>
+    // (mirrored if it's asked for, and turned; a width grows along)
     pts.map(([a, b, w]) => [
       x + (a * flip * c - b * q) * size,
       y + (a * flip * q + b * c) * size,
@@ -1165,6 +1177,7 @@ function eyes(s, k, F, seed, shut) {
 
 /** A panda's head, its middle at (0, 0) of `F` (about 104 x 88 in its units), `q` px to a unit. shut: its eyes are. */
 function head(s, k, F, q, seed, shut = false) {
+  /** Places on it, in dots of the sheet. */
   const P = (pts) => at(k)(F(pts));
   for (const side of [-1, 1]) {
     const ear = F(oval(side * 39, -36, 15.5, 14.5, side * 0.5));
@@ -1612,6 +1625,7 @@ function stone(s, k, pts, seed, load = 0.55) {
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   patch(s, at(k)(pts), {
     ink: STONE,
+    // (darker towards its foot, and on the side that's away from the sun)
     load: (x, y) =>
       load * (0.35 + 0.9 * clamp((y / k - y0) / (y1 - y0)) + 0.25 * clamp((x / k - x0) / (x1 - x0))),
     soft: 0.9 * k,
@@ -1709,6 +1723,7 @@ const pipe = (s, k, F) => (pts, ink, load, seed) => {
  * knocks on a stone. Its foot is at (0, 0) of F, and it's about 120 x 150 units.
  */
 function fountain(s, k, F, q) {
+  /** Places on it, in dots of the sheet. */
   const P = (pts) => at(k)(F(pts));
   const piece = pipe(s, k, F);
   // the dark of the moss behind it, so that it stands out
@@ -1799,6 +1814,7 @@ function fountain(s, k, F, q) {
 
 /** The tube that tips, as it is while it fills: its mouth up under the spout, its heel down on the stone. */
 function tube(s, k, F) {
+  /** Places on it, in dots of the sheet. */
   const P = (pts) => at(k)(F(pts));
   const long = [
     [-52, -45, 7.8],
@@ -1857,8 +1873,11 @@ function seal(s, k, x, y, size) {
   });
   const rows = size * k < 36 ? ['L'] : ['LETT', 'ERSP', 'HERE'];
   const dot = rows[1] ? u * 1.25 : u * 3.6;
+  // (row by row, cut out in white)
   rows.forEach((row, j) =>
+    // (letter by letter)
     [...row].forEach((c, i) =>
+      // (and dot by dot)
       [...LETTERS[c]].forEach((on, n) => {
         if (on === '0') return;
         const a = rows[1] ? x - q + (1.55 + i * 4.35) * u : x - dot * 1.5;
@@ -1896,6 +1915,7 @@ function lay(W, H, [cx, cy, q]) {
     const aside = small || H > W * 1.9 ? 0.235 : W > H * 0.9 ? 0.2 : 0.14;
     return {
       ...all,
+      /** A gentle slope, down to the right. */
       floor: (x) => H * (0.63 + 0.05 * ease(W * 0.2, W, x)) + Math.sin(x / 60) * 3,
       // (the top of her face is 105 units above where she sits, and the climber's 73 above him: both just under the crossword)
       mother: [W * aside, Math.max(Math.min(top + 57 * unit, H * 0.68), end + 105 * unit)],
@@ -1915,6 +1935,7 @@ function lay(W, H, [cx, cy, q]) {
   const x = phone ? Math.min(W * 0.23 + (cx - q) / 2 - 13, cx - q - 46 - 34 * unit) : cx - q - 62;
   return {
     ...all,
+    /** Nearly level, with a knoll under the mother. */
     floor: (at) =>
       H *
         (0.745 -
@@ -1933,6 +1954,7 @@ function beamsOf({ W, H, wide }) {
   const sun = wide ? [W * 0.7, -H * 0.05] : [W * 0.74, -H * 0.03];
   return {
     sun,
+    /** How much light falls here. */
     beam: (x, y) => {
       const way = Math.atan2(x - sun[0], y - sun[1] + Math.min(W, H) * 0.5);
       const n = noise(way * 13 + 40, 2.5, 8) * 0.7 + noise(way * 31 + 9, 7.5, 9) * 0.3;
@@ -2160,6 +2182,7 @@ function grovePlan(W, H, wheel) {
     const paw = (name, seed, light, foot) => {
       const [xs, ys] = [0, 1].map((i) => PAWS[name].map((p) => p[i]));
       const box = [Math.min(...xs) - 20, Math.min(...ys) - 20, Math.max(...xs) + 20, Math.max(...ys) + 20];
+      /** Paint it, and for a leg that's seen from below, its foot. */
       const draw = (s, k) => {
         limb(s, k, F, PAWS[name], seed, light);
         if (foot) sole(s, k, F, [foot]);
@@ -2193,6 +2216,7 @@ function grovePlan(W, H, wheel) {
     const joints = jointsOf(spec);
     const last = joints.length - 1;
     const cuts = [0, Math.round(last * 0.36), Math.round(last * 0.66), last];
+    // (each of its parts: how big a picture it needs, and what paints that)
     const own = [0, 1, 2].map((i) => {
       const [from, to] = [cuts[i], cuts[i + 1]];
       const mine = boughs.filter(([joint]) => joint >= from && joint < to);
@@ -2216,6 +2240,7 @@ function grovePlan(W, H, wheel) {
         box[0] -= spec.half * 1.4 + grassy;
         box[2] += spec.half * 1.4 + grassy;
       }
+      /** Paint this part of it, the grass round its foot, and its twigs. */
       const draw = (s, k) => {
         stalk(s, k, joints, from, to, spec.seed, { ...look, soft: 0.9 * k });
         if (grassy && !i)
@@ -2357,6 +2382,7 @@ function grovePlan(W, H, wheel) {
         [0.7, 5],
         [0.99, 6],
       ];
+  // (each leans its own way, and has twigs where chance puts them)
   const mids = places.map(([x, half], i) => {
     const r = dice(240 + i * 17);
     const low = floor(x * W) + (6 + r() * 14) * unit;
@@ -2386,12 +2412,14 @@ function grovePlan(W, H, wheel) {
     return stalkOf(spec, look, { boughs, grassy: 13 * unit, fine: 0.9 });
   });
   const { beam } = beamsOf(v);
+  /** The beams of light that fall between the stalks. */
   const light = (s, k) =>
     wash(s, [s.x, s.y, s.x + s.w, s.y + s.h], null, (x, y) => 0.75 * beam(x / k, y / k), { white: SUN });
   const shine = add([0, 0, W, H * 0.74], light, { fine: 0.25, behind: AIR });
   /** Mist, in a strip that's wider than the window. */
   const veil = (s, k) => {
     const middle = (s.y + s.h * 0.5) / k;
+    /** How thick it is at a spot: most along its middle, in wisps, and nothing at its two ends. */
     const thick = (x, y) =>
       0.8 *
       Math.exp(-(((y / k - middle) / (H * 0.045)) ** 2)) *
@@ -2499,6 +2527,7 @@ function grovePlan(W, H, wheel) {
       Math.max(...xs) + reach,
       Math.max(...ys) + reach,
     ];
+    /** Paint it. */
     const draw = (s, k) =>
       bough(s, k, pts, { half: 1.5 * unit, long: long * unit, ink, load: 0.95, seed, tufts, down });
     const one = nears[which];
@@ -2544,6 +2573,7 @@ function grovePlan(W, H, wheel) {
     ball,
     round: 46 * ballSize,
     gust,
+    /** How high the ground is where the cubs roll. */
     hill: (x) =>
       wide ? H * (0.885 + 0.085 * clamp(x / W, -0.1, 1.1)) : H * (0.765 + 0.125 * clamp(x / W, -0.1, 1.1)),
   };
@@ -2551,6 +2581,7 @@ function grovePlan(W, H, wheel) {
 
 /** A gust of wind, as a brush shows it: long white strokes, nearly dry, and one of them ends in a curl. About 330 x 96 units. */
 function windy(s, k, unit) {
+  /** Its points, in dots. */
   const P = (pts) => pts.map(([x, y, q]) => [x * unit * k, y * unit * k, q * unit * k]);
   const curl = [
     [6, 58, 0.6],
@@ -2599,6 +2630,7 @@ function roomBeside([, cy, q, px = 3], h) {
   return {
     small,
     end: cy - q - (small ? 19 : 66) / px,
+    /** How low something can stand beside the wheel: on its round edge, there. */
     low: (off, half) => cy - Math.sqrt(Math.max(0, q * q - Math.max(0, off - half) ** 2)),
   };
 }
@@ -2772,6 +2804,7 @@ const CUTS = {
         { box: all, paint: (s, k) => oneTurn(s, k * u) },
         {
           box: all,
+          /** The twig. */
           paint: (s, k) =>
             bough(s, k, twig, {
               half: 1.4 * u,
@@ -2940,6 +2973,7 @@ function havePainted(job) {
   const n = ++asked;
   waiting.set(n, job);
   paintNext();
+  /** Call it off. */
   return () => waiting.delete(n);
 }
 /** Start painting the next thing, if none is being painted. */
@@ -3030,6 +3064,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('bamboo-view'))
         canvas.height = h;
         canvas.getContext('2d').putImageData(new ImageData(dots, w, h), 0, 0);
         if (typeof to === 'string')
+          // (an address for it, that the styles can use)
           canvas.toBlob((blob) => {
             const address = URL.createObjectURL(blob);
             this.addresses.push(address);

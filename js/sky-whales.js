@@ -100,13 +100,15 @@ export function whaleView(w, h, wheel = wheelIn(w, h), look = {}) {
           [106, 130, 62, NEAR, 2.5],
           [142, 150, 66, NEAR, 3.4],
         ]
-    ).map(([down, long, tall, list, speed]) => ({
-      base: line + Math.max(1, Math.round(down * size)),
-      long: long * size,
-      tall: tall * size,
-      list,
-      speed,
-    })),
+    )
+      // (those numbers are for a phone: `size` makes them fit this window)
+      .map(([down, long, tall, list, speed]) => ({
+        base: line + Math.max(1, Math.round(down * size)),
+        long: long * size,
+        tall: tall * size,
+        list,
+        speed,
+      })),
     // the windmill's, the cottage's and the one with trees
     islands: wide
       ? [
@@ -200,6 +202,7 @@ function cloudRow({ base, long, tall, list }, across, n, more) {
   };
   const own = Math.ceil(tall * 1.8);
   const many = Math.max(4, Math.round(across / (long * 0.44)));
+  // (heaps of cloud side by side, no two alike)
   const clouds = Array.from({ length: many }, (_, i) => {
     const wide = long * (0.7 + r() * 0.65);
     return {
@@ -215,6 +218,7 @@ function cloudRow({ base, long, tall, list }, across, n, more) {
   const dots = new Uint8ClampedArray(across * h * 4);
   // (the sun is on the right here, and heaped() has it on the left: so it's turned round)
   const from = (i, j) => (j * across + across - 1 - i) * 4;
+  // (the first dot of cloud in each column)
   const tops = Array.from({ length: across }, (_, i) => {
     let j = 0;
     while (j < own - 1 && !heap.dots[from(i, j) + 3]) j++;
@@ -337,6 +341,7 @@ function lonely(v) {
 /** What makes an island's things paler with the morning before it: through(colour). */
 export const hazeOf =
   ({ hazy }) =>
+  /** A colour, through it. */
   (c) =>
     hazy ? mix(c, SKY[6], hazy) : c;
 /** The row that the grass of an island is on, x dots from the left. */
@@ -581,6 +586,7 @@ export const pitchAt = (t) => 1.18 * Math.cos(Math.PI * (0.06 + t * 0.9));
 const leaping = (long, many, yaw) =>
   poses(
     long,
+    // (moment by moment)
     Array.from({ length: many }, (_, n) => {
       const t = n / (many - 1);
       return {

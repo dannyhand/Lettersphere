@@ -228,6 +228,7 @@ const CUTS = {
         { box: all, paint: (s, k) => oneTurn(s, k * u) },
         {
           box: all,
+          /** The twig. */
           paint: (s, k) => bough(s, k, twig, { half: 1.4 * u, long: 46 * u, ink: LEAF, load: 0.9, seed: 313, tufts: 5, down: 1.45 }),
         },
       ],

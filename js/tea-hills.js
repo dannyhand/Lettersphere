@@ -13,14 +13,12 @@ import {
   cloudy,
   colours,
   dice,
-  grain,
   leafy,
   mix,
   noise,
   plate,
   roomBeside,
   shade,
-  swell,
   wheelIn,
 } from './pixel-paint.js';
 import { pandaDots } from './red-panda.js';
@@ -130,6 +128,7 @@ function sky(s, v) {
       const d = Math.hypot(i - sx, (j - sy) * 1.15);
       const near = clamp(1 - d / (v.size * 120));
       const n = 0.1 + clamp(j / (v.line * 1.5)) * 0.52 + near * 0.5;
+      // (its colour here through the mist, and without it)
       const both = [SKY, BLUE].map((list, k) => {
         const c = shade(list, n - k * 0.06, i, j, 1);
         return d < q ? SUN : d < q * 1.45 ? mix(c, SUN, 0.6) : c;
@@ -191,6 +190,7 @@ const HILLS = {
 
 /** The hills as they're used: where each top is from our eyes, and the shades it has in the haze, and without it. */
 function hillsOf(v) {
+  // (a hill's numbers are shares of the picture, and how far off it is)
   return HILLS[v.wide ? 'wide' : 'tall'].map(([col, row, z, half, steep, gap, haze, seed, aside, behind]) => {
     const q = z / v.far; // (how wide a dot is, there)
     return {
@@ -354,10 +354,10 @@ function viaduct(s, v) {
   }
 }
 
-/** Puffs of steam, in KINDS sizes (each the same one as the last, but larger): on a sheet, `side` dots each. See drawSteam. */
-export const KINDS = 9;
+export const KINDS = 9; // how many sizes of steam there are
 /** How big a puff is, of kind n (half as wide, in dots on a phone). */
 export const puffSize = (n) => 1.6 + n * 1.05;
+/** Puffs of steam, in KINDS sizes (each the same one as the last, but larger): on a sheet, `side` dots each. See drawSteam. */
 function puffs(v) {
   const side = Math.ceil(puffSize(KINDS - 1) * 2 * v.size) + 2;
   const list = colours('#c3cfb2 #d6debf #e7ebd0 #f5f6e2 #fffef6');
@@ -448,6 +448,7 @@ function picker(s, x, y, q, { deep = 2.45, ...more }) {
   const [one, h] = [x1 - x0 + 1, y1 - y0 + 1];
   const w = one * poses.length;
   const dots = new Uint8ClampedArray(w * h * 4);
+  // (one beside the other)
   poses.forEach((list, n) => {
     for (const [i, j, c] of list) {
       const k = ((j - y0) * w + n * one + i - x0) * 4;
@@ -481,6 +482,7 @@ export function* teaPictures(w, h, wheel = wheelIn(w, h), look = {}) {
         [0.375, 50, 36],
         [0.41, 36, 28],
       ];
+  // (the one farthest off first)
   peaks.forEach(([row, tall, long], n) =>
     ridge(s, v, {
       line: h * row,
