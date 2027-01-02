@@ -1341,6 +1341,7 @@ export default {
   'theme.balloons': 'Globos',
   'theme.popup': 'Libro pop-up',
   'theme.bakery': 'Pastelería',
+  'theme.sky-whales': 'Ballenas del cielo',
   'theme.dusk': 'Atardecer',
   'theme.sage': 'Salvia',
   'theme.clay': 'Arcilla',

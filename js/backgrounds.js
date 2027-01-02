@@ -37,7 +37,8 @@
 //      js/backgrounds-ship.js, KAYAK_DESIGNS in js/backgrounds-kayak.js,
 //      STATION_DESIGNS in js/backgrounds-station.js, RAIN_DESIGNS in
 //      js/backgrounds-after-rain.js, ALLEY_DESIGNS in
-//      js/backgrounds-alley.js, ROADSIDE_DESIGNS in
+//      js/backgrounds-alley.js, WHALE_DESIGNS in
+//      js/backgrounds-sky-whales.js, ROADSIDE_DESIGNS in
 //      js/backgrounds-roadside.js, BALLOON_DESIGNS in js/backgrounds-balloons.js,
 //      POPUP_DESIGNS in js/backgrounds-popup.js, BAKERY_DESIGNS in
 //      js/backgrounds-bakery.js) that takes r (seeded random numbers, 0-1) and
@@ -97,6 +98,7 @@ import { NIGHT_DESIGNS, NIGHT_WINS } from './backgrounds-night-walk.js';
 import { STATION_DESIGNS, STATION_WINS } from './backgrounds-station.js';
 import { RAIN_DESIGNS, RAIN_WINS } from './backgrounds-after-rain.js';
 import { ALLEY_DESIGNS, ALLEY_WINS } from './backgrounds-alley.js';
+import { WHALE_DESIGNS, WHALE_WINS } from './backgrounds-sky-whales.js';
 
 const NONE = new Set(['contrast', 'mono']);
 
@@ -139,6 +141,7 @@ const DESIGNS = {
   ...STATION_DESIGNS,
   ...RAIN_DESIGNS,
   ...ALLEY_DESIGNS,
+  ...WHALE_DESIGNS,
 };
 // theme id -> its seed: always the same, so a theme's layout never changes between visits.
 const SEEDS = {
@@ -233,6 +236,7 @@ const WINS = {
   ...STATION_WINS,
   ...RAIN_WINS,
   ...ALLEY_WINS,
+  ...WHALE_WINS,
 };
 
 // The win effect that's playing: { layers (its extra pieces), anims (the theme's
@@ -458,6 +462,7 @@ const PIXEL_DESIGNS = new Set([
   'night-walk',
   'seaside-station',
   'after-the-rain',
+  'sky-whales',
   'starboard',
   'portbound',
   'chart-table',

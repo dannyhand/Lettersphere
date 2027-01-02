@@ -1374,6 +1374,7 @@ export default {
   'theme.balloons': 'Mga Lobo',
   'theme.popup': 'Pop-Up Book',
   'theme.bakery': 'Panaderya',
+  'theme.sky-whales': 'Mga Balyena sa Langit',
   'theme.dusk': 'Takipsilim',
   'theme.sage': 'Sage',
   'theme.clay': 'Luwad',

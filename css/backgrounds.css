@@ -365,6 +365,18 @@
     0 1px 3px rgba(30, 60, 100, 0.16);
 }
 
+/* Sky Whales' empty squares are paler than its clouds, with a thin edge to set them off */
+:root[data-theme='sky-whales'] {
+  --pale-cell: #f6f0fe;
+  --pale-edge: rgba(90, 50, 160, 0.3);
+}
+:root:is([data-theme='sky-whales']) .cell:not(.void):not(.filled):not(.hinted) {
+  background: var(--pale-cell);
+  box-shadow:
+    inset 0 0 0 1px var(--pale-edge),
+    0 1px 3px rgba(40, 30, 60, 0.16);
+}
+
 /* ---------- keep the background quiet where people read ---------- */
 /* a soft veil behind the crossword, and one at the top behind the top bar +
    stats row. The token themes' backgrounds are the show, so theirs is lighter,

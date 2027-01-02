@@ -1325,6 +1325,7 @@ export default {
   'theme.balloons': 'Balloons',
   'theme.popup': 'Pop-Up Book',
   'theme.bakery': 'Bakery',
+  'theme.sky-whales': 'Sky Whales',
   'theme.dusk': 'Dusk',
   'theme.sage': 'Sage',
   'theme.clay': 'Clay',

@@ -443,6 +443,21 @@ export const THEMES = [
     shadow: '90, 60, 60',
   }),
 
+  // a whale and her calf that swim over a sea of clouds, in pixel art (js/backgrounds-sky-whales.js)
+  theme('sky-whales', 'Sky Whales', 'light', {
+    premium: true,
+    bg: '#eee4fb',
+    surface: '#fffbff',
+    surface2: '#e6d9f6',
+    text: '#35215c',
+    muted: '#705f96',
+    accent: '#8a4bc6',
+    accentText: '#ffffff',
+    accent2: '#f08a55',
+    cellEmpty: '#c9b3ea',
+    shadow: '70, 40, 120',
+  }),
+
   // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
   theme('dusk', 'Dusk', 'semi', {
     bg: '#3b4660',
@@ -1567,6 +1582,7 @@ const THEME_CODES = {
   bluegrass: '93',
   'emerald-jig': '99',
   valentine: '100',
+  'sky-whales': '107',
 };
 /** The theme with this code (null if none has it). */
 export function themeByCode(code) {

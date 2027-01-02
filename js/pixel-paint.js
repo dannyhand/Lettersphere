@@ -254,10 +254,10 @@ export const DRIFT = 800; // how many dots wide the clouds are, before they come
  * Heaped clouds as a picture DRIFT dots wide and h high, that comes round again: each of `clouds` is { x, base,
  * wide, tall }, its middle, the row of its flat underside, and its size in dots. list: their shades, from dark
  * to light. The sun is up on the left. (Where there's no cloud, nothing is.) split: how much smaller the heaps of
- * a big one are, for its size, and so how many more it has (0 to 0.6).
+ * a big one are, for its size, and so how many more it has (0 to 0.6). across: another width than DRIFT.
  */
-export function heaped(h, clouds, list, seed = 3, split = 0) {
-  const dots = new Uint8ClampedArray(DRIFT * h * 4);
+export function heaped(h, clouds, list, seed = 3, split = 0, across = DRIFT) {
+  const dots = new Uint8ClampedArray(across * h * 4);
   const r = dice(seed);
   for (const { x, base, wide, tall } of clouds) {
     // a cloud is a heap of balls: small ones along its foot, big ones above them, more on one side
@@ -304,11 +304,14 @@ export function heaped(h, clouds, list, seed = 3, split = 0) {
         if (front < -1e8 || j > base - 1.5 - noise(i / 6, 3, 33) * 3) continue;
         const low = (base - j) / tall; // its foot is in its own shade
         const v = light * 0.8 + 0.1 + clamp(low * 1.3) * 0.26 - 0.1 * clamp(0.35 - low) * 3;
-        dots.set([...shade(list, v, i & 3, j, 0.9), 255], (j * DRIFT + (((i % DRIFT) + DRIFT) % DRIFT)) * 4);
+        dots.set(
+          [...shade(list, v, i & 3, j, 0.9), 255],
+          (j * across + (((i % across) + across) % across)) * 4
+        );
       }
     }
   }
-  return { w: DRIFT, h, dots };
+  return { w: across, h, dots };
 }
 
 /**
