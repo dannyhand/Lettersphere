@@ -1,5 +1,5 @@
 // Animated theme backgrounds — pure CSS + inline SVG, no image files.
-// (Castle's, Treasure's, Silk Yard's and those in pixel art are drawn on a canvas: js/pixel-stage.js.)
+// (Castle's, Treasure's and those in pixel art are drawn on a small canvas: js/pixel-stage.js.)
 //
 // Each theme gets its own design, a scene or a pattern, drawn into
 // <div id="bg"> (fixed, behind everything) in colours that go with the theme's.

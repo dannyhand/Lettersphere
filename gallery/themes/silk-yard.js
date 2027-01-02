@@ -2032,7 +2032,7 @@ function silkPlay(w, h, pics, over) {
     // (behind the silk there's no more to see of it than its feet)
     const how = hides && win == null ? [1, 0, 0, null, false, false, 0] : young;
     const it = elephantStands(sizes.elephant, ...how);
-    stand(dusted(it, hides ? 0 : powdered, sizes.elephant, [-0.28, 0.75, 0.25]), ei, ej, elephant.z - 0.3, elephant.flip); // prettier-ignore
+    stand(dusted(it, powdered, sizes.elephant, [-0.28, 0.75, 0.25]), ei, ej, elephant.z - 0.3, elephant.flip); // prettier-ignore
   };
   /** The vat's dye, its fire, and its steam. */
   const drawVat = ({ t, on }) => {

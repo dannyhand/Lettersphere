@@ -1433,6 +1433,10 @@ const FOAM = [
   [150, 234, 220],
 ];
 
+const SHADED = [84, 190, 190];
+
+const SOAKED = [86, 58, 66];
+
 /** The water that goes up where the hippo went in: a crown, and then a column in its middle. */
 function drawPlume(pic, v, win) {
   const age = win - LANDS;
@@ -1478,10 +1482,27 @@ function drawDrops(pic, v, win) {
     if (z < 1) continue;
     const one = v.far / z;
     const [i, j] = [Math.round(v.sx(x0 + Math.cos(a) * out * s, z)), Math.round(v.sy(y, z))];
-    const q = Math.max(1, Math.round(one * (0.04 + big * 0.07)));
-    for (let b = 0; b < q + (up * 1 - 9.8 * s > 3 ? 1 : 0); b++)
-      for (let c = 0; c < q; c++) pic.put(i + c, j + b, z, FOAM[b + c === 0 ? 0 : n % 2 ? 1 : 2], 0.95);
+    drop(pic, i, j, z, Math.min(one * (0.04 + big * 0.07), v.h * 0.024), Math.abs(up - 9.8 * s) > 3, FOAM[n % 2 ? 1 : 2]); // prettier-ignore
   }
+}
+
+/** A drop in the air at (i, j), z metres off and q dots across: a near one is round, with light on its upper side. fast: it's longer then; c: its colour. */
+function drop(pic, i, j, z, q, fast, c) {
+  if (q < 2.5) {
+    const size = Math.max(1, Math.round(q));
+    for (let b = 0; b < size + (fast ? 1 : 0); b++)
+      for (let a = 0; a < size; a++) pic.put(i + a, j + b, z, a + b === 0 ? FOAM[0] : c, 0.95);
+    return;
+  }
+  const [wide, tall] = [q * 0.55, q * (fast ? 0.74 : 0.58)];
+  for (let b = Math.ceil(-tall); b <= tall; b++)
+    for (let a = Math.ceil(-wide); a <= wide; a++) {
+      const [e, f] = [a / wide, b / tall];
+      const d = e * e + f * f;
+      if (d > 1) continue;
+      const lit = e * 0.5 + f * 0.8; // (under 0: on the side of the light)
+      pic.put(i + a, j + b, z, lit < -0.42 ? FOAM[0] : d > 0.5 && lit > 0.3 ? SHADED : c, 0.95);
+    }
 }
 
 /**
@@ -2035,7 +2056,7 @@ function drawDryOnes(pic, v, t, win, { wet, shut, blink, ducks }) {
   const cat = catDots(up || !v.wide ? 'sit' : 'sleep', 'cream', tall, how, light);
   const [i, j] = [Math.round(v.sx(x, z)) + (shakes ? Math.round(Math.sin(win * 60)) : 0), Math.round(v.sy(y, z))]; // prettier-ignore
   for (const [a, b, c] of cat)
-    pic.put(i + a, j + b, v.wide ? z - 0.4 : 0, wet ? mix(c, WATER[2], 0.38 * wet) : c);
+    pic.put(i + a, j + b, v.wide ? z - 0.4 : 0, wet ? mix(c, SOAKED, 0.38 * wet) : c);
   if (wet > 0)
     for (let n = 0; n < 16; n++) {
       // (it drips, and then it shakes itself)
@@ -2052,7 +2073,7 @@ function drawDryOnes(pic, v, t, win, { wet, shut, blink, ducks }) {
   const sips = win == null && t % 8 > 5.4 && t % 8 < 7.2 ? 1 : 0;
   const raccoon = raccoonSips(Math.round((v.far / rz) * 1.05), sips, sips ? 0 : up ? -1 : turnOf(t, 11, 2), Math.round(Math.sin(t * 1.9) * 2) / 2, shut || blink(3)); // prettier-ignore
   const at = [Math.round(v.sx(d - 0.35, rz)), Math.round(v.sy(0.17, rz))];
-  for (const [a, b, c] of raccoon) pic.put(at[0] + a, at[1] + b, rz, wet ? mix(c, WATER[2], 0.3 * wet) : c);
+  for (const [a, b, c] of raccoon) pic.put(at[0] + a, at[1] + b, rz, wet ? mix(c, SOAKED, 0.34 * wet) : c);
 }
 
 /**
