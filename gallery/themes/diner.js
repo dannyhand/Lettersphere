@@ -377,7 +377,8 @@ function drawWin(r, W, H) {
     R * 2,
     bh,
     [bx, by, R * 2, bh].map(fx).join(' '),
-    hoop(cx, cy, q * TUBE[0], q * TUBE[1], H + 20, '#fffbe8')
+    hoop(cx, cy, q * TUBE[0], q * TUBE[1], H + 20, '#fffbe8'),
+    { '--dots': 1.5 }
   );
   const n = 9;
   for (let i = 0; i < n; i++) {
@@ -400,6 +401,7 @@ function drawWin(r, W, H) {
         '--spin': deg(between(r, 500, 900) * (i % 2 ? 1 : -1)),
         '--d': `${fx(between(r, 1.5, 2))}s`,
         '--t': `${fx(0.1 + ((i * 5) % n) * 0.2)}s`,
+        '--dots': 3.5, // (it grows to nearly twice its size)
       }
     );
   }
@@ -453,7 +455,8 @@ export function throwRecords(place) {
     q * 2.64,
     size,
     `${fx(cx - q * 1.32)} ${fx(cy - q * 1.32)} ${fx(q * 2.64)} ${fx(size)}`,
-    hoop(cx, cy, q * TUBE[0], q * TUBE[1], size + 20, '#fffbe8')
+    hoop(cx, cy, q * TUBE[0], q * TUBE[1], size + 20, '#fffbe8'),
+    { '--dots': 1.5 }
   );
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2 + between(r, -0.3, 0.3);
@@ -474,6 +477,7 @@ export function throwRecords(place) {
         '--spin': deg(between(r, 500, 900) * (i % 2 ? 1 : -1)),
         '--d': '1.7s',
         '--t': `${fx(0.1 + i * 0.3)}s`,
+        '--dots': 3.5,
       }
     );
   }
@@ -511,8 +515,12 @@ export const record = (size, label = CHERRY) =>
       size * 0.92,
       size * 0.92,
       '-100 -100 200 200',
-      RECORD(label)
-    ) + sprite('', size * 0.04, size * 0.04, size * 0.92, size * 0.92, '-100 -100 200 200', SHEEN)
+      RECORD(label),
+      { '--dots': 2.6 }
+    ) +
+      sprite('', size * 0.04, size * 0.04, size * 0.92, size * 0.92, '-100 -100 200 200', SHEEN, {
+        '--dots': 2,
+      })
   );
 
 /** The bear with his pan, `size` px across, tossing a pancake again and again. (`tossMore` has him toss a lot.) */
@@ -1739,28 +1747,22 @@ function jukeboxPlays(r, { cx, cy, q, H }) {
   /** A picture that covers the jukebox. */
   const over = (cls, art, vars) => sprite(cls, bx, by, bw, bh, [bx, by, bw, bh].map(fx).join(' '), art, vars);
   h += over('diner-stays', jukebox({ cx, cy, q, H }) + put(CREST, cx, cy - q * 1.25, q / 165));
+  // (`--dots`: each of these is nearly all empty, and with the win's a phone would have three of them to keep)
   h += over(
     'diner-hue',
     hoop(cx, cy, q * TUBE[0], q * TUBE[1], H + 20, 'url(#diner-tube2)') +
       hoop(cx, cy, q * 1.182, q * 1.16, H + 20, '#fff', 0.5),
-    { '--delay': '0s' }
+    { '--delay': '0s', '--dots': 2 }
   );
   h += over(
     'diner-hue',
     hoop(cx, cy, q * TUBE[0], q * TUBE[1], H + 20, 'url(#diner-tube3)') +
       hoop(cx, cy, q * 1.182, q * 1.16, H + 20, '#fff', 0.5),
-    { '--delay': '-6s' }
+    { '--delay': '-6s', '--dots': 2 }
   );
-  h += sprite(
-    'diner-record',
-    cx - q * 0.97,
-    cy - q * 0.97,
-    q * 1.94,
-    q * 1.94,
-    '-100 -100 200 200',
-    RECORD()
-  );
-  h += sprite('', cx - q * 0.97, cy - q * 0.97, q * 1.94, q * 1.94, '-100 -100 200 200', SHEEN);
+  const onPlate = [cx - q * 0.97, cy - q * 0.97, q * 1.94, q * 1.94, '-100 -100 200 200'];
+  h += sprite('diner-record', ...onPlate, RECORD(), { '--dots': 2.6 });
+  h += sprite('', ...onPlate, SHEEN, { '--dots': 2 });
   // bubbles, up the sides and round to the top
   const mid = (q * (TUBE[0] + TUBE[1])) / 2;
   const n = 6;
