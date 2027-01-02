@@ -1,5 +1,5 @@
 // Animated theme backgrounds — pure CSS + inline SVG, no image files.
-// (Castle's, Treasure's and those in pixel art are drawn on a small canvas: js/pixel-stage.js.)
+// (Castle's, Treasure's, Silk Yard's and those in pixel art are drawn on a canvas: js/pixel-stage.js.)
 //
 // Each theme gets its own design, a scene or a pattern, drawn into
 // <div id="bg"> (fixed, behind everything) in colours that go with the theme's.
@@ -37,7 +37,10 @@
 //      js/backgrounds-ship.js, KAYAK_DESIGNS in js/backgrounds-kayak.js,
 //      STATION_DESIGNS in js/backgrounds-station.js, RAIN_DESIGNS in
 //      js/backgrounds-after-rain.js, ALLEY_DESIGNS in
-//      js/backgrounds-alley.js, ROADSIDE_DESIGNS in
+//      js/backgrounds-alley.js, HARBOR_DESIGNS in
+//      js/backgrounds-sky-harbor.js, POOL_DESIGNS in
+//      js/backgrounds-after-hours.js, SILK_DESIGNS in
+//      js/backgrounds-silk-yard.js, ROADSIDE_DESIGNS in
 //      js/backgrounds-roadside.js, BALLOON_DESIGNS in js/backgrounds-balloons.js,
 //      POPUP_DESIGNS in js/backgrounds-popup.js, BAKERY_DESIGNS in
 //      js/backgrounds-bakery.js) that takes r (seeded random numbers, 0-1) and

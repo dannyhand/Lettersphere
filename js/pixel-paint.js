@@ -1,5 +1,6 @@
 // What the scenes in pixel art are painted with: Night Walk's (js/night-walk.js), Seaside
-// Station's (js/station.js), After the Rain's (js/after-rain.js) and Alleycat's (js/alley.js).
+// Station's (js/station.js), After the Rain's (js/after-rain.js), Alleycat's (js/alley.js), Sky
+// Harbor's (js/sky-harbor.js) and After Hours' (js/after-hours.js); and in part Silk Yard's (js/silk.js).
 // Their places are in metres, seen from a point through a camera (viewer): x to the right, y up, z ahead of us. So everything
 // is in true perspective in any window.
 //
