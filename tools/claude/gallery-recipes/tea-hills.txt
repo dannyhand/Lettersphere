@@ -1,0 +1,475 @@
+@@about
+Green hills with rows of tea round them on a misty morning, in pixel art. Red pandas with baskets on their backs pick the young leaves, mist drifts through the valleys, dew glitters, and now and then a little red train steams over a viaduct. It's painted dot by dot, by a script, on small canvases.
+@@one redPanda
+@@call redPanda(200)
+@@win The mist lifts and the sun comes out over the hills, the train puffs by, and the red pandas throw their leaves in the air.
+@@use
+backgrounds-tea-hills.js teaPlay drawPicker poseAt hopAt drawLeaves INKS ENGINE COACH dotsOf LEAF YOUNG DEW
+tea-hills.js teaPictures teaView picker tree TEA MIST STONE HEDGE
+red-panda.js pandaDots CANE
+pixel-paint.js plate dice mix noise cloudy shade colours leafy swell eased steps grain
+bg-kit.js seeded
+@@things
+/** A red panda picking tea, `size` px across: it looks about, and its tail swings. Its own win: it throws its leaves in the air, and jumps. */
+export const redPanda = (size) => box(size, size, view('panda', size, size, clamp(Math.round(size / 60), 2, 10)));
+/** Another one, who ducks behind a hedge and looks over it again, `size` px across. Its own win: it jumps up. */
+export const peekingPanda = (size) => box(size, size, view('peeking', size, size, clamp(Math.round(size / 46), 2, 12)));
+/** Two of them at work among the tea, filling a box of `w` x `h` px. Their own win: the mist lifts, and they throw their leaves up. */
+export const pickingTogether = (w, h) => filling('pair', w, h, 84);
+/** The little train on its viaduct, filling a box of `w` x `h` px: it comes by now and then. Its own win: it hurries by. */
+export const train = (w, h) => filling('train', w, h, 78);
+/** The hills with their rows of tea, filling a box of `w` x `h` px. Their own win, like the mountains': the mist lifts. */
+export const teaHills = (w, h) => filling('hills', w, h, 90);
+/** Mountains far off in the morning mist, filling a box of `w` x `h` px. */
+export const mountains = (w, h) => filling('mountains', w, h, 90);
+/** The engine by itself, `size` px across, steaming. Its own win: it's in a hurry. */
+export const engine = (size) => box(size, size, view('engine', size, size, clamp(Math.round(size / 30), 2, 16)));
+/** A red panda on the train, looking out of its window, filling a box of `w` x `h` px. Its own win: it waves. */
+export const passenger = (w, h) => filling('passenger', w, h, 52);
+/** Young tea: two leaves and a bud, `size` px across, with a drop of dew that falls now and then. Its own win: it's shaken, and all the dew falls. */
+export const sprig = (size) => box(size, size, view('sprig', size, size, clamp(Math.round(size / 54), 2, 10)));
+/** A basket full of leaves, `size` px across. Its own win: they fly up out of it. */
+export const basket = (size) => box(size, size, view('basket', size, size, clamp(Math.round(size / 50), 2, 10)));
+/** A cup of tea, `size` px across, steaming. Its own win: it steams a heart. */
+export const cup = (size) => box(size, size, view('cup', size, size, clamp(Math.round(size / 50), 2, 10)));
+/** A teapot, `size` px across. Its own win: it boils, so that its lid dances. */
+export const teapot = (size) => box(size, size, view('teapot', size, size, clamp(Math.round(size / 54), 2, 10)));
+/** A tree that gives the tea shade, `size` px high. Its own win: a gust goes through it. */
+export const shadeTree = (size) => box(size, size, view('tree', size, size, clamp(Math.round(size / 54), 2, 10)));
+/** Dew on a hedge of tea, filling a box of `w` x `h` px. Its own win: the sun makes all of it sparkle. */
+export const dew = (w, h) => filling('dew', w, h, 56);
+@@painted
+/** For SHOWS: a part of the scene. tall: how much higher it's painted than there's room for, from: where what's seen of it starts (a share of that), look(w, h): what's different in it (see teaView). */
+const part = (tall, from, look = () => ({})) => ({
+  /** Its pictures. */
+  paint: (w, h) => teaPictures(w, Math.round(h * tall), undefined, look(w, Math.round(h * tall))),
+  /** Plays it, moved up by what isn't seen. */
+  play(w, h, pics) {
+    const high = Math.round(h * tall);
+    const draw = teaPlay(w, high, pics, look(w, high));
+    /** Draw it for a moment. */
+    return (ctx, t, win) => draw({ putImageData: (paper) => ctx.putImageData(paper, 0, -Math.round(high * from)) }, t, win);
+  },
+});
+/** No red panda in sight. */
+const nobody = () => ({ pickers: [] });
+/** A hedge of tea right across, from the row top(i) down. */
+function hedgeRow(s, top, z, own = 5) {
+  for (let i = 0; i < s.w; i++) {
+    const y0 = top(i) + (noise(i / 2.3, 1, own) - 0.5) * 3;
+    for (let j = Math.max(0, Math.round(y0)); j < s.h; j++) {
+      const down = (j - y0) / (s.h * 0.3);
+      const leaves = noise(i / 1.7, (j * 1.3) / 1.6, own + 1) - 0.5;
+      const big = cloudy(i / 9, j / 7, own + 2) - 0.5;
+      const n = 0.84 - Math.min(0.6, down * 0.62) + leaves * 0.34 + big * 0.24;
+      s.put(i, j, z, HEDGE, shade(TEA, n, i, j, 0.9));
+    }
+  }
+}
+/** For SHOWS: a red panda behind a hedge. how: how it's drawn (see pandaDots), q: half its head's width, as a share of the picture; over(t, win): { pose, up, down (how far it's ducked) } */
+const atWork = (q, how, over) => ({
+  /** It in all its poses, and the hedge. */
+  paint(w, h) {
+    const s = plate(w, h);
+    hedgeRow(s, (i) => h * 0.74 + ((i - w / 2) / w) ** 2 * h * 0.16, 1);
+    return [s.pictures[0], picker({ at: () => 2 }, w * (how.tail === false ? 0.5 : 0.44), h * 0.36, w * q, how)];
+  },
+  /** It picks tea. */
+  play(w, h, [{ dots: hedgeDots }, sheet]) {
+    const pic = bare(w, h);
+    /** Draw it for a moment. */
+    return (ctx, t, win) => {
+      pic.begin();
+      const { pose, up = 0, down = 0 } = over(t, win);
+      const now = { ...sheet, y: sheet.y + Math.round(down * h) };
+      drawPicker(pic, now, pose, Math.round(up * 0.42 * sheet.q));
+      for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 4) if (hedgeDots[k + 3]) pic.put(i, j, 1, hedgeDots.subarray(k, k + 3));
+      if (win != null) drawLeaves(pic, [now], { size: w / 62 }, win);
+      pic.show(ctx);
+    };
+  },
+});
+/** A leaf of tea from a to b ([column, row] each), `half` dots wide at most to each side, bowed by `bow`, on a plate. */
+function teaLeaf(s, a, b, half, bow, z) {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const long = Math.hypot(dx, dy);
+  const [ux, uy] = [dx / long, dy / long];
+  for (let n = 0; n <= long * 3; n++) {
+    const t = n / (long * 3);
+    const wide = half * Math.sin(Math.PI * t ** 0.8) ** 0.8 * (1 - t * 0.25);
+    const off = Math.sin(Math.PI * t) * bow;
+    for (let d = -wide; d <= wide; d += 0.4) {
+      const [x, y] = [a[0] + dx * t - uy * (d + off), a[1] + dy * t + ux * (d + off)];
+      const [i, j] = [Math.round(x), Math.round(y)];
+      const vein = Math.abs(d) < 0.5 ? 0.3 : Math.abs(((t * long) / 3.2 + Math.abs(d) * 0.55) % 1) < 0.16 ? 0.12 : 0;
+      const edge = Math.abs(d) > wide - 0.8 ? -0.16 : 0;
+      s.put(i, j, z, 1, shade(TEA, 0.5 + (uy * d > 0 || (uy === 0 && d < 0) ? 0.2 : -0.06) + t * 0.14 + vein + edge, i, j, 0.5));
+    }
+  }
+}
+const DROP = [[255, 255, 255], [196, 232, 220], [120, 186, 170]];
+/** A drop of dew, `q` dots wide to each side, its middle at (x, y). */
+function drawDrop(pic, x, y, q) {
+  for (let j = Math.floor(-q * 1.5); j <= q; j++)
+    for (let i = -Math.ceil(q); i <= q; i++) {
+      const wide = j < 0 ? q * (1 + j / (q * 1.6)) : Math.sqrt(Math.max(0, q * q - j * j));
+      if (Math.abs(i) > wide) continue;
+      pic.put(Math.round(x) + i, Math.round(y) + j, 0.4, DROP[i < 0 && j < q * 0.2 ? 0 : i > 0 && j > 0 ? 2 : 1], 0.95);
+    }
+}
+/** Steam that curls up from (x, y), `tall` dots high. many: how many wisps, strong: how thick it is. */
+function drawWisps(pic, x, y, wide, tall, t, many, strong) {
+  for (let n = 0; n < many; n++)
+    for (let m = 0; m < tall; m++) {
+      const f = m / tall;
+      const at = x + (many > 1 ? (n / (many - 1) - 0.5) * wide : 0) + Math.sin(f * 5 - t * 1.9 + n * 1.7) * (1 + f * wide * 0.16);
+      const a = strong * Math.sin(Math.PI * Math.min(1, f * 1.15 + 0.04)) * (0.6 + 0.4 * Math.sin(f * 7 - t * 2.4 + n * 2.6));
+      if (a > 0.05) for (const [d, much] of [[0, 1], [1, 0.75], [-1, 0.35]]) pic.put(Math.round(at) + d, Math.round(y - m), 0.3, [255, 255, 250], steps(a * much, Math.round(at) + d, Math.round(y - m)));
+    }
+}
+/** For SHOWS: something by itself, painted once by draw(plate, w, h); over(pic, t, win): what moves. */
+const still2 = (draw, over) => ({
+  /** It. */
+  paint(w, h) {
+    const s = plate(w, h);
+    draw(s, w, h);
+    return [s.pictures[0]];
+  },
+  /** With what moves. */
+  play(w, h, [{ dots }]) {
+    const pic = bare(w, h);
+    /** Draw it for a moment. */
+    return (ctx, t, win) => {
+      pic.begin(dots);
+      over(pic, t, win, dots);
+      pic.show(ctx);
+    };
+  },
+});
+/** Young leaves that fly up from (x, y) in a win. many of them; size: how big that is. */
+function burst(pic, x, y, size, win, many, seed, from = 0.1) {
+  const r = seeded(seed);
+  for (let p = 0; p < many; p++) {
+    const [way, up, late, spin] = [r() * 2 - 1, 0.6 + r() * 0.5, from + r() * 1.5, r() * 6];
+    const age = win - late;
+    if (age < 0 || age > 2) continue;
+    const i = Math.round(x + way * size * 0.5 * Math.min(1, age * 1.3) + Math.sin(age * 5 + spin) * 2.5);
+    const j = Math.round(y - size * up * (1.9 * age - 1.05 * age * age));
+    const [light, dark] = YOUNG[p % 3];
+    LEAF[Math.floor(age * 7 + spin) & 3].forEach((row, b) => [...row].forEach((c, a) => c !== '.' && pic.put(i + a, j + b, 0.2, c === 'l' ? light : dark, clamp((2 - age) / 0.4))));
+  }
+}
+const CLAY = colours('#5a2c1e #7d4029 #a35836 #c67a4c #e6a470 #f8d0a2');
+const CHINA = colours('#8fb3b0 #b7d0c8 #dbe8dc #f4f6ea #ffffff');
+const SHOWS = {
+  scene: { paint: (w, h) => teaPictures(w, h), play: (w, h, pics) => teaPlay(w, h, pics) },
+  panda: atWork(0.2, {}, (t, win) => ({ pose: poseAt(t, 0, win), up: hopAt(win, 0) })),
+  peeking: atWork(0.25, { flip: true, seed: 4, tail: false }, (t, win) => {
+    const s = (t + 1.4) % 7;
+    const ducks = win == null ? eased(swell(s, 3.2, 3.5, 4.6, 5)) : 0;
+    return { pose: poseAt(t * 0.9, 1, win), up: hopAt(win, 0), down: 0.1 + ducks * 0.44 };
+  }),
+  pair: part(1.75, 0.36, (w, h) => ({
+    wide: false,
+    size: h / 190,
+    pickers: [[w * 0.27, h * 0.535, (13 * h) / 190, {}], [w * 0.74, h * 0.575, (12 * h) / 190, { flip: true, seed: 4 }]],
+  })),
+  train: part(2, 0.1, (w, h) => ({ ...nobody(), wide: true, size: h / 220, rail: Math.round(h * 0.34) })),
+  hills: part(1.5, 0.3, (w, h) => ({ ...nobody(), wide: true, size: h / 220, rail: h * 4 })),
+  mountains: part(2.3, 0, (w, h) => ({ ...nobody(), wide: true, size: h / 220, rail: h * 4 })),
+  engine: {
+    /** It runs on the spot; for its win twice as fast. */
+    play(w, h) {
+      const pic = bare(w, h);
+      const inks = Object.fromEntries(Object.entries(INKS).map(([k, c]) => [k, colours(c)[0]]));
+      const art = dotsOf(ENGINE, inks);
+      const [x, y] = [Math.round(w / 2 - 10.5), Math.round(h * 0.74)];
+      const puff = colours('#c3cfb2 #d6debf #e7ebd0 #f5f6e2 #fffef6');
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        pic.begin();
+        const run = t * 9 + (win == null ? 0 : 60 * eased(clamp(win / 4)));
+        for (let i = 0; i < w; i++) {
+          pic.put(i, y + 1, 2, STONE[4]);
+          if ((i + Math.floor(run)) % 4 < 2) pic.put(i, y + 2, 2, STONE[1]);
+        }
+        const bob = Math.floor(run / 9) % 4 === 0 ? 1 : 0;
+        for (const [i, up, c] of art) pic.put(x + i, y - up + (up < 2 ? 0 : bob), 1, c);
+        const turn = Math.floor(run / 3) & 3;
+        for (let i = 0; i < 7; i++) pic.put(x + 6 + i + [0, 1, 0, -1][turn], y - 1 - [0, 0, 1, 0][turn], 0.9, inks.s);
+        // (steam from its chimney)
+        const every = win == null ? 0.42 : 0.16;
+        for (let n = 0; n < 2.2 / every; n++) {
+          const age = (t % every) + n * every;
+          const f = age / 2.2;
+          if (f > 1) continue;
+          const own = Math.round((t - age) / every);
+          const q = 1.2 + f * (win == null ? 3 : 4.2);
+          const [cx, cy] = [x + 15.5 - age * (win == null ? 5 : 8), y - 11 - Math.sqrt(f) * h * 0.4 + Math.sin(own * 2.3) * f * 2];
+          for (let j = Math.floor(cy - q); j <= cy + q; j++)
+            for (let i = Math.floor(cx - q); i <= cx + q; i++) {
+              const [a, b] = [(i + 0.5 - cx) / q, (j + 0.5 - cy) / q];
+              if (a * a + b * b < 1) pic.put(i, j, 1.5, shade(puff, 0.62 - a * 0.22 - b * 0.44, i, j, 0.8), steps(1.3 - f * 1.3, i, j));
+            }
+        }
+        pic.show(ctx);
+      };
+    },
+  },
+  passenger: {
+    /** The side of the carriage, and who's in it, in every pose. */
+    paint(w, h) {
+      const s = plate(w, h);
+      const red = [INKS.d, INKS.r, INKS.R].map((c) => colours(c)[0]);
+      const [brass, shine] = [INKS.g, INKS.G].map((c) => colours(c)[0]);
+      const [x0, x1, y0, y1] = paneOf(w, h);
+      for (let j = 0; j < h; j++)
+        for (let i = 0; i < w; i++) {
+          const inside = i >= x0 && i < x1 && j >= y0 && j < y1;
+          const round = (i === x0 || i === x1 - 1) && (j === y0 || j === y1 - 1);
+          if (inside && !round) continue;
+          const line = Math.abs(j - h * 0.82) < 0.6 ? shine : Math.abs(j - h * 0.82 - 1) < 0.6 ? brass : null;
+          const frame = i >= x0 - 2 && i < x1 + 2 && j >= y0 - 2 && j < y1 + 2;
+          const board = (i + 3) % 9 === 0 ? 0 : 1;
+          s.put(i, j, 1, 1, frame ? (i < x0 || j < y0 ? shine : brass) : j < 2 ? red[2] : (line ?? red[board]));
+        }
+      return [s.pictures[0], picker({ at: () => 3 }, w * 0.5, y0 + (y1 - y0) * 0.56, Math.min(w, h) * 0.19, { tail: false })];
+    },
+    /** The hills glide by on the glass; for its win it waves. */
+    play(w, h, [{ dots: wall }, sheet]) {
+      const pic = bare(w, h);
+      const [x0, x1, y0, y1] = paneOf(w, h);
+      const room = colours('#6b4a34 #8a6244 #a97d56');
+      /** Draw it for a moment. */
+      return (ctx, t, win) => {
+        pic.begin(wall);
+        const bob = Math.floor(t * 3) % 5 === 0 ? 1 : 0;
+        for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) pic.put(i, j, 4, shade(room, 0.3 + ((j - y0) / (y1 - y0)) * 0.5, i, j, 0.6));
+        const waves = win != null && win > 0.2 && win < 3.7;
+        const pose = waves ? [POSE.cheers, POSE.throws][Math.floor(win * 5) % 2] : [POSE.still, POSE.away, POSE.ahead, POSE.still][Math.floor(t / 2.2) % 4];
+        const { dots, one } = sheet;
+        const seen = t % 4.3 < 0.14 && !waves ? POSE.shut : pose;
+        for (let j = 0; j < sheet.h; j++)
+          for (let i = 0; i < one; i++) {
+            const k = (j * sheet.w + seen * one + i) * 4;
+            const [a, b] = [sheet.x + i, sheet.y + j + bob];
+            if (dots[k + 3] && a >= x0 && a < x1 && b >= y0 && b < y1) pic.put(a, b, 3, dots.subarray(k, k + 3));
+          }
+        // (what's mirrored in the glass: hills going by, and the light on it)
+        for (let j = y0; j < y1; j++)
+          for (let i = x0; i < x1; i++) {
+            const far = i + t * 26;
+            const hill = y1 - (y1 - y0) * (0.16 + 0.34 * noise(far / 19, 3, 7));
+            if (j > hill) pic.put(i, j, 2, TEA[j < hill + 1.5 ? 6 : 4], 0.34);
+            if (Math.abs(i - x0 - (y1 - j) * 0.7 - (x1 - x0) * 0.1) < 2.5) pic.put(i, j, 2, [255, 255, 250], 0.26);
+          }
+        pic.show(ctx);
+      };
+    },
+  },
+  sprig: still2(
+    (s, w, h) => {
+      const at = (x, y) => [w * x, h * y];
+      for (let n = 0; n < h * 0.5; n++) {
+        const t = n / (h * 0.5);
+        for (let i = 0; i < 2; i++) s.put(Math.round(w * (0.47 + t * 0.05) + Math.sin(t * 2) * 1.5) + i, Math.round(h * 0.98 - n), 2, 1, TEA[i ? 3 : 4]);
+      }
+      teaLeaf(s, at(0.5, 0.66), at(0.07, 0.42), h * 0.13, -h * 0.05, 1.5);
+      teaLeaf(s, at(0.52, 0.6), at(0.94, 0.3), h * 0.135, h * 0.05, 1.4);
+      teaLeaf(s, at(0.52, 0.56), at(0.5, 0.08), h * 0.075, h * 0.02, 1);
+    },
+    (pic, t, win) => {
+      const { w, h } = pic;
+      const spots = [[0.1, 0.44, 0], [0.93, 0.33, 1.9], [0.3, 0.6, 3.1], [0.7, 0.52, 4.4]];
+      for (const [n, [x, y, when]] of spots.entries()) {
+        // (it grows at a leaf's tip, hangs there, and falls)
+        const s = win == null || win > 3.2 ? (t + when) % 6.5 : 5.2 + (win - 0.2 - n * 0.16);
+        if (win != null && win <= 3.2 && win < 0.2 + n * 0.16) {
+          drawDrop(pic, w * x, h * y, h * 0.05);
+          continue;
+        }
+        const falls = Math.max(0, s - 5.2);
+        const j = h * y + falls * falls * h * 1.5;
+        if (j < h * 1.05 && (n < 2 || win != null)) drawDrop(pic, w * x, j, h * 0.05 * Math.min(1, s / 1.2));
+      }
+      if (win != null) {
+        const a = swell(win, 0.1, 0.4, 0.9, 1.3);
+        for (const [x, y] of [[0.34, 0.43], [0.72, 0.4], [0.5, 0.22], [0.2, 0.47], [0.84, 0.34]])
+          for (const [i, j] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) pic.put(Math.round(w * x) + i, Math.round(h * y) + j, 0.3, DEW, a * (i || j ? 0.6 : 1));
+      }
+    }
+  ),
+  basket: still2(
+    (s, w, h) => {
+      const [cx, top, low] = [w / 2, h * 0.52, h * 0.93];
+      for (let j = Math.round(top); j < low; j++) {
+        const t = (j - top) / (low - top);
+        const half = w * (0.35 - t * 0.09);
+        const sag = (i) => Math.sqrt(Math.max(0, 1 - (i / half) ** 2)) * h * 0.05;
+        for (let i = -Math.round(half); i <= half; i++) {
+          const y = Math.round(j + sag(i));
+          // (woven: each strand goes over one and under the next)
+          const over = (Math.floor((i + 60) / 3) + Math.floor(j / 3)) % 2;
+          const n = 0.5 - (i / half) * 0.32 + (over ? 0.16 : -0.14) + (j % 3 === 0 ? -0.14 : 0) - t * 0.1;
+          s.put(Math.round(cx + i), y, 1, 1, shade(CANE, t < 0.1 || t > 0.94 ? n + 0.26 : n, i + 60, j, 0.5));
+        }
+      }
+      // (heaped with young leaves)
+      for (let i = -Math.round(w * 0.34); i <= w * 0.34; i++) for (let j = -Math.round(h * 0.09); j <= h * 0.05; j++) if (Math.hypot(i / (w * 0.345), j / (h * (j < 0 ? 0.1 : 0.06))) < 1) s.put(Math.round(cx + i), Math.round(top + j), 1.3, 1, shade(TEA, 0.34 + (noise(i / 2, j / 2, 8) - 0.5) * 0.5, i + 50, j + 20, 0.8));
+      const r = dice(4);
+      for (let n = 0; n < 15; n++) {
+        const a = (n / 14 - 0.5) * 2;
+        leafy(s, cx + a * w * 0.27, top - (1 - a * a) * h * 0.13 + r() * 3, w * 0.12, h * 0.09, 1.2 + (n % 4) * 0.01, 1, [TEA.slice(2)], 30 + n);
+      }
+      for (let n = 0; n < 9; n++) {
+        const a = (r() - 0.5) * 1.5;
+        const y = top - (1 - a * a) * h * 0.17;
+        teaLeaf(s, [cx + a * w * 0.26, y + h * 0.06], [cx + a * w * 0.34 + (r() - 0.5) * 6, y - h * 0.09], w * 0.045, 1, 1.1);
+      }
+    },
+    (pic, t, win) => {
+      const { w, h } = pic;
+      if (win == null) {
+        // (one leaf drifts down on it now and then)
+        const age = (t % 5) - 0.5;
+        if (age > 0 && age < 2.3) LEAF[Math.floor(age * 5) & 3].forEach((row, b) => [...row].forEach((c, a) => c !== '.' && pic.put(Math.round(w * 0.62 - age * w * 0.07 + Math.sin(age * 4) * 3) + a, Math.round(h * (0.06 + age * 0.13)) + b, 0.3, YOUNG[0][c === 'l' ? 0 : 1], clamp((2.3 - age) * 3))));
+      } else burst(pic, w / 2, h * 0.36, h * 0.6, win, 46, 9);
+    }
+  ),
+  cup: still2(
+    (s, w, h) => {
+      const [cx, top, low] = [w * 0.47, h * 0.53, h * 0.87];
+      // (its saucer)
+      for (let i = -Math.round(w * 0.42); i <= w * 0.42; i++)
+        for (let j = 0; j < h * 0.1; j++) {
+          const d = Math.hypot(i / (w * 0.42), (j - h * 0.03) / (h * 0.055));
+          if (d < 1) s.put(Math.round(cx + i), Math.round(low + j), 2, 1, shade(CHINA, 0.62 - (i / w) * 0.5 - d * 0.1 + (d > 0.86 ? 0.2 : 0), i + 50, j, 0.5));
+        }
+      // (its handle)
+      for (let a = -1.5; a < 1.6; a += 0.04)
+        for (const q of [0.1, 0.115, 0.13]) s.put(Math.round(cx + w * 0.27 + Math.cos(a) * w * q * 1.2), Math.round(h * 0.67 + Math.sin(a) * h * q), 1.6, 1, shade(CHINA, 0.5 - Math.sin(a) * 0.3, 3, 2, 0.3));
+      for (let j = 0; j <= low - top; j++) {
+        const t = j / (low - top);
+        const half = w * 0.3 * (1 - t ** 2.6 * 0.5);
+        for (let i = -Math.round(half); i <= half; i++) {
+          const y = Math.round(top + j);
+          let c = shade(CHINA, 0.66 - (i / half) * 0.42 - t * 0.16, i + 50, j, 0.6);
+          // (a sprig of tea painted on it)
+          if (Math.abs(t - 0.45) < 0.28) {
+            const g = [[0, 0.45, 0.16, 0.1], [-0.3, 0.36, 0.14, 0.09], [0.28, 0.38, 0.14, 0.09]].some(([x, y2, a, b]) => Math.hypot((i / half - x) / a, (t - y2 - (i / half - x) * (x < 0 ? 0.5 : -0.5)) / b) < 1);
+            if (g) c = TEA[i < 0 ? 4 : 3];
+          }
+          s.put(Math.round(cx + i), y, 1.5, 1, c);
+        }
+      }
+      // (its rim, and the tea)
+      for (let i = -Math.round(w * 0.3); i <= w * 0.3; i++)
+        for (let j = -4; j <= 4; j++) {
+          const d = Math.hypot(i / (w * 0.3), j / (h * 0.06));
+          if (d < 1) s.put(Math.round(cx + i), Math.round(top + j), 1.4, 1, d > 0.82 ? CHINA[j > 0 ? 4 : 3] : shade(TEA, 0.66 + (i / w) * 0.5 + (j < -1 ? -0.2 : 0), i + 50, j + 9, 0.6));
+        }
+    },
+    (pic, t, win) => {
+      const { w, h } = pic;
+      const much = win == null ? 0.8 : 0.8 * (1 - swell(win, 0.2, 0.8, 3, 3.8));
+      drawWisps(pic, w * 0.47, h * 0.48, w * 0.3, h * 0.44, t, 3, much);
+      if (win == null) return;
+      const [a, grown] = [swell(win, 0.3, 0.9, 2.9, 3.6), 0.6 + 0.4 * eased(clamp(win / 1.4))];
+      const q = w * 0.17 * grown;
+      for (let j = 0; j < h * 0.5; j++)
+        for (let i = 0; i < w; i++) {
+          const [x, y] = [(i - w * 0.47 + Math.sin(j / 4 - win * 3)) / q, (h * 0.25 - win * 1.2 - j) / q];
+          const f = (x * x + y * y - 1) ** 3 - x * x * y * y * y;
+          if (f < 0) pic.put(i, j, 0.3, [255, 255, 250], steps(a * 0.94, i, j));
+        }
+    }
+  ),
+  teapot: still2(
+    (s, w, h) => {
+      const [cx, cy, rx, ry] = [w * 0.48, h * 0.66, w * 0.27, h * 0.22];
+      /** A round bit of clay. */
+      const round = (x, y, a, b, z, more = 0) => {
+        for (let j = -Math.ceil(b); j <= b; j++) for (let i = -Math.ceil(a); i <= a; i++) if (Math.hypot(i / a, j / b) <= 1) s.put(Math.round(x + i), Math.round(y + j), z, 1, shade(CLAY, 0.56 - (i / a) * 0.3 - (j / b) * 0.3 + more, Math.round(x + i), Math.round(y + j), 0.7));
+      };
+      // (its spout, and the handle over it)
+      for (let t = 0; t <= 1; t += 0.02) round(cx + rx * 0.8 + t * w * 0.19, cy - t * t * h * 0.2 + h * 0.02, w * (0.055 - t * 0.022), w * (0.055 - t * 0.022), 1.2);
+      for (let a = -0.25; a < Math.PI + 0.25; a += 0.02) round(cx + Math.cos(a) * w * 0.25, cy - ry * 0.75 - Math.sin(a) * h * 0.3, w * 0.018, w * 0.018, 1.6, 0.1);
+      round(cx, cy, rx, ry, 1);
+      for (let i = -Math.round(rx * 0.55); i <= rx * 0.55; i++) s.put(Math.round(cx + i), Math.round(cy + ry), 0.9, 1, CLAY[0]);
+      for (let i = -Math.round(rx); i <= rx; i++) if (Math.abs(i) < rx * 0.93) s.put(Math.round(cx + i), Math.round(cy - ry * 0.05 + Math.sqrt(1 - (i / rx) ** 2) * 2), 0.9, 1, CLAY[i < 0 ? 4 : 3]);
+    },
+    (pic, t, win) => {
+      const { w, h } = pic;
+      const boils = win == null ? 0 : swell(win, 0.2, 0.7, 3.2, 3.8);
+      const hop = boils ? Math.round(Math.abs(Math.sin(win * 13)) * h * 0.05 * boils) : 0;
+      const tip = boils ? Math.round(Math.sin(win * 13)) : 0;
+      // (its lid)
+      const [cx, y] = [w * 0.48, h * 0.455 - hop];
+      for (let i = -Math.round(w * 0.15); i <= w * 0.15; i++)
+        for (let j = 0; j < 4; j++) if (Math.abs(i) < w * 0.15 * Math.sqrt(1 - ((3 - j) / 4.2) ** 2)) pic.put(Math.round(cx + i), Math.round(y + j + (i * tip) / 9), 0.8, shade(CLAY, 0.7 - (i / w) * 1.3 - j * 0.07, i + 40, j, 0.5));
+      for (let i = -1; i <= 1; i++) for (let j = -3; j < 0; j++) pic.put(Math.round(cx) + i, Math.round(y) + j, 0.8, CLAY[j === -3 ? 5 : i < 0 ? 4 : 3]);
+      drawWisps(pic, w * 0.9, h * 0.46, w * 0.06, h * (0.26 + boils * 0.16), t * (1 + boils), boils ? 3 : 2, 0.62 + boils * 0.38);
+      if (boils) drawWisps(pic, cx, h * 0.42, w * 0.26, h * 0.3, t * 1.8, 4, boils * 0.8);
+    }
+  ),
+  tree: still2(
+    (s, w, h) => {
+      tree(s, w * 0.48, h * 0.93, h * 0.84, 1, 0, 19);
+      for (let i = Math.round(w * 0.22); i < w * 0.78; i++) for (let j = 0; j < 3; j++) if (Math.abs(i - w / 2) < w * (0.28 - j * 0.04)) s.put(i, Math.round(h * 0.93) + j, 1.1, 1, TEA[4 - j]);
+    },
+    (pic, t, win) => {
+      const { w, h } = pic;
+      const r = seeded(14);
+      // (a leaf now and then, and many in a gust)
+      for (let n = 0; n < 60; n++) {
+        const [x, y, late, sort] = [w * (0.24 + r() * 0.5), h * (0.12 + r() * 0.4), r(), Math.floor(r() * 3)];
+        const age = n < 2 ? ((t * 0.17 + late) % 1) * 3 : win == null ? -1 : win - 0.2 - late * 1.5;
+        if (age < 0 || age > 2.2) continue;
+        const gust = n < 2 ? 0.05 : 0.3;
+        const [light, dark] = YOUNG[sort];
+        const [i, j] = [Math.round(x + age * age * w * gust + Math.sin(age * 5 + n) * 2), Math.round(y + age * h * 0.2)];
+        if (j < h * 0.94) LEAF[Math.floor(age * 6 + n) & 3].forEach((row, b) => [...row].forEach((c, a) => c !== '.' && pic.put(i + a, j + b, 0.3, c === 'l' ? light : dark, clamp((2.2 - age) * 2.5))));
+      }
+    }
+  ),
+  dew: still2(
+    (s, w, h) => {
+      for (const [n, top] of [0.02, 0.3, 0.62].entries()) hedgeRow(s, (i) => h * top + Math.sin(i / (w * 0.14) + n * 2) * h * 0.04 + (i / w) * h * 0.08, 3 - n, 5 + n * 7);
+    },
+    (pic, t, win) => {
+      const { w, h } = pic;
+      const r = seeded(5);
+      for (let n = 0; n < Math.round((w * h) / 90); n++) {
+        const [x, y, when, every] = [Math.floor(r() * w), Math.floor(r() * h), r() * 5, 2.6 + r() * 3];
+        const sun = win == null ? 0 : swell(win, 0.1 + (x / w) * 0.8, 0.5 + (x / w) * 0.8, 3, 3.7);
+        pic.put(x, y, 0.4, DEW, 0.75);
+        pic.put(x + 1, y + 1, 0.4, TEA[2], 0.5);
+        const s = ((t + when) % every) / 0.7;
+        const big = Math.max(s < 1 ? Math.sin(s * Math.PI) : 0, sun * (0.6 + 0.4 * Math.sin(win * 11 + n)));
+        if (big < 0.25) continue;
+        for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          pic.put(x + i, y + j, 0.4, DEW, big * 0.85);
+          if (big > 0.7) pic.put(x + i * 2, y + j * 2, 0.4, DEW, big * 0.5);
+        }
+      }
+    }
+  ),
+};
+/** The window in the carriage's side: [from column, to, from row, to]. */
+const paneOf = (w, h) => [Math.round(w * 0.5 - Math.min(w, h) * 0.36), Math.round(w * 0.5 + Math.min(w, h) * 0.36), Math.round(h * 0.1), Math.round(h * 0.7)];
+@@paper linear-gradient(#d6edc8, #fbf7dc)
+@@items
+{ id: 'panda', name: { en: 'Red panda', es: 'Panda rojo' }, draw: (s) => redPanda(s), win },
+{ id: 'train', name: { en: 'Little red train', es: 'Trenecito rojo' }, fills: true, wide: true, draw: (w, h) => train(w, h), win },
+{ id: 'sprig', name: { en: 'Young tea', es: 'Té tierno' }, draw: (s) => sprig(s), win },
+{ id: 'basket', name: { en: 'Basket of tea', es: 'Cesta de té' }, draw: (s) => basket(s), win },
+{ id: 'peeking', name: { en: 'Peeking panda', es: 'Panda curioso' }, draw: (s) => peekingPanda(s), win },
+{ id: 'hills', name: { en: 'Hills of tea', es: 'Colinas con té' }, fills: true, wide: true, draw: (w, h) => teaHills(w, h), win },
+{ id: 'cup', name: { en: 'Cup of tea', es: 'Taza de té' }, draw: (s) => cup(s), win },
+{ id: 'engine', name: { en: 'Steam engine', es: 'Locomotora de vapor' }, draw: (s) => engine(s), win },
+{ id: 'pair', name: { en: 'Picking together', es: 'Cosechando juntos' }, fills: true, wide: true, draw: (w, h) => pickingTogether(w, h), win },
+{ id: 'passenger', name: { en: 'On the train', es: 'En el tren' }, fills: true, draw: (w, h) => passenger(w, h), win },
+{ id: 'teapot', name: { en: 'Teapot', es: 'Tetera' }, draw: (s) => teapot(s), win },
+{ id: 'mountains', name: { en: 'Mountains in the mist', es: 'Montañas en la niebla' }, fills: true, wide: true, draw: (w, h) => mountains(w, h), win },
+{ id: 'tree', name: { en: 'Shade tree', es: 'Árbol de sombra' }, draw: (s) => shadeTree(s), win },
+{ id: 'dew', name: { en: 'Dew on the tea', es: 'Rocío en el té' }, fills: true, draw: (w, h) => dew(w, h), win },

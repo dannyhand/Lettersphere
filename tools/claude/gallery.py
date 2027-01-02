@@ -67,6 +67,9 @@ async def tiles(a, ids=(), size=0):
             if wrong:
                 raise SystemExit(f'{theme}: {wrong}')
             await page.wait_for_timeout(1000)
+            # (pixel art is painted by a worker, one thing after another)
+            await page.wait_for_function("[...document.querySelectorAll('[data-shows]')].every((n) => /-on$/.test(n.className))", timeout=60000)
+            await page.wait_for_timeout(600)
             file = a.out / f'{theme}-{"big" if size else "things"}.png'
             await page.screenshot(path=file, full_page=True)
             report(theme, problems)

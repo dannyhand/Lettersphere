@@ -4,6 +4,7 @@
 //
 // Places are measured from the middle of its head, in halves of its head's width: x to the right, y up.
 import { clamp, colours, grain, mix, noise, shade } from './pixel-paint.js';
+import { toLine } from './round-parts.js';
 
 // each from dark to light
 const RUST = colours('#64200f #942f14 #bf4a1e #e06f2c #f59c50 #ffc684');
@@ -11,7 +12,7 @@ const DARK = colours('#1d1010 #2c1c19 #3b2823 #4d352d');
 const ARMS = colours('#26160f #4a2e25 #6e4838 #93664e #b98a69');
 const CREAM = colours('#b08f74 #d6bd9c #f1e1c4 #fffaec #ffffff');
 const CANE = colours('#64431f #8d632d #b98a43 #deb66e #f6dca0');
-const YOUNG = colours('#5d8f1f #86b82a #b4d943 #dcf07c #f6fbc0');
+const FRESH = colours('#5d8f1f #86b82a #b4d943 #dcf07c #f6fbc0');
 const INK = [24, 14, 14];
 const GLINT = [255, 255, 255];
 const GOLD = [255, 238, 178];
@@ -21,13 +22,6 @@ const EYES = [
   [9, ['iwi', 'iii', 'iii'], ['...', 'i.i', '.i.']],
   [0, ['wi', 'ii'], ['..', 'ii']],
 ];
-
-/** How far (x, y) is from the line from a to b, and how far along that line: [far, 0 to 1]. */
-function toLine(x, y, [ax, ay], [bx, by]) {
-  const [dx, dy] = [bx - ax, by - ay];
-  const t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1));
-  return [Math.hypot(x - ax - dx * t, y - ay - dy * t), t];
-}
 
 /**
  * A red panda as dots: a list of [column, row, colour] from the middle of its head (rows go down).
@@ -129,7 +123,7 @@ export function pandaDots(
     const t = back ? n / 7 : (n - 8) / 10;
     const x = bx + (t - 0.5) * (back ? 0.85 : 1.2);
     const y = by + (back ? 1.02 : 0.8) + Math.sin(t * Math.PI) * 0.2 + ((n * 7) % 3) * 0.05;
-    ball(x, y, 0.21, 0.125, YOUNG, { dim: (n % 3) * 0.13 - 0.12, turned: (n % 2 ? 1 : -1) * 0.7 });
+    ball(x, y, 0.21, 0.125, FRESH, { dim: (n % 3) * 0.13 - 0.12, turned: (n % 2 ? 1 : -1) * 0.7 });
   }
 
   // ---------------- its body ----------------
@@ -153,10 +147,10 @@ export function pandaDots(
       [px, py - 0.22],
       [px + 0.02, py + 0.2],
     ];
-    limb(stalk, 0.055, 0.055, YOUNG, -0.1);
-    ball(px - 0.27, py + 0.24, 0.34, 0.15, YOUNG, { turned: -0.62, dim: -0.16 });
-    ball(px + 0.32, py + 0.26, 0.36, 0.15, YOUNG, { turned: 0.58, dim: -0.06 });
-    ball(px + 0.03, py + 0.46, 0.1, 0.25, YOUNG, { dim: -0.36 });
+    limb(stalk, 0.055, 0.055, FRESH, -0.1);
+    ball(px - 0.27, py + 0.24, 0.34, 0.15, FRESH, { turned: -0.62, dim: -0.16 });
+    ball(px + 0.32, py + 0.26, 0.36, 0.15, FRESH, { turned: 0.58, dim: -0.06 });
+    ball(px + 0.03, py + 0.46, 0.1, 0.25, FRESH, { dim: -0.36 });
     ball(0.16, -1.84 + up, 0.2, 0.19, ARMS, { dim: -0.14 });
     ball(0.46, -1.86 + up, 0.2, 0.19, ARMS, { dim: -0.08 });
   } else

@@ -300,8 +300,8 @@ function beamsIn(v) {
 // ---------------- all of it ----------------
 
 /** Tea Hills from its painted pieces (teaPictures), w by h dots: returns draw(ctx, t, win) (see js/pixel-stage.js). */
-export function teaPlay(w, h, [misty, clear, map, mist0, mist1, mist2, steam, ...red]) {
-  const v = teaView(w, h, map.wheel);
+export function teaPlay(w, h, [misty, clear, map, mist0, mist1, mist2, steam, ...red], look = {}) {
+  const v = teaView(w, h, map.wheel, look);
   const pic = picture(w, h, map.dots);
   const { dots } = pic;
   const run = runOf(v);

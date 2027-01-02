@@ -1,0 +1,34 @@
+/*! Tea Hills, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for tea-hills.js, which says how to use them. What moves is drawn on
+   small canvases by the script. */
+
+/* the box the scene, or one thing from it, comes in */
+.tea-hills {
+  position: relative;
+}
+.tea-hills-scene,
+.tea-hills-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.tea-hills-scene {
+  background: #f2f6dd;
+}
+.tea-hills > * {
+  position: absolute;
+}
+/* what shows its pictures: they're small, and shown big, with every dot sharp */
+tea-hills-view {
+  top: 0;
+  opacity: 0; /* (until it's painted) */
+  transition: opacity 0.35s ease;
+}
+tea-hills-view.tea-hills-on {
+  opacity: 1;
+}
+tea-hills-view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}

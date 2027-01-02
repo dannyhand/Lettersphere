@@ -45,9 +45,10 @@ const AWAY = [41, 26];
 /**
  * Where things are, on a picture w by h dots: the railway's row (`rail`, see railAt), the sun, the strips of mist (see mistStrip), and
  * the red pandas close by (`pickers`: where each one's head is, and how it looks: see picker). Their faces, and in a tall window the
- * train, are where the puzzle leaves room: that goes by the letter wheel ([column, row, half its width], see wheelIn).
+ * train, are where the puzzle leaves room: that goes by the letter wheel ([column, row, half its width], see wheelIn). look: what's
+ * different, for another view of it.
  */
-export function teaView(w, h, wheel = wheelIn(w, h)) {
+export function teaView(w, h, wheel = wheelIn(w, h), look = {}) {
   const wide = wheel[0] > w * 0.53;
   const size = wide ? h / 267 : Math.min(w / 138, h / 270);
   const z = AWAY[wide ? 0 : 1];
@@ -114,6 +115,7 @@ export function teaView(w, h, wheel = wheelIn(w, h)) {
           veil(0.505, 14, 1, 45, 15, -0.7),
           veil(0.625, 18, 1.15, z - 1, 25, 1.2),
         ],
+    ...look,
   };
 }
 
@@ -463,8 +465,8 @@ export const PARTS = 10;
  * Paint the scene, in pieces: it in the mist, and without it; the map of what's where (see `plate`), with the places of those far off who pick
  * there too (`small`: [x, y, z, haze, flip] each) and of the letter wheel; three strips of mist; the steam; and the red pandas (`null`s where a phone has one less).
  */
-export function* teaPictures(w, h, wheel = wheelIn(w, h)) {
-  const v = teaView(w, h, wheel);
+export function* teaPictures(w, h, wheel = wheelIn(w, h), look = {}) {
+  const v = teaView(w, h, wheel, look);
   const s = plate(w, h, 2);
   const q = v.size;
   sky(s, v);
