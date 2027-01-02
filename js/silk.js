@@ -57,15 +57,15 @@ const UPRIGHT = [
   { x: 1.55, z: 3.6, wide: 1.5, top: 4.6, hem: 0.3, dye: 'magenta', folds: 3.2, thick: 0.9, seed: 4, shades: true }, // prettier-ignore
   { x: -0.47, z: 3, wide: 1.06, top: 4.6, hem: 0.27, dye: 'fuchsia', folds: 2.8, thick: 1, seed: 1, shades: true }, // prettier-ignore
 ];
-/** The lengths of silk in a view (see above): those of which there's something in the window. */
+/** The lengths of silk in a view (see above): those that can be seen. (v.silk: others, for a look at the yard without them.) */
 export const sheetsIn = (v) =>
-  (v.wide ? WIDE : UPRIGHT).filter(
+  (v.silk ?? (v.wide ? WIDE : UPRIGHT)).filter(
     ({ x, z, wide }) => v.sx(x + wide / 2, z) > 3 && v.sx(x - wide / 2, z) < v.w - 3
   );
 
 // ---------------- the silk ----------------
 export const PHASES = 10; // in how many pictures the wind goes through a length of silk, before it begins again
-const TAU = Math.PI * 2;
+export const TAU = Math.PI * 2;
 const TABLE = 65536;
 const SINES = Float32Array.from({ length: TABLE }, (_, n) => Math.sin((n / TABLE) * TAU));
 /** The sine of x full turns. (Out of a table: the silk takes millions of them.) */

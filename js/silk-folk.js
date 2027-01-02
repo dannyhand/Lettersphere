@@ -4,10 +4,10 @@
 // Each is a list of parts from the far ones to the near ones, [a path, its colour], with places measured in heights of its own from the ground
 // under its middle: x to the right, y down (so what's up is under 0).
 import { clamp, eased } from './pixel-paint.js';
+import { TAU } from './silk.js';
 
-const TAU = Math.PI * 2;
 /** A number between two: t of the way from a to b. */
-const between = (a, b, t) => a + (b - a) * t;
+const partway = (a, b, t) => a + (b - a) * t;
 
 // ---------------- shapes ----------------
 /** An oval: its middle, half its width and height, and how far it's turned (in full turns). */
@@ -41,7 +41,7 @@ function limb([a, b, c, d], w0, w1) {
     const long = Math.hypot(...on);
     if (long > 1e-6) way = [on[0] / long, on[1] / long];
     first ??= Math.atan2(way[1], way[0]);
-    const q = between(w0, w1, t);
+    const q = partway(w0, w1, t);
     left.push([x - way[1] * q, y + way[0] * q]);
     right.push([x + way[1] * q, y - way[0] * q]);
   }
@@ -199,9 +199,9 @@ export function calf({
   // its trunk: where it bends, hanging down or held up
   const bends = [
     [hx - 0.13, hy + 0.06],
-    [between(hx - 0.25, hx - 0.33, up), between(hy + 0.2, hy + 0.14, up)],
-    [between(hx - 0.25 - curl * 0.02, hx - 0.52, up), between(hy + 0.42, hy - 0.04, up)],
-    [between(hx - 0.16 - curl * 0.2, hx - 0.38, up), between(hy + 0.5 - curl * 0.06, hy - 0.42, up)],
+    [partway(hx - 0.25, hx - 0.33, up), partway(hy + 0.2, hy + 0.14, up)],
+    [partway(hx - 0.25 - curl * 0.02, hx - 0.52, up), partway(hy + 0.42, hy - 0.04, up)],
+    [partway(hx - 0.16 - curl * 0.2, hx - 0.38, up), partway(hy + 0.5 - curl * 0.06, hy - 0.42, up)],
   ];
   const wing = 1 + ear * 0.16;
   return [
@@ -232,7 +232,7 @@ export function calf({
       const u = 1 - t;
       const at = [0, 1].map((k) => u ** 3 * bends[0][k] + 3 * u * u * t * bends[1][k] + 3 * u * t * t * bends[2][k] + t ** 3 * bends[3][k]); // prettier-ignore
       const on = [0, 1].map((k) => u * u * (bends[1][k] - bends[0][k]) + 2 * u * t * (bends[2][k] - bends[1][k]) + t * t * (bends[3][k] - bends[2][k])); // prettier-ignore
-      const q = (between(0.088, 0.036, t) * 0.8) / Math.hypot(...on);
+      const q = (partway(0.088, 0.036, t) * 0.8) / Math.hypot(...on);
       return [line([[at[0] - on[1] * q, at[1] + on[0] * q], [at[0] + on[0] * 0.02, at[1] + on[1] * 0.02], [at[0] + on[1] * q, at[1] - on[0] * q]]), 'rgba(60, 36, 84, 0.34)', { line: 0.009, inside: true }]; // prettier-ignore
     }),
     // its ear
@@ -310,7 +310,7 @@ export function catWalks({ step = 0, tail = 0, coat = 'ginger', look = 0, blink 
     const fx = x + 0.13 * (on ? 1 - 2 * t : 2 * eased(t) - 1);
     const fy = -0.035 - (on ? 0 : Math.sin(t * Math.PI) * 0.09);
     return [
-      limb([[x, y], [x + bend, y * 0.66], [between(x, fx, 0.6) + bend * 0.8, y * 0.3 + fy * 0.5], [fx, fy]], near ? 0.07 : 0.06, 0.034), // prettier-ignore
+      limb([[x, y], [x + bend, y * 0.66], [partway(x, fx, 0.6) + bend * 0.8, y * 0.3 + fy * 0.5], [fx, fy]], near ? 0.07 : 0.06, 0.034), // prettier-ignore
       near ? run(0, y, 0, 0, c.main, c.main, c.belly) : c.deep,
     ];
   };

@@ -7,7 +7,7 @@
 import { seeded } from './bg-kit.js';
 import { pixelStage, pixelWin, sketch } from './pixel-stage.js';
 import { clamp, eased, swell } from './pixel-paint.js';
-import { MIDDLE, PHASES, PUFF, basketsIn, paddleIn, railIn, sheetsIn, silkIn, sunIn, vatIn, yardView } from './silk.js'; // prettier-ignore
+import { MIDDLE, PHASES, PUFF, TAU, basketsIn, paddleIn, railIn, sheetsIn, silkIn, sunIn, vatIn, yardView } from './silk.js'; // prettier-ignore
 import {
   SHADOW,
   actor,
@@ -19,7 +19,6 @@ import {
   parakeetSits,
 } from './silk-folk.js';
 
-const TAU = Math.PI * 2;
 const BREEZE = 9; // seconds that the wind takes to go through the silk
 
 // ---------------- the silk ----------------
@@ -159,37 +158,36 @@ const sitterDoes = (t, win) =>
     : { coat: 'plum', tail: inSteps(Math.sin(t * 1.3), 4), look: Math.round(Math.sin(t * 0.6)), shut: (t + 1) % 4.3 < 0.14 ? 1 : 0 }; // prettier-ignore
 
 // ---------------- the win: powder ----------------
-/** The puffs of a win: { x, y (the picture's columns and rows), dx, dy (a second), when, long, big, tone, kind }, for what's in a view. */
+/**
+ * Puffs of powder that go up from (x, y), a column and a row, fast ones at first: `many` of them, between two moments of a win. r: random numbers; q: how big they
+ * are, in dots; tones: which colours; lean: how far to the side they go; high: how far up, in puffs. Gives { x, y, dx, dy (a second), when, long, big, tone, kind }
+ * for each.
+ */
+const burst = (r, many, x, y, from, until, q, tones, lean, high) =>
+  Array.from({ length: many }, (_, n) => ({
+    x: x + (r() - 0.5) * q * 0.9,
+    y: y - r() * q * 0.4,
+    dx: (lean + (r() - 0.5) * 0.9) * q * 2,
+    dy: -(0.35 + r() * 0.65) * high * q,
+    when: from + ((n + r() * 0.6) / many) * (until - from),
+    long: 1 + r() * 0.8,
+    big: q * (0.6 + r() * 0.8),
+    tone: tones[n % tones.length],
+    kind: Math.floor(r() * 3),
+  }));
+/** All the puffs of a win in a view: out of the baskets, the elephant's trunk, and the vat. */
 function puffsIn(v) {
   const r = seeded(51);
   const all = [];
-  /**
-   * Add `many` puffs that go up from (x, y) between two moments, fast ones at first. q: how big, in dots; tones: which colours; lean: how far to the side they
-   * go; high: how far up, in puffs.
-   */
-  const burst = (many, x, y, from, until, q, tones, lean, high) => {
-    for (let n = 0; n < many; n++)
-      all.push({ x: x + (r() - 0.5) * q * 0.9, y: y - r() * q * 0.4, dx: (lean + (r() - 0.5) * 0.9) * q * 2, dy: -(0.35 + r() * 0.65) * high * q, when: from + ((n + r() * 0.6) / many) * (until - from), long: 1 + r() * 0.8, big: q * (0.6 + r() * 0.8), tone: tones[n % tones.length], kind: Math.floor(r() * 3) }); // prettier-ignore
-  };
   for (const { x, z, r: q, tall, dye } of basketsIn(v)) {
     const one = v.far / z;
-    burst(20, v.sx(x, z), v.sy(tall + q * 0.5, z), 0.4, 2.6, q * one * 0.62, dye ? [1, 1, 3, 1] : [0, 0, 2, 0, 3], x < 0 ? -0.1 : 0.1, 9); // prettier-ignore
+    all.push(...burst(r, 20, v.sx(x, z), v.sy(tall + q * 0.5, z), 0.4, 2.6, q * one * 0.62, dye ? [1, 1, 3, 1] : [0, 0, 2, 0, 3], x < 0 ? -0.1 : 0.1, 9)); // prettier-ignore
   }
   const { x, z, size } = calfIn(v);
   const one = (v.far / z) * size;
-  burst(
-    30,
-    v.sx(x, z) - one * 0.73,
-    v.sy(0, z) - one * 1.16,
-    1.1,
-    2.9,
-    one * 0.2,
-    [0, 1, 0, 2, 1, 3],
-    -0.5,
-    11
-  );
+  all.push(...burst(r, 30, v.sx(x, z) - one * 0.73, v.sy(0, z) - one * 1.16, 1.1, 2.9, one * 0.2, [0, 1, 0, 2, 1, 3], -0.5, 11)); // prettier-ignore
   const tub = vatIn(v);
-  burst(7, v.sx(tub.x, tub.z), v.sy(tub.tall, tub.z), 0.8, 2.3, (v.far / tub.z) * tub.r * 0.5, [0, 2, 4], 0.1, 7); // prettier-ignore
+  all.push(...burst(r, 7, v.sx(tub.x, tub.z), v.sy(tub.tall, tub.z), 0.8, 2.3, (v.far / tub.z) * tub.r * 0.5, [0, 2, 4], 0.1, 7)); // prettier-ignore
   return all.sort((a, b) => a.when - b.when);
 }
 /** Draw those on a picture of a third of the size, and that over the scene: they're soft as it is. */
@@ -297,7 +295,7 @@ export function silkPlay(w, h, pics, over) {
     faces: cuts.slice(first + n * PHASES, first + (n + 1) * PHASES).map(({ c }) => c),
   }));
   /** The largest of them, in dots: 'width' or 'height'. */
-  const most = (of) => Math.max(...sheets.map(({ faces }) => faces[0][of]));
+  const most = (of) => Math.max(1, ...sheets.map(({ faces }) => faces[0][of]));
   const spare = sketch(most('width'), most('height'), () => {}); // (for one that's blown up)
   const dim = sketch(Math.ceil(most('width') / 4) + 1, Math.ceil(most('height') / 4) + 1, () => {}); // (for the shadows on one)
   const haze = sketch(Math.ceil(w / 3), Math.ceil(h / 3), () => {});
