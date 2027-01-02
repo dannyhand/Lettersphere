@@ -1302,7 +1302,7 @@ export default {
   'theme.bamboo': 'Tre',
   'theme.tea-hills': 'Đồi chè',
   'theme.nautilus': 'Ốc anh vũ',
-  'theme.frosted-window': 'Cửa sổ phủ sương giá',
+  'theme.frosted-window': 'Cửa sổ sương giá',
   'theme.dusk': 'Chạng vạng',
   'theme.sage': 'Xô thơm',
   'theme.clay': 'Đất sét',

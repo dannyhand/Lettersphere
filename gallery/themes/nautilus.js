@@ -201,11 +201,12 @@ export function rollingPearls(w, h) {
 
 /** A pearl, `size` px across, with a glint on it. kind: 0 (white), 1 (peach), 2 (gold) or 3 (rose). */
 export const onePearl = (size, kind = 0) =>
-  pearls(size, [[size * 0.47, size * 0.46, size * 0.33, kind]], [[0.36, 0.3, 0.2, 4, 0]]);
+  pearls(`pearl${kind}`, size, [[size * 0.47, size * 0.46, size * 0.33, kind]], [[0.36, 0.3, 0.2, 4, 0]]);
 
 /** Pearls of every kind in a heap, `size` px across. */
 export const heapOfPearls = (size) =>
   pearls(
+    'heap',
     size,
     [
       [50, 30, 14.5, 1],
@@ -246,6 +247,7 @@ export function necklace(size) {
     ]);
   });
   return pearls(
+    'string',
     size,
     places,
     [
@@ -309,7 +311,7 @@ export function spiral(size) {
     size,
     size,
     inked(
-      'pearls',
+      'line',
       size,
       size,
       `<svg class="nautilus-whole" viewBox="0 0 ${fx(size)} ${fx(size)}"><g transform="translate(${fx(size * 0.008)} ${fx(size * 0.012)})">${drawn(2.6, '#7f79bd', 0.35)}</g>${drawn(2.4, '#d9d2fb')}${drawn(1.3, '#fffafd')}</svg>` +
@@ -954,13 +956,13 @@ function nacre(w, h, k, fine) {
   return lit({ w: W, h: H, k, high, own, over, deep, low: 0, open: 0, parts: 400 }, fine);
 }
 
-/** Pearls in a box `size` px across. places: [x, y, half as big, which kind] (px) each; lights: glints, [x, y, how big (shares of the box), how long it takes, and when (seconds)] each. under: what's behind them. */
-const pearls = (size, places, lights, cls = '', under = '') =>
+/** Pearls in a box `size` px across. what: their name in INKED; places: [x, y, half as big, which kind] (px) each; lights: glints, [x, y, how big (shares of the box), how long it takes, and when (seconds)] each. under: what's behind them. */
+const pearls = (what, size, places, lights, cls = '', under = '') =>
   box(
     size,
     size,
     inked(
-      'pearls',
+      what,
       size,
       size,
       `<div class="nautilus-whole ${cls}">${under}${places.map((one) => pearlAt(...one)).join('')}${lights
@@ -973,6 +975,13 @@ const pearls = (size, places, lights, cls = '', under = '') =>
 const opal = (letter, x, y, side, n = 0) =>
   `<div class="nautilus-opal" style="left:${px(x)};top:${px(y)};width:${px(side)};height:${px(side)};border-radius:${px(side * 0.14)};font-size:${px(side * 0.62)};--n:${n}"><i></i><b>${letter}</b></div>`;
 
+/** Something that only has pearls to be painted, of these kinds. big: how far it is from the middle of the biggest to its edge, as a share of its width. */
+const onlyPearls = (kinds, big) => ({
+  /** One of each. */
+  *paint(w, h, k) {
+    for (const kind of kinds) yield { to: `--nt-pearl${kind}`, ...pearl(kind, w * big * k) };
+  },
+});
 /** What a script has to paint here (see havePainted). */
 const INKED = {
   scene: {
@@ -1015,13 +1024,11 @@ const INKED = {
     put: keepMap,
     begin: startFlow,
   },
-  pearls: {
-    /** A pearl of each kind, big enough for the biggest there is here. */
-    *paint(w, h, k) {
-      for (let kind = 0; kind < KINDS; kind++)
-        yield { to: `--nt-pearl${kind}`, ...pearl(kind, w * 0.33 * k) };
-    },
-  },
+  heap: onlyPearls([0, 1, 2, 3], 0.165),
+  string: onlyPearls([0, 1, 3], 0.055),
+  dish: onlyPearls([0], 0.115),
+  line: onlyPearls([3], 0.06),
+  ...Object.fromEntries([0, 1, 2, 3].map((kind) => [`pearl${kind}`, onlyPearls([kind], 0.33)])),
 };
 /** How many dots a px the map of a shell's colours has: fewer in a large one. */
 const fineness = (w, h) => Math.min(1, Math.sqrt(420000 / (w * h)));
@@ -1242,6 +1249,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('nautilus-view'
       connectedCallback() {
         const { shows: what, w, h } = this.dataset;
         this.addresses = [];
+        const coming = []; // (a style's background takes a moment longer than a canvas)
         const k = Math.min(devicePixelRatio || 1, 2);
         this.callOff = havePainted({
           what,
@@ -1249,29 +1257,31 @@ if (typeof customElements !== 'undefined' && !customElements.get('nautilus-view'
           h: +h,
           k,
           /** Put one where it belongs. */
-          got: (pic) => INKED[what].put?.(this, pic) || this.place(pic),
-          /** That was all of them. */
-          done: () => {
+          got: (pic) => coming.push(INKED[what].put?.(this, pic) || this.place(pic)),
+          /** That was all of them: show it, and have it begin. */
+          done: async () => {
+            await Promise.all(coming);
+            if (!this.isConnected) return;
             this.classList.add('nautilus-on');
             this.stop = INKED[what].begin?.(this);
           },
         });
       }
-      /** Put a picture on its canvas, or in its variable. */
-      place({ to, w, h, dots }) {
+      /** Put a picture on its canvas, or in its variable (which is done once it's ready to be shown). */
+      async place({ to, w, h, dots }) {
         const canvas =
           typeof to === 'number' ? this.querySelector(`[data-n="${to}"]`) : document.createElement('canvas');
         if (!canvas) return;
         canvas.width = w;
         canvas.height = h;
         canvas.getContext('2d').putImageData(new ImageData(dots, w, h), 0, 0);
-        if (typeof to === 'string')
-          // (an address for it, that the styles can use)
-          canvas.toBlob((blob) => {
-            const address = URL.createObjectURL(blob);
-            this.addresses.push(address);
-            this.style.setProperty(to, `url("${address}")`);
-          });
+        if (typeof to !== 'string') return;
+        const address = URL.createObjectURL(await new Promise((done) => canvas.toBlob(done)));
+        this.addresses.push(address);
+        const picture = new Image();
+        picture.src = address;
+        await picture.decode().catch(() => {});
+        this.style.setProperty(to, `url("${address}")`);
       }
       /** It's gone: stop, and let its pictures go. */
       disconnectedCallback() {
@@ -1433,6 +1443,7 @@ export function scallop(size) {
     );
   };
   return pearls(
+    'dish',
     size,
     [[size * 0.5, size * 0.66, size * 0.115, 0]],
     [[0.475, 0.62, 0.1, 5, 0]],

@@ -2710,7 +2710,8 @@ const CUTS = {
     ),
   /** The cub on its back. */
   lazyCub: (w, h) =>
-    partOf(w, h, [834, 738, 200], ({ roller }) => `<div class="bamboo-hill"></div>${rollerOf(roller)}`, {
+    partOf(w, h, [-11, -32, 200], ({ roller }) => `<div class="bamboo-hill"></div>${rollerOf(roller)}`, {
+      from: ({ roller }) => roller.at,
       /** It rolls out on the right, and comes back on the left. */
       brings({ roller, round: q }) {
         const [x, y] = roller.at;
@@ -3043,6 +3044,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('bamboo-view'))
       connectedCallback() {
         const { shows: what, w, h } = this.dataset;
         this.addresses = [];
+        const coming = []; // (a style's background takes a moment longer than a canvas)
         const k = Math.min(devicePixelRatio || 1, 2);
         this.callOff = havePainted({
           what,
@@ -3050,29 +3052,31 @@ if (typeof customElements !== 'undefined' && !customElements.get('bamboo-view'))
           h: +h,
           k,
           /** Put one where it belongs. */
-          got: (pic) => INKED[what].put?.(this, pic) || this.place(pic),
-          /** That was all of them. */
-          done: () => {
+          got: (pic) => coming.push(INKED[what].put?.(this, pic) || this.place(pic)),
+          /** That was all of them: show it, and have it begin. */
+          done: async () => {
+            await Promise.all(coming);
+            if (!this.isConnected) return;
             this.classList.add('bamboo-on');
             this.stop = INKED[what].begin?.(this);
           },
         });
       }
-      /** Put a picture on its canvas, or in its variable. */
-      place({ to, w, h, dots }) {
+      /** Put a picture on its canvas, or in its variable (which is done once it's ready to be shown). */
+      async place({ to, w, h, dots }) {
         const canvas =
           typeof to === 'number' ? this.querySelector(`[data-n="${to}"]`) : document.createElement('canvas');
         if (!canvas) return;
         canvas.width = w;
         canvas.height = h;
         canvas.getContext('2d').putImageData(new ImageData(dots, w, h), 0, 0);
-        if (typeof to === 'string')
-          // (an address for it, that the styles can use)
-          canvas.toBlob((blob) => {
-            const address = URL.createObjectURL(blob);
-            this.addresses.push(address);
-            this.style.setProperty(to, `url("${address}")`);
-          });
+        if (typeof to !== 'string') return;
+        const address = URL.createObjectURL(await new Promise((done) => canvas.toBlob(done)));
+        this.addresses.push(address);
+        const picture = new Image();
+        picture.src = address;
+        await picture.decode().catch(() => {});
+        this.style.setProperty(to, `url("${address}")`);
       }
       /** It's gone: stop, and let its pictures go. */
       disconnectedCallback() {
