@@ -1,5 +1,6 @@
 // Solid things for the scenes in pixel art that flat panels (js/pixel-paint.js) can't make: rocks out of facets, and
-// round bodies such as a balloon or a boat's hull. Sky Harbor's islands and airships are made with these.
+// round bodies such as a balloon or a boat's hull. Sky Harbor's islands and airships are made with these, and After
+// Hours' floats.
 //
 // Places are in metres, seen through the scene's camera, like everything else there; whatever is nearest is
 // what's seen. This file is for the painter's thread too, so nothing here may use the page.
@@ -84,12 +85,12 @@ export function turned(yaw, tilt = 0) {
  */
 export function carve(s, v, { at, frame, reach }, what, f, look) {
   if (at[2] - reach < 0.5) return;
-  const [i0, i1] = [v.sx(at[0], at[2]), (reach * v.far) / (at[2] - reach)].reduce((c, q) => [c - q, c + q]);
-  const [j0, j1] = [v.sy(at[1], at[2]), (reach * v.far) / (at[2] - reach)].reduce((c, q) => [c - q, c + q]);
+  // (the dots it can be on: round its middle, as far as its nearest side would reach)
+  const [cx, cy, q] = [v.sx(at[0], at[2]), v.sy(at[1], at[2]), (reach * v.far) / (at[2] - reach)];
   const from = frame.into(less([v.eye.x, v.eye.y, 0], at));
   const tiny = 0.25 / (v.far / at[2]); // a quarter of a dot
-  for (let j = Math.max(0, Math.floor(j0)); j <= Math.min(s.h - 1, j1); j++)
-    for (let i = Math.max(0, Math.floor(i0)); i <= Math.min(s.w - 1, i1); i++) {
+  for (let j = Math.max(0, Math.floor(cy - q)); j <= Math.min(s.h - 1, cy + q); j++)
+    for (let i = Math.max(0, Math.floor(cx - q)); i <= Math.min(s.w - 1, cx + q); i++) {
       const ray = [(i + 0.5 - v.mid) / v.far, (v.line - j - 0.5) / v.far, 1];
       const long = Math.hypot(...ray);
       const way = frame.into(ray).map((c) => c / long);

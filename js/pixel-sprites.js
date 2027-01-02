@@ -72,9 +72,6 @@ export function putOn(all, w, h, it, aside, down, on = 0, there = 1) {
       }
   }
 }
-/** A colour as one whole number, as the pictures above have them. */
-export const whole = ([r, g, b]) =>
-  ((255 << 24) | (Math.round(b) << 16) | (Math.round(g) << 8) | Math.round(r)) >>> 0;
 /** Lay a soft round light over a picture (see `picture` in js/pixel-paint.js): its middle at (x, y), q dots across (half), a: how strong it is there. */
 export function halo(pic, x, y, q, colour, a, z = 0) {
   for (let j = Math.max(0, Math.floor(y - q)); j <= Math.min(pic.h - 1, y + q); j++)

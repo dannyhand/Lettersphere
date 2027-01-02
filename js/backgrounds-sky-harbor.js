@@ -8,7 +8,7 @@
 
 import { seeded } from './bg-kit.js';
 import { pixelStage, pixelWin } from './pixel-stage.js';
-import { DRIFT, chance, clamp, colours, eased, mix, noise, picture, steps, swell } from './pixel-paint.js';
+import { DRIFT, clamp, colours, eased, noise, picture, steps, swell } from './pixel-paint.js';
 import {
   FLEET,
   LAMPPOSTS,

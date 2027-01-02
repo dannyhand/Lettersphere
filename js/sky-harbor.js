@@ -384,7 +384,8 @@ function bulbs(s, v, a, b, sag) {
 /** Paint a lamp on a post `tall` metres high. Its light is put on when the scene is played. */
 function lantern(s, v, [x, y, z], tall) {
   const one = v.far / z;
-  block(s, v, [x - 0.07, x + 0.07, y, y + tall, z, z + 0.1], 1, () => [PLANKS[0], PLANKS[1]]);
+  const post = Math.max(0.07, 0.5 / one); // (never thinner than a dot)
+  block(s, v, [x - post, x + post, y, y + tall, z, z + 0.1], 1, () => [PLANKS[0], PLANKS[1]]);
   const q = Math.max(0.2, 0.5 / one);
   block(s, v, [x - q, x + q, y + tall - 0.1, y + tall + q * 2.2, z - 0.1, z], 1, (face, a, b) => [b > y + tall + q ? LAMPS[2] : LAMPS[1], LAMPS[3]]); // prettier-ignore
   // (and a lid on it)
@@ -451,10 +452,10 @@ function homeIsland(s, v, { at, rx, rz, deep }) {
   // (more rocks hang under it, each down to a point of its own)
   for (const [a, b, big, down, own] of [
     [-0.42, -0.35, 0.44, 0.92, 8],
-    [0.45, -0.3, 0.38, 0.72, 9],
+    [0.36, -0.3, 0.36, 0.72, 9],
     [0.06, -0.55, 0.3, 0.5, 12],
     [-0.74, 0, 0.24, 0.42, 21],
-    [0.78, 0, 0.2, 0.36, 22],
+    [0.74, 0, 0.2, 0.3, 22],
   ])
     // prettier-ignore
     rock(s, v, [x + a * rx, y - 1.6, z + b * rz], big * rx, big * rz, down * deep, own);
@@ -481,7 +482,7 @@ function homeIsland(s, v, { at, rx, rz, deep }) {
     [-0.66, -0.55, 2.6, LEAVES],
   ])
     tree(s, v, r, [x + a * rx, y + (b > 0.3 ? 3 : 0.3), z + b * rz], high * (0.7 + 0.3 * big), list);
-  for (const a of [-0.34, 0.3, 0.66]) lantern(s, v, [x + a * rx, y + 0.3, z - 0.72 * rz], 2);
+  for (const a of [-0.34, 0.24, 0.54]) lantern(s, v, [x + a * rx, y + 0.3, z - 0.72 * rz], 2);
   // strings of lights from roof to roof
   for (const [a, b, c, d, sag] of [
     [-0.5, 7.9, -0.2, 10.2, 1.5],
