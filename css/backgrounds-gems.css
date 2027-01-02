@@ -26,6 +26,13 @@
   }
 }
 
+/* (what only moves in a win, or has the win's pieces right behind it, is a layer of its own from the start: on a phone it would be gone for a frame as the win begins) */
+.gv-far,
+.gv-munch,
+.gv-stone {
+  will-change: transform;
+}
+
 /* the stalks: each part turns about its joint, a little further than the one below it */
 .gv-s,
 .gv-bough {
