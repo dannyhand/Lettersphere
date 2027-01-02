@@ -1671,7 +1671,7 @@ const STREAKS = [3, 4].map((own) =>
   )
 );
 
-/** Draw the sunbeams that come in through the powder. air: see beams; on: how far the yard is open (0 to 1). */
+/** Draw the sunbeams that come in through the powder. strong, side: see `beams`; on: how far the yard is open (0 to 1). */
 function drawBeams(pic, { strong, side }, win, on) {
   const { w, h, dots } = pic;
   const [one, two] = [Math.round(win * 7), Math.round(256 - win * 5)];

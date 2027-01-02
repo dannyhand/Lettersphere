@@ -285,7 +285,7 @@ function drawPuffs(all, w, h, puffs, win, near, lumps) {
 }
 // How strong the sunbeams are on each side of the sun: two rows of streaks, which turn against each other.
 const STREAKS = [3, 4].map((own) => Float32Array.from({ length: 256 }, (_, n) => clamp(noise(n / 7, own, 77, 37) * 0.7 + noise(n / 2.6, own + 5, 77, 98) * 0.5 - 0.1))); // prettier-ignore
-/** Draw the sunbeams that come in through the powder. air: see beams in js/silk.js; on: how far the yard is open (0 to 1). */
+/** Draw the sunbeams that come in through the powder. strong, side: see `beams` in js/silk.js; on: how far the yard is open (0 to 1). */
 function drawBeams(pic, { strong, side }, win, on) {
   const { w, h, dots } = pic;
   const [one, two] = [Math.round(win * 7), Math.round(256 - win * 5)];
