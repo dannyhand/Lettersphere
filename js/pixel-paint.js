@@ -337,3 +337,22 @@ export function leafy(s, x, y, rx, ry, z, what, lists, own, { flowers = null, di
       s.put(i, j, z, what, ...from.map((list) => shade(list, bloom ? v + 0.12 : v, i, j, bloom ? 0.6 : 0.7)));
     }
 }
+
+/** About where the letter wheel is on a picture of w by h dots, if nobody says (for trying a scene out): [column, row, half its width]. */
+export const wheelIn = (w, h) =>
+  w > h * 1.15 ? [w * 0.772, h * 0.583, h * 0.262] : [w / 2, h * 0.787, w * 0.4];
+
+/**
+ * Where there's room for a face in a tall window, however big a level's crossword is (tools/claude/room.py shows it). wheel: where the letter
+ * wheel is, [column, row, half its width, px to a dot]; h: how many rows the window has. Gives { small: a short phone?, end: the row that the
+ * crossword comes down to at most, low(off, half): the lowest row to stand on beside the wheel, clear of it, `off` to the side of its
+ * middle, for something that reaches `half` towards it }.
+ */
+export function roomBeside([, cy, q, px = 3], h) {
+  const small = h * px <= 700; // (in a taller window there's a strip of 66 px between the crossword and the wheel; here it's 19)
+  return {
+    small,
+    end: cy - q - (small ? 19 : 66) / px,
+    low: (off, half) => cy - Math.sqrt(Math.max(0, q * q - Math.max(0, off - half) ** 2)),
+  };
+}

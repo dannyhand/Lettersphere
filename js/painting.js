@@ -572,7 +572,7 @@ export const PICTURES = {
   station: ({ w, h }) => stationPictures(w, h)[Symbol.iterator](), // (Seaside Station)
   afterRain: ({ w, h }) => rainPictures(w, h)[Symbol.iterator](), // (After the Rain)
   alley: ({ w, h }) => alleyPictures(w, h)[Symbol.iterator](), // (Alleycat)
-  skyWhales: ({ w, h }) => whalePictures(w, h), // (Sky Whales)
+  skyWhales: ({ w, h, wheel }) => whalePictures(w, h, wheel), // (Sky Whales)
   teaHills: ({ w, h, wheel }) => teaPictures(w, h, wheel), // (Tea Hills)
   frosted: ({ w, h, wheel }) => frostPictures(w, h, wheel), // (Frosted Window)
   // (painted with a brush: see js/ink.js)

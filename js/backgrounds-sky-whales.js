@@ -417,7 +417,7 @@ function drawGlints(on, v, win) {
 
 /** Sky Whales from its painted pieces (whalePictures), w by h dots: returns draw(ctx, t, win) (see js/pixel-stage.js). */
 export function whalesPlay(w, h, pieces) {
-  const v = whaleView(w, h);
+  const v = whaleView(w, h, pieces[0].wheel);
   const q = v.size;
   const [sky, high, low, ...rest] = pieces.map(ready);
   const rows = rest.slice(0, v.rows.length);

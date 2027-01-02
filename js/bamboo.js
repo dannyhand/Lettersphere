@@ -22,6 +22,7 @@ import {
   stroke,
   wash,
 } from './ink.js';
+import { roomBeside } from './pixel-paint.js';
 
 // the inks: what a full brush of each leaves on white paper
 const INK = inkOf('#171b12');
@@ -1020,20 +1021,27 @@ function lay(W, H, [cx, cy, q]) {
   const all = { W, H, wide, unit };
   if (!wide) {
     const [top, low] = [cy - q, cy + q]; // (of the wheel)
-    // (on a tall phone there's room under the crossword. On a shorter one she's out at the side, and a square window has more room there)
-    const aside = H > W * 1.9 && W >= 300 ? 0.235 : W > H * 0.9 ? 0.2 : 0.14;
+    const { small, end } = roomBeside([cx, cy, q, 1], H);
+    const aside = small || H > W * 1.9 ? 0.235 : W > H * 0.9 ? 0.2 : 0.14;
     return {
       ...all,
       floor: (x) => H * (0.63 + 0.05 * ease(W * 0.2, W, x)) + Math.sin(x / 60) * 3,
-      mother: [W * aside, Math.min(top + 57 * unit, H * 0.68)],
-      climber: [W * 0.925, top + 4 * unit],
-      roller: [W * 0.118, low - 53 * unit],
+      // (the top of her face is 105 units above where she sits, and the climber's 73 above him: both just under the crossword)
+      mother: [W * aside, Math.max(Math.min(top + 57 * unit, H * 0.68), end + 105 * unit)],
+      // (on a short phone the hint button is right there, so he's below that; on a narrow one, where the wheel nearly reaches the
+      // window's edges, his stalk is closer to the edge)
+      climber: [
+        W * (small && W < H / 2 ? 0.965 : 0.925),
+        small ? top + 44 + 75 * unit : Math.max(top + 4 * unit, end + 73 * unit),
+      ],
+      roller: [W * 0.118, low - (small ? 60 : 53) * unit],
       fountain: [W * 0.885, low - 57 * unit],
       mark: [W * 0.06, H * 0.735, 28 * unit],
     };
   }
   const phone = H <= 500; // (on its side: the buttons are in a row between the crossword and the wheel, which reaches the window's edge)
-  const x = phone ? W * 0.23 + (cx - q) / 2 - 25 : cx - q - 62;
+  // (between the crossword and the buttons, or as near to those as her face allows)
+  const x = phone ? Math.min(W * 0.23 + (cx - q) / 2 - 13, cx - q - 46 - 34 * unit) : cx - q - 62;
   return {
     ...all,
     floor: (at) =>

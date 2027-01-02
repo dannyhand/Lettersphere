@@ -6,7 +6,20 @@
 // pictures: it's a list of dots, each with what it does to what's behind it, and when it freezes, and melts again.
 //
 // This is done in a worker (js/painting.js), so nothing here may use the page.
-import { chance, clamp, cloudy, colours, dice, mix, noise, plate, shade, steps } from './pixel-paint.js';
+import {
+  chance,
+  clamp,
+  cloudy,
+  colours,
+  dice,
+  mix,
+  noise,
+  plate,
+  roomBeside,
+  shade,
+  steps,
+  wheelIn,
+} from './pixel-paint.js';
 import { cardinalDots, flyingDots } from './cardinals.js';
 
 // ---------------- colours ----------------
@@ -35,27 +48,27 @@ const GLASS = 2; // (the window's frame)
 
 // ---------------- where things are ----------------
 
-/** About where the letter wheel is on a picture of w by h dots, if nobody says (for trying a scene out): [column, row, half its width]. */
-const wheelIn = (w, h) => (w > h * 1.15 ? [w * 0.772, h * 0.583, h * 0.262] : [w / 2, h * 0.787, w * 0.4]);
 /**
  * Where the two cardinals have their feet ([column, row] each) so that nothing is in front of their faces, at any size of window. On a wide one that's
  * above the letter wheel, where there's nothing else. On a phone on its side, and on a small one, they're at the wheel's shoulders: there the
  * crossword comes down to the wheel, but the wheel's round. And on other tall windows there's a strip between the two.
  * size: how big the scene is drawn (1: for a phone of 412x883 px).
  */
-function perches(w, h, [cx, cy, q, px = 3], size, wide, sideways) {
+function perches(w, h, wheel, size, wide, sideways) {
   if (wide && !sideways)
     return [
       [w * 0.708, h * 0.246],
       [w * 0.9, h * 0.236],
     ];
-  /** The lowest row to stand on that's clear of the wheel, this far to the side of its middle. */
-  const low = (off) => cy - Math.sqrt(Math.max(0, q * q - Math.max(0, off - 6 * size) ** 2)) - 1.5;
-  if (sideways) return [-1, 1].map((side) => [cx + side * q * 0.84, low(q * 0.84)]);
-  const small = h * px <= 700;
-  const free = (small ? 19 : 66) / px; // (how many rows there are between the crossword and the wheel: tools/claude/room.py)
+  const [cx, cy, q] = wheel;
+  const { small, end, low } = roomBeside(wheel, h);
+  if (sideways) return [-1, 1].map((side) => [cx + side * q * 0.84, low(q * 0.84, 6 * size) - 1.5]);
   const aside = small ? (w < h / 2 ? 0.24 : 0.225) : w > h * 0.9 ? 0.16 : w > h * 0.6 ? 0.14 : 0.2;
-  const y = Math.min(low(w * (0.5 - aside)), cy - q + Math.max(-3.5 * size, 21.4 * size - free));
+  // (a cardinal is 21 dots tall, with its crest)
+  const y = Math.min(
+    low(w * (0.5 - aside), 6 * size) - 1.5,
+    Math.max(cy - q - 3.5 * size, end + 21.4 * size)
+  );
   return [
     [w * aside, y],
     [w * (1 - aside), y - 0.6 * size],

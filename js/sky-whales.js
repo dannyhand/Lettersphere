@@ -19,7 +19,9 @@ import {
   mix,
   noise,
   plate,
+  roomBeside,
   shade,
+  wheelIn,
 } from './pixel-paint.js';
 import { whalePicture } from './whale.js';
 
@@ -53,9 +55,10 @@ const LAND = 1;
  *   across     how many dots wide the strips of cloud are, before they come round again
  *   mother, calf   how long each is, and where its middle is
  *   leap       how long the two are in their leap, much closer by; and `foam`, the row where they break through the clouds
+ * wheel: where the letter wheel is, in dots ([column, row, half its width, px to a dot]): the mother's face is above it.
  */
-export function whaleView(w, h) {
-  const wide = w > h * 1.15;
+export function whaleView(w, h, wheel = wheelIn(w, h)) {
+  const wide = wheel[0] > w * 0.53;
   const line = Math.round(h * (wide ? 0.6 : 0.565));
   const size = wide ? h / 267 : Math.min(w / 138, h / 270);
   /** An island: places in parts of the window, sizes in dots on a phone. */
@@ -116,7 +119,11 @@ export function whaleView(w, h) {
         ],
     mother: wide
       ? { long: Math.round(150 * size), x: w * 0.765, y: h * 0.235 }
-      : { long: Math.round(108 * size), x: w * 0.555, y: h * 0.572 },
+      : {
+          long: Math.round(108 * size),
+          x: w * 0.555,
+          y: Math.max(h * 0.572, roomBeside(wheel, h).end + 13 * size),
+        },
     calf: wide
       ? { long: Math.round(62 * size), x: w * 0.54, y: h * 0.425 }
       : { long: Math.round(48 * size), x: w * 0.3, y: h * 0.445 },
@@ -611,12 +618,12 @@ function cutOut(s) {
  * clouds in it; the rows of the sea of clouds (7); the islands (3); the grass; and the whales: the mother and her calf as
  * they swim, one far off, and the two as they leap.
  */
-export function* whalePictures(w, h) {
-  const v = whaleView(w, h);
+export function* whalePictures(w, h, wheel = wheelIn(w, h)) {
+  const v = whaleView(w, h, wheel);
   const q = v.size;
   const s = plate(w, h);
   sky(s, v);
-  yield s.pictures[0];
+  yield { ...s.pictures[0], wheel };
   yield* lonely(v);
   for (const [n, row] of v.rows.entries())
     yield strip(row, v.across, n, Math.max(4, (v.rows[n + 1]?.base ?? h + 40) - row.base));

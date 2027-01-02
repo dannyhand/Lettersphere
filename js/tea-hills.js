@@ -18,8 +18,10 @@ import {
   mix,
   noise,
   plate,
+  roomBeside,
   shade,
   swell,
+  wheelIn,
 } from './pixel-paint.js';
 import { pandaDots } from './red-panda.js';
 
@@ -40,31 +42,41 @@ export const HEDGE = 2; // (tea that's close by, where the dew is seen to glitte
 
 /** How far off the viaduct is, in a wide window and in a tall one. */
 const AWAY = [41, 26];
-/** About where the letter wheel is on a picture of w by h dots, if nobody says (for trying a scene out): [column, row, half its width]. */
-const wheelIn = (w, h) => (w > h * 1.15 ? [w * 0.772, h * 0.583, h * 0.262] : [w / 2, h * 0.787, w * 0.4]);
 /**
  * Where things are, on a picture w by h dots: the railway's row (`rail`, see railAt), the sun, the strips of mist (see mistStrip), and
  * the red pandas close by (`pickers`: where each one's head is, and how it looks: see picker). Their faces, and in a tall window the
  * train, are where the puzzle leaves room: that goes by the letter wheel ([column, row, half its width], see wheelIn).
  */
 export function teaView(w, h, wheel = wheelIn(w, h)) {
-  const wide = w > h * 1.15;
+  const wide = wheel[0] > w * 0.53;
   const size = wide ? h / 267 : Math.min(w / 138, h / 270);
   const z = AWAY[wide ? 0 : 1];
-  const [cx, cy, q] = wheel;
+  const [cx, cy, q, px = 3] = wheel;
   const [left, top, low] = [cx - q, cy - q, cy + q]; // (of the wheel)
   const sideways = wide && cx + q > w - 12; // (a phone on its side: the wheel is at the window's edge, and the buttons are in a row beside it)
-  const aside = h > w * 1.9 && w > 130 ? 0.225 : w > h * 0.9 ? 0.2 : 0.15; // (on a shorter phone the crossword comes down to the wheel: out at the side there's room)
+  const { small, end } = roomBeside(wheel, h);
+  const aside = small || h > w * 1.9 ? (small && w < h / 2 ? 0.24 : 0.225) : w > h * 0.9 ? 0.2 : 0.15;
   const pickers = wide
     ? [
-        [sideways ? w * 0.23 + left / 2 - 12 : left - q * 0.33, h * 0.575, 12.6 * size, {}],
-        [w * 0.69, h * 0.905, 11.4 * size, { seed: 7 }],
+        // (on its side, a phone has little room between the crossword and the buttons)
+        [
+          sideways ? Math.min(w * 0.23 + left / 2 - 7, left - 47 / px - 12.6 * size - 1) : left - q * 0.33,
+          h * 0.575,
+          12.6 * size,
+          {},
+        ],
+        [sideways ? cx - q * 0.83 : w * 0.69, h * 0.905, 11.4 * size, { seed: 7 }],
         [w * (sideways ? 0.955 : 0.905), h * 0.875, 11.4 * size, { seed: 4 }],
       ]
     : [
-        [w * aside, top - 8.3 * size, 11.3 * size, {}],
+        [w * aside, Math.max(top - 8.3 * size, end + 10.5 * size), 11.3 * size, {}],
         // (this one only looks over its hedge: there's no more room beside the letter wheel)
-        [w * 0.91, low - 30 * size, 9.4 * size, { flip: true, seed: 4, tail: false, deep: 1.9 }],
+        [
+          clamp(cx + Math.sqrt(q * q - (q - 37 * size) ** 2) + 8.6 * size, w * 0.91, w * 0.945),
+          low - 30 * size,
+          9.4 * size,
+          { flip: true, seed: 4, tail: false, deep: 1.9 },
+        ],
       ];
   /** A strip of mist: the row where it's thickest (a part of the window), how far up and down it goes, how thick it is, and what it's in front of. */
   const veil = (row, tall, much, far, seed, speed) => ({
