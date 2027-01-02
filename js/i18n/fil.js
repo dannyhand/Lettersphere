@@ -1378,6 +1378,7 @@ export default {
   'theme.bamboo': 'Kawayan',
   'theme.tea-hills': 'Mga Burol ng Tsaa',
   'theme.nautilus': 'Nautilus',
+  'theme.frosted-window': 'Bintanang may Yelo',
   'theme.dusk': 'Takipsilim',
   'theme.sage': 'Sage',
   'theme.clay': 'Luwad',

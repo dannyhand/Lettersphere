@@ -599,6 +599,7 @@ const THEMES = {
   bakery: 'sprinkles',
   'sky-whales': 'puffs',
   nautilus: ['bubbles', ['#e9a9c8', '#a99be6', '#7fc4de', '#f3b995']], // (pearls)
+  'frosted-window': ['snow', ['#6fb0e6', '#a98fe6', '#ee93bd', '#5cc4c4']], // (the colours in its ice)
   'tea-hills': ['leaves', ['#86b82a', '#b4d943', '#5d8f1f', '#d6ec6e']], // (young tea)
   bamboo: ['ink', ['#1b2012', '#587f1e', '#8fae2a', '#c43d2c']], // (off the brush)
   // semi-dark

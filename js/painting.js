@@ -19,6 +19,7 @@ import { whalePictures } from './sky-whales.js';
 import { grovePictures } from './bamboo.js';
 import { teaPictures } from './tea-hills.js';
 import { shellPictures } from './nautilus.js';
+import { frostPictures } from './frosted.js';
 
 /** A blank canvas: an ordinary one on the page, one without a page in a worker. */
 function newCanvas(w, h) {
@@ -573,6 +574,7 @@ export const PICTURES = {
   alley: ({ w, h }) => alleyPictures(w, h)[Symbol.iterator](), // (Alleycat)
   skyWhales: ({ w, h }) => whalePictures(w, h), // (Sky Whales)
   teaHills: ({ w, h, wheel }) => teaPictures(w, h, wheel), // (Tea Hills)
+  frosted: ({ w, h, wheel }) => frostPictures(w, h, wheel), // (Frosted Window)
   // (painted with a brush: see js/ink.js)
   *bamboo(job) {
     for (const picture of grovePictures(job)) yield onCanvas(picture);

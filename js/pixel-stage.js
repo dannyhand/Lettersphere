@@ -39,7 +39,8 @@ const painted = new Map();
  * Have a theme's pictures painted (kind: which of PICTURES in js/painting.js
  * does it; count: how many it gives), w by h dots, if they aren't already, and
  * give them to onReady: each an image, or { w, h, dots } where that's what is
- * painted. wheel: where the letter wheel is, in dots, for what shouldn't be behind it ([column, row, half its width]).
+ * painted. wheel: where the letter wheel is, in dots, for what shouldn't be behind it, and how many px a dot is
+ * ([column, row, half its width, px]).
  * Returns a function that stops the painting.
  */
 function paintScene({ theme, kind, count }, w, h, wheel, onReady) {
@@ -130,7 +131,7 @@ export function pixelStage({ play, ...what }) {
         };
       };
       const [x, y, q] = letterSpot(W, H);
-      const wheel = [(x - (W - w * size) / 2) / size, y / size, q / size];
+      const wheel = [(x - (W - w * size) / 2) / size, y / size, q / size, size];
       const stopPainting = paintScene(what, w, h, wheel, start);
       playing = mine;
       /** Stop it all. */

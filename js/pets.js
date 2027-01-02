@@ -68,7 +68,7 @@ export const PETS = {
   // the sea
   octopus: ['coral', 'deep-sea', 'reef', 'seaside-station', 'nautilus'],
   // ice and snow
-  penguin: ['glacier', 'aurora', 'winter-lights'],
+  penguin: ['glacier', 'aurora', 'winter-lights', 'frosted-window'],
   // the woods
   hedgehog: ['sage', 'forest', 'autumn', 'burrow', 'night-walk'],
   // gardens (and a grassy edge above the clouds, where two others sit)

@@ -47,6 +47,7 @@ async function scenesIn(js) {
     ['after-the-rain', 'after-rain.js', 'rainPictures', 'backgrounds-after-rain.js', 'rainPlay', ['scene', 'in-the-sun', 'map', 'mirrored', 'clouds', 'clouds-open']], // prettier-ignore
     ['sky-whales', 'sky-whales.js', 'whalePictures', 'backgrounds-sky-whales.js', 'whalesPlay', ['sky', 'lonely-clouds', 'lonely-clouds-2', ...[1, 2, 3, 4, 5, 6, 7].map((n) => `clouds-${n}`), 'island-1', 'island-2', 'island-3', 'grass', 'mother', 'calf', 'far-off', 'mother-leaps', 'calf-leaps']], // prettier-ignore
     ['tea-hills', 'tea-hills.js', 'teaPictures', 'backgrounds-tea-hills.js', 'teaPlay', ['in-the-mist', 'clear', 'map', 'mist-1', 'mist-2', 'mist-3', 'steam', 'red-panda-1', 'red-panda-2', 'red-panda-3']], // prettier-ignore
+    ['frosted-window', 'frosted.js', 'frostPictures', 'backgrounds-frosted.js', 'frostPlay', ['dawn', 'morning', 'map', 'ice', 'ice-in-a-win', 'cardinal', 'hen', 'flying', 'flying-hen']], // prettier-ignore
   ])
     if (fs.existsSync(new URL(painter, js))) {
       const paint = (await import(js + painter))[pictures];

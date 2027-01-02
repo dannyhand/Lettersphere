@@ -499,6 +499,20 @@ export const THEMES = [
     cellEmpty: '#d3d2ec',
     shadow: '70, 66, 120',
   }),
+  // a snowy garden at sunrise, through a window with ferns of ice on it, in pixel art (js/backgrounds-frosted.js)
+  theme('frosted-window', 'Frosted Window', 'light', {
+    premium: true,
+    bg: '#eceefa',
+    surface: '#fdfdff',
+    surface2: '#dee2f5',
+    text: '#26315a',
+    muted: '#5f6a94',
+    accent: '#8cc8f0',
+    accentText: '#12345a',
+    accent2: '#e0474f',
+    cellEmpty: '#c6cdea',
+    shadow: '60, 70, 120',
+  }),
 
   // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
   theme('dusk', 'Dusk', 'semi', {
@@ -1628,6 +1642,7 @@ const THEME_CODES = {
   bamboo: '108',
   'tea-hills': '109',
   nautilus: '110',
+  'frosted-window': '111',
 };
 /** The theme with this code (null if none has it). */
 export function themeByCode(code) {

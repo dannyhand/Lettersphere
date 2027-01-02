@@ -1345,6 +1345,7 @@ export default {
   'theme.bamboo': 'Bambú',
   'theme.tea-hills': 'Colinas de té',
   'theme.nautilus': 'Nautilo',
+  'theme.frosted-window': 'Ventana escarchada',
   'theme.dusk': 'Atardecer',
   'theme.sage': 'Salvia',
   'theme.clay': 'Arcilla',

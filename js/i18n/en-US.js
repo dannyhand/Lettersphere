@@ -1329,6 +1329,7 @@ export default {
   'theme.bamboo': 'Bamboo',
   'theme.tea-hills': 'Tea Hills',
   'theme.nautilus': 'Nautilus',
+  'theme.frosted-window': 'Frosted Window',
   'theme.dusk': 'Dusk',
   'theme.sage': 'Sage',
   'theme.clay': 'Clay',

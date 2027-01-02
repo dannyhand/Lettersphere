@@ -671,8 +671,8 @@
   }
 }
 
-/* ---- the letters of a found word are on opal, in Nautilus ---- */
-:root:is([data-theme='nautilus']) .cell.filled {
+/* ---- the letters of a found word are on opal, in Nautilus and Frosted Window ---- */
+:root:is([data-theme='nautilus'], [data-theme='frosted-window']) .cell.filled {
   background: linear-gradient(140deg, #ffcfe3 0%, #dccbfb 38%, #a6def0 72%, #bdf0d6 100%);
   color: #2b3152;
   box-shadow:
