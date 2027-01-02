@@ -132,7 +132,7 @@ function close([x, y, z], tall, more = () => ({})) {
 }
 const SIDES = { left: -2.6, right: 2.8 }; // where the alley's walls are in those
 const SHOWS = {
-  scene: { paint: alleyPictures, play: alleyPlay },
+  scene: { paint: (w, h) => alleyPictures(w, h), play: alleyPlay },
   'sit-ginger': byItself('sit', 'ginger', 0.74),
   'loaf-grey': byItself('loaf', 'grey', 0.74),
   'sleep-cream': byItself('sleep', 'cream', 0.74),

@@ -235,6 +235,10 @@ async def repaints(a):
             for thing in await page.evaluate(ONE_PLACE, theme):
                 await page.evaluate(DRAW, thing)
                 await page.wait_for_timeout(350)
+                # (what a script paints comes when that's done, and then fades in)
+                if await page.evaluate('(theme) => !!document.querySelector(`${theme}-view`)', theme):
+                    await page.wait_for_function(PAINTED, arg=theme)
+                    await page.wait_for_timeout(700)
                 events = await lib.traced(cdp, 'devtools.timeline', lambda: page.wait_for_timeout(400))
                 times = sum(e.get('ph') == 'X' and e['name'] == 'Paint' for e in events)
                 if times > 4:

@@ -31,6 +31,15 @@ export function sketch(w, h, draw) {
   return c;
 }
 
+/**
+ * Where the letter wheel is on a canvas that fills a window of W x H px, in its dots of `dot` px:
+ * [column, row, half its width, px to a dot].
+ */
+export function wheelOn(W, H, dot) {
+  const [x, y, q] = letterSpot(W, H);
+  return [(x - (W - Math.ceil(W / dot) * dot) / 2) / dot, y / dot, q / dot, dot];
+}
+
 // The painted pictures, kept for the size of window they were made for, so
 // coming back to a theme shows it at once: theme -> { key, pics }.
 const painted = new Map();
@@ -39,12 +48,11 @@ const painted = new Map();
  * Have a theme's pictures painted (kind: which of PICTURES in js/painting.js
  * does it; count: how many it gives), w by h dots, if they aren't already, and
  * give them to onReady: each an image, or { w, h, dots } where that's what is
- * painted. wheel: where the letter wheel is, in dots, for what shouldn't be behind it, and how many px a dot is
- * ([column, row, half its width, px]).
+ * painted. wheel: where the letter wheel is, for what shouldn't be behind it (wheelOn).
  * Returns a function that stops the painting.
  */
 function paintScene({ theme, kind, count }, w, h, wheel, onReady) {
-  const key = `${w}x${h}`;
+  const key = `${w}x${h} ${wheel}`;
   const kept = painted.get(theme);
   if (kept?.key === key) {
     onReady(kept.pics);
@@ -130,9 +138,7 @@ export function pixelStage({ play, ...what }) {
           tick();
         };
       };
-      const [x, y, q] = letterSpot(W, H);
-      const wheel = [(x - (W - w * size) / 2) / size, y / size, q / size, size];
-      const stopPainting = paintScene(what, w, h, wheel, start);
+      const stopPainting = paintScene(what, w, h, wheelOn(W, H, size), start);
       playing = mine;
       /** Stop it all. */
       return () => {

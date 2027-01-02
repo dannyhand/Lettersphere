@@ -4,6 +4,7 @@ A violet morning above the clouds, in pixel art. A whale and her calf swim throu
 @@call whale(240)
 @@win Both whales dive into the clouds, and burst out of them in a great leap, far bigger and close by, while the clouds heave and a flock of birds flies up.
 @@use
+pixel-stage.js wheelOn
 backgrounds-sky-whales.js whalesPlay table ready ink drawSails drawFall drawSmoke drawRabbit drawBreath drawFlock drawBursts heaveAt BIRD
 sky-whales.js whalePictures whaleView swimming leaping cutOut island tree mill cottage chimneyOf spotOn groundOf STROKE LEAPS BLOOM WATER SKY FARCLOUD CREAM
 pixel-paint.js plate heaped colours mix swell eased steps dice
@@ -137,7 +138,7 @@ const whalesAt = (w, h, q, line) => ({
   foam: line + 40 * q,
 });
 const SHOWS = {
-  scene: { paint: (w, h) => whalePictures(w, h), play: (w, h, pics) => whalesPlay(w, h, pics) },
+  scene: { paint: (w, h, { W, H, dot }) => whalePictures(w, h, wheelOn(W, H, dot)), play: (w, h, pics) => whalesPlay(w, h, pics) },
   whale: byItself(0.93, { yaw: 0.62, pitch: 0.11, roll: 0.3 }, 0.45, 9, true),
   calf: byItself(0.84, { yaw: 0.6, pitch: 0.2, roll: 0.25 }, 0.55, 14, false),
   leap: part(1.3, 0.1, (w, h) => ({ wide: true, size: h / 160, rabbits: false, ...whalesAt(w, h, h / 160, Math.round(h * 0.56)) })),

@@ -92,7 +92,7 @@ const closeUp = (w, h, x, z, one, foot, aside = 0) =>
 const unit = (w, h) => Math.min(h, w * 0.95);
 
 const SHOWS = {
-  scene: { paint: stationPictures, play: stationPlay },
+  scene: { paint: (w, h) => stationPictures(w, h), play: stationPlay },
   train: {
     /** It waits with its lamps on; for its win it flashes them. */
     play(w, h) {

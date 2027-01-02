@@ -4,6 +4,7 @@ Green hills with rows of tea round them on a misty morning, in pixel art. Red pa
 @@call redPanda(200)
 @@win The mist lifts and the sun comes out over the hills, the train puffs by, and the red pandas throw their leaves in the air.
 @@use
+pixel-stage.js wheelOn
 backgrounds-tea-hills.js teaPlay drawPicker poseAt hopAt drawLeaves INKS ENGINE COACH dotsOf LEAF YOUNG DEW
 tea-hills.js teaPictures teaView picker tree TEA MIST STONE HEDGE
 red-panda.js pandaDots CANE
@@ -162,7 +163,7 @@ function burst(pic, x, y, size, win, many, seed, from = 0.1) {
 const CLAY = colours('#5a2c1e #7d4029 #a35836 #c67a4c #e6a470 #f8d0a2');
 const CHINA = colours('#8fb3b0 #b7d0c8 #dbe8dc #f4f6ea #ffffff');
 const SHOWS = {
-  scene: { paint: (w, h) => teaPictures(w, h), play: (w, h, pics) => teaPlay(w, h, pics) },
+  scene: { paint: (w, h, { W, H, dot }) => teaPictures(w, h, wheelOn(W, H, dot)), play: (w, h, pics) => teaPlay(w, h, pics) },
   panda: atWork(0.2, {}, (t, win) => ({ pose: poseAt(t, 0, win), up: hopAt(win, 0) })),
   peeking: atWork(0.25, { flip: true, seed: 4, tail: false }, (t, win) => {
     const s = (t + 1.4) % 7;

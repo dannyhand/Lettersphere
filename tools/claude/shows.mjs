@@ -56,10 +56,12 @@ for (const name of only ? only.split(',') : Object.keys(shows)) {
     process.exit(1);
   }
   const began = performance.now();
-  const pics = shows[name].paint ? [...shows[name].paint(w, h)] : [];
+  const pics = shows[name].paint ? [...shows[name].paint(w, h, { W: w * 3, H: h * 3, dot: 3 })] : [];
   const draw = shows[name].play(w, h, pics);
   let shot = null;
-  const ctx = { putImageData: (paper, x, y) => (shot = { dots: paper.data.slice(), from: -y, across: paper.width }) };
+  const ctx = {
+    putImageData: (paper, x, y) => (shot = { dots: paper.data.slice(), from: -y, across: paper.width }),
+  };
   const row = [null, ...moments].map((win) => {
     draw(ctx, at + (win ?? 0), win);
     return shot;
@@ -79,5 +81,8 @@ const dotAt = (x, y) => {
   const a = shot.dots[k + 3] / 255;
   return [0, 1, 2].map((c) => Math.round(PAPER[c] + (shot.dots[k + c] - PAPER[c]) * a));
 };
-fs.writeFileSync(out, png(W * times, H * times, (x, y) => dotAt(Math.floor(x / times), Math.floor(y / times))));
+fs.writeFileSync(
+  out,
+  png(W * times, H * times, (x, y) => dotAt(Math.floor(x / times), Math.floor(y / times)))
+);
 console.log(out);

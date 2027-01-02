@@ -4,6 +4,7 @@ A garden under snow at sunrise, in pixel art, seen through a window with ferns o
 @@call cardinal(200)
 @@win Frost races over the whole pane. Then it melts and runs down the glass, the sun is up, and a flock of cardinals flies over the garden.
 @@use
+pixel-stage.js wheelOn
 backgrounds-frosted.js frostPlay drawSinger drawBird drawSmoke drawSnow opalRow layIce drawDrops drawGlints
 frosted.js frostPictures frostView garden freeze glaze glintsIn sheetOf POSES POSE BEATS branch cottage fir fern sky ROUND SNOW FIR
 cardinals.js cardinalDots flyingDots
@@ -104,7 +105,7 @@ const iceOnly = (w, h) =>
 /** Where the cottage is by itself, and how big. */
 const lone = (w, h) => ({ w, h, size: w / 35, house: [Math.round(w * 0.47), Math.round(h * 0.86)] });
 const SHOWS = {
-  scene: { paint: (w, h) => frostPictures(w, h), play: (w, h, pics) => frostPlay(w, h, pics) },
+  scene: { paint: (w, h, { W, H, dot }) => frostPictures(w, h, wheelOn(W, H, dot)), play: (w, h, pics) => frostPlay(w, h, pics) },
   cardinal: perched(0),
   hen: perched(1),
   pair: part(1.75, 0.16, (w, h) => {

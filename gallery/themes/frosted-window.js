@@ -1484,6 +1484,15 @@ function sketch(w, h, draw) {
   return c;
 }
 
+/**
+ * Where the letter wheel is on a canvas that fills a window of W x H px, in its dots of `dot` px:
+ * [column, row, half its width, px to a dot].
+ */
+function wheelOn(W, H, dot) {
+  const [x, y, q] = letterSpot(W, H);
+  return [(x - (W - Math.ceil(W / dot) * dot) / 2) / dot, y / dot, q / dot, dot];
+}
+
 /** How far (x, y) is from the line from a to b, and how far along that line: [far, 0 to 1]. */
 function toLine(x, y, [ax, ay], [bx, by]) {
   const [dx, dy] = [bx - ax, by - ay];
@@ -1696,7 +1705,10 @@ const iceOnly = (w, h) =>
 /** Where the cottage is by itself, and how big. */
 const lone = (w, h) => ({ w, h, size: w / 35, house: [Math.round(w * 0.47), Math.round(h * 0.86)] });
 const SHOWS = {
-  scene: { paint: (w, h) => frostPictures(w, h), play: (w, h, pics) => frostPlay(w, h, pics) },
+  scene: {
+    paint: (w, h, { W, H, dot }) => frostPictures(w, h, wheelOn(W, H, dot)),
+    play: (w, h, pics) => frostPlay(w, h, pics),
+  },
   cardinal: perched(0),
   hen: perched(1),
   pair: part(1.75, 0.16, (w, h) => {
@@ -2058,6 +2070,24 @@ const fx = (n) => Math.round(n * 100) / 100;
 /** SVG drawn in its own units, put at (x, y) and scaled by s (sx, sy to stretch or flip). */
 const put = (inner, x, y, sx, sy = sx) =>
   `<g transform="translate(${fx(x)} ${fx(y)}) scale(${+sx.toFixed(4)} ${+sy.toFixed(4)})">${inner}</g>`;
+/**
+ * Where the letter wheel is in a level, near enough (the game's --wheel says how big it is), for a scene
+ * that has something round it: [the middle of it, across and down, and half as wide as it is].
+ */
+function letterSpot(W, H) {
+  /** `n`, but no less than `a` and no more than `b`. */
+  const clamp = (a, n, b) => Math.min(Math.max(a, n), b);
+  if (W < H * 1.2) {
+    const q = clamp(140, Math.min(W * 0.8, H * (H > 700 ? 0.38 : 0.36)), 380) / 2;
+    return [W / 2, H - (H > 700 ? 22 : 17) - q, q];
+  }
+  if (H <= 500) {
+    const q = clamp(130, Math.min(W * 0.46, H - 120), 460) / 2;
+    return [W - 14 - q, H - 19 - q, q];
+  }
+  const q = clamp(140, Math.min(W * 0.4, H - 190), 420) / 2;
+  return [(W + Math.min(W, 1280)) / 2 - q - 82, H / 2 + 66, q];
+}
 
 /** The box one thing comes in. */
 const box = (w, h, inside, cls = '') =>
@@ -2073,7 +2103,7 @@ const box = (w, h, inside, cls = '') =>
 /** The HTML for something in SHOWS, `w` x `h` px, each of its dots `dot` px big. */
 function view(what, w, h, dot) {
   const [across, down] = [Math.ceil(w / dot), Math.ceil(h / dot)];
-  return `<frosted-window-view data-shows="${what}" data-across="${across}" data-down="${down}" style="left:${fx((w - across * dot) / 2)}px;width:${across * dot}px;height:${down * dot}px"></frosted-window-view>`;
+  return `<frosted-window-view data-shows="${what}" data-across="${across}" data-down="${down}" data-place="${fx(w)} ${fx(h)} ${dot}" style="left:${fx((w - across * dot) / 2)}px;width:${across * dot}px;height:${down * dot}px"></frosted-window-view>`;
 }
 /** One thing from the scene, `size` px across. */
 const model = (what, size) => box(size, size, view(what, size, size, clamp(Math.round(size / 90), 2, 6)));
@@ -2118,7 +2148,7 @@ function bare(w, h) {
     show: (ctx) => ctx.putImageData(paper, 0, 0),
   };
 }
-const waiting = new Map(); // what's to be painted: its number -> { what, w, h, done }
+const waiting = new Map(); // what's to be painted: its number -> { what, w, h, place, done }
 let asked = 0; // how many things have been, so far
 let busy = 0; // the number of the one that's being painted
 let worker = null; // the thread that paints them, while there are any
@@ -2126,13 +2156,13 @@ let alone = false; // has it failed? Then they're painted on the page, a picture
 let idle = 0; // the timer that ends it
 
 /** Have the pictures of something in SHOWS painted, w by h dots, and given to done(pics). Returns a function that calls it off. */
-function havePainted(what, w, h, done) {
+function havePainted(what, w, h, place, done) {
   if (!SHOWS[what].paint) {
     done([]);
     return () => {};
   }
   const n = ++asked;
-  waiting.set(n, { what, w, h, done });
+  waiting.set(n, { what, w, h, place, done });
   paintNext();
   return () => waiting.delete(n);
 }
@@ -2145,7 +2175,7 @@ function paintNext() {
     idle = setTimeout(endWorker, 4000); // (its thread and memory are given back)
     return;
   }
-  const [n, { what, w, h }] = first;
+  const [n, { what, w, h, place }] = first;
   busy = n;
   if (!worker && !alone)
     try {
@@ -2155,8 +2185,8 @@ function paintNext() {
     } catch {
       alone = true; // (no workers here, or this file is from another site)
     }
-  if (worker) worker.postMessage({ n, what, w, h });
-  else paintHere(n, what, w, h);
+  if (worker) worker.postMessage({ n, what, w, h, place });
+  else paintHere(n, what, w, h, place);
 }
 /** Something has been painted: give it to whoever still wants it, and go on. */
 function painted(n, pics) {
@@ -2179,9 +2209,9 @@ function noWorker() {
   paintNext();
 }
 /** Paint something on the page, with a pause after each picture. */
-async function paintHere(n, what, w, h) {
+async function paintHere(n, what, w, h, place) {
   const pics = [];
-  for (const pic of SHOWS[what].paint(w, h)) {
+  for (const pic of SHOWS[what].paint(w, h, place)) {
     pics.push(pic);
     await new Promise((on) => setTimeout(on));
     if (!waiting.has(n)) break; // (it isn't wanted any more)
@@ -2207,7 +2237,8 @@ if (typeof customElements !== 'undefined' && !customElements.get('frosted-window
         const { shows, across, down } = this.dataset;
         const canvas = sketch(+across, +down, (ctx) => (this.ctx = ctx));
         this.replaceChildren(canvas);
-        this.callOff = havePainted(shows, +across, +down, (pics) => {
+        const [W, H, dot] = this.dataset.place.split(' ').map(Number);
+        this.callOff = havePainted(shows, +across, +down, { W, H, dot }, (pics) => {
           this.draw = SHOWS[shows].play(+across, +down, pics);
           this.draw(this.ctx, 1, null);
           this.classList.add('frosted-window-on');
@@ -2248,8 +2279,8 @@ if (typeof customElements !== 'undefined' && !customElements.get('frosted-window
 // In the worker, this file paints what it's asked for.
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope)
   /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
-  globalThis.onmessage = ({ data: { n, what, w, h } }) => {
-    const pics = Array.from(SHOWS[what].paint(w, h));
+  globalThis.onmessage = ({ data: { n, what, w, h, place } }) => {
+    const pics = Array.from(SHOWS[what].paint(w, h, place));
     postMessage(
       { n, pics },
       pics.map(({ dots }) => dots.buffer)

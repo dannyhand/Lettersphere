@@ -102,7 +102,7 @@ const bowView = (w, h) => rainView(w, h, { far: h * 1.7, line: Math.round(h * 0.
 const unit = (w, h) => Math.min(h, w * 0.95);
 
 const SHOWS = {
-  scene: { paint: rainPictures, play: rainPlay },
+  scene: { paint: (w, h) => rainPictures(w, h), play: rainPlay },
   fox: {
     /** It cycles on the spot, over a puddle; for its win it splashes through two. */
     play(w, h) {
