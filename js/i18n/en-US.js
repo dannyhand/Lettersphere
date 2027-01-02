@@ -1327,6 +1327,7 @@ export default {
   'theme.bakery': 'Bakery',
   'theme.sky-whales': 'Sky Whales',
   'theme.bamboo': 'Bamboo',
+  'theme.tea-hills': 'Tea Hills',
   'theme.dusk': 'Dusk',
   'theme.sage': 'Sage',
   'theme.clay': 'Clay',

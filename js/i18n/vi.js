@@ -1300,6 +1300,7 @@ export default {
   'theme.bakery': 'Tiệm bánh',
   'theme.sky-whales': 'Cá voi trên trời',
   'theme.bamboo': 'Tre',
+  'theme.tea-hills': 'Đồi chè',
   'theme.dusk': 'Chạng vạng',
   'theme.sage': 'Xô thơm',
   'theme.clay': 'Đất sét',

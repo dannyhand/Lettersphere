@@ -471,6 +471,20 @@ export const THEMES = [
     cellEmpty: '#dbe2ac',
     shadow: '50, 60, 20',
   }),
+  // misty hills with rows of tea, red pandas and a little train, in pixel art (js/backgrounds-tea-hills.js)
+  theme('tea-hills', 'Tea Hills', 'light', {
+    premium: true,
+    bg: '#f2f6dd',
+    surface: '#fdfef3',
+    surface2: '#e0eabd',
+    text: '#22340f',
+    muted: '#5d7045',
+    accent: '#a7c526',
+    accentText: '#1c2a05',
+    accent2: '#c9502c',
+    cellEmpty: '#c6d78c',
+    shadow: '50, 70, 20',
+  }),
 
   // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
   theme('dusk', 'Dusk', 'semi', {
@@ -1598,6 +1612,7 @@ const THEME_CODES = {
   valentine: '100',
   'sky-whales': '107',
   bamboo: '108',
+  'tea-hills': '109',
 };
 /** The theme with this code (null if none has it). */
 export function themeByCode(code) {

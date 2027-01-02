@@ -13,7 +13,7 @@
 // Everything drawn depends only on the time: nothing is kept from one picture
 // to the next, so nothing can pile up or drift.
 
-import { el, fx, pictureOf } from './bg-kit.js';
+import { el, fx, pictureOf, letterSpot } from './bg-kit.js';
 import { paintPictures } from './painter.js';
 import { Motion } from './motion.js';
 
@@ -39,9 +39,10 @@ const painted = new Map();
  * Have a theme's pictures painted (kind: which of PICTURES in js/painting.js
  * does it; count: how many it gives), w by h dots, if they aren't already, and
  * give them to onReady: each an image, or { w, h, dots } where that's what is
- * painted. Returns a function that stops the painting.
+ * painted. wheel: where the letter wheel is, in dots, for what shouldn't be behind it ([column, row, half its width]).
+ * Returns a function that stops the painting.
  */
-function paintScene({ theme, kind, count }, w, h, onReady) {
+function paintScene({ theme, kind, count }, w, h, wheel, onReady) {
   const key = `${w}x${h}`;
   const kept = painted.get(theme);
   if (kept?.key === key) {
@@ -70,7 +71,7 @@ function paintScene({ theme, kind, count }, w, h, onReady) {
     };
     img.decode().then(read, read);
   };
-  const stop = paintPictures(kind, { scene: theme, w, h }, onPicture);
+  const stop = paintPictures(kind, { scene: theme, w, h, wheel }, onPicture);
   /** Stop the painting. */
   return () => {
     stopped = true;
@@ -128,7 +129,9 @@ export function pixelStage({ play, ...what }) {
           tick();
         };
       };
-      const stopPainting = paintScene(what, w, h, start);
+      const [x, y, q] = letterSpot(W, H);
+      const wheel = [(x - (W - w * size) / 2) / size, y / size, q / size];
+      const stopPainting = paintScene(what, w, h, wheel, start);
       playing = mine;
       /** Stop it all. */
       return () => {

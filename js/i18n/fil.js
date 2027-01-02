@@ -1376,6 +1376,7 @@ export default {
   'theme.bakery': 'Panaderya',
   'theme.sky-whales': 'Mga Balyena sa Langit',
   'theme.bamboo': 'Kawayan',
+  'theme.tea-hills': 'Mga Burol ng Tsaa',
   'theme.dusk': 'Takipsilim',
   'theme.sage': 'Sage',
   'theme.clay': 'Luwad',

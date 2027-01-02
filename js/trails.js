@@ -598,6 +598,7 @@ const THEMES = {
   popup: ['paper', ['#f2664b', '#f6b93b', '#2f9aa0', '#7ab55c', '#f49ab0']], // (cut from its pages)
   bakery: 'sprinkles',
   'sky-whales': 'puffs',
+  'tea-hills': ['leaves', ['#86b82a', '#b4d943', '#5d8f1f', '#d6ec6e']], // (young tea)
   bamboo: ['ink', ['#1b2012', '#587f1e', '#8fae2a', '#c43d2c']], // (off the brush)
   // semi-dark
   dusk: 'stars',

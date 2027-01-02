@@ -17,6 +17,7 @@ import { rainPictures } from './after-rain.js';
 import { alleyPictures } from './alley.js';
 import { whalePictures } from './sky-whales.js';
 import { grovePictures } from './bamboo.js';
+import { teaPictures } from './tea-hills.js';
 
 /** A blank canvas: an ordinary one on the page, one without a page in a worker. */
 function newCanvas(w, h) {
@@ -570,6 +571,7 @@ export const PICTURES = {
   afterRain: ({ w, h }) => rainPictures(w, h)[Symbol.iterator](), // (After the Rain)
   alley: ({ w, h }) => alleyPictures(w, h)[Symbol.iterator](), // (Alleycat)
   skyWhales: ({ w, h }) => whalePictures(w, h), // (Sky Whales)
+  teaHills: ({ w, h, wheel }) => teaPictures(w, h, wheel), // (Tea Hills)
   // (painted with a brush: see js/ink.js)
   *bamboo(job) {
     for (const picture of grovePictures(job)) yield onCanvas(picture);

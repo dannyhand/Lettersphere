@@ -1343,6 +1343,7 @@ export default {
   'theme.bakery': 'Pastelería',
   'theme.sky-whales': 'Ballenas del cielo',
   'theme.bamboo': 'Bambú',
+  'theme.tea-hills': 'Colinas de té',
   'theme.dusk': 'Atardecer',
   'theme.sage': 'Salvia',
   'theme.clay': 'Arcilla',
