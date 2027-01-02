@@ -78,9 +78,9 @@ export function paintPictures(kind, job, onPicture) {
 export function pictureKeeper(kind) {
   let urls = []; // the pictures' addresses, one per place (a hole: not painted yet), or what's plain dots
   let madeFor = ''; // their key
-  /** Put a picture that's ready where it goes. */
-  const show = (place, url, img = pictureOf(url)) =>
-    typeof place === 'function' ? place(url) : place.isConnected && place.replaceWith(img);
+  /** Put a picture that's ready where it goes. img: the element for it, if there is one already. */
+  const show = (place, url, img) =>
+    typeof place === 'function' ? place(url) : place.isConnected && place.replaceWith(img ?? pictureOf(url));
   /** Put the pictures in `places`: those it has, or freshly painted ones if `key` is another than last time (see above). */
   return function fill(places, key, makeJob) {
     if (key === madeFor && places.every((_, i) => urls[i])) {

@@ -20,7 +20,8 @@ the quick check, which the release runs; this one opens them in a browser.
     python3 tools/claude/gallery.py behaves reef          does the page do what it should? (a list of
                                                           ✓ and ✗, tried on that theme)
 
-pages --cards: only its cards, and each of them opened big. pages and grid: --sizes, --lang es, --engine firefox. pages says when a name is cut off, a page scrolls
+pages --cards: only its cards, and each of them opened big. pages and grid: --sizes, --lang es, --engine firefox. grid --scale 2
+for sharp pictures, to show someone. pages says when a name is cut off, a page scrolls
 sideways or the bars run into each other. compare: the two should match to a few hundredths of
 a percent; where they don't, it saves both pictures and a third with the differences lit up.
 "all" is every theme in the Gallery. Pictures go in --out. Needs what lib.py needs.
@@ -134,7 +135,7 @@ PLACES = """() => {
 
 async def grid(a):
     """grid: all of each theme's things as they lie on its page, in each size of window."""
-    async with lib.browser(a.engine) as (page, problems):
+    async with lib.browser(a.engine, scale=a.scale) as (page, problems):
         for theme in a.themes:
             shots = []
             for w, h in lib.sizes(a.sizes):
@@ -612,6 +613,7 @@ options.add_argument('--moments', help='big: show their own wins, this many ms a
 options.add_argument('--sizes', help=f'windows, in CSS pixels, or any of: {" ".join(lib.SIZES)} all (pages: 412x883; compare: 412x883,1280x800,256x560)')
 options.add_argument('--lang', default='en-US', help='the tag of one of the game\'s languages (js/i18n/)')
 options.add_argument('--engine', default='chromium', help='chromium, firefox or webkit')
+options.add_argument('--scale', type=float, default=1, help='grid: how many dots of the picture to a CSS pixel')
 options.add_argument('--out', default=lib.OUT, help='the folder for the pictures')
 asked = options.parse_args()
 asked.sizes = asked.sizes or ('412x883,1280x800,256x560' if asked.what == 'compare' else '412x883')
