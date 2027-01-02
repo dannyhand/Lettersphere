@@ -230,7 +230,7 @@ way round, there's a switch in Options.
 **102 themes** (`js/themes.js`), all original designs. All but three have their
 own animated background and a win effect that plays for 4 seconds when a level
 is finished. They're drawn with CSS and inline SVG (Castle's and Treasure's are
-small 3D scenes in big pixels, and six more are pixel art, such as Night Walk
+small 3D scenes in big pixels, and seven more are pixel art, such as Night Walk
 and Sky Harbor), with no image files. The three without are High contrast,
 Monochrome and Color-safe, which are for seeing the game clearly;
 Night Red's background keeps still. Reduce motion (in Options,
@@ -558,9 +558,9 @@ js/
   pixel-stage.js        plays Castle's, Treasure's and the pixel-art backgrounds on a small canvas
   retro-scenes.js, lowpoly.js  Castle's and Treasure's 3D scenes, and what draws them
   night-walk.js, station.js, after-rain.js, alley.js, alley-cats.js  the scenes in pixel art,
-  sky-harbor.js, airships.js, sky-folk.js, after-hours.js, pool-guests.js  ...more of them
+  sky-harbor.js, airships.js, sky-folk.js, after-hours.js, pool-guests.js,
+  silk.js, silk-cloth.js, silk-folk.js  ...more of them
   pixel-*.js            ...and what they're painted with
-  silk.js, silk-folk.js  Silk Yard's silk, and its animals
   painting.js           Plumage's, Castle's, Treasure's and the pixel-art scenes' pictures, painted by...
   painter.js, paint-worker.js  ...a background thread, so the game doesn't wait
   motion.js             reduced motion

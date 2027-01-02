@@ -1235,16 +1235,16 @@ export default {
   // silk-yard
   'Silk in the wind': 'Seda sa hangin',
   'Baby elephant': 'Munting elepante',
-  'Arches at sunset': 'Mga arko sa paglubog ng araw',
+  'Gate at sunset': 'Tarangkahan sa paglubog ng araw',
   'Shadow on the silk': 'Anino sa seda',
-  'Yard cat': 'Pusa sa bakuran',
+  'Hungry goat': 'Gutom na kambing',
   'Parakeets and marigolds': 'Mga parakeet at marigold',
   'Dye vat': 'Banga ng tina',
-  'Basket of powder': 'Basket ng pulbos',
+  'Baskets of powder': 'Mga basket ng pulbos',
   'Skeins of silk': 'Mga labay ng seda',
   'Cat on a pole': 'Pusa sa kawayan',
   'Parakeet in flight': 'Lumilipad na parakeet',
-  'Pink powder': 'Rosas na pulbos',
+  'Pink water': 'Rosas na tubig',
 
   // sky-harbor
   'Floating town': 'Lumulutang na bayan',

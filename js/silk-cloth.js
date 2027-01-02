@@ -11,7 +11,7 @@ const SINES = Float32Array.from({ length: 4096 }, (_, n) => Math.sin((n / 4096) 
 /** The sine of x full turns. (Out of a table: the folds take tens of thousands of them for a picture.) */
 const wave = (x) => SINES[((x + 64) * 4096) & 4095];
 /** A list of colours as whole numbers, as they stand in a picture. */
-const inked = (list) => Uint32Array.from(list, ([r, g, b]) => (255 << 24) | (b << 16) | (g << 8) | r);
+export const inked = (list) => Uint32Array.from(list, ([r, g, b]) => (255 << 24) | (b << 16) | (g << 8) | r);
 const INKS = Object.fromEntries(Object.entries(DYES).map(([dye, list]) => [dye, inked(list)]));
 const ZARI = inked(DYES.saffron.slice(1)); // (the gold thread in its borders)
 

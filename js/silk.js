@@ -127,9 +127,9 @@ function haloAt(v, i, j) {
 }
 /** The sky at a dot, with streaks of cloud that the sun lights up from below. */
 function skyAt(v, i, j) {
-  const down = clamp(j / v.line);
-  const [near, glow] = haloAt(v, i, j);
   const h = v.far;
+  const down = clamp(1 - ((v.line - j) / h) * (v.wide ? 1.73 : 1.34)); // (0 at the window's top, 1 at the horizon)
+  const [near, glow] = haloAt(v, i, j);
   const streak = clamp(cloudy(i / (h * 0.19) + 7, j / (h * 0.021) + 3, 60) - 0.5) * 2.2;
   return shade(SUNSET, 0.02 + 0.72 * down ** 1.5 + glow * 0.16 + near * 0.1 + streak * 0.3 * clamp(down * 1.7 - 0.12), i, j, 1); // prettier-ignore
 }
@@ -456,8 +456,19 @@ function garland(s, v, a, b, z, sag, r, own) {
 }
 
 // ---------------- where things are ----------------
-/** The place that's f of the way across the window, z metres off: how many metres to the right. */
-const across = (v, f, z) => ((f * v.w - v.mid) * z) / v.far + v.eye.x;
+/**
+ * The place that's f of the way across the window, z metres off: how many metres to the right. (For a look from nearby, v.whole is the view of the whole yard: { w, far,
+ * mid, eye }. Things are where they are in that.)
+ */
+function across(v, f, z) {
+  const { w, far, mid, eye } = v.whole ?? v;
+  return ((f * w - mid) * z) / far + eye.x;
+}
+/** And back: how far across the window a place is (0: at its left edge, 1: at its right one), x metres to the right and z off. */
+export function partAcross(v, x, z) {
+  const { w, far, mid, eye } = v.whole ?? v;
+  return (mid + ((x - eye.x) * far) / z) / w;
+}
 /** The pole that the middle row of silk hangs from: how high up it is, and how far off. */
 export const poleIn = (v) => ({ y: 4.16, z: v.wide ? 5.62 : 4.2 });
 /** The low pole that skeins of silk hang from, and the cat walks along: { y, z, from, to } (metres; from and to: x). */
@@ -726,7 +737,6 @@ function lightBehind(s, v, { x, z, wide, top, hem, arch }) {
  * it ends (all in metres); dye; folds, about how many it has; smooth: how deep they are (left out: 1); seed, for folds of its own; arch: an arch of light falls on it, for the shadow of somebody behind it.
  */
 export function sheetsIn(v) {
-  if (v.silk) return v.silk; // (others, for a look at the yard without them)
   const pole = poleIn(v);
   const far = { z: 8.72, top: 4.36 };
   const mid = { z: pole.z - 0.03, top: pole.y + 0.05 };
@@ -751,6 +761,9 @@ export function sheetsIn(v) {
         { z: 3, top: 4.6, x: -0.47, wide: 1.06, hem: 0.27, dye: 'fuchsia', folds: 2.8, seed: 1, smooth: 0.4, arch: { half: 0.48, spring: 1.3 } }, // prettier-ignore
       ];
 }
+
+/** Those of them that hang there: all, or for a look at the yard without them (v.bare) none. */
+export const hungIn = (v) => (v.bare ? [] : sheetsIn(v));
 
 // ---------------- light in the air ----------------
 /**
@@ -792,7 +805,7 @@ const mirrors = (v) => (what, z) => clamp(0.24 + 0.72 * (1 - v.eye.y / Math.hypo
  */
 export function* silkPictures(w, h, over) {
   const v = yardView(w, h, over);
-  const sheets = sheetsIn(v);
+  const sheets = hungIn(v);
   const s = plate(w, h, 2);
   behind(s, v);
   ground(s, v, sheets);

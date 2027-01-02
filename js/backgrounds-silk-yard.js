@@ -10,13 +10,11 @@ import { catDots } from './alley-cats.js';
 import { chance, clamp, eased, grain, mix, noise, picture, shade, steps, swell, unpacked } from './pixel-paint.js'; // prettier-ignore
 import { putBeast } from './pixel-beasts.js';
 import { halo } from './pixel-sprites.js';
-import { BATH, DYED, DYES, LUMP, basketsIn, poleIn, postsIn, railIn, sheetsIn, sunWay, vatIn, yardView } from './silk.js'; // prettier-ignore
-import { lengthOfSilk } from './silk-cloth.js';
-import { GOAT_BITES, TRUNK_ENDS, elephantShade, elephantStands, goatNibbles, parakeetFlies, parakeetSits } from './silk-folk.js'; // prettier-ignore
+import { BATH, DYED, DYES, LUMP, basketsIn, hungIn, partAcross, poleIn, postsIn, railIn, sheetsIn, sunWay, vatIn, yardView } from './silk.js'; // prettier-ignore
+import { inked, lengthOfSilk } from './silk-cloth.js';
+import { GOAT_BITES, PINK, SUN, TRUNK_ENDS, elephantShade, elephantStands, goatNibbles, parakeetFlies, parakeetSits } from './silk-folk.js'; // prettier-ignore
 
 const BREEZE = 9; // seconds that the wind takes to go through the silk
-const PINK = [255, 150, 190]; // the light that the silk throws on those near it
-const SUN = [255, 214, 140];
 /** A number in whole steps: `many` of them to 1. */
 const inSteps = (x, many) => Math.round(x * many) / many;
 
@@ -46,7 +44,7 @@ function elephantIn(v) {
   const silk = sheetsIn(v).find((it) => it.arch);
   return v.wide
     ? { x: silk.x + 0.4, z: 6.1, size: 1.3, flip: false, way: 1.26, out: 0.2 }
-    : { x: silk.x - 0.33, z: 3.4, size: 0.78, flip: true, way: 0.84, out: 0.42 };
+    : { x: silk.x - 0.3, z: 3.2, size: 0.7, flip: true, way: 0.78, out: 0.4 };
 }
 /** Where the goat stands: { x, z, size, flip: does it look to the right? }. It has the silk's corner in its mouth. */
 function goatIn(v) {
@@ -118,7 +116,7 @@ function goatAt(t, win) {
  */
 function catOn(v, clock) {
   const sun = sunWay(v)[0] * railIn(v).z + v.eye.x;
-  const [a, m, b] = v.wide ? [sun - 2.6, sun + 0.12, sun + 3.9] : [sun - 2.2, sun, sun + 0.9];
+  const [a, m, b] = v.wide ? [sun - 3.9, sun + 0.12, sun + 3.9] : [sun - 2.2, sun, sun + 0.9];
   const fast = 0.3; // metres a second
   const legs = [(m - a) / fast, 6, (b - m) / fast, (b - a) / fast];
   let s = clock % legs.reduce((sum, secs) => sum + secs, 0);
@@ -188,8 +186,6 @@ function castOn(v, [aside, up], light, z, dots, i, j, off, flip = false) {
 }
 
 // ---------------- the win: powder ----------------
-/** A list of colours as whole numbers, as they stand in a picture. */
-const inked = (list) => Uint32Array.from(list, ([r, g, b]) => (255 << 24) | (b << 16) | (g << 8) | r);
 // Its colours, each from its shaded side to where the sun is on it.
 const CLOUDS = Object.fromEntries(['fuchsia', 'saffron', 'violet', 'rose'].map((dye) => [dye, inked(DYES[dye].slice(3, 10))])); // prettier-ignore
 /**
@@ -428,8 +424,8 @@ function drawSteam(pic, v, t, win) {
 }
 // The paper kites over the town: where each is ([part of the width, part of the height over the horizon], in a wide window and in an upright one), and its dyes.
 const KITES = [
-  { wide: [0.47, 0.84], tall: [0.66, 0.86], dyes: ['saffron', 'fuchsia'], size: 1 },
-  { wide: [0.61, 0.9], tall: [0.78, 0.74], dyes: ['rose', 'saffron'], size: 0.8 },
+  { wide: [0.47, 0.84], tall: [0.69, 0.67], dyes: ['saffron', 'fuchsia'], size: 1 },
+  { wide: [0.61, 0.9], tall: [0.8, 0.93], dyes: ['rose', 'saffron'], size: 0.8 },
   { wide: [0.2, 0.9], tall: [0.16, 0.8], dyes: ['violet', 'rose'], size: 0.9 },
 ];
 /** The kites: they hang in the wind, pull aside, and dance in a win. */
@@ -545,10 +541,10 @@ export function silkPlay(w, h, pics, over) {
   const near = new Float32Array(w * h);
   const bath = bathIn(map, w);
   const way = sunWay(v);
-  const sunAt = v.sx(way[0] * 14 + v.eye.x, 14) / w;
+  const sunAt = partAcross(v, way[0] * 14 + v.eye.x, 14);
   // (each length of silk, and where in the window it hangs. What the light behind it is like may change: see castOn)
-  const silks = sheetsIn(v).map((sheet, n) => {
-    const x = clamp(v.sx(sheet.x, sheet.z) / w);
+  const silks = hungIn(v).map((sheet, n) => {
+    const x = clamp(partAcross(v, sheet.x, sheet.z));
     const light = { ...lights[n], sun: lights[n].sun.slice(), sky: lights[n].sky.slice() };
     return { ...lengthOfSilk(v, sheet, way, light), full: lights[n], x, aside: Math.abs(x - sunAt) };
   });
@@ -636,7 +632,7 @@ export function silkPlay(w, h, pics, over) {
   const parts = [
     [rail.z, drawCat],
     [rail.z - 0.01, drawWater],
-    [elephant.z, drawElephant],
+    ...(v.bare ? [] : [[elephant.z, drawElephant]]), // (with no silk, nobody hides behind it)
     [vatIn(v).z, drawVat],
     [poleIn(v).z, ({ t, win }) => drawParakeets(pic, v, t, win)], // (the parakeets)
     [3.9, ({ t, win }) => win == null && drawMotes(pic, v, t)], // (the dust in the sunlight)

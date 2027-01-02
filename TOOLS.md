@@ -996,7 +996,7 @@ python3 tools/claude/busy.py --themes popup --seconds 30    when the page wakes 
 Three counts of four seconds each, which don't depend on how fast the computer is:
 
 - **By itself**: the frames that the page makes while nobody plays. Nearly every
-  theme has 0, so the page can sleep. Castle, Treasure, Silk Yard and those in pixel art have
+  theme has 0, so the page can sleep. Castle, Treasure and those in pixel art have
   48, as they're painted 12 times a second. Near 240 it never sleeps, which wears down a
   battery.
 - **In play** and **in its win**: how often the browser works out all of its layers
@@ -1053,9 +1053,9 @@ node tools/claude/painted.mjs seaside-station 412x883 --save /tmp --at 1,20:0.9,
 node tools/claude/painted.mjs --against main                    is every dot the same as it is there?
 ```
 
-Night Walk, Seaside Station, After the Rain, Alleycat, Sky Harbor and After Hours are painted dot by
+Night Walk, Seaside Station, After the Rain, Alleycat, Sky Harbor, After Hours and Silk Yard are painted dot by
 dot by the game's own code (`js/night-walk.js`, `js/station.js`, `js/after-rain.js`, `js/alley.js`,
-`js/sky-harbor.js`, `js/after-hours.js`, and a `js/backgrounds-*.js` each), so their speed is that of the code. This
+`js/sky-harbor.js`, `js/after-hours.js`, `js/silk.js`, and a `js/backgrounds-*.js` each), so their speed is that of the code. This
 runs it without a browser, and hands each picture over as the game does: once it's given, it's gone from the painter. A phone of
 2020 takes about 4 times as long as it says, and has 83 ms for each picture, or 42 in a
 win. `--against` takes any branch or commit: use it after tidying that code, or making
@@ -1142,7 +1142,7 @@ how, and how fast. It also sees whether anything stays behind afterwards.
 before its pieces are taken away, and what only an animation kept hidden is seen in
 between. It holds the win still before, between and after, says how much is different,
 and puts the three pictures side by side where that's a lot. (Castle and Treasure are
-always on its list: they're painted anew all the time. So are Silk Yard and those in pixel art:
+always on its list: they're painted anew all the time. So are those in pixel art:
 what moves in them is all that's different.)
 
 `--start` finds what only a phone shows. The browser paints a scene in layers, and still
@@ -1282,8 +1282,8 @@ Things taken out of a scene that are still worth having go in its `@@extras`
 (and `@@extrascss`): they stay on its Gallery page, in a part of their own at the
 end of both files. Seaside's umbrella and sandcastle are there.
 
-Castle's, Treasure's, Silk Yard's and the pixel-art scenes (Night Walk's or Sky Harbor's,
-for two) aren't SVG: a script paints them on canvases. Their recipes have a part
+Castle's, Treasure's and the pixel-art scenes (Night Walk's or Sky Harbor's, for two)
+aren't SVG: a script paints them on canvases. Their recipes have a part
 `@@painted`, which lists what there is to show, and `tools/claude/gallery-painted.js` goes into their files to paint and play
 it (what's only for 3D scenes is left out of a theme that has none). Change it there.
 

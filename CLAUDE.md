@@ -192,10 +192,10 @@ change, or a new one is added.
   A new kind of card or button needs a look there too. In the Gallery, their
   scenes and 3D models are played by `tools/claude/gallery-painted.js`, which
   goes into both of their files.
-- **Night Walk, Seaside Station, After the Rain, Alleycat, Sky Harbor and After Hours** are played on
+- **Night Walk, Seaside Station, After the Rain, Alleycat, Sky Harbor, After Hours and Silk Yard** are played on
   such a canvas too (`js/backgrounds-night-walk.js`, `-station.js`, `-after-rain.js`, `-alley.js`,
-  `-sky-harbor.js`, `-after-hours.js`), but they're painted dot by dot (`js/night-walk.js`,
-  `js/station.js`, `js/after-rain.js`, `js/alley.js`, `js/sky-harbor.js`, `js/after-hours.js`, with what
+  `-sky-harbor.js`, `-after-hours.js`, `-silk-yard.js`), but they're painted dot by dot (`js/night-walk.js`,
+  `js/station.js`, `js/after-rain.js`, `js/alley.js`, `js/sky-harbor.js`, `js/after-hours.js`, `js/silk.js`, with what
   they share in `js/pixel-paint.js`, water that mirrors in `js/pixel-water.js`, rocks and round bodies
   in `js/pixel-solid.js`, animals in `js/pixel-beasts.js`, and things that float by themselves in
   `js/pixel-sprites.js`), with a map of how far off each dot is. What moves is put on with its distance, so it goes behind the
@@ -210,9 +210,11 @@ change, or a new one is added.
   **A painter that gives its pictures one after another (`yield`) can't look at one again**: it has gone to
   the game's thread, and is empty here. After Hours' pool had nothing to mirror, in the game only.
   `painted.mjs` hands them over in the same way, and `gallery.py compare` showed it.
-- **Silk Yard** is painted like that too (`js/silk.js`, `js/backgrounds-silk-yard.js`), but in dots of about a
-  px (`fine: true` in `js/pixel-stage.js`), with its animals in smooth shapes (`js/silk-folk.js`). Each
-  length of silk is painted ten times, as the wind goes through it, and those run into each other.
+- **Silk Yard's silk** isn't painted once, but worked out again for each picture (`js/silk-cloth.js`): a net of
+  points that hangs or flies, with folds over it, and the light behind each of its dots. A shadow falls on it
+  because `castOn` takes the sun from there, so somebody who's to be seen on the silk needs an outline that says who
+  it is: the elephant's is one from the side (`elephantShade`). Where things are in a wide window goes by parts of its width
+  (`across` in `js/silk.js`): a look from nearby, as in the Gallery, has to say what the whole window is (`whole`).
 - **A new theme with only a few colours** (like High contrast or Night Red)
   needs its own line in `js/pet-colours.js`, so the pets keep to them.
 - **Words in a theme's colours**: write a word in the accent with `--accent-ink`, one

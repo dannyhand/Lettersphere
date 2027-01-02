@@ -17,8 +17,8 @@ const PATCH = colours('#4a2340 #743a48 #a25c52 #cc8660 #eab27e');
 const HORN = colours('#4c3048 #80605e #b89a82');
 const GREEN = colours('#1d4a3a #2c7a40 #54ac48 #94d85c #d0f08e');
 const ROSE = colours('#a82a4e #e0526a #ff8a80');
-const PINK = [255, 150, 190]; // the light that comes off the silk, along their left edges
-const SUN = [255, 214, 140]; // ...and the sun's, along their right ones
+export const PINK = [255, 150, 190]; // the light that comes off the silk, along their left edges
+export const SUN = [255, 214, 140]; // ...and the sun's, along their right ones
 const INK = { k: [30, 16, 40], w: [255, 255, 255], p: [240, 130, 160], r: [214, 60, 90], t: [250, 232, 220], y: [255, 206, 90], h: [70, 40, 66] }; // prettier-ignore
 const LIGHT = { left: PINK, right: SUN, top: SUN, strong: 0.5 };
 /** An animal's dots, `one` dots high. */

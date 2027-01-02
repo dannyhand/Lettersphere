@@ -1235,16 +1235,16 @@ export default {
   // silk-yard
   'Silk in the wind': 'Lụa trong gió',
   'Baby elephant': 'Voi con',
-  'Arches at sunset': 'Mái vòm lúc hoàng hôn',
+  'Gate at sunset': 'Cổng lúc hoàng hôn',
   'Shadow on the silk': 'Bóng trên lụa',
-  'Yard cat': 'Mèo trong sân',
+  'Hungry goat': 'Dê con háu ăn',
   'Parakeets and marigolds': 'Vẹt và cúc vạn thọ',
   'Dye vat': 'Vạc nhuộm',
-  'Basket of powder': 'Giỏ bột màu',
+  'Baskets of powder': 'Những giỏ bột màu',
   'Skeins of silk': 'Các con tơ lụa',
   'Cat on a pole': 'Mèo trên sào',
   'Parakeet in flight': 'Vẹt đang bay',
-  'Pink powder': 'Bột màu hồng',
+  'Pink water': 'Nước màu hồng',
 
   // sky-harbor
   'Floating town': 'Thị trấn lơ lửng',
