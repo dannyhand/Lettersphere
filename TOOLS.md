@@ -1233,7 +1233,8 @@ python3 tools/claude/gallery.py behaves reef            does the page do what it
 `repaints` should find nothing: what moves should move by `transform` and
 `opacity` alone, or a phone has to paint it 60 times a second. `compare` should
 find a few hundredths of a percent at most (half a percent for Plumage, whose
-feathers are painted a second time). `big` with `--moments 300,900,2000` shows their own wins too, a
+feathers are painted a second time). `grid` with `--scale 2` makes pictures sharp enough to show someone.
+`big` with `--moments 300,900,2000` shows their own wins too, a
 row for each of those moments (ms after a tap). For things in pixel art, [shows.mjs](#showsmjs-the-painted-things-of-a-theme-and-their-wins)
 does that. `behaves` tries the taps, keys, swipes, the browser's
 Back button, a file that won't load, and less motion, and prints a ✓ or ✗ each.

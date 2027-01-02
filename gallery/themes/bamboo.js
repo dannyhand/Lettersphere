@@ -2711,6 +2711,7 @@ const CUTS = {
   /** The cub on its back. */
   lazyCub: (w, h) =>
     partOf(w, h, [-11, -32, 200], ({ roller }) => `<div class="bamboo-hill"></div>${rollerOf(roller)}`, {
+      /** Counted from where it lies. */
       from: ({ roller }) => roller.at,
       /** It rolls out on the right, and comes back on the left. */
       brings({ roller, round: q }) {
