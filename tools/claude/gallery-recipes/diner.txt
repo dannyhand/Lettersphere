@@ -22,7 +22,7 @@ export function throwRecords(place) {
   const r = anyhow();
   const q = size * 0.36;
   const [cx, cy] = [size / 2, size * 0.51];
-  let h = sprite('bi-blink', cx - q * 1.32, cy - q * 1.32, q * 2.64, size, `${fx(cx - q * 1.32)} ${fx(cy - q * 1.32)} ${fx(q * 2.64)} ${fx(size)}`, hoop(cx, cy, q * TUBE[0], q * TUBE[1], size + 20, '#fffbe8'));
+  let h = sprite('bi-blink', cx - q * 1.32, cy - q * 1.32, q * 2.64, size, `${fx(cx - q * 1.32)} ${fx(cy - q * 1.32)} ${fx(q * 2.64)} ${fx(size)}`, hoop(cx, cy, q * TUBE[0], q * TUBE[1], size + 20, '#fffbe8'), { '--dots': 1.5 });
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2 + between(r, -0.3, 0.3);
     const s = size * between(r, 0.3, 0.42);
@@ -34,6 +34,7 @@ export function throwRecords(place) {
       '--spin': deg(between(r, 500, 900) * (i % 2 ? 1 : -1)),
       '--d': '1.7s',
       '--t': `${fx(0.1 + i * 0.3)}s`,
+      '--dots': 3.5,
     });
   }
   for (let i = 0; i < 9; i++) {
@@ -54,8 +55,8 @@ export const record = (size, label = CHERRY) =>
   painted(
     size,
     size,
-    sprite('bi-record', size * 0.04, size * 0.04, size * 0.92, size * 0.92, '-100 -100 200 200', RECORD(label)) +
-      sprite('', size * 0.04, size * 0.04, size * 0.92, size * 0.92, '-100 -100 200 200', SHEEN)
+    sprite('bi-record', size * 0.04, size * 0.04, size * 0.92, size * 0.92, '-100 -100 200 200', RECORD(label), { '--dots': 2.6 }) +
+      sprite('', size * 0.04, size * 0.04, size * 0.92, size * 0.92, '-100 -100 200 200', SHEEN, { '--dots': 2 })
   );
 
 /** The bear with his pan, `size` px across, tossing a pancake again and again. (`tossMore` has him toss a lot.) */
