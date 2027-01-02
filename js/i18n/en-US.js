@@ -1328,6 +1328,7 @@ export default {
   'theme.sky-whales': 'Sky Whales',
   'theme.bamboo': 'Bamboo',
   'theme.tea-hills': 'Tea Hills',
+  'theme.nautilus': 'Nautilus',
   'theme.dusk': 'Dusk',
   'theme.sage': 'Sage',
   'theme.clay': 'Clay',

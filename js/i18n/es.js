@@ -1344,6 +1344,7 @@ export default {
   'theme.sky-whales': 'Ballenas del cielo',
   'theme.bamboo': 'Bambú',
   'theme.tea-hills': 'Colinas de té',
+  'theme.nautilus': 'Nautilo',
   'theme.dusk': 'Atardecer',
   'theme.sage': 'Salvia',
   'theme.clay': 'Arcilla',

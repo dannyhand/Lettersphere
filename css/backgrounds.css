@@ -378,7 +378,11 @@
   --pale-cell: #fdfdee;
   --pale-edge: rgba(64, 96, 26, 0.36);
 }
-:root:is([data-theme='sky-whales'], [data-theme='bamboo'], [data-theme='tea-hills'])
+:root[data-theme='nautilus'] {
+  --pale-cell: #fbf9ff;
+  --pale-edge: rgba(94, 88, 160, 0.26);
+}
+:root:is([data-theme='sky-whales'], [data-theme='bamboo'], [data-theme='tea-hills'], [data-theme='nautilus'])
   .cell:not(.void):not(.filled):not(.hinted) {
   background: var(--pale-cell);
   box-shadow:

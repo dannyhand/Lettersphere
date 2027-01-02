@@ -1377,6 +1377,7 @@ export default {
   'theme.sky-whales': 'Mga Balyena sa Langit',
   'theme.bamboo': 'Kawayan',
   'theme.tea-hills': 'Mga Burol ng Tsaa',
+  'theme.nautilus': 'Nautilus',
   'theme.dusk': 'Takipsilim',
   'theme.sage': 'Sage',
   'theme.clay': 'Luwad',

@@ -18,6 +18,7 @@ import { alleyPictures } from './alley.js';
 import { whalePictures } from './sky-whales.js';
 import { grovePictures } from './bamboo.js';
 import { teaPictures } from './tea-hills.js';
+import { shellPictures } from './nautilus.js';
 
 /** A blank canvas: an ordinary one on the page, one without a page in a worker. */
 function newCanvas(w, h) {
@@ -575,5 +576,9 @@ export const PICTURES = {
   // (painted with a brush: see js/ink.js)
   *bamboo(job) {
     for (const picture of grovePictures(job)) yield onCanvas(picture);
+  },
+  *nautilus(job) {
+    // (the map of its colours is numbers, not a picture: see js/nautilus.js)
+    for (const picture of shellPictures(job)) yield picture.pos ? picture : onCanvas(picture);
   },
 };

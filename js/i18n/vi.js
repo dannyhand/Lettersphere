@@ -1301,6 +1301,7 @@ export default {
   'theme.sky-whales': 'Cá voi trên trời',
   'theme.bamboo': 'Tre',
   'theme.tea-hills': 'Đồi chè',
+  'theme.nautilus': 'Ốc anh vũ',
   'theme.dusk': 'Chạng vạng',
   'theme.sage': 'Xô thơm',
   'theme.clay': 'Đất sét',

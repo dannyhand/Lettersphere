@@ -1,4 +1,4 @@
-/* The themes in the colours of gems: Bamboo (peridot), and the letter squares of opal. */
+/* The themes in the colours of gems: Bamboo (peridot), Nautilus (opal), and the letter squares of opal. */
 
 /* ---- Bamboo (js/backgrounds-bamboo.js): every piece is a picture, as big as its element ---- */
 .gv-scene,
@@ -668,5 +668,168 @@
   100% {
     opacity: 1;
     transform: translate(var(--x), var(--y)) rotate(calc(var(--r0) + var(--r1)));
+  }
+}
+
+/* ---- the letters of a found word are on opal, in Nautilus ---- */
+:root:is([data-theme='nautilus']) .cell.filled {
+  background: linear-gradient(140deg, #ffcfe3 0%, #dccbfb 38%, #a6def0 72%, #bdf0d6 100%);
+  color: #2b3152;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.7),
+    0 2px 5px rgba(70, 70, 120, 0.3);
+}
+
+/* ---- Nautilus (js/backgrounds-nautilus.js): the colours on a canvas, and the shell's walls and shade over it ---- */
+.nt-shell,
+.nt-flow,
+.nt-cover,
+.nt-cover > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* (nothing shows before it's painted; then it comes up softly) */
+.nt-shell > * {
+  visibility: hidden;
+}
+.nt-on > * {
+  visibility: visible;
+}
+.nt-on > :is(.nt-flow, .nt-cover) {
+  animation: gv-in 0.45s ease-out;
+}
+.nt-pearl {
+  position: absolute;
+  background: center / 100% 100% no-repeat;
+}
+/* a pearl that rolls out along the spiral: round its middle, and ever further out. (Its steps are even for the eye: each makes it as many times larger) */
+.nt-out {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  animation:
+    nt-turn var(--t) linear var(--d),
+    nt-grow var(--t) linear var(--d);
+}
+@keyframes nt-turn {
+  from {
+    opacity: 1;
+    rotate: var(--r0);
+  }
+  to {
+    opacity: 1;
+    rotate: var(--r1);
+  }
+}
+@keyframes nt-grow {
+  0% {
+    scale: 0.02621;
+  }
+  8.333% {
+    scale: 0.0355;
+  }
+  16.67% {
+    scale: 0.04808;
+  }
+  25% {
+    scale: 0.06513;
+  }
+  33.33% {
+    scale: 0.08823;
+  }
+  41.67% {
+    scale: 0.1195;
+  }
+  50% {
+    scale: 0.1619;
+  }
+  58.33% {
+    scale: 0.2193;
+  }
+  66.67% {
+    scale: 0.297;
+  }
+  75% {
+    scale: 0.4023;
+  }
+  83.33% {
+    scale: 0.545;
+  }
+  91.67% {
+    scale: 0.7382;
+  }
+  100% {
+    scale: 1;
+  }
+}
+/* (the light on it stays where it is) */
+.nt-out > .nt-pearl {
+  animation: nt-stay var(--t) linear var(--d) both;
+}
+@keyframes nt-stay {
+  from {
+    rotate: var(--b0);
+  }
+  to {
+    rotate: var(--b1);
+  }
+}
+/* (the one that comes by now and then) */
+.nt-now,
+.nt-now > .nt-pearl {
+  animation-iteration-count: infinite;
+}
+.nt-glint,
+.nt-spark {
+  opacity: 0;
+  animation: nt-glint var(--t) ease-in-out var(--d) infinite;
+}
+@keyframes nt-glint {
+  0%,
+  78%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-25deg);
+  }
+  89% {
+    opacity: 1;
+    transform: scale(1) rotate(10deg);
+  }
+}
+
+/* ---- its win ---- */
+.nt-spark {
+  animation: nt-spark var(--t) ease-out var(--d);
+}
+@keyframes nt-spark {
+  0% {
+    opacity: 0;
+    transform: scale(0.1) rotate(-30deg);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(35deg);
+  }
+}
+/* (the pearls that lie there hop as it goes by) */
+.nt-shell:has(> .bg-win) > .nt-lies {
+  animation: nt-hop 0.5s calc(0.5s + var(--n) * 0.12s) 4;
+}
+@keyframes nt-hop {
+  0%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  50% {
+    transform: translateY(-32%);
+    animation-timing-function: ease-in;
   }
 }

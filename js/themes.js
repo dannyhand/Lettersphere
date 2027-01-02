@@ -485,6 +485,20 @@ export const THEMES = [
     cellEmpty: '#c6d78c',
     shadow: '50, 70, 20',
   }),
+  // the inside of a pearly shell, round the letter wheel (js/backgrounds-nautilus.js)
+  theme('nautilus', 'Nautilus', 'light', {
+    premium: true,
+    bg: '#f3eff8',
+    surface: '#ffffff',
+    surface2: '#e7e3f4',
+    text: '#2c2f55',
+    muted: '#686c93',
+    accent: '#8fd3e2',
+    accentText: '#143a4a',
+    accent2: '#f6a77c',
+    cellEmpty: '#d3d2ec',
+    shadow: '70, 66, 120',
+  }),
 
   // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
   theme('dusk', 'Dusk', 'semi', {
@@ -1613,6 +1627,7 @@ const THEME_CODES = {
   'sky-whales': '107',
   bamboo: '108',
   'tea-hills': '109',
+  nautilus: '110',
 };
 /** The theme with this code (null if none has it). */
 export function themeByCode(code) {

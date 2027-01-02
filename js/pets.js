@@ -66,7 +66,7 @@ const DEBUG_ON = 'petDebug'; // is pet debug mode on? (true, or not there)
 /** Each pet and the themes that are its home, in the order the Pets page shows them. */
 export const PETS = {
   // the sea
-  octopus: ['coral', 'deep-sea', 'reef', 'seaside-station'],
+  octopus: ['coral', 'deep-sea', 'reef', 'seaside-station', 'nautilus'],
   // ice and snow
   penguin: ['glacier', 'aurora', 'winter-lights'],
   // the woods
