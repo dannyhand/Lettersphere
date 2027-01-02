@@ -1,0 +1,371 @@
+/*! Nautilus, a theme from Lettersphere (https://lettersphere.net)
+ *  MIT License. Copyright (c) 2026 Danny Hand. https://github.com/dannyhand/Lettersphere */
+/* The styles for nautilus.js, which says how to use them. Only transform and
+   opacity are animated, which phones can do smoothly. */
+
+/* the box the scene, or one thing from it, comes in */
+.nautilus {
+  position: relative;
+}
+.nautilus-scene,
+.nautilus-cut {
+  overflow: hidden; /* (cut off at its edges) */
+}
+.nautilus-scene {
+  background: #f3eff8;
+}
+.nautilus > * {
+  position: absolute;
+}
+.nautilus svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- Nautilus (js/backgrounds-nautilus.js): the colours on a canvas, and the shell's walls and shade over it ---- */
+.nautilus-shell,
+.nautilus-flow,
+.nautilus-cover,
+.nautilus-cover > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* (nothing shows before it's painted; then it comes up softly) */
+.nautilus-shell > * {
+  visibility: hidden;
+}
+
+.nautilus-on > * {
+  visibility: visible;
+}
+
+.nautilus-on > :is(.nautilus-flow, .nautilus-cover) {
+  animation: nautilus-in 0.45s ease-out;
+}
+@keyframes nautilus-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.nautilus-pearl {
+  position: absolute;
+  background: center / 100% 100% no-repeat;
+}
+
+/* a pearl that rolls out along the spiral: round its middle, and ever further out. (Its steps are even for the eye: each makes it as many times larger) */
+.nautilus-out {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  animation:
+    nautilus-turn var(--t) linear var(--d),
+    nautilus-grow var(--t) linear var(--d);
+}
+@keyframes nautilus-turn {
+  from {
+    opacity: 1;
+    rotate: var(--r0);
+  }
+  to {
+    opacity: 1;
+    rotate: var(--r1);
+  }
+}
+@keyframes nautilus-grow {
+  0% {
+    scale: 0.02621;
+  }
+  8.333% {
+    scale: 0.0355;
+  }
+  16.67% {
+    scale: 0.04808;
+  }
+  25% {
+    scale: 0.06513;
+  }
+  33.33% {
+    scale: 0.08823;
+  }
+  41.67% {
+    scale: 0.1195;
+  }
+  50% {
+    scale: 0.1619;
+  }
+  58.33% {
+    scale: 0.2193;
+  }
+  66.67% {
+    scale: 0.297;
+  }
+  75% {
+    scale: 0.4023;
+  }
+  83.33% {
+    scale: 0.545;
+  }
+  91.67% {
+    scale: 0.7382;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+/* (the light on it stays where it is) */
+.nautilus-out > .nautilus-pearl {
+  animation: nautilus-stay var(--t) linear var(--d) both;
+}
+@keyframes nautilus-stay {
+  from {
+    rotate: var(--b0);
+  }
+  to {
+    rotate: var(--b1);
+  }
+}
+
+/* (the one that comes by now and then) */
+.nautilus-now,
+.nautilus-now > .nautilus-pearl {
+  animation-iteration-count: infinite;
+}
+
+.nautilus-glint,
+.nautilus-spark {
+  opacity: 0;
+  animation: nautilus-glint var(--t) ease-in-out var(--d) infinite;
+}
+@keyframes nautilus-glint {
+  0%,
+  78%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-25deg);
+  }
+  89% {
+    opacity: 1;
+    transform: scale(1) rotate(10deg);
+  }
+}
+
+/* ---- its win ---- */
+.nautilus-spark {
+  animation: nautilus-spark var(--t) ease-out var(--d);
+}
+@keyframes nautilus-spark {
+  0% {
+    opacity: 0;
+    transform: scale(0.1) rotate(-30deg);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(35deg);
+  }
+}
+
+/* (the pearls that lie there hop as it goes by: so each is a layer of its own, or it might be gone for a frame as the win begins) */
+.nautilus-lies {
+  will-change: transform;
+}
+
+.nautilus-shell:has(> .nautilus-win) > .nautilus-lies {
+  animation: nautilus-hop 0.5s calc(0.5s + var(--n) * 0.12s) 4;
+}
+@keyframes nautilus-hop {
+  0%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  50% {
+    transform: translateY(-32%);
+    animation-timing-function: ease-in;
+  }
+}
+
+/* ---------- the win ---------- */
+/* its own layer, which fades in and out as a whole over the 4 seconds */
+.nautilus-win {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: nautilus-win 4s ease-in-out both;
+}
+@keyframes nautilus-win {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+.nautilus-win > * {
+  position: absolute;
+}
+
+/* ---------- one thing by itself ---------- */
+/* (nothing shows before it's all painted; then it comes up softly) */
+.nautilus nautilus-view {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.nautilus nautilus-view.nautilus-on {
+  visibility: visible;
+  animation: nautilus-in 0.45s ease-out;
+}
+.nautilus-cut {
+  overflow: hidden;
+}
+/* what fills its place */
+.nautilus-whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* the shadow under the shell: that of a shape just like it */
+.nautilus-shade,
+.nautilus-shade > * {
+  position: absolute;
+  inset: 0;
+}
+.nautilus-shade {
+  filter: drop-shadow(0.15rem 0.3rem 0.35rem rgb(100 92 160 / 0.5));
+}
+.nautilus-shade > * {
+  background: #e9e2f8;
+}
+/* a necklace, swinging a little */
+.nautilus-hangs {
+  transform-origin: 50% 0;
+  animation: nautilus-hangs 4.5s ease-in-out infinite alternate;
+}
+@keyframes nautilus-hangs {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+/* glints by themselves are seen more of the time */
+.nautilus-glitters > .nautilus-glint {
+  animation-name: nautilus-glitters;
+}
+@keyframes nautilus-glitters {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.35) rotate(-25deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(10deg);
+  }
+}
+/* a letter on opal: light goes over it */
+.nautilus-opal {
+  position: absolute;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(140deg, #ffcfe3 0%, #dccbfb 38%, #a6def0 72%, #bdf0d6 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.7),
+    0 2px 5px rgb(70 70 120 / 0.3);
+  color: #2b3152;
+  font-family: Nunito, ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif;
+  line-height: 1;
+}
+.nautilus-opal > b {
+  position: relative;
+  font-weight: 800;
+}
+.nautilus-opal > i {
+  position: absolute;
+  inset: -30% -60%;
+  background: linear-gradient(112deg, transparent 38%, rgb(255 255 255 / 0.85) 50%, transparent 62%);
+  transform: translateX(-70%);
+  animation: nautilus-passes 6s ease-in-out calc(var(--n) * 0.16s) infinite;
+}
+@keyframes nautilus-passes {
+  0%,
+  55% {
+    transform: translateX(-70%);
+  }
+  80%,
+  100% {
+    transform: translateX(70%);
+  }
+}
+
+/* for anyone whose device asks for less motion, it stays still
+   (.reduce-motion on <html> does the same: Lettersphere's own switch) */
+@media (prefers-reduced-motion: reduce) {
+  .nautilus * {
+    animation: none !important;
+  }
+}
+.reduce-motion .nautilus * {
+  animation: none !important;
+}
+
+/* ---------- extras: things that aren't in the scene (see the end of nautilus.js) ---------- */
+/* the nautilus bobs, and its tentacles wave */
+.nautilus-bobs {
+  animation: nautilus-bobs 3.6s ease-in-out infinite alternate;
+}
+@keyframes nautilus-bobs {
+  from {
+    transform: translate(-1.5%, 2%) rotate(-3deg);
+  }
+  to {
+    transform: translate(1.5%, -2%) rotate(3deg);
+  }
+}
+.nautilus-arms {
+  transform-origin: 40px 10px;
+  animation: nautilus-arms var(--t) ease-in-out var(--d) infinite alternate;
+}
+@keyframes nautilus-arms {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+/* the scallop's lid */
+.nautilus-lid {
+  transform-origin: 0 0;
+  animation: nautilus-lid 5s ease-in-out infinite alternate;
+}
+@keyframes nautilus-lid {
+  0%,
+  30% {
+    transform: scaleY(0.86);
+  }
+  80%,
+  100% {
+    transform: scaleY(1);
+  }
+}

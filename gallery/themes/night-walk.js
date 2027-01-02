@@ -1956,7 +1956,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('night-walk-vie
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope)
   /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
   globalThis.onmessage = ({ data: { n, what, w, h } }) => {
-    const pics = Array.from(SHOWS[what].paint(w, h), (pic) => ({ w: pic.w, h: pic.h, dots: pic.dots }));
+    const pics = Array.from(SHOWS[what].paint(w, h));
     postMessage(
       { n, pics },
       pics.map(({ dots }) => dots.buffer)

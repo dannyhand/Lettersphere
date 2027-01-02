@@ -47,10 +47,12 @@ const FRONTS = [
   [1.15, 1.7, 0.85],
   [2.2, 1.6, 0.7],
 ]; // the shimmers of a win: when each sets out (seconds), how long it's on its way, and how bright it is
-let playing = null; // the shell on the page: { celebrate() } once it's painted
 
-/** Colour the canvas in from the map, again and again. v: how the shell lies. Returns a function that stops it. */
-function flow(canvas, map, v) {
+/**
+ * Colour the canvas in from the map, again and again. v: how the shell lies. moves: false to do it once, and leave it at that (where less
+ * motion is asked for); resting(): is nobody looking? Returns { celebrate() (a win: start the shimmer), stop() }.
+ */
+function flow(canvas, map, v, moves, resting = () => document.hidden) {
   table ??= colourTable();
   const { w, h, dots: phases, pos } = map;
   canvas.width = w;
@@ -109,31 +111,28 @@ function flow(canvas, map, v) {
   const tick = () => {
     const now = performance.now();
     if (won != null && now - won > WIN_SECS * 1000) won = null;
-    if (!document.hidden) draw((now - began) / 1000, won == null ? null : (now - won) / 1000);
+    if (!resting()) draw((now - began) / 1000, won == null ? null : (now - won) / 1000);
     timer = setTimeout(tick, won == null ? TICK : WIN_TICK);
   };
   draw(0, null);
-  if (Motion.reduced) return () => {}; // (it stays as it is)
-  timer = setTimeout(tick, TICK);
-  const mine = {
+  if (moves) timer = setTimeout(tick, TICK);
+  return {
     /** A win: start the shimmer. */
     celebrate() {
+      if (!moves) return;
       won = performance.now();
       clearTimeout(timer);
       tick();
     },
-  };
-  playing = mine;
-  return () => {
-    clearTimeout(timer);
-    if (playing === mine) playing = null;
+    /** That's enough. */
+    stop: () => clearTimeout(timer),
   };
 }
 
 // ---------------- pearls and glints ----------------
 
 /** A pearl, its middle at (x, y) and `big` px from there to its edge: an element with its picture in it. */
-const pearl = (x, y, big, kind, cls = '', more = '') => {
+const pearlAt = (x, y, big, kind, cls = '', more = '') => {
   const reach = big * ROOM;
   return `<i class="nt-pearl ${cls}" style="left:${px(x - reach)};top:${px(y - reach)};width:${px(reach * 2)};height:${px(reach * 2)};background-image:var(--nt-pearl${kind});${more}"></i>`;
 };
@@ -148,7 +147,7 @@ function rolling(v, { ahead = 0, across = 0.45, kind, big = 0.05, start, secs, c
   const way = (Math.atan2(y - v.cy, x - v.cx) * 180) / Math.PI;
   const style = `left:${px(v.cx)};top:${px(v.cy)};--r0:${deg(way - TURNS * 360)};--r1:${deg(way)};--d:${fx(start)}s;--t:${fx(secs)}s`;
   const turned = `--b0:${deg(TURNS * 360 - way)};--b1:${deg(-way)};`; // (the light on it stays where it is)
-  return `<div class="nt-out ${cls}" style="${style}">${pearl(r, 0, r * big, kind, '', turned)}</div>`;
+  return `<div class="nt-out ${cls}" style="${style}">${pearlAt(r, 0, r * big, kind, '', turned)}</div>`;
 }
 /** A glint on one of the rims, `size` px: (x, y) is where; more: its timing. */
 const glint = (x, y, size, more) =>
@@ -165,34 +164,39 @@ function rims(v, r, many) {
   return found;
 }
 
+/** A few glints on the rims, each now and then: `many` of them. */
+const glints = (r, v, many) =>
+  rims(v, r, many)
+    .map(([x, y]) =>
+      glint(x, y, between(r, 14, 26), { '--t': `${fx(between(r, 5, 9))}s`, '--d': `${fx(-r() * 9)}s` })
+    )
+    .join('');
+/** The shell with the canvases for its pictures, and something on it. */
+const shellWith = (inside) =>
+  `<div class="nt-shell" style="--nt-turn:${TURN}"><canvas class="nt-flow"></canvas><div class="nt-cover"><canvas data-n="0"></canvas></div>${inside}</div>`;
+/** Pearls that lie on it: places as pearlsOf gives them. */
+const lying = (places) => places.map((one, i) => pearlAt(...one, 'nt-lies', `--n:${i % 4}`)).join('');
+
 let shell = null; // the shell on the page, or the one last made: what the win needs to know of it
+let playing = null; // its colours, once they flow (see flow)
 
 /** The theme's background. */
 const nautilus = (r) => {
   const { W, H } = view();
   const spot = letterSpot(W, H);
   const v = (shell = shellOf(W, H, spot));
-  const glints = rims(v, r, v.wide ? 16 : 11).map(([x, y]) =>
-    glint(x, y, between(r, 14, 26), { '--t': `${fx(between(r, 5, 9))}s`, '--d': `${fx(-r() * 9)}s` })
-  );
+  const now = glints(r, v, v.wide ? 16 : 11);
   return {
-    html:
-      `<div class="nt-shell" style="--nt-turn:${TURN}"><canvas class="nt-flow"></canvas><div class="nt-cover"><canvas></canvas></div>` +
-      pearlsOf(v)
-        .map((one, i) => pearl(...one, 'nt-lies', `--n:${i % 4}`))
-        .join('') +
-      rolling(v, { kind: 3, start: 6, secs: 44, cls: 'nt-now' }) +
-      glints.join('') +
-      '</div>',
+    html: shellWith(lying(pearlsOf(v)) + rolling(v, { kind: 3, start: 6, secs: 44, cls: 'nt-now' }) + now),
     /** Put the pictures in, and have the colours flow once their map is there. */
     paint(box) {
       const scene = box.firstElementChild;
-      let stopFlow = null;
+      let flowing = null;
       const k = Math.min(window.devicePixelRatio || 1, 2);
       const places = [
         scene.querySelector('.nt-cover canvas'),
         (map) => {
-          stopFlow = flow(scene.querySelector('.nt-flow'), map, v);
+          playing = flowing = flow(scene.querySelector('.nt-flow'), map, v, !Motion.reduced);
           scene.classList.add('nt-on');
         },
         ...Array.from(
@@ -203,44 +207,51 @@ const nautilus = (r) => {
       const stopPaint = shellFill(places, `${W}x${H}@${k}`, () => ({ W, H, k, spot }));
       return () => {
         stopPaint?.();
-        stopFlow?.();
+        flowing?.stop();
+        if (playing === flowing) playing = null;
       };
     },
   };
 };
 
+/** A stream of pearls that rolls out along the spiral: six rows of them, a quarter of a second apart. */
+function stream(r, v) {
+  // (one after another, like a string of pearls, each a chamber after the last. In a win all starts and ends are put on a beat
+  // (js/backgrounds.js), so those that set out together are apart because they don't get as far)
+  const secs = 2.25;
+  const row = Math.round(((TURNS * 15) / secs) * 0.25); // (how many chambers they go in a quarter of a second)
+  const pearls = Array.from({ length: row * 6 }, (_, i) =>
+    rolling(v, {
+      ahead: -(i % row) + between(r, -0.15, 0.15),
+      across: between(r, 0.3, 0.62),
+      kind: Math.floor(r() * KINDS),
+      big: between(r, 0.042, 0.078),
+      start: 0.25 + Math.floor(i / row) * 0.25,
+      secs,
+    })
+  );
+  return pearls.join('');
+}
+/** Glints on the rims as the shimmer passes them, `many`. */
+function sparks(r, v, many) {
+  const seen = [chambersAt(v, v.q * 0.1), chambersAt(v, v.far * 1.1)];
+  return rims(v, seeded((r() * 1e9) | 0), many)
+    .map(([x, y, at]) => {
+      const when = FRONTS[0][0] + ((at - seen[0]) / (seen[1] - seen[0])) * 1.3;
+      const spark = glint(x, y, between(r, 24, 46), { '--t': '0.75s', '--d': `${fx(when)}s` });
+      return spark.replace('nt-glint', 'nt-spark');
+    })
+    .join('');
+}
 // A shimmer runs along the spiral from its middle outwards (on the canvas: see flow), with glints on the rims it passes, and a
 // stream of pearls rolls out after it.
 const shimmering = {
   into: '.nt-shell',
   /** The pearls and the glints. (And off goes the shimmer.) */
   draw(r, W) {
-    playing?.celebrate?.();
-    if (!shell || shell.W !== W) return '';
-    const v = shell;
-    // (one after another, like a string of pearls, each a chamber after the last. In a win all starts and ends are put on a beat
-    // (js/backgrounds.js), so those that set out together are apart because they don't get as far)
-    const secs = 2.25;
-    const row = Math.round(((TURNS * 15) / secs) * 0.25); // (how many chambers they go in a quarter of a second)
-    const pearls = Array.from({ length: row * 6 }, (_, i) =>
-      rolling(v, {
-        ahead: -(i % row) + between(r, -0.15, 0.15),
-        across: between(r, 0.3, 0.62),
-        kind: Math.floor(r() * KINDS),
-        big: between(r, 0.042, 0.078),
-        start: 0.25 + Math.floor(i / row) * 0.25,
-        secs,
-      })
-    );
-    const seen = [chambersAt(v, v.q * 0.1), chambersAt(v, v.far * 1.1)];
-    const sparks = rims(v, seeded((r() * 1e9) | 0), v.wide ? 34 : 24).map(([x, y, at]) => {
-      const when = FRONTS[0][0] + ((at - seen[0]) / (seen[1] - seen[0])) * 1.3;
-      return glint(x, y, between(r, 24, 46), { '--t': '0.75s', '--d': `${fx(when)}s` }).replace(
-        'nt-glint',
-        'nt-spark'
-      );
-    });
-    return pearls.join('') + sparks.join('');
+    playing?.celebrate();
+    if (shell?.W !== W) return '';
+    return stream(r, shell) + sparks(r, shell, shell.wide ? 34 : 24);
   },
 };
 

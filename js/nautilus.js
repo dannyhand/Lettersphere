@@ -45,12 +45,24 @@ const STEP = TAU / 15; // (a turn has 15 chambers)
 const PHASES = 1024; // how finely the map says which colour it is
 /**
  * How the spiral lies in a window of W x H px: its middle (cx, cy) is that of the letter wheel, `q` is half as wide as that, r0 is how far
- * out the wall is at the angle where we begin to count (`from`), and far is how far the furthest corner of the window is.
+ * out the wall is at the angle where we begin to count (`from`), and far is how far the furthest corner of the window is. open: the
+ * chamber that goes on and on, as the one that a nautilus lives in does (none, here: the window shows only the small ones).
  */
 export function shellOf(W, H, [cx, cy, q]) {
   const wide = W > H * 1.2;
   const far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
-  return { W, H, cx, cy, q, wide, far, r0: q * (wide ? 0.44 : 0.47), from: wide ? 2.5 : 0.62 };
+  return {
+    W,
+    H,
+    cx,
+    cy,
+    q,
+    wide,
+    far,
+    r0: q * (wide ? 0.44 : 0.47),
+    from: wide ? 2.5 : 0.62,
+    open: Infinity,
+  };
 }
 /** The spot (px) on the spiral wall that is `n` chambers along, or `s` of the way across to the next turn of it. */
 export function spotAt(v, n, s = 0) {
@@ -80,17 +92,17 @@ function chamber(v, x, y) {
   const s = (r - inner) / wide;
   // the walls between two chambers bulge back towards the middle of the shell
   const n = at / STEP + 4 * s * (1 - s) * 0.85 + s * 0.5;
-  const k = Math.floor(n);
+  const k = Math.min(v.open, Math.floor(n));
   const t = n - k;
   const [aside, across] = [1 / (STEP * r), (4 * (1 - 2 * s) * 0.85 + 0.5) / wide];
   const slope = Math.sqrt(aside * aside + across * across);
   const thick = 1.2 + r * 0.0075;
-  const size = Math.min(STEP * r, wide);
+  const size = k === v.open ? wide : Math.min(STEP * r, wide);
   // (px to each of its four walls: the spiral's two, and those before and after it)
   const a1 = s * wide * 0.985 - thick * 1.5;
   const a2 = (1 - s) * wide * 0.985 - thick * 1.5;
   const b1 = t / slope - thick;
-  const b2 = (1 - t) / slope - thick;
+  const b2 = k === v.open ? Infinity : (1 - t) / slope - thick;
   here.k = k;
   here.t = t;
   here.s = s;
@@ -103,11 +115,7 @@ function chamber(v, x, y) {
     (1 - Math.exp(a1 * q)) * (1 - Math.exp(a2 * q)) * (1 - Math.exp(b1 * q)) * (1 - Math.exp(b2 * q));
 }
 
-/**
- * Paint the shell, `k` dots to a px: [the picture of its walls, light and shade, see-through where its colours show; the map for those,
- * `fine` dots to a px]. The map is { w, h, dots (which colour each dot is at, 0 to PHASES), pos (how far along the spiral it is, in
- * thirds of a chamber), low (which chamber that's counted from) }.
- */
+/** Paint the shell, `k` dots to a px: its two pictures (see `lit`), the second with `fine` dots to a px. */
 function shell(v, k, fine) {
   const [w, h] = [Math.round(v.W * k), Math.round(v.H * k)];
   const high = new Float32Array(w * h);
@@ -125,7 +133,21 @@ function shell(v, k, fine) {
       high[n] =
         d > 0 ? -size * 0.19 * here.bowl : Math.sqrt(Math.max(0, 1 - (1 + d / thick) ** 2)) * thick * 0.5;
     }
-  /** How the shell slopes at dot n, in column i and row j: to the right, or down (`down`). */
+  // (the first turn of it is smaller than a dot)
+  return lit({ w, h, k, high, own, over, deep, low: chambersAt(v, 6) - 15, open: v.open }, fine);
+}
+
+/**
+ * Put the light on something made of mother-of-pearl, w x h dots, `k` of them to a px. For each dot: high: how far it sticks out (px); own:
+ * how far along it is, in chambers; over: how far across (0 to 1); deep: how far from a wall, for how big its chamber is (less than 0: on it).
+ * open: see shellOf.
+ *
+ * Gives [the picture of its walls, light and shade, see-through where its colours show; the map for those, `fine` dots to a px]. The map is
+ * { w, h, dots (which colour each dot is at, 0 to PHASES), pos (how far along it is, in parts of a chamber: `parts` of them), low (which
+ * chamber that's counted from) }.
+ */
+function lit({ w, h, k, high, own, over, deep, low, open, parts = 3 }, fine) {
+  /** How it slopes at dot n, in column i and row j: to the right, or down (`down`). */
   const slope = (n, i, j, down) =>
     down
       ? ((high[n + (j < h - 1 ? w : 0)] - high[n - (j > 0 ? w : 0)]) * k) / 2
@@ -157,10 +179,9 @@ function shell(v, k, fine) {
       dots[m + 3] = (1 - much) * 255;
     }
 
-  const [mw, mh] = [Math.round(v.W * fine), Math.round(v.H * fine)];
+  const [mw, mh] = [Math.round((w / k) * fine), Math.round((h / k) * fine)];
   const phases = new Uint16Array(mw * mh);
   const pos = new Uint8Array(mw * mh);
-  const low = chambersAt(v, 6) - 15; // (the first turn of it is smaller than a dot)
   for (let j = 0, n = 0; j < mh; j++)
     for (let i = 0; i < mw; i++, n++) {
       const [a, b] = [
@@ -170,12 +191,12 @@ function shell(v, k, fine) {
       const m = b * w + a;
       const [dx, dy] = [slope(m, a, b, false), slope(m, a, b, true)];
       const nz = 1 / Math.sqrt(dx * dx + dy * dy + 1);
-      const c = Math.floor(own[m]);
+      const c = Math.min(open, Math.floor(own[m]));
       const cloud = cloudy(i / fine / 120, j / fine / 120, 4);
       const phase =
         -dx * nz * 0.55 + dy * nz * 0.42 + (own[m] - c) * 0.34 + over[m] * 0.3 + cloud * 0.9 + c * 0.13;
       phases[n] = Math.floor((phase - Math.floor(phase)) * PHASES);
-      pos[n] = clamp((own[m] - low) * 3, 0, 255);
+      pos[n] = clamp((own[m] - low) * parts, 0, 255);
     }
   return [
     { w, h, dots },
