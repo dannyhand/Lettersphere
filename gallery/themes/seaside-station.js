@@ -610,7 +610,7 @@ function drawPetals(pic, v, petals, win) {
   }
 }
 
-/** Seaside Station from its painted pictures (stationPictures), w by h dots: returns draw(ctx, t, win) (see. over: see stationView. */
+/** Seaside Station from its painted pictures (stationPictures), w by h dots: returns draw(ctx, t, win). over: see stationView. */
 function stationPlay(w, h, [now, { dots: map }, far, near], over) {
   const v = stationView(w, h, over);
   const pic = picture(w, h, map);
@@ -1048,7 +1048,7 @@ const SEAS = 2;
 
 const WATER = -5.5;
 
-/** How the scene is seen on a picture w by h dots (see `viewer` in. over: what's different, for a look from another spot. */
+/** How the scene is seen on a picture w by h dots (see `viewer`). over: what's different, for a look from another spot. */
 function stationView(w, h, over) {
   const wide = w > h;
   return viewer({
@@ -2041,7 +2041,8 @@ if (typeof customElements !== 'undefined' && !customElements.get('seaside-statio
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope)
   /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
   globalThis.onmessage = ({ data: { n, what, w, h } }) => {
-    const pics = Array.from(SHOWS[what].paint(w, h), (pic) => ({ w: pic.w, h: pic.h, dots: pic.dots }));
+    // (all of each, but for how far off its dots are, which only the painter needs)
+    const pics = Array.from(SHOWS[what].paint(w, h), ({ far, ...pic }) => pic);
     postMessage(
       { n, pics },
       pics.map(({ dots }) => dots.buffer)

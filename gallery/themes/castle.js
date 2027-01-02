@@ -118,7 +118,7 @@ function cloudPlaces(r, w, h) {
   return places.sort((a, b) => a[2] - b[2]); // (the slow ones are further off)
 }
 
-/** The clouds, t seconds on. pic: their picture (see clouds() in. */
+/** The clouds, t seconds on. pic: their picture (see clouds()). */
 function drawClouds(ctx, pic, places, w, h, t) {
   const [cw, ch] = cloudSize(h);
   for (const [x, y, speed, i] of places) {
@@ -1786,7 +1786,8 @@ if (typeof customElements !== 'undefined' && !customElements.get('castle-view'))
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope)
   /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
   globalThis.onmessage = ({ data: { n, what, w, h } }) => {
-    const pics = Array.from(SHOWS[what].paint(w, h), (pic) => ({ w: pic.w, h: pic.h, dots: pic.dots }));
+    // (all of each, but for how far off its dots are, which only the painter needs)
+    const pics = Array.from(SHOWS[what].paint(w, h), ({ far, ...pic }) => pic);
     postMessage(
       { n, pics },
       pics.map(({ dots }) => dots.buffer)

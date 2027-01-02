@@ -309,6 +309,18 @@ function drawCrew(pic, { crew, one }, t, lift, win) {
   }
 }
 
+/** The flagship on a picture (all: its dots as whole numbers), `lift` dots lower than it was painted: with its flags, its propeller and its crew. it: its cut-out; flag: see flagshipIn; on: how far its lamps are on (0 to 1). */
+function drawFlagship(pic, all, it, flag, t, lift, win, on) {
+  const { one, tail, bow, staff } = flag;
+  drawPennant(pic, [tail[0], tail[1] + lift], one * 1.9, one * 0.5, t, CREW_INK.y, CREW_INK.o);
+  putOn(all, pic.w, pic.h, it, 0, lift, on);
+  drawPropeller(pic, flag.prop, 0, lift, t * 1.3, on);
+  drawCrew(pic, flag, t, lift, win);
+  for (let n = 0; n < -staff * 1.9; n++)
+    pic.put(Math.round(bow[0]), Math.round(bow[1]) + lift - n, 0, CREW_INK.b); // (a flag at its bow, on a staff)
+  drawPennant(pic, [bow[0] - 1, bow[1] + lift + staff * 1.6], one * 1.5, one * 0.55, t + 2, CREW_INK.p, CREW_INK.o); // prettier-ignore
+}
+
 // ---------------- the two on the pier ----------------
 /** The fox and the rabbit at the end of the pier: they watch the ships, and look at each other; in a win they jump up and wave. */
 function drawPair(pic, v, t, win) {
@@ -484,20 +496,7 @@ export function harborPlay(w, h, pics, over) {
     const strain = win == null ? 0 : Math.round(eased(swell(win, 0.5, 1.5, 2.8, 3.85)) * flag.one * 1.9);
     const lift = float(t, 1.6, 9, 3) - strain;
     if (on) halo(pic, v.sx(places.flagship.at[0], 34), v.sy(places.flagship.at[1], 34) + lift, flag.one * 15, LAMPS[1], 0.4 * on); // prettier-ignore
-    drawPennant(
-      pic,
-      [flag.tail[0], flag.tail[1] + lift],
-      flag.one * 1.9,
-      flag.one * 0.5,
-      t,
-      CREW_INK.y,
-      CREW_INK.o
-    );
-    putOn(all, w, h, flagship, 0, lift, on);
-    drawPropeller(pic, flag.prop, 0, lift, t * 1.3, on); // prettier-ignore
-    drawCrew(pic, flag, t, lift, win);
-    for (let n = 0; n < -flag.staff * 1.9; n++) pic.put(Math.round(flag.bow[0]), Math.round(flag.bow[1]) + lift - n, 0, CREW_INK.b); // prettier-ignore
-    drawPennant(pic, [flag.bow[0] - 1, flag.bow[1] + lift + flag.staff * 1.6], flag.one * 1.5, flag.one * 0.55, t + 2, CREW_INK.p, CREW_INK.o); // prettier-ignore
+    drawFlagship(pic, all, flagship, flag, t, lift, win, on);
     clouds(5);
     drawRope(pic, post, [flag.cleat[0], flag.cleat[1] + lift], Math.max(0, flag.one * 1.6 - strain * 0.9), [188, 160, 184]); // prettier-ignore
     putOn(all, w, h, pier, 0, 0, on);

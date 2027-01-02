@@ -57,6 +57,17 @@ def report(theme, problems):
     problems.clear()
 
 
+# Has everything on the page that a script paints (Castle's scene and things, say, or those in pixel art) been painted?
+PAINTED = '(theme) => !document.querySelector(`${theme}-view:not(.${theme}-on)`)'
+
+
+async def painted(page, theme):
+    """Wait until everything of a theme on the page that a script paints is there, and has faded in."""
+    if await page.evaluate('(theme) => !!document.querySelector(`${theme}-view`)', theme):
+        await page.wait_for_function(PAINTED, arg=theme)
+        await page.wait_for_timeout(450)
+
+
 async def tiles(a, ids=(), size=0):
     """things and big: a theme's things on an empty page, with only its own two files."""
     window = ((size + 12) * len(ids) + 12, size + 50) if size else (1180, 800)
@@ -67,6 +78,7 @@ async def tiles(a, ids=(), size=0):
             if wrong:
                 raise SystemExit(f'{theme}: {wrong}')
             await page.wait_for_timeout(1000)
+            await painted(page, theme)
             file = a.out / f'{theme}-{"big" if size else "things"}.png'
             await page.screenshot(path=file, full_page=True)
             report(theme, problems)
@@ -96,6 +108,7 @@ async def to_page(page, theme, lang):
     await page.evaluate("(language) => localStorage.setItem('lettersphere:settings', JSON.stringify({ language }))", lang)
     await page.goto(f'{lib.SITE}gallery/#/{theme}')
     await page.wait_for_timeout(1300)
+    await painted(page, theme)
 
 
 # How many columns the grid of a theme's things has, and how many places in its rows are empty.
@@ -175,6 +188,7 @@ async def pages(a):
                 await page.evaluate("document.querySelector('[data-item]').click()")
                 await page.wait_for_timeout(900)
                 for thing in ids:
+                    await painted(page, theme)
                     await shot(thing)
                     await page.click('.g-look [data-step="1"]')
                     await page.wait_for_timeout(600)
@@ -308,10 +322,6 @@ WINS = """async (theme) => {
   link.remove();
   return wrong;
 }"""
-
-
-# Has everything on the page that a script paints (Castle's and Treasure's scenes and things) been painted?
-PAINTED = '(theme) => !document.querySelector(`${theme}-view:not(.${theme}-on)`)'
 
 
 async def wins(a):

@@ -548,7 +548,7 @@ export function palmsIn(v) {
 // ---------------- the sky ----------------
 /** Paint the sky, and the few clouds that the sunset still catches. */
 function sky(v) {
-  const h = Math.min(v.h, v.line + 30);
+  const h = clamp(v.line + 30, 1, v.h); // (of a view from nearby the horizon may be above the picture)
   const dots = new Uint8ClampedArray(v.w * h * 4);
   for (let j = 0, k = 0; j < h; j++)
     for (let i = 0; i < v.w; i++, k += 4) {
@@ -675,9 +675,10 @@ export function* poolPictures(w, h, over) {
   ground(s, v);
   furniture(s, v);
   tower(s, v);
-  const map = s.pictures[2].dots;
+  // (worked out before they're handed over: a picture that's on its way to the game's thread is gone from here)
+  const mirror = mirrored(s, v, s.pictures[2].dots);
   yield* s.pictures;
-  yield mirrored(s, v, map);
+  yield mirror;
   yield caustics();
   const r = dice(21);
   for (const { at, high, lean } of palmsIn(v)) {

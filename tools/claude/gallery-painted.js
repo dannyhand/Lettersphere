@@ -1,8 +1,10 @@
 // What make-gallery-theme.mjs puts in the .js of a theme whose scene is painted by a script on a
-// small canvas (its recipe has a part @@painted): Castle and Treasure, whose scenes are 3D, and Night
-// Walk. THEME stands for the theme's id. The recipe gives SHOWS, what there is to show, by name:
-//   paint(w, h)       gives the pictures it needs, w by h dots ({ w, h, dots }), one after another; a
-//                     worker runs this, so it can't use the page (left out: it needs none)
+// small canvas (its recipe has a part @@painted): Castle and Treasure, whose scenes are 3D, those in
+// pixel art, and Silk Yard. THEME stands for the theme's id. The recipe gives SHOWS, what there is to
+// show, by name:
+//   paint(w, h)       gives the pictures it needs, w by h dots ({ w, h, dots }, and whatever else goes
+//                     with one), one after another; a worker runs this, so it can't use the page (left
+//                     out: it needs none)
 //   play(w, h, pics)  returns draw(ctx, t, win): draws it on a canvas for the time t (seconds); win:
 //                     how far its win has got (null: none is playing)
 // `wholeScene` and `turning` below make the usual two kinds of 3D ones. They're left out, with the 3D
@@ -242,7 +244,8 @@ if (typeof customElements !== 'undefined' && !customElements.get('THEME-view'))
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope)
   /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
   globalThis.onmessage = ({ data: { n, what, w, h } }) => {
-    const pics = Array.from(SHOWS[what].paint(w, h), (pic) => ({ w: pic.w, h: pic.h, dots: pic.dots }));
+    // (all of each, but for how far off its dots are, which only the painter needs)
+    const pics = Array.from(SHOWS[what].paint(w, h), ({ far, ...pic }) => pic);
     postMessage(
       { n, pics },
       pics.map(({ dots }) => dots.buffer)

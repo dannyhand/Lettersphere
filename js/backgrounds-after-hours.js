@@ -513,6 +513,17 @@ function flood(pic, water, deep, floor, light, above, { t, on, splash, off, shin
 }
 
 // ---------------- all of it ----------------
+/** Put a palm (a cut-out) on a picture w by h dots (all: its dots as whole numbers): it sways, its top the most. n: which one it is; on: how far the lights are on. */
+function sway(all, w, h, it, n, t, on) {
+  const { now: a, bright: b } = it;
+  for (const [j, from, to] of it.runs) {
+    const row = it.y + j;
+    if (row < 0 || row >= h) continue;
+    const aside = Math.round(Math.sin(t * 0.8 + n * 1.7 + j * 0.01) * (1 - j / it.h) ** 1.5 * 1.7);
+    for (let i = Math.max(from, -it.x - aside); i < Math.min(to, w - it.x - aside); i++)
+      all[row * w + it.x + aside + i] = (grain(i, j) < on ? b : a)[j * it.w + i];
+  }
+}
 /** After Hours from its painted pictures (poolPictures), w by h dots: returns draw(ctx, t, win) (see js/pixel-stage.js). over: see poolView. */
 export function poolPlay(w, h, pics, over) {
   const v = poolView(w, h, over);
@@ -543,17 +554,6 @@ export function poolPlay(w, h, pics, over) {
   const tower = towerIn(v);
   const [lx, lz] = landing(v);
 
-  /** Put a palm on the picture: it sways, its top the most. */
-  const sway = (it, n, t, on) => {
-    const { now: a, bright: b } = it;
-    for (const [j, from, to] of it.runs) {
-      const row = it.y + j;
-      if (row < 0 || row >= h) continue;
-      const aside = Math.round(Math.sin(t * 0.8 + n * 1.7 + j * 0.01) * (1 - j / it.h) ** 1.5 * 1.7);
-      for (let i = Math.max(from, -it.x - aside); i < Math.min(to, w - it.x - aside); i++)
-        all[row * w + it.x + aside + i] = (grain(i, j) < on ? b : a)[j * it.w + i];
-    }
-  };
   /** Darken the pool's floor under something that floats at (x, z), a by b metres: its shadow. */
   const shadow = (x, z, a, b, strong) => {
     const j0 = Math.max(v.line, Math.floor(v.sy(0, z + b + 2)));
@@ -577,8 +577,7 @@ export function poolPlay(w, h, pics, over) {
     const on = win == null ? 0 : eased(swell(win, LANDS - 0.1, LANDS + 0.35, 3.3, 3.9));
     if (on <= 0) all.set(calm);
     else for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k++) all[k] = (grain(i, j) < on ? bright : calm)[k]; // prettier-ignore
-    sway(palms[0], 0, t, on);
-    sway(palms[1], 1, t, on);
+    for (const n of [0, 1]) sway(all, w, h, palms[n], n, t, on);
     drawNeon(pic, v, t, win);
     const waits = { pose: 'stands', x: tower.x, y: tower.high, z: tower.z + 0.6, crouch: 0 };
     const hippo = win != null ? jumpAt(v, win) : since > 0 && since < BACK ? climbAt(v, since) : waits;
@@ -673,8 +672,7 @@ export function poolPlay(w, h, pics, over) {
     const jumpy = win != null && win > 0.25 && win < 3.5;
     putBeast(pic, penguinSits(Math.round(one * 1.15), jumpy ? (Math.sin(win * 14) > 0 ? 1 : 0.6) : 0, jumpy ? 0 : turnOf(t, 9, 1), jumpy, shut || blink(2)), Math.round(v.sx(cx, cz)), Math.round(v.sy(2.08, cz))); // prettier-ignore
     drawDryOnes(pic, v, t, win, { shut, wet, blink, ducks });
-    sway(palms[2], 2, t, on);
-    sway(palms[3], 3, t, on);
+    for (const n of [2, 3]) sway(all, w, h, palms[n], n, t, on);
     if (hippo?.pose === 'leaps' || hippo?.pose === 'tucks') drawHippo(pic, v, hippo, t, win);
     if (win != null) {
       drawDrops(pic, v, win);

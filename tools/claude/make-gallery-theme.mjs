@@ -271,6 +271,12 @@ function entry(ending) {
 }
 const painted = recipe.painted !== undefined; // (a script paints it: see @@painted)
 const design = entry('DESIGNS');
+// (is it painted in dots so fine that they run together, as Silk Yard is? See js/pixel-stage.js)
+const fine =
+  painted &&
+  /\bfine: true\b/.test(
+    textIn(design.module, design.module.tops.get(design.found.value?.name)?.outer ?? design.found)
+  );
 const win = painted ? null : entry('WINS');
 const seed = entry('SEEDS');
 if (!design) throw new Error(`The game has no background called "${id}"`);
@@ -360,7 +366,12 @@ if (painted) {
   player = in3D
     ? player.replace(/\/\/ ---- (only for 3D|\(to here\)) ----\n/g, '')
     : player.replace(/\/\/ ---- only for 3D ----\n[\s\S]*?\/\/ ---- \(to here\) ----\n/, '');
-  recipe.use = `pixel-stage.js sketch LINES
+  if (fine)
+    player = player
+      .replace('clamp(Math.round(size / 90), 2, 6)', 'fineDot(size, size)')
+      .replace('clamp(Math.round(h / LINES), 2, 8)', 'fineDot(w, h)')
+      .replace('a few hundred dots across at most, and shown\n// big.', 'in dots so fine that they run together.'); // prettier-ignore
+  recipe.use = `pixel-stage.js sketch ${fine ? 'fineDot' : 'LINES'}
 ${in3D ? 'lowpoly.js Shapes camera blank paint clamp\nretro-scenes.js layout frameAt\nbackgrounds-retro.js sceneDrawer TAU' : 'pixel-paint.js clamp'}
 ${recipe.use ?? ''}`;
 }
@@ -445,11 +456,9 @@ function settled(code, module) {
 
 /** The game's code, changed to stand by itself. */
 function change(code) {
+  // (a painted theme comes from many files, and here it's all in one)
   if (painted)
-    code = code.replace(
-      / ?\(?js\/(retro-scenes|night-walk|station|after-rain|alley|alley-cats|pixel-paint|pixel-water|lowpoly|painting|pixel-stage|backgrounds-(retro|night-walk|station|after-rain|alley))\.js\)?/g,
-      ''
-    ); // (it's all in one file here)
+    code = code.replace(/ \((see )?js\/(?!bg-kit)[\w-]+\.js\)|( in|:)? js\/(?!bg-kit)[\w-]+\.js/g, '');
   for (const line of (recipe.rename ?? '').split('\n').filter(Boolean)) {
     const [old, name, file] = line.trim().split(/\s+/);
     if (file) continue; // (see `apart`)
@@ -805,7 +814,7 @@ ${drawScene}
 ${win ? winPart() : ''}`;
 const paintedBackground = `/** The whole scene, \`W\` x \`H\` px. (Put on a page, it's painted and then played: see <${id}-view> below.) */
 export const background = (W, H) =>
-  \`<div class="${id} ${id}-scene" style="width:\${fx(W)}px;height:\${fx(H)}px">\${view('scene', W, H, clamp(Math.round(H / LINES), 2, 8))}</div>\`;
+  \`<div class="${id} ${id}-scene" style="width:\${fx(W)}px;height:\${fx(H)}px">\${view('scene', W, H, ${fine ? 'fineDot(W, H)' : 'clamp(Math.round(H / LINES), 2, 8)'})}</div>\`;
 
 ${paintedWin()}`;
 
@@ -1060,8 +1069,8 @@ const hasBorders = /\bborder(-width)?:/.test(
   sceneCss + winCss + (recipe.css ?? '') + (recipe.extrascss ?? '')
 );
 
-// what shows a painted theme's pictures: painted small and shown big, with every dot sharp
-const paintedCss = `/* what shows its pictures: they're small, and shown big, with every dot sharp */
+// what shows a painted theme's pictures: painted small and shown big, with every dot sharp (or in fine dots that run together)
+const paintedCss = `/* what shows its pictures: ${fine ? 'their dots are so fine that they run together' : "they're small, and shown big, with every dot sharp"} */
 ${id}-view {
   top: 0;
   opacity: 0; /* (until it's painted) */
@@ -1073,8 +1082,7 @@ ${id}-view.${id}-on {
 ${id}-view canvas {
   display: block;
   width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
+  height: 100%;${fine ? '' : '\n  image-rendering: pixelated;'}
 }
 `;
 

@@ -87,7 +87,7 @@ export const firefly = (size) =>
 /**
  * The sky of a view, onto the dots of a picture where the map has nothing: paint(dots, t) paints it if its
  * clouds have moved by a dot since the last time, and says whether it did. list: the sky's shades, from dark to light
- * (Alleycat's city has another sky:.
+ * (Alleycat's city has another sky).
  */
 function nightSky(v, map, drift, list = SKY) {
   const { w, line } = v;
@@ -400,7 +400,7 @@ function carAt(win) {
 
 /**
  * How much of a car's headlights falls on a point (0: none, 1: all): x to the right, y up, z on; faces: which
- * way it faces (see.
+ * way it faces.
  */
 function headlights(car, x, y, z, faces = ANY) {
   const dx = x - car.x;
@@ -511,7 +511,7 @@ function nearBranches({ w, h, dots }) {
   return found;
 }
 
-/** Night Walk from its painted pictures (nightPictures), w by h dots: returns draw(ctx, t, win) (see. */
+/** Night Walk from its painted pictures (nightPictures), w by h dots: returns draw(ctx, t, win). */
 function nightPlay(w, h, [now, off, inBeam, { dots: map }, near, drift]) {
   const v = nightView(w, h);
   const pic = picture(w, h, map);
@@ -1956,7 +1956,8 @@ if (typeof customElements !== 'undefined' && !customElements.get('night-walk-vie
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope)
   /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
   globalThis.onmessage = ({ data: { n, what, w, h } }) => {
-    const pics = Array.from(SHOWS[what].paint(w, h), (pic) => ({ w: pic.w, h: pic.h, dots: pic.dots }));
+    // (all of each, but for how far off its dots are, which only the painter needs)
+    const pics = Array.from(SHOWS[what].paint(w, h), ({ far, ...pic }) => pic);
     postMessage(
       { n, pics },
       pics.map(({ dots }) => dots.buffer)

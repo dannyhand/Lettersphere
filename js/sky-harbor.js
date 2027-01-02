@@ -565,7 +565,7 @@ function skyAt(v, j) {
 }
 /** Paint the sky: from indigo down to the light that the sun has left behind, brightest where it went down. */
 function heaven(v) {
-  const h = Math.min(v.h, v.line + 12);
+  const h = clamp(v.line + 12, 1, v.h); // (of a view from nearby the horizon may be above the picture)
   const dots = new Uint8ClampedArray(v.w * h * 4);
   const sun = v.w * (v.wide ? 0.5 : 0.56);
   for (let j = 0, k = 0; j < h; j++)
