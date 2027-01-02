@@ -360,6 +360,10 @@ if (painted) {
   player = in3D
     ? player.replace(/\/\/ ---- (only for 3D|\(to here\)) ----\n/g, '')
     : player.replace(/\/\/ ---- only for 3D ----\n[\s\S]*?\/\/ ---- \(to here\) ----\n/, '');
+  // (and so does what's for things by themselves)
+  player = /\bbare\(/.test(recipe.painted)
+    ? player.replace(/\/\/ ---- (only for things by themselves|\(to here, too\)) ----\n/g, '')
+    : player.replace(/\/\/ ---- only for things by themselves ----\n[\s\S]*?\/\/ ---- \(to here, too\) ----\n/, '');
   recipe.use = `pixel-stage.js sketch LINES
 ${in3D ? 'lowpoly.js Shapes camera blank paint clamp\nretro-scenes.js layout frameAt\nbackgrounds-retro.js sceneDrawer TAU' : 'pixel-paint.js clamp'}
 ${recipe.use ?? ''}`;
@@ -447,7 +451,7 @@ function settled(code, module) {
 function change(code) {
   if (painted)
     code = code.replace(
-      / ?\(?js\/(retro-scenes|night-walk|station|after-rain|alley|alley-cats|pixel-paint|pixel-water|lowpoly|painting|pixel-stage|backgrounds-(retro|night-walk|station|after-rain|alley))\.js\)?/g,
+      / ?\(?js\/(retro-scenes|night-walk|station|after-rain|alley|alley-cats|sky-whales|whale|tea-hills|red-panda|frosted|cardinals|round-parts|ink|bamboo|nautilus|pixel-paint|pixel-water|lowpoly|painting|pixel-stage|backgrounds-(retro|night-walk|station|after-rain|alley|sky-whales|tea-hills|frosted|bamboo|nautilus))\.js\)?/g,
       ''
     ); // (it's all in one file here)
   for (const line of (recipe.rename ?? '').split('\n').filter(Boolean)) {

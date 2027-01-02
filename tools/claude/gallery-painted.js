@@ -1,12 +1,14 @@
 // What make-gallery-theme.mjs puts in the .js of a theme whose scene is painted by a script on a
 // small canvas (its recipe has a part @@painted): Castle and Treasure, whose scenes are 3D, and Night
 // Walk. THEME stands for the theme's id. The recipe gives SHOWS, what there is to show, by name:
-//   paint(w, h)       gives the pictures it needs, w by h dots ({ w, h, dots }), one after another; a
-//                     worker runs this, so it can't use the page (left out: it needs none)
+//   paint(w, h)       gives the pictures it needs, w by h dots ({ w, h, dots }, and anything else that
+//                     belongs to one), one after another; a worker runs this, so it can't use the page
+//                     (left out: it needs none)
 //   play(w, h, pics)  returns draw(ctx, t, win): draws it on a canvas for the time t (seconds); win:
 //                     how far its win has got (null: none is playing)
 // `wholeScene` and `turning` below make the usual two kinds of 3D ones. They're left out, with the 3D
-// code they need, for a theme whose SHOWS uses neither.
+// code they need, for a theme whose SHOWS uses neither. `bare` is for pixel art: a picture with nothing
+// on it, for something by itself. It's left out as well where it isn't used.
 //
 // The rest of this file is copied as it is, from the line below on.
 // ----------------
@@ -111,6 +113,42 @@ function turning([up, reach], light, draw, over) {
 }
 
 // ---- (to here) ----
+// ---- only for things by themselves ----
+/**
+ * A picture w by h dots for something by itself: only what's put on it is seen, and the nearest is in front (z). begin(base)
+ * wipes it, and puts on what's there from the start, if anything is (the dots of a picture: red, green, blue, alpha).
+ */
+function bare(w, h) {
+  const paper = new ImageData(w, h);
+  const { data } = paper;
+  const near = new Float32Array(w * h);
+  return {
+    w,
+    h,
+    dots: data,
+    /** Start with this. */
+    begin(base) {
+      if (base) data.set(base);
+      else data.fill(0);
+      near.fill(1e9);
+    },
+    /** Paint a dot, see-through if a is less than 1. */
+    put(i, j, z, colour, a = 1) {
+      if (i < 0 || j < 0 || i >= w || j >= h || a <= 0) return;
+      const n = j * w + i;
+      if (z > near[n]) return;
+      if (a >= 1) near[n] = z;
+      const there = data[n * 4 + 3] / 255;
+      const all = there + (1 - there) * Math.min(1, a);
+      for (let c = 0; c < 3; c++)
+        data[n * 4 + c] = there ? data[n * 4 + c] + ((colour[c] - data[n * 4 + c]) * a) / all : colour[c];
+      data[n * 4 + 3] = all * 255;
+    },
+    /** Put it on the canvas. */
+    show: (ctx) => ctx.putImageData(paper, 0, 0),
+  };
+}
+// ---- (to here, too) ----
 const waiting = new Map(); // what's to be painted: its number -> { what, w, h, done }
 let asked = 0; // how many things have been, so far
 let busy = 0; // the number of the one that's being painted
@@ -242,7 +280,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('THEME-view'))
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope)
   /** Paint the pictures of `what` at w by h dots, and send them back as the n-th answer. */
   globalThis.onmessage = ({ data: { n, what, w, h } }) => {
-    const pics = Array.from(SHOWS[what].paint(w, h), (pic) => ({ w: pic.w, h: pic.h, dots: pic.dots }));
+    const pics = Array.from(SHOWS[what].paint(w, h));
     postMessage(
       { n, pics },
       pics.map(({ dots }) => dots.buffer)

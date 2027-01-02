@@ -297,14 +297,14 @@ function drawBeams(dots, w, beams, win, much) {
 // ---------------- all of it ----------------
 
 /** Frosted Window from its painted pieces (frostPictures), w by h dots: returns draw(ctx, t, win) (see js/pixel-stage.js). */
-export function frostPlay(w, h, [dawn, morning, map, usual, full, cock, hen, ...flying]) {
-  const v = frostView(w, h, map.wheel);
+export function frostPlay(w, h, [dawn, morning, map, usual, full, cock, hen, ...flying], look = {}) {
+  const v = frostView(w, h, map.wheel, look);
   const pic = picture(w, h, map.dots);
   const { dots } = pic;
   const opal = opalRow();
   const flakes = flakesIn(v);
   const chimney = chimneyOf(v);
-  const runs = runsIn(v);
+  const runs = v.glass ? runsIn(v) : [];
   let beams = null; // (worked out for the first win)
 
   /** Put it all together for a moment. */

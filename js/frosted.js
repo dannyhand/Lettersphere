@@ -152,9 +152,9 @@ function branchesFor(w, h, size, birds, wide, sideways, from) {
  * Where things are, on a picture w by h dots: where the garden ends and the sky begins (`line`), the sun (at dawn, and later), the cardinals (`birds`:
  * the spot each has its feet on, how big it is, and how it looks: see cardinalDots) and their branches, the house, the window's panes and bars, and the
  * spots on the glass that stay clear (`clear`: [x, y, half how wide, half how tall]). wheel: where the letter wheel is, in dots, and how many px a dot
- * is: [column, row, half its width, px].
+ * is: [column, row, half its width, px]. look: what's different, for another view of it (glass: false: without the window).
  */
-export function frostView(w, h, wheel = wheelIn(w, h)) {
+export function frostView(w, h, wheel = wheelIn(w, h), look = {}) {
   const wide = wheel[0] > w * 0.53;
   const sideways = wide && wheel[0] + wheel[2] > w - 12; // (a phone on its side: the wheel is at the window's edge)
   const size = wide ? h / 267 : Math.min(w / 138, h / 270);
@@ -208,6 +208,8 @@ export function frostView(w, h, wheel = wheelIn(w, h)) {
           [w * 0.76, line - 14 * size],
           [w * 0.7, line - 60 * size],
         ],
+    glass: true,
+    ...look,
   };
 }
 /** Where the chimney's top is: its middle. */
@@ -354,7 +356,7 @@ function cottage(s, v, [x, y], z) {
     // the roof, thick with snow, its eaves over the walls
     const rise = Math.round((1 - Math.abs(i) / (half + 3 * q)) * 11 * q);
     for (let j = 0; j <= rise; j++)
-      put(i, wall + j, z - 0.3, SNOW, (j ? 0.64 : 0.2) + (i / half) * 0.34 + (j / rise) * 0.2);
+      put(i, wall + j, z - 0.3, SNOW, (j ? 0.64 : 0.2) + (i / half) * 0.34 + (j / (rise || 1)) * 0.2);
   }
   for (const side of [-1, 1])
     for (let n = 1; n <= 3; n++)
@@ -676,16 +678,9 @@ function sheetOf(poses) {
   return { w, h, dots, one, x: x0, y: y0 };
 }
 
-/** How many pieces frostPictures gives. */
-export const PARTS = 9;
-/**
- * Paint the scene, in pieces: the garden at dawn, and in the morning; the map of what's where (see `plate`), with the letter wheel's place and where the ice
- * glitters; the ice that's always there; the ice of a win; and the cardinals: the two on their branches, and two that fly.
- */
-export function* frostPictures(w, h, wheel = wheelIn(w, h)) {
-  const v = frostView(w, h, wheel);
-  const s = plate(w, h, 2);
-  const q = v.size;
+/** Paint the garden: the sky, the trees far off, the snow, the cottage, the firs and the fence. */
+function garden(s, v) {
+  const { w, h, size: q } = v;
   sky(s, v);
   const r = dice(12);
   // far trees, in two rows, and the snow
@@ -729,26 +724,43 @@ export function* frostPictures(w, h, wheel = wheelIn(w, h)) {
       [0.5, 0.99],
     ])
       fence(s, v, w * a, w * b, (i) => bank(v, i, 0.6 * h, 5 * q, 5), 60);
+}
+
+/** How many pieces frostPictures gives. */
+export const PARTS = 9;
+/**
+ * Paint the scene, in pieces: the garden at dawn, and in the morning; the map of what's where (see `plate`), with the letter wheel's place and where the ice
+ * glitters; the ice that's always there; the ice of a win; and the cardinals: the two on their branches, and two that fly.
+ */
+export function* frostPictures(w, h, wheel = wheelIn(w, h), look = {}) {
+  const v = frostView(w, h, wheel, look);
+  const s = plate(w, h, 2);
+  garden(s, v);
   for (const one of v.branches) branch(s, ...one);
-  bar(s, ...v.bar);
-  bar(s, 0, 0, w, v.thick);
-  bar(s, 0, h - v.thick, w, h);
-  bar(s, 0, 0, v.thick, h);
-  bar(s, w - v.thick, 0, w, h);
+  if (v.glass)
+    for (const one of [
+      v.bar,
+      [0, 0, w, v.thick],
+      [0, h - v.thick, w, h],
+      [0, 0, v.thick, h],
+      [w - v.thick, 0, w, h],
+    ])
+      bar(s, ...one);
   const [dawn, morning, map] = s.pictures;
-  const [usual, full] = [freeze(v, false), freeze(v, true)];
+  const [usual, full] = v.glass ? [freeze(v, false), freeze(v, true)] : [];
   yield dawn;
   yield morning;
   yield {
     ...map,
     wheel,
-    glints: glintsIn(v, usual, v.wide ? 60 : 30),
-    glitter: glintsIn(v, full, v.wide ? 150 : 70),
+    glints: usual ? glintsIn(v, usual, v.wide ? 60 : 30) : [],
+    glitter: full ? glintsIn(v, full, v.wide ? 150 : 70) : [],
   };
-  yield glaze(v, usual, false);
-  yield glaze(v, full, true);
+  const none = { w: 0, h: 1, dots: new Float32Array(0) };
+  yield usual ? glaze(v, usual, false) : none;
+  yield full ? glaze(v, full, true) : none;
   for (const [, , size, look] of v.birds)
     yield sheetOf(POSES.map((pose) => cardinalDots(size, { ...look, ...pose })));
   for (const hen of [false, true])
-    yield sheetOf(BEATS.map((beat) => flyingDots((v.wide ? 6 : 5) * q, beat, { hen, flip: true })));
+    yield sheetOf(BEATS.map((beat) => flyingDots((v.wide ? 6 : 5) * v.size, beat, { hen, flip: true })));
 }
