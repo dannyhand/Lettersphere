@@ -1986,6 +1986,7 @@ const whalesAt = (w, h, q, line) => ({
   foam: line + 40 * q,
 });
 const SHOWS = {
+  // (all of it, as in the game: what's in it keeps clear of where the letter wheel would be)
   scene: {
     paint: (w, h, { W, H, dot }) => whalePictures(w, h, wheelOn(W, H, dot)),
     play: (w, h, pics) => whalesPlay(w, h, pics),

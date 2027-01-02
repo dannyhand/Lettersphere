@@ -1628,6 +1628,7 @@ function burst(pic, x, y, size, win, many, seed, from = 0.1) {
 const CLAY = colours('#5a2c1e #7d4029 #a35836 #c67a4c #e6a470 #f8d0a2');
 const CHINA = colours('#8fb3b0 #b7d0c8 #dbe8dc #f4f6ea #ffffff');
 const SHOWS = {
+  // (all of it, as in the game: what's in it keeps clear of where the letter wheel would be)
   scene: {
     paint: (w, h, { W, H, dot }) => teaPictures(w, h, wheelOn(W, H, dot)),
     play: (w, h, pics) => teaPlay(w, h, pics),

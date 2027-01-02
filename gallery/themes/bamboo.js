@@ -2665,7 +2665,10 @@ const byItself = (parts, html) => ({
   html,
 });
 
-/** What there is to cut out of it, by name: the plan it's from, where the box's top left corner is in that, and the pieces' HTML. */
+/**
+ * What there is to cut out of it, by name, for a box of w x h px. Each gives { plan (the grove it's from), at (where the box's top left
+ * corner is in that), html (the pieces that are in it), brings (what the wind brings: see stir) }.
+ */
 const CUTS = {
   /** The mother. */
   panda: (w, h) =>
