@@ -63,7 +63,7 @@ export const otter = (w, h) => filling('otter', w, h, 100);
 export const ducks = (w, h) => filling('ducks', w, h, 90);
 /** A capybara in the water with an orange on its head, filling a box of `w` x `h` px. */
 export const capybara = (w, h) => filling('capybara', w, h, 90);
-/** A crocodile on an air bed, with a drink, filling a box of `w` x `h` px. */
+/** A crocodile on an air bed, reading, filling a box of `w` x `h` px. */
 export const crocodile = (w, h) => filling('crocodile', w, h, 90);
 /** The hotel, with its neon sign and a few lit windows, filling a box of `w` x `h` px. */
 export const hotelAtDusk = (w, h) => filling('hotel', w, h, 130);

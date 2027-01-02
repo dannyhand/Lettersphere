@@ -192,11 +192,13 @@ change, or a new one is added.
   A new kind of card or button needs a look there too. In the Gallery, their
   scenes and 3D models are played by `tools/claude/gallery-painted.js`, which
   goes into both of their files.
-- **Night Walk, Seaside Station, After the Rain and Alleycat** are played on such a canvas too
-  (`js/backgrounds-night-walk.js`, `-station.js`, `-after-rain.js`, `-alley.js`), but they're
-  painted dot by dot (`js/night-walk.js`, `js/station.js`, `js/after-rain.js`, `js/alley.js`, with
-  what they share in `js/pixel-paint.js`, and water that mirrors in `js/pixel-water.js`), with a
-  map of how far off each dot is. What moves is put on with its distance, so it goes behind the
+- **Night Walk, Seaside Station, After the Rain, Alleycat, Sky Harbor and After Hours** are played on
+  such a canvas too (`js/backgrounds-night-walk.js`, `-station.js`, `-after-rain.js`, `-alley.js`,
+  `-sky-harbor.js`, `-after-hours.js`), but they're painted dot by dot (`js/night-walk.js`,
+  `js/station.js`, `js/after-rain.js`, `js/alley.js`, `js/sky-harbor.js`, `js/after-hours.js`, with what
+  they share in `js/pixel-paint.js`, water that mirrors in `js/pixel-water.js`, rocks and round bodies
+  in `js/pixel-solid.js`, animals in `js/pixel-beasts.js`, and things that float by themselves in
+  `js/pixel-sprites.js`), with a map of how far off each dot is. What moves is put on with its distance, so it goes behind the
   trees and poles by itself. Their code runs 12 times a second (24 in a win):
   `node tools/claude/painted.mjs` says what that costs, and with `--against main` whether a scene
   still looks the same, dot for dot. After the Rain's water and Alleycat's wet stones take their
@@ -205,6 +207,12 @@ change, or a new one is added.
   are made of round parts, in any pose and coat (`js/alley-cats.js`), and sit on things, never on the
   wet stones, as what those mirror is put on last.
   Their files have no `const [A, B] =` at the top level, as the Gallery's maker can't read those.
+  **A painter that gives its pictures one after another (`yield`) can't look at one again**: it has gone to
+  the game's thread, and is empty here. After Hours' pool had nothing to mirror, in the game only.
+  `painted.mjs` hands them over in the same way, and `gallery.py compare` showed it.
+- **Silk Yard** is painted like that too (`js/silk.js`, `js/backgrounds-silk-yard.js`), but in dots of about a
+  px (`fine: true` in `js/pixel-stage.js`), with its animals in smooth shapes (`js/silk-folk.js`). Each
+  length of silk is painted ten times, as the wind goes through it, and those run into each other.
 - **A new theme with only a few colours** (like High contrast or Night Red)
   needs its own line in `js/pet-colours.js`, so the pets keep to them.
 - **Words in a theme's colours**: write a word in the accent with `--accent-ink`, one

@@ -159,6 +159,22 @@ goes away.
   neon cat on a roof stutters, lights up and winks, windows come on, and neon fish and
   hearts swim out of it and down the alley, where the cats sit up and paw at them;
   `js/alley.js`, `js/alley-cats.js`, `js/backgrounds-alley.js`).
+  Three semi-dark ones each keep to one color and its shades. Sky Harbor (indigo, pixel
+  art) is a pier over a sea of clouds just after sunset: islands float there with a town, a
+  lighthouse and a windmill on them, airships come and go, and a fox, a rabbit and a
+  hedgehog watch them (win: every lamp comes on, and a whole fleet rises out of the clouds,
+  its balloons glowing, and sets off; `js/sky-harbor.js`, `js/airships.js`,
+  `js/sky-folk.js`, `js/backgrounds-sky-harbor.js`). After Hours (turquoise, pixel art) is a
+  hotel's pool at dusk that the animals have to themselves: an otter asleep on a doughnut, a
+  crocodile reading on an air bed, a giraffe, a capybara, ducks, a penguin for a lifeguard,
+  and a hippo up on the diving board; each dot of the water is worked out from how the
+  ripples bend what's under it (win: the hippo jumps, the waves toss everybody about, the
+  lamps turn violet and rose, and it comes up with the ducks on its head;
+  `js/after-hours.js`, `js/pool-guests.js`, `js/backgrounds-after-hours.js`). Silk Yard
+  (fuchsia) is painted dot by dot too, but in dots too fine to see: lengths of fresh-dyed
+  silk in the low sun, with the shadows of a young elephant and a cat on them (win: a gust
+  blows all of it up, and there they are, in clouds of bright powder; `js/silk.js`,
+  `js/silk-folk.js`, `js/backgrounds-silk-yard.js`).
   Three are aboard one big wooden ship
   (`js/backgrounds-ship.js`): Starboard Serenity (the deck by day, swells rolling by
   and an island whose treetops sway; win: the sail fills and dolphins leap),
@@ -277,7 +293,7 @@ goes away.
   bubbles on the sea themes, embers on the fire ones, stars on the night
   skies, leaves, petals, snow, confetti, cogs, little envelopes, notes of
   music, stitches that lie along the swipe, beads threaded on it, hearts, hieroglyphs,
-  popcorn, little ghosts, balloons, sprinkles;
+  popcorn, little ghosts, balloons, sprinkles, a row of ducklings, airships, puffs of powder;
   drawn on a canvas over the wheel, thinner when frames come late, off with Reduce motion:
   `js/trails.js`), Golden
   Letters (the wheel's letters in glowing gold, in Art Deco lettering of fine

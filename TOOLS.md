@@ -996,7 +996,7 @@ python3 tools/claude/busy.py --themes popup --seconds 30    when the page wakes 
 Three counts of four seconds each, which don't depend on how fast the computer is:
 
 - **By itself**: the frames that the page makes while nobody plays. Nearly every
-  theme has 0, so the page can sleep. Castle, Treasure and the three in pixel art have
+  theme has 0, so the page can sleep. Castle, Treasure, Silk Yard and those in pixel art have
   48, as they're painted 12 times a second. Near 240 it never sleeps, which wears down a
   battery.
 - **In play** and **in its win**: how often the browser works out all of its layers
@@ -1053,9 +1053,10 @@ node tools/claude/painted.mjs seaside-station 412x883 --save /tmp --at 1,20:0.9,
 node tools/claude/painted.mjs --against main                    is every dot the same as it is there?
 ```
 
-Night Walk, Seaside Station, After the Rain and Alleycat are painted dot by dot by the
-game's own code (`js/night-walk.js`, `js/station.js`, `js/after-rain.js`, `js/alley.js`, and
-a `js/backgrounds-*.js` each), so their speed is that of the code. This runs it without a browser. A phone of
+Night Walk, Seaside Station, After the Rain, Alleycat, Sky Harbor and After Hours are painted dot by
+dot by the game's own code (`js/night-walk.js`, `js/station.js`, `js/after-rain.js`, `js/alley.js`,
+`js/sky-harbor.js`, `js/after-hours.js`, and a `js/backgrounds-*.js` each), so their speed is that of the code. This
+runs it without a browser, and hands each picture over as the game does: once it's given, it's gone from the painter. A phone of
 2020 takes about 4 times as long as it says, and has 83 ms for each picture, or 42 in a
 win. `--against` takes any branch or commit: use it after tidying that code, or making
 it faster, to be sure that nothing looks different.
@@ -1141,7 +1142,7 @@ how, and how fast. It also sees whether anything stays behind afterwards.
 before its pieces are taken away, and what only an animation kept hidden is seen in
 between. It holds the win still before, between and after, says how much is different,
 and puts the three pictures side by side where that's a lot. (Castle and Treasure are
-always on its list: they're painted anew all the time. So are the three in pixel art:
+always on its list: they're painted anew all the time. So are Silk Yard and those in pixel art:
 what moves in them is all that's different.)
 
 `--start` finds what only a phone shows. The browser paints a scene in layers, and still
@@ -1206,6 +1207,7 @@ where each one begins and ends, which helps to put it in its place.
 ```
 python3 tools/claude/gallery.py things reef             everything in it, on one sheet
 python3 tools/claude/gallery.py big reef crab clam      some of its things, big
+python3 tools/claude/gallery.py big after-hours hippo --win 0.3,0.8,1.5     ...at these moments of their own win (seconds)
 python3 tools/claude/gallery.py pages reef              the page, its win, and each thing opened
 python3 tools/claude/gallery.py pages reef --cards      only its cards on the page, and each one opened
 python3 tools/claude/gallery.py grid reef --sizes all   its things as they lie on its page, and whether the rows are full
@@ -1214,13 +1216,15 @@ python3 tools/claude/gallery.py repaints reef           is anything in it painte
 python3 tools/claude/gallery.py compare reef            is its scene the same as the game's?
 python3 tools/claude/gallery.py example reef            does the example in its file work?
 python3 tools/claude/gallery.py behaves reef            does the page do what it should?
+python3 tools/claude/gallery.py shows sky-harbor        what each of its SHOWS costs, and what goes wrong in it
 ```
 
 `repaints` should find nothing: what moves should move by `transform` and
 `opacity` alone, or a phone has to paint it 60 times a second. `compare` should
 find a few hundredths of a percent at most (half a percent for Plumage, whose
 feathers are painted a second time). `behaves` tries the taps, keys, swipes, the browser's
-Back button, a file that won't load, and less motion, and prints a ✓ or ✗ each.
+Back button, a file that won't load, and less motion, and prints a ✓ or ✗ each. `shows` is for
+a theme that a script paints: on its page a mistake in one only looks like something that never comes.
 
 ### apps.py: the game as its apps have it
 
@@ -1278,8 +1282,8 @@ Things taken out of a scene that are still worth having go in its `@@extras`
 (and `@@extrascss`): they stay on its Gallery page, in a part of their own at the
 end of both files. Seaside's umbrella and sandcastle are there.
 
-Castle's, Treasure's and the pixel-art scenes (Night Walk's, Seaside Station's and After
-the Rain's) aren't SVG: a script paints them on small canvases. Their recipes have a part
+Castle's, Treasure's, Silk Yard's and the pixel-art scenes (Night Walk's or Sky Harbor's,
+for two) aren't SVG: a script paints them on canvases. Their recipes have a part
 `@@painted`, which lists what there is to show, and `tools/claude/gallery-painted.js` goes into their files to paint and play
 it (what's only for 3D scenes is left out of a theme that has none). Change it there.
 
