@@ -155,8 +155,16 @@ function drawBlown(ctx, v, { sheet, plan }, face, up, win, spare) {
 /** Where the young elephant stands, and how big it is: metres. */
 const calfIn = (v) => (v.wide ? { x: 2.42, z: 6.25, size: 1.18 } : { x: -0.3, z: 3.36, size: 0.62 });
 
-/** ...and the cat that sits on the floor, near us. */
-const sitterIn = (v) => (v.wide ? { x: 0.42, z: 3.9, size: 0.46 } : { x: 0.17, z: 2.85, size: 0.38 });
+/**
+ * ...and the cat that sits on the floor, near us. In a wide window it's under the letter wheel, where nothing of the game is in front of it on any page; but not on a phone
+ * on its side, whose wheel goes down to the floor.
+ */
+function sitterIn(v) {
+  if (!v.wide) return { x: 0.17, z: 2.85, size: 0.38 };
+  const z = 3.9;
+  const under = Math.min(1.72, ((v.w * 0.245) / v.far) * z); // (and clear of the silk that's nearest to us)
+  return { x: v.w / v.h > 1.9 ? 0.42 : under, z, size: 0.46 };
+}
 
 /**
  * The cat on the low pole, `clock` seconds on: it walks along it, sits down halfway for a while, goes on, turns and comes back. Gives { x, way (1: to the
