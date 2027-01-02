@@ -36,42 +36,57 @@ function gust(win, x) {
   const swing = win > back + 0.62 ? Math.sin((win - back - 0.62) * 11) * 0.07 * clamp((3.95 - win) / 0.5) : 0;
   return eased(up) * (1 - eased(down)) + swing;
 }
+// The light on each dye where the cloth is turned up to the sun.
+const GLOWS = {
+  fuchsia: '255, 128, 196',
+  magenta: '255, 140, 230',
+  rose: '255, 190, 210',
+  violet: '214, 150, 255',
+  saffron: '255, 226, 130',
+};
 /**
  * Draw a length of silk that's blown up, from its picture (face): in strips from its top down, each where the cloth is there. It hangs from its pole, and is
- * blown away from us: the further down, the further up it's turned. Where it's turned to the sun, more light comes through.
+ * blown away from us: the further down, the further up it's turned. Where it's turned to the sun, more light comes through. spare: a canvas to put that
+ * light on first.
  */
-function drawBlown(ctx, v, { sheet, plan }, face, up, win) {
+function drawBlown(ctx, v, { sheet, plan }, face, up, win, spare) {
   const unit = sheet.z / v.far; // (metres to a dot of it, as it hangs)
-  const many = Math.round(face.height / (sheet.z > 7 ? 18 : 13));
-  const tall = face.height / many;
-  const left = (plan.x - v.mid) * unit;
-  const wide = face.width * unit;
+  const [w, h] = [face.width, face.height];
+  /** Where the ripple is that goes down through it, at s of the way down: an angle. */
+  const ripple = (s) => TAU * (1.35 * s - win * 2.1 + sheet.seed * 0.17);
+  const near = sheet.z < 7; // (on the far ones nobody sees that light)
+  if (near) {
+    const lit = spare.getContext('2d');
+    lit.clearRect(0, 0, w, h);
+    lit.drawImage(face, 0, 0);
+    const g = lit.createLinearGradient(0, 0, 0, h);
+    for (let n = 0; n <= 10; n++)
+      g.addColorStop(n / 10, `rgba(${GLOWS[sheet.dye]}, ${clamp(up * (0.08 + 0.2 * Math.sin(ripple(n / 10) + 1.3)))})`); // prettier-ignore
+    lit.globalCompositeOperation = 'source-atop';
+    lit.fillStyle = g;
+    lit.fillRect(0, 0, w, h);
+    lit.globalCompositeOperation = 'source-over';
+  }
+
+  const many = clamp(Math.round(h / (near ? 14 : 20)), near ? 46 : 22, 80);
+  const tall = h / many;
+  const wide = w * unit;
+  const middle = (plan.x - v.mid) * unit + wide / 2;
   let [y, z] = [sheet.top, sheet.z];
   let [row, one] = [v.sy(y, z), v.far / z];
   ctx.save();
   for (let n = 0; n < many; n++) {
     const s = (n + 0.5) / many;
-    const ripple = TAU * (1.35 * s - win * 2.1 + sheet.seed * 0.17);
-    const turned = up * (0.34 + 1.02 * s ** 0.7 + 0.3 * s * Math.sin(ripple));
+    const turned = up * (0.34 + 1.02 * s ** 0.7 + 0.3 * s * Math.sin(ripple(s)));
     y -= tall * unit * Math.cos(turned);
     z += tall * unit * Math.sin(turned);
     const [next, on] = [v.sy(y, z), v.far / z];
     if (next > row) {
-      // (each strip leans, from where its top edge is to where its lower one is)
+      // (each strip leans, from where its top edge is to where its lower one is; and they overlap a bit)
       const mid = (one + on) / 2;
-      const lean = ((left + wide / 2) * (on - one)) / tall;
-      const x = v.mid + (left + wide / 2) * one - (wide / 2) * mid;
-      ctx.setTransform((wide * mid) / face.width, 0, lean, (next - row) / tall, x, row);
-      const more = Math.min(1.6 / ((next - row) / tall), face.height - (n + 1) * tall); // (they overlap a bit)
-      ctx.drawImage(face, 0, n * tall, face.width, tall + more, 0, 0, face.width, tall + more);
-      const lit = up * (0.07 + 0.17 * Math.sin(ripple + 1.3));
-      if (lit > 0.02) {
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = lit;
-        ctx.drawImage(face, 0, n * tall, face.width, tall, 0, 0, face.width, tall);
-        ctx.globalAlpha = 1;
-        ctx.globalCompositeOperation = 'source-over';
-      }
+      const more = Math.min((1.6 * tall) / (next - row), h - (n + 1) * tall);
+      ctx.setTransform((wide * mid) / w, 0, (middle * (on - one)) / tall, (next - row) / tall, v.mid + middle * one - (wide / 2) * mid, row); // prettier-ignore
+      ctx.drawImage(near ? spare : face, 0, n * tall, w, tall + more, 0, 0, w, tall + more);
     }
     [row, one] = [next, on];
   }
@@ -283,6 +298,7 @@ export function silkPlay(w, h, pics, over) {
   }));
   /** The largest of them, in dots: 'width' or 'height'. */
   const most = (of) => Math.max(...sheets.map(({ faces }) => faces[0][of]));
+  const spare = sketch(most('width'), most('height'), () => {}); // (for one that's blown up)
   const dim = sketch(Math.ceil(most('width') / 4) + 1, Math.ceil(most('height') / 4) + 1, () => {}); // (for the shadows on one)
   const haze = sketch(Math.ceil(w / 3), Math.ceil(h / 3), () => {});
   const puffs = puffsIn(v);
@@ -348,7 +364,7 @@ export function silkPlay(w, h, pics, over) {
     const k = ((t / BREEZE + sheet.seed * 0.13) % 1) * PHASES;
     const n = Math.floor(k);
     const blown = gust(win, clamp((plan.x + faces[0].width / 2) / w));
-    if (blown > 0.004 || blown < -0.004) return drawBlown(ctx, v, it, faces[(n + (k - n > 0.5 ? 1 : 0)) % PHASES], blown, win); // prettier-ignore
+    if (blown > 0.004 || blown < -0.004) return drawBlown(ctx, v, it, faces[(n + (k - n > 0.5 ? 1 : 0)) % PHASES], blown, win, spare); // prettier-ignore
     ctx.drawImage(faces[n], plan.x, plan.y);
     ctx.globalAlpha = k - n;
     ctx.drawImage(faces[(n + 1) % PHASES], plan.x, plan.y);

@@ -36,73 +36,32 @@ const DYES = {
   saffron: [0.06, 0.62, 2.7],
   coral: [0.1, 1.25, 1.3],
 };
-/**
- * The lengths of silk in a view, from the far ones to the near ones: x, the middle; z, how far off; wide; top and hem, how high up it goes and how far
- * over the ground it ends (all in metres); dye; folds, about how many it has; thick; seed, for folds of its own; and shades: do we see the shadows on it of
- * those behind it?
- */
+// The lengths of silk in a wide window and in an upright one, from the far ones to the near ones: x, the middle; z, how far off; wide; top and hem, how high up
+// it goes and how far over the ground it ends (all in metres); dye; folds, about how many it has; thick; seed, for folds of its own; and shades: do we see the
+// shadows on it of those behind it?
+const WIDE = [
+  { x: -4.7, z: 8.8, wide: 1.9, top: 4.3, hem: 0.5, dye: 'saffron', folds: 3.4, thick: 0.9, seed: 3 },
+  { x: -2.9, z: 8.6, wide: 1.5, top: 4.3, hem: 0.62, dye: 'rose', folds: 2.7, thick: 1, seed: 9 },
+  { x: 3, z: 8.6, wide: 1.7, top: 4.3, hem: 0.45, dye: 'violet', folds: 3, thick: 0.7, seed: 12 },
+  { x: 5.1, z: 8.8, wide: 1.8, top: 4.3, hem: 0.55, dye: 'saffron', folds: 3.3, thick: 1, seed: 5 },
+  { x: -1.28, z: 5.6, wide: 2, top: 4.16, hem: 0.34, dye: 'fuchsia', folds: 3.1, thick: 1, seed: 1, shades: true }, // prettier-ignore
+  { x: 2.15, z: 5.5, wide: 2, top: 4.16, hem: 0.36, dye: 'magenta', folds: 3.3, thick: 0.8, seed: 8, shades: true }, // prettier-ignore
+  { x: -2.75, z: 3.3, wide: 2.1, top: 4.6, hem: 0.3, dye: 'magenta', folds: 4, thick: 0.95, seed: 15 },
+  { x: 2.85, z: 3.3, wide: 2, top: 4.6, hem: 0.3, dye: 'fuchsia', folds: 4, thick: 1.05, seed: 4 },
+];
+const UPRIGHT = [
+  { x: -3.3, z: 8.2, wide: 1.6, top: 4.3, hem: 0.5, dye: 'saffron', folds: 3, thick: 1, seed: 5 },
+  { x: -1.9, z: 8, wide: 1.5, top: 4.3, hem: 0.5, dye: 'violet', folds: 2.8, thick: 0.8, seed: 9 },
+  { x: 2.45, z: 7.6, wide: 1.5, top: 4.3, hem: 0.5, dye: 'saffron', folds: 3, thick: 0.9, seed: 3 },
+  { x: -2.3, z: 3.7, wide: 1.5, top: 4.6, hem: 0.32, dye: 'magenta', folds: 3.2, thick: 1.1, seed: 15 }, // (seen on a tablet)
+  { x: 1.55, z: 3.6, wide: 1.5, top: 4.6, hem: 0.3, dye: 'magenta', folds: 3.2, thick: 0.9, seed: 4, shades: true }, // prettier-ignore
+  { x: -0.47, z: 3, wide: 1.06, top: 4.6, hem: 0.27, dye: 'fuchsia', folds: 2.8, thick: 1, seed: 1, shades: true }, // prettier-ignore
+];
+/** The lengths of silk in a view (see above): those of which there's something in the window. */
 export const sheetsIn = (v) =>
-  v.wide
-    ? [
-        { x: -4.7, z: 8.8, wide: 1.9, top: 4.3, hem: 0.5, dye: 'saffron', folds: 3.4, thick: 0.9, seed: 3 },
-        { x: -2.9, z: 8.6, wide: 1.5, top: 4.3, hem: 0.62, dye: 'rose', folds: 2.7, thick: 1, seed: 9 },
-        { x: 3, z: 8.6, wide: 1.7, top: 4.3, hem: 0.45, dye: 'violet', folds: 3, thick: 0.7, seed: 12 },
-        { x: 5.1, z: 8.8, wide: 1.8, top: 4.3, hem: 0.55, dye: 'saffron', folds: 3.3, thick: 1, seed: 5 },
-        {
-          x: -1.28,
-          z: 5.6,
-          wide: 2,
-          top: 4.16,
-          hem: 0.34,
-          dye: 'fuchsia',
-          folds: 3.1,
-          thick: 1,
-          seed: 1,
-          shades: true,
-        },
-        {
-          x: 2.15,
-          z: 5.5,
-          wide: 2,
-          top: 4.16,
-          hem: 0.36,
-          dye: 'magenta',
-          folds: 3.3,
-          thick: 0.8,
-          seed: 8,
-          shades: true,
-        },
-        { x: -2.75, z: 3.3, wide: 2.1, top: 4.6, hem: 0.3, dye: 'magenta', folds: 4, thick: 0.95, seed: 15 },
-        { x: 2.85, z: 3.3, wide: 2, top: 4.6, hem: 0.3, dye: 'fuchsia', folds: 4, thick: 1.05, seed: 4 },
-      ]
-    : [
-        { x: -1.9, z: 8, wide: 1.5, top: 4.3, hem: 0.5, dye: 'violet', folds: 2.8, thick: 0.8, seed: 9 },
-        { x: 2.45, z: 7.6, wide: 1.5, top: 4.3, hem: 0.5, dye: 'saffron', folds: 3, thick: 0.9, seed: 3 },
-        {
-          x: 1.55,
-          z: 3.6,
-          wide: 1.5,
-          top: 4.6,
-          hem: 0.3,
-          dye: 'magenta',
-          folds: 3.2,
-          thick: 0.9,
-          seed: 4,
-          shades: true,
-        },
-        {
-          x: -0.47,
-          z: 3,
-          wide: 1.06,
-          top: 4.6,
-          hem: 0.27,
-          dye: 'fuchsia',
-          folds: 2.8,
-          thick: 1,
-          seed: 1,
-          shades: true,
-        },
-      ];
+  (v.wide ? WIDE : UPRIGHT).filter(
+    ({ x, z, wide }) => v.sx(x + wide / 2, z) > 3 && v.sx(x - wide / 2, z) < v.w - 3
+  );
 
 // ---------------- the silk ----------------
 export const PHASES = 10; // in how many pictures the wind goes through a length of silk, before it begins again
@@ -636,17 +595,15 @@ function vat(v) {
   });
 }
 
-/** Where the baskets of powder are in a view, near us: { x, z, r, tall, dye: which colour }. */
-export const basketsIn = (v) =>
-  v.wide
-    ? [
-        { x: -2.16, z: 3.1, r: 0.4, tall: 0.4, dye: 0 },
-        { x: 2.2, z: 3.1, r: 0.41, tall: 0.37, dye: 1 },
-      ]
-    : [
-        { x: -0.6, z: 2.5, r: 0.27, tall: 0.3, dye: 0 },
-        { x: 0.63, z: 2.55, r: 0.28, tall: 0.28, dye: 1 },
-      ];
+/** Where the baskets of powder are in a view, near us and in its corners: { x, z, r, tall, dye: which colour }. */
+export const basketsIn = (v) => {
+  const [z, r, tall, inwards] = v.wide ? [3.1, 0.4, 0.4, 0.44] : [2.5, 0.27, 0.3, 0.18];
+  const x = (v.w / 2 / v.far) * z - inwards; // (so far from the middle)
+  return [
+    { x: -x, z, r, tall, dye: 0 },
+    { x, z: z + 0.05, r: r + 0.01, tall: tall - 0.03, dye: 1 },
+  ];
+};
 export const POWDERS = [
   ['#5c0a4a', '#a8127a', '#e8289c', '#ff6cbc', '#ffc4e0'],
   ['#8f3a14', '#d8701a', '#f9a62a', '#ffcb58', '#fff0b4'],
