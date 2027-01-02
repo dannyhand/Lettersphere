@@ -33,7 +33,7 @@ const ink = ([r, g, b]) => (255 << 24) | (b << 16) | (g << 8) | r;
 
 /**
  * A sheet of w by h dots to put pieces on, each dot one number (see `ink`): { dots, show(ctx), put(i, j, c), lay(i, j, colour, a),
- * piece(pic, x, y), strip(pic, shift, heave) }.
+ * piece(pic, x, y), belt(pic, shift, heave) }.
  */
 function table(w, h) {
   const paper = new ImageData(w, h);
@@ -62,7 +62,7 @@ function table(w, h) {
           if (all[from]) dots[to] = all[from];
     },
     /** A strip that comes round again, `shift` dots along. heave: how many dots up it is in each column (left out: none). */
-    strip({ all, w: across, h: tall, top, solid }, shift, heave) {
+    belt({ all, w: across, h: tall, top, solid }, shift, heave) {
       const from = ((Math.floor(shift) % across) + across) % across;
       if (!heave) {
         for (let j = Math.max(solid, -top); j < tall && j + top < h; j++) {
@@ -416,8 +416,8 @@ function drawGlints(on, v, win) {
 // ---------------- all of it ----------------
 
 /** Sky Whales from its painted pieces (whalePictures), w by h dots: returns draw(ctx, t, win) (see js/pixel-stage.js). */
-export function whalesPlay(w, h, pieces) {
-  const v = whaleView(w, h, pieces[0].wheel);
+export function whalesPlay(w, h, pieces, look = {}) {
+  const v = whaleView(w, h, pieces[0].wheel, look);
   const q = v.size;
   const [sky, high, low, ...rest] = pieces.map(ready);
   const rows = rest.slice(0, v.rows.length);
@@ -484,10 +484,24 @@ export function whalesPlay(w, h, pieces) {
     if (!down) drawBreath(on, mx + v.mother.long * 0.2, my - v.mother.long * 0.13, age, q);
   };
 
+  /** The rabbits on their grass: side by side, or one below the other on a phone, where the letter wheel leaves no more room beside it. */
+  const drawRabbits = (t, win) => {
+    on.piece(grass, grass.x, grass.y);
+    const roomy = v.wide || w > h * 0.62;
+    const [x1, x2] = v.wide ? [w * 0.868, w * 0.91] : roomy ? [11 * q, 28 * q] : [10 * q, 7 * q];
+    /** How high rabbit n is off the ground: they hop for joy in a win, one after the other. */
+    const jump = (n) =>
+      win == null || win < 1 || win > 3.6
+        ? 0
+        : Math.abs(Math.sin((win - 1) * 5.4 + n * 1.5)) * 6 * Math.min(1, (3.6 - win) * 3, (win - 1) * 4);
+    drawRabbit(on, x1, edge(x1) + (roomy ? 3 : 0), 1, t, jump(0));
+    drawRabbit(on, x2, edge(x2) + (roomy ? 4 : 29 * q), 0, t, jump(1));
+  };
+
   /** Put it all together for a moment. */
   return (ctx, t, win) => {
     on.dots.set(sky.all);
-    on.strip(high, t * 0.5);
+    on.belt(high, t * 0.5);
     for (const [n, { x, y, long }] of v.far.entries()) {
       // (they cross the sky, and come back from the other side)
       const across = w + long * 3;
@@ -497,10 +511,10 @@ export function whalesPlay(w, h, pieces) {
     }
     const down = downAt(win);
     for (const [n, row] of rows.entries()) {
-      if (n === 1) on.strip(low, t * 0.8);
+      if (n === 1) on.belt(low, t * 0.8);
       const moved = win != null && n > 2;
       if (moved) heaveAt(v, win, heave, 0.35 + (n - 3) * 0.25, breaks);
-      on.strip(row, t * v.rows[n].speed, moved ? heave : undefined);
+      on.belt(row, t * v.rows[n].speed, moved ? heave : undefined);
       v.islands.forEach((isle, m) => isle.after === n && drawIsle(m, t, win));
       if (n !== 4) continue;
       // the whales: in front of the far clouds, and behind the nearest
@@ -523,17 +537,7 @@ export function whalesPlay(w, h, pieces) {
         }
       drawGlints(on, v, win);
     }
-    on.piece(grass, grass.x, grass.y);
-    // the rabbits: side by side, or one below the other on a phone, where the letter wheel leaves no more room beside it
-    const roomy = v.wide || w > h * 0.62;
-    const [x1, x2] = v.wide ? [w * 0.868, w * 0.91] : roomy ? [11 * q, 28 * q] : [10 * q, 7 * q];
-    /** How high rabbit n is off the ground: they hop for joy in a win, one after the other. */
-    const jump = (n) =>
-      win == null || win < 1 || win > 3.6
-        ? 0
-        : Math.abs(Math.sin((win - 1) * 5.4 + n * 1.5)) * 6 * Math.min(1, (3.6 - win) * 3, (win - 1) * 4);
-    drawRabbit(on, x1, edge(x1) + (roomy ? 3 : 0), 1, t, jump(0));
-    drawRabbit(on, x2, edge(x2) + (roomy ? 4 : 29 * q), 0, t, jump(1));
+    if (v.rabbits) drawRabbits(t, win);
     on.show(ctx);
   };
 }

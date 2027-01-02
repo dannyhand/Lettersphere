@@ -212,7 +212,9 @@ export function smooth(pts, step = 4, round = false) {
 }
 
 // room to work in, used again for each stroke and patch: how far outside it a dot is, how far along, how far across
-let [OFF, ALONG, ACROSS] = [new Float32Array(0), new Float32Array(0), new Float32Array(0)];
+let OFF = new Float32Array(0);
+let ALONG = new Float32Array(0);
+let ACROSS = new Float32Array(0);
 /** Make that room big enough for `n` dots, all of them far outside. */
 function room(n) {
   if (OFF.length < n) [OFF, ALONG, ACROSS] = [0, 0, 0].map(() => new Float32Array(Math.ceil(n * 1.3)));

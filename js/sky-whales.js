@@ -55,9 +55,11 @@ const LAND = 1;
  *   across     how many dots wide the strips of cloud are, before they come round again
  *   mother, calf   how long each is, and where its middle is
  *   leap       how long the two are in their leap, much closer by; and `foam`, the row where they break through the clouds
+ *   rabbits    are they there, on their grass?
  * wheel: where the letter wheel is, in dots ([column, row, half its width, px to a dot]): the mother's face is above it.
+ * look: what's different, for another view of it.
  */
-export function whaleView(w, h, wheel = wheelIn(w, h)) {
+export function whaleView(w, h, wheel = wheelIn(w, h), look = {}) {
   const wide = wheel[0] > w * 0.53;
   const line = Math.round(h * (wide ? 0.6 : 0.565));
   const size = wide ? h / 267 : Math.min(w / 138, h / 270);
@@ -140,6 +142,8 @@ export function whaleView(w, h, wheel = wheelIn(w, h)) {
           [30, 0.5, 0.36],
           [18, 0.33, 0.395],
         ].map(([long, x, y]) => ({ long: Math.round(long * size), x: w * x, y: h * y })),
+    rabbits: true,
+    ...look,
   };
 }
 
@@ -184,7 +188,7 @@ function sky(s, v) {
  * window that its first row of dots is on. Their tops are in the sun, and it gets darker down between them. Below their
  * feet it's nothing but cloud, `more` dots of it: as far as the next row.
  */
-function strip({ base, long, tall, list }, across, n, more) {
+function cloudRow({ base, long, tall, list }, across, n, more) {
   const seed = 31 + n * 7;
   const r = dice(seed);
   if (n < 2) return lowStrip(base, tall, list, across, r, more);
@@ -618,15 +622,15 @@ function cutOut(s) {
  * clouds in it; the rows of the sea of clouds (7); the islands (3); the grass; and the whales: the mother and her calf as
  * they swim, one far off, and the two as they leap.
  */
-export function* whalePictures(w, h, wheel = wheelIn(w, h)) {
-  const v = whaleView(w, h, wheel);
+export function* whalePictures(w, h, wheel = wheelIn(w, h), look = {}) {
+  const v = whaleView(w, h, wheel, look);
   const q = v.size;
   const s = plate(w, h);
   sky(s, v);
   yield { ...s.pictures[0], wheel };
   yield* lonely(v);
   for (const [n, row] of v.rows.entries())
-    yield strip(row, v.across, n, Math.max(4, (v.rows[n + 1]?.base ?? h + 40) - row.base));
+    yield cloudRow(row, v.across, n, Math.max(4, (v.rows[n + 1]?.base ?? h + 40) - row.base));
   const [A, B, C] = v.islands;
   for (const [n, isle] of v.islands.entries()) {
     const one = plate(w, h);
@@ -651,7 +655,7 @@ export function* whalePictures(w, h, wheel = wheelIn(w, h)) {
     yield cutOut(one);
   }
   const grass = plate(w, h);
-  ledge(grass, v);
+  if (v.rabbits) ledge(grass, v);
   yield cutOut(grass);
   yield swimming(v.mother.long, { yaw: 0.62, pitch: 0.11, roll: 0.3 });
   yield swimming(v.calf.long, { yaw: 0.6, pitch: 0.2, roll: 0.25 });

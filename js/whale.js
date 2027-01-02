@@ -49,7 +49,9 @@ const DOWN = through([[-0.5, 0.013], [-0.42, 0.025], [-0.3, 0.05], [-0.15, 0.084
 // prettier-ignore
 const ASIDE = through([[-0.5, 0.009], [-0.42, 0.018], [-0.3, 0.044], [-0.15, 0.088], [0, 0.126], [0.15, 0.141], [0.28, 0.133], [0.38, 0.104], [0.46, 0.062], [0.5, 0.012]]);
 
-const [BODY, ARM, TAIL] = [1, 2, 3]; // its parts
+const BODY = 1; // (its parts)
+const ARM = 2;
+const TAIL = 3;
 const TIP = -0.5; // where its flukes are fixed
 // where along it the rings of its skin are: closer together at its ends, where it curves most
 const RINGS = Array.from({ length: 47 }, (_, n) => {
@@ -334,13 +336,4 @@ export function whalePicture(
     for (let j = 0; j < size - 1; j++) spot(ei - 2, ej + j, BACK[5]);
   }
   return { w, h, dots, mid: [mx, my] };
-}
-
-/** Several pictures of a whale on one sheet, one below the other, for these moments (each as in whalePicture): { w, h: of one, dots, mid, many }. */
-export function whaleSheet(long, moments) {
-  const all = moments.map((m) => whalePicture(long, m));
-  const { w, h, mid } = all[0];
-  const dots = new Uint8ClampedArray(w * h * 4 * all.length);
-  all.forEach((one, n) => dots.set(one.dots, n * w * h * 4));
-  return { w, h, dots, mid, many: all.length };
 }
