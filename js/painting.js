@@ -1,9 +1,9 @@
 // The painting of Plumage's feathers and bird (on canvases), of Castle's and
-// Treasure's little 3D scenes, of the scenes in pixel art (Night Walk's, Seaside
-// Station's, After the Rain's, Alleycat's, Sky Harbor's and After Hours') and of
-// Silk Yard's silk: too much of it for a browser to do between two frames. js/painter.js has it done in a worker
-// (js/paint-worker.js), off the game's own thread; where a browser can't, on
-// the page.
+// Treasure's little 3D scenes, and of the scenes in pixel art (Night Walk's,
+// Seaside Station's, After the Rain's, Alleycat's, Sky Harbor's, After Hours' and
+// Silk Yard's): too much of it for a browser to do between two frames.
+// js/painter.js has it done in a worker (js/paint-worker.js), off the game's own
+// thread; where a browser can't, on the page.
 //
 // So nothing in this file may use the page (document, window, CSS variables):
 // whatever a painting needs to know comes in its `job`.

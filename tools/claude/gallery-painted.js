@@ -1,7 +1,7 @@
 // What make-gallery-theme.mjs puts in the .js of a theme whose scene is painted by a script on a
-// small canvas (its recipe has a part @@painted): Castle and Treasure, whose scenes are 3D, those in
-// pixel art, and Silk Yard. THEME stands for the theme's id. The recipe gives SHOWS, what there is to
-// show, by name:
+// small canvas (its recipe has a part @@painted): Castle and Treasure, whose scenes are 3D, and those
+// in pixel art. THEME stands for the theme's id. The recipe gives SHOWS, what there is to show, by
+// name:
 //   paint(w, h)       gives the pictures it needs, w by h dots ({ w, h, dots }, and whatever else goes
 //                     with one), one after another; a worker runs this, so it can't use the page (left
 //                     out: it needs none)

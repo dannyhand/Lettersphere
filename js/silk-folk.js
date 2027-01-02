@@ -1,411 +1,238 @@
-// Who's in Silk Yard: a young elephant, cats, and parakeets. They're drawn in smooth shapes, straight on a canvas, for each picture: as they are,
-// with the low sun along their edges, or as the shadow that they throw on the silk.
+// Who's in Silk Yard, in pixel art: a young elephant in its festive best, a goat who eats whatever hangs low enough, and parakeets. Each is made of round parts
+// (js/pixel-beasts.js). The cat is one of Alleycat's (js/alley-cats.js).
 //
-// Each is a list of parts from the far ones to the near ones, [a path, its colour], with places measured in heights of its own from the ground
-// under its middle: x to the right, y down (so what's up is under 0).
-import { clamp, eased } from './pixel-paint.js';
-import { TAU } from './silk.js';
+// Their places are in heights of their own, from the ground under their middle: x to the right, y up. They look to the left.
+import { colours } from './pixel-paint.js';
+import { ball, beastDots, keeper, limb, point } from './pixel-beasts.js';
 
-/** A number between two: t of the way from a to b. */
-const partway = (a, b, t) => a + (b - a) * t;
-
-// ---------------- shapes ----------------
-/** An oval: its middle, half its width and height, and how far it's turned (in full turns). */
-function oval(x, y, rx, ry, turn = 0) {
-  const p = new Path2D();
-  p.ellipse(x, y, rx, ry, turn * TAU, 0, TAU);
-  return p;
-}
-/** A closed shape through points, smoothly: [x, y] each. */
-function blob(points) {
-  const p = new Path2D();
-  const n = points.length;
-  /** The point halfway from one to the next. */
-  const half = (k) => [0, 1].map((c) => (points[k % n][c] + points[(k + 1) % n][c]) / 2);
-  p.moveTo(...half(0));
-  for (let k = 1; k <= n; k++) p.quadraticCurveTo(...points[k % n], ...half(k));
-  p.closePath();
-  return p;
-}
-/** A limb along a smooth line through four points, w0 thick where it begins and w1 where it ends (half), with a round end. */
-function limb([a, b, c, d], w0, w1) {
-  const [left, right] = [[], []];
-  const many = 14;
-  let way = [0, 1];
-  let first = null; // the way it goes off, where it begins
-  for (let n = 0; n <= many; n++) {
-    const t = n / many;
-    const u = 1 - t;
-    const [x, y] = [0, 1].map((k) => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]); // prettier-ignore
-    const on = [0, 1].map((k) => u * u * (b[k] - a[k]) + 2 * u * t * (c[k] - b[k]) + t * t * (d[k] - c[k]));
-    const long = Math.hypot(...on);
-    if (long > 1e-6) way = [on[0] / long, on[1] / long];
-    first ??= Math.atan2(way[1], way[0]);
-    const q = partway(w0, w1, t);
-    left.push([x - way[1] * q, y + way[0] * q]);
-    right.push([x + way[1] * q, y - way[0] * q]);
-  }
-  const p = new Path2D();
-  p.moveTo(...left[0]);
-  for (const at of left) p.lineTo(...at);
-  const a0 = Math.atan2(way[1], way[0]);
-  p.arc(...d, w1, a0 + Math.PI / 2, a0 - Math.PI / 2, true);
-  for (const at of right.reverse()) p.lineTo(...at);
-  p.arc(...a, w0, first - Math.PI / 2, first + Math.PI / 2, true);
-  p.closePath();
-  return p;
-}
-
-/**
- * Draw somebody on a canvas: its parts (see above), standing at (x, y), `size` dots high. shadow: in this one colour. rim: how wide the sun's light is along
- * its edges, in dots (0: none).
- */
-export function drawFolk(ctx, parts, x, y, size, { shadow = null, rim = 1.6 } = {}) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(size, size);
-  ctx.lineJoin = ctx.lineCap = 'round';
-  if (shadow) {
-    ctx.fillStyle = shadow;
-    for (const [path, , more] of parts) if (!more?.inside) ctx.fill(path);
-  } else {
-    if (rim) {
-      ctx.strokeStyle = '#ffd596';
-      ctx.lineWidth = (rim * 2) / size;
-      for (const [path, , more] of parts) if (!more?.inside) ctx.stroke(path);
-    }
-    for (const [path, colour, more] of parts) {
-      if (more?.line) {
-        ctx.strokeStyle = colour;
-        ctx.lineWidth = more.line;
-        ctx.stroke(path);
-      } else {
-        ctx.fillStyle = typeof colour === 'function' ? colour(ctx) : colour;
-        ctx.fill(path);
-      }
-    }
-  }
-  ctx.restore();
-}
-
-/**
- * Somebody, drawn on small canvases that are kept: most of what they do comes back again and again, and then there's nothing to draw. make(how) gives its parts
- * for what it's doing, a few whole steps of it: { tail: 2, step: 7... }. room: how far it reaches from the middle of its feet, in heights of its own: [to the
- * sides, up, down]. paper(w, h, draw): makes a canvas. most: how many are kept.
- */
-export function actor(make, size, [wide, high, low], paper, { rim = 1.5, most = 70 } = {}) {
-  const kept = new Map();
-  const [w, h] = [Math.ceil(size * wide * 2) + 4, Math.ceil(size * (high + low)) + 4];
-  const [x0, y0] = [w / 2, Math.ceil(size * high) + 2];
-  /** Its picture, and its shadow's, which is a quarter of that size: { lit, dark }. */
-  const sheet = (how) => {
-    const key = Object.values(how).join();
-    let it = kept.get(key);
-    if (!it) {
-      const parts = make(how);
-      it = {
-        lit: paper(w, h, (ctx) => drawFolk(ctx, parts, x0, y0, size, { rim })),
-        dark: paper(Math.ceil(w / 4), Math.ceil(h / 4), (ctx) => drawFolk(ctx, parts, x0 / 4, y0 / 4, size / 4, { shadow: SHADOW })), // prettier-ignore
-      };
-      if (kept.size >= most) kept.delete(kept.keys().next().value);
-      kept.set(key, it);
-    }
-    return it;
-  };
-  return {
-    /** Draw it, its feet at (x, y). flip: the other way round. */
-    draw(ctx, how, x, y, flip = false) {
-      const { lit } = sheet(how);
-      if (!flip) return ctx.drawImage(lit, Math.round(x - x0), Math.round(y - y0));
-      ctx.save();
-      ctx.translate(Math.round(x), Math.round(y - y0));
-      ctx.scale(-1, 1);
-      ctx.drawImage(lit, -x0, 0);
-      ctx.restore();
-    },
-    /** Draw its shadow, k times as big as it is. */
-    shade(ctx, how, x, y, k, flip = false) {
-      const { dark } = sheet(how);
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(flip ? -k : k, k);
-      ctx.drawImage(dark, -x0, -y0, w, h);
-      ctx.restore();
-    },
-  };
-}
-export const SHADOW = '#2c0634'; // the colour of their shadows on the silk
-
-/** A colour that runs from one point to another, for a part (made for the canvas that it's drawn on). */
-const run =
-  (x0, y0, x1, y1, ...list) =>
-  (ctx) => {
-    // (the colours, evenly spread)
-    const g = ctx.createLinearGradient(x0, y0, x1, y1);
-    list.forEach((c, n) => g.addColorStop(n / (list.length - 1), c));
-    return g;
-  };
-/** ...and one from a middle outwards, q away. */
-const round =
-  (x, y, q, ...list) =>
-  (ctx) => {
-    // (the same)
-    const g = ctx.createRadialGradient(x, y, 0, x, y, q);
-    list.forEach((c, n) => g.addColorStop(n / (list.length - 1), c));
-    return g;
-  };
-/** A line through points, for what's drawn with a stroke: a smile, a closed eye. */
-function line(points) {
-  const p = new Path2D();
-  p.moveTo(...points[0]);
-  p.quadraticCurveTo(...points[1], ...points[2]);
-  return p;
-}
-const inside = { inside: true }; // (part of a face: not in its shadow, and with no light round it)
+// ---------------- colours ----------------
+// each from dark to light, as they are with the low sun behind them
+const HIDE = colours('#2f2048 #463460 #614e7c #82709c #a898ba #d2c6d8');
+const INSIDE = colours('#5a3058 #86486e #b46a84 #dc94a0');
+const CLOTH = colours('#8e1456 #c81f78 #f0489c #ff8cc0');
+const THREAD = colours('#a8541e #e0902a #ffc23e #ffe58c');
+const FLOWER = colours('#b8431c #ec7a18 #ffa726 #ffd050 #ffee9c');
+const FLEECE = colours('#6c4a72 #a07c98 #d0b0b8 #f2dcd2 #fff6e8');
+const PATCH = colours('#4a2340 #743a48 #a25c52 #cc8660 #eab27e');
+const HORN = colours('#4c3048 #80605e #b89a82');
+const GREEN = colours('#1d4a3a #2c7a40 #54ac48 #94d85c #d0f08e');
+const ROSE = colours('#a82a4e #e0526a #ff8a80');
+const PINK = [255, 150, 190]; // the light that comes off the silk, along their left edges
+const SUN = [255, 214, 140]; // ...and the sun's, along their right ones
+const INK = { k: [30, 16, 40], w: [255, 255, 255], p: [240, 130, 160], r: [214, 60, 90], t: [250, 232, 220], y: [255, 206, 90], h: [70, 40, 66] }; // prettier-ignore
+const LIGHT = { left: PINK, right: SUN, top: SUN, strong: 0.5 };
+/** An animal's dots, `one` dots high. */
+const made = (parts, one, marks = []) => beastDots(parts, one, { light: LIGHT, marks, sun: [0.16, 0.26], ink: [40, 14, 50] }); // prettier-ignore
+/** Two parts, on the left and on the right: part(-1) and part(1). */
+const both = (part) => [part(-1), part(1)].flat();
 
 // ---------------- the young elephant ----------------
-const HIDE = ['#a88aa6', '#85688c', '#5f4670', '#432f58'];
-/**
- * The young elephant, its head to the left, 1 high. trunk: -1 (hanging) to 1 (high up, over its head); curl: how far its end is curled (0 to 1); ear: how far its
- * ear is out (-1 to 1); step: how far it is in a step (0 to 1, and round again; null: it stands); blink: 0 or 1; happy: does it laugh? dust: colours of powder that
- * it has on it (0 to 1).
- */
-export function calf({
-  trunk = -1,
-  curl = 0.3,
-  ear = 0,
-  tail = 0,
-  step = null,
-  blink = 0,
-  happy = false,
-  dust = 0,
-}) {
-  const up = eased(clamp((trunk + 1) / 2));
-  const bob = step == null ? 0 : Math.sin(step * TAU * 2) * 0.008;
-  /** A leg: where it's fixed, and how far on it is in its step. near: is it on our side? */
-  const leg = (x, when, near) => {
-    const s = step == null ? 0 : Math.sin((step + when) * TAU);
-    const lift = step == null ? 0 : Math.max(0, Math.cos((step + when) * TAU)) * 0.05;
-    const foot = [x - s * 0.07, -0.07 - lift];
-    const list = near ? run(x - 0.1, 0, x + 0.1, 0, HIDE[1], HIDE[2], HIDE[2]) : HIDE[3];
-    return [
-      [limb([[x, -0.42], [x, -0.3], [foot[0] * 0.5 + x * 0.5, -0.2], foot], near ? 0.095 : 0.085, 0.08), list], // prettier-ignore
-      [oval(foot[0] - 0.01, foot[1] + 0.045, 0.092, 0.035), near ? HIDE[2] : HIDE[3]],
-      // (its nails)
-      ...(near ? [-0.06, 0, 0.055].map((a) => [oval(foot[0] + a - 0.02, foot[1] + 0.05, 0.018, 0.016), '#d6b8c4', inside]) : []), // prettier-ignore
-    ];
-  };
-  const [hx, hy] = [-0.33, -0.7 + bob - up * 0.02];
-  // its trunk: where it bends, hanging down or held up
-  const bends = [
-    [hx - 0.13, hy + 0.06],
-    [partway(hx - 0.25, hx - 0.33, up), partway(hy + 0.2, hy + 0.14, up)],
-    [partway(hx - 0.25 - curl * 0.02, hx - 0.52, up), partway(hy + 0.42, hy - 0.04, up)],
-    [partway(hx - 0.16 - curl * 0.2, hx - 0.38, up), partway(hy + 0.5 - curl * 0.06, hy - 0.42, up)],
-  ];
-  const wing = 1 + ear * 0.16;
-  return [
-    // its far side
-    ...leg(-0.14, 0.5, false),
-    ...leg(0.34, 0, false),
-    [limb([[0.52, -0.62 + bob], [0.6, -0.56], [0.6 + tail * 0.04, -0.42], [0.62 + tail * 0.07, -0.3]], 0.022, 0.012), HIDE[2]], // prettier-ignore
-    [oval(0.625 + tail * 0.075, -0.275, 0.02, 0.045, -0.02 * tail), '#33204a'],
-    [oval(hx + 0.14, hy + 0.02, 0.13 * wing, 0.2, 0.03), HIDE[3]],
-    // its body
-    [
-      blob([[-0.34, -0.5 + bob], [-0.24, -0.78 + bob], [0.02, -0.88 + bob], [0.34, -0.84 + bob], [0.56, -0.66 + bob], [0.57, -0.42 + bob], [0.34, -0.28 + bob], [0.02, -0.26 + bob], [-0.24, -0.32 + bob]]), // prettier-ignore
-      run(0, -0.9, 0, -0.24, HIDE[0], HIDE[1], HIDE[2], HIDE[3]),
-    ],
-    ...leg(0.44, 0.5, true),
-    ...leg(-0.04, 0, true),
-    // (powder, where it was hit)
-    ...(dust ? [[oval(0.14, -0.7 + bob, 0.24, 0.14, 0.02), round(0.14, -0.7, 0.22, `rgba(255, 92, 180, ${0.85 * dust})`, `rgba(255, 92, 180, ${0.6 * dust})`, 'rgba(255, 92, 180, 0)'), inside], [oval(0.4, -0.58 + bob, 0.16, 0.12), round(0.4, -0.58, 0.14, `rgba(255, 190, 70, ${0.85 * dust})`, 'rgba(255, 190, 70, 0)'), inside]] : []), // prettier-ignore
-    // its head, and its trunk
-    [blob([[hx - 0.2, hy + 0.1], [hx - 0.17, hy - 0.1], [hx - 0.03, hy - 0.24], [hx + 0.13, hy - 0.2], [hx + 0.22, hy], [hx + 0.14, hy + 0.2], [hx - 0.06, hy + 0.23]]), round(hx - 0.02, hy - 0.08, 0.34, HIDE[0], HIDE[1], HIDE[2])], // prettier-ignore
-    [limb([bends[0], bends[1], bends[2], bends[3]], 0.088, 0.036), run(hx - 0.4, 0, hx, 0, HIDE[2], HIDE[1])], // prettier-ignore
-    // (its mouth: shut, or open wide)
-    ...(happy
-      ? [[blob([[hx - 0.13, hy + 0.13], [hx + 0.03, hy + 0.17], [hx + 0.05, hy + 0.27], [hx - 0.05, hy + 0.36], [hx - 0.14, hy + 0.3]]), HIDE[2]], [blob([[hx - 0.12, hy + 0.15], [hx + 0.01, hy + 0.19], [hx + 0.01, hy + 0.26], [hx - 0.05, hy + 0.31], [hx - 0.115, hy + 0.27]]), '#d9567c', inside]] // prettier-ignore
-      : [[blob([[hx - 0.12, hy + 0.13], [hx, hy + 0.19], [hx + 0.02, hy + 0.25], [hx - 0.06, hy + 0.275], [hx - 0.13, hy + 0.23]]), HIDE[2]]]), // prettier-ignore
-    ...[0.3, 0.45, 0.6, 0.75].map((t) => {
-      // (creases across its trunk)
-      const u = 1 - t;
-      const at = [0, 1].map((k) => u ** 3 * bends[0][k] + 3 * u * u * t * bends[1][k] + 3 * u * t * t * bends[2][k] + t ** 3 * bends[3][k]); // prettier-ignore
-      const on = [0, 1].map((k) => u * u * (bends[1][k] - bends[0][k]) + 2 * u * t * (bends[2][k] - bends[1][k]) + t * t * (bends[3][k] - bends[2][k])); // prettier-ignore
-      const q = (partway(0.088, 0.036, t) * 0.8) / Math.hypot(...on);
-      return [line([[at[0] - on[1] * q, at[1] + on[0] * q], [at[0] + on[0] * 0.02, at[1] + on[1] * 0.02], [at[0] + on[1] * q, at[1] - on[0] * q]]), 'rgba(60, 36, 84, 0.34)', { line: 0.009, inside: true }]; // prettier-ignore
-    }),
-    // its ear
-    [blob([[hx + 0.02, hy - 0.16], [hx + 0.16 * wing, hy - 0.24], [hx + 0.34 * wing, hy - 0.12], [hx + 0.33 * wing, hy + 0.1], [hx + 0.2 * wing, hy + 0.27], [hx + 0.09, hy + 0.2], [hx + 0.02, hy + 0.04]]), run(hx, 0, hx + 0.34 * wing, 0, HIDE[1], HIDE[0])], // prettier-ignore
-    [blob([[hx + 0.07, hy - 0.1], [hx + 0.17 * wing, hy - 0.17], [hx + 0.28 * wing, hy - 0.08], [hx + 0.27 * wing, hy + 0.08], [hx + 0.18 * wing, hy + 0.19], [hx + 0.1, hy + 0.12]]), 'rgba(226, 130, 160, 0.42)', inside], // prettier-ignore
-    // its eye, and a blush
-    ...(blink || happy
-      ? [[line([[hx - 0.115, hy - 0.005], [hx - 0.08, hy + (happy ? -0.05 : 0.02)], [hx - 0.045, hy - 0.005]]), '#21142f', { line: 0.016, inside: true }]] // prettier-ignore
-      : [[oval(hx - 0.08, hy - 0.01, 0.026, 0.032), '#21142f', inside], [oval(hx - 0.09, hy - 0.022, 0.009, 0.01), '#ffffff', inside], [line([[hx - 0.1, hy - 0.05], [hx - 0.07, hy - 0.062], [hx - 0.045, hy - 0.04]]), '#21142f', { line: 0.01, inside: true }]]), // prettier-ignore
-    [oval(hx - 0.06, hy + 0.08, 0.045, 0.028), 'rgba(255, 130, 150, 0.45)', inside],
-    // marigolds round its neck
-    ...Array.from({ length: 9 }, (_, n) => {
-      const a = (n / 8) * 2.5 - 0.35;
-      return [oval(hx + 0.17 + Math.sin(a) * 0.1 - 0.02, hy - 0.2 + n * 0.062 + Math.sin(a) * 0.02, 0.04, 0.038), n % 2 ? '#ffb02e' : '#f4801f']; // prettier-ignore
-    }),
-  ];
-}
-
-// ---------------- cats ----------------
-const COATS = {
-  ginger: {
-    top: '#ffb45e',
-    main: '#e07a3a',
-    deep: '#9a3f3c',
-    belly: '#ffe3bd',
-    stripe: 'rgba(150, 52, 40, 0.55)',
-  },
-  plum: {
-    top: '#9a7ba0',
-    main: '#5d4068',
-    deep: '#3a2348',
-    belly: '#f2dcd8',
-    stripe: 'rgba(40, 18, 56, 0.45)',
-  },
+// How it holds its trunk: the points that go through its middle.
+const TRUNKS = {
+  low: [[-0.34, 0.6], [-0.44, 0.44], [-0.52, 0.27], [-0.62, 0.2], [-0.69, 0.27]], // prettier-ignore
+  out: [[-0.34, 0.6], [-0.48, 0.47], [-0.66, 0.42], [-0.8, 0.5], [-0.84, 0.63]], // prettier-ignore
+  up: [[-0.34, 0.62], [-0.52, 0.56], [-0.72, 0.66], [-0.8, 0.88], [-0.74, 1.08]], // prettier-ignore
 };
-/** A cat's head, turned to us, its middle at (x, y). look: where its eyes look (-1 to 1), shut: how far they're shut (0 to 1), wide: are they wide open? */
-function catHead(x, y, c, { look = 0, shut = 0, wide = false, dust = 0 }) {
-  /** One of its ears: s is its side. */
-  const ear = (s) => [
-    [blob([[x + s * 0.17, y - 0.02], [x + s * 0.2, y - 0.2], [x + s * 0.17, y - 0.31], [x + s * 0.05, y - 0.15]]), c.main], // prettier-ignore
-    [blob([[x + s * 0.155, y - 0.08], [x + s * 0.175, y - 0.2], [x + s * 0.16, y - 0.25], [x + s * 0.09, y - 0.15]]), '#f08a92', inside], // prettier-ignore
-  ];
-  return [
-    ...ear(-1),
-    ...ear(1),
-    [oval(x, y, 0.215, 0.175), round(x, y - 0.1, 0.3, c.top, c.main, c.main)],
-    ...[-0.06, 0, 0.06].map((a) => [line([[x + a, y - 0.155], [x + a * 0.9, y - 0.12], [x + a * 0.7, y - 0.085]]), c.stripe, { line: 0.022, inside: true }]), // prettier-ignore
-    [oval(x, y + 0.075, 0.105, 0.075), c.belly, inside],
-    // its eyes: shut, or open
-    ...(shut > 0.5
-      ? [-1, 1].map((s) => [line([[x + s * 0.13, y - 0.005], [x + s * 0.09, y + 0.03], [x + s * 0.05, y - 0.005]]), '#2a1534', { line: 0.018, inside: true }]) // prettier-ignore
-      : [-1, 1].flatMap((s) => [[oval(x + s * 0.092, y - 0.005, wide ? 0.05 : 0.042, wide ? 0.055 : 0.044), '#fff6c8', inside], [oval(x + s * 0.092 + look * 0.014, y - 0.003, wide ? 0.02 : 0.024, wide ? 0.026 : 0.038), '#2a1534', inside]])), // prettier-ignore
-    [
-      blob([
-        [x - 0.022, y + 0.04],
-        [x + 0.022, y + 0.04],
-        [x, y + 0.066],
-      ]),
-      '#e0647a',
-      inside,
-    ],
-    ...[-1, 1].map((s) => [line([[x, y + 0.068], [x + s * 0.02, y + 0.108], [x + s * 0.046, y + 0.084]]), '#8a4450', { line: 0.011, inside: true }]), // prettier-ignore
-    ...(dust ? [[oval(x + 0.05, y - 0.08, 0.14, 0.09), round(x + 0.05, y - 0.08, 0.13, `rgba(255, 96, 184, ${dust * 0.9})`, 'rgba(255, 96, 184, 0)'), inside]] : []), // prettier-ignore
-  ];
-}
-/** A cat that walks to the right. step: how far it is in its step (0 to 1, and round again); tail: -1 to 1. Its feet are on the line under it. */
-export function catWalks({ step = 0, tail = 0, coat = 'ginger', look = 0, blink = 0 }) {
-  const c = COATS[coat];
-  const bob = Math.sin(step * TAU * 2) * 0.012;
-  /** A leg, fixed at (x, y): its foot goes back along the ground, and then through the air to the front. bend: which way its knee goes. */
-  const leg = (x, y, when, near, bend) => {
-    const s = (step + when) % 1;
-    const on = s < 0.6;
-    const t = on ? s / 0.6 : (s - 0.6) / 0.4;
-    const fx = x + 0.13 * (on ? 1 - 2 * t : 2 * eased(t) - 1);
-    const fy = -0.035 - (on ? 0 : Math.sin(t * Math.PI) * 0.09);
+/** Points between two rows of them, t of the way. */
+const halfway = (a, b, t) => a.map((p, n) => p.map((c, k) => c + (b[n][k] - c) * t));
+/**
+ * The young elephant, `one` dots high. trunk: how high it holds its trunk (0: low, 1: out, 2: up over its head), curl: how far the trunk's end is rolled in (-1 to 1), ear: how
+ * far its ears are out (0 to 1), step: where it is in a stride (0 to 1; null: it stands), shut: are its eyes shut? glad: is its mouth open? tail: -1 to 1.
+ */
+export const elephantStands = keeper((one, trunk, curl, ear, step, shut, glad, tail) => {
+  const nose = trunk < 1 ? halfway(TRUNKS.low, TRUNKS.out, trunk) : halfway(TRUNKS.out, TRUNKS.up, trunk - 1); // prettier-ignore
+  const [tip, before] = [nose[4], nose[3]];
+  nose[4] = [tip[0] + curl * 0.06, tip[1] + curl * 0.02];
+  nose[3] = [before[0] + curl * 0.02, before[1]];
+  /** A leg at x, `at` of a stride after the first. far: one on its other side. */
+  const leg = (x, at, far) => {
+    const a = step == null ? 0 : (step + at) * Math.PI * 2;
+    const swing = step == null ? 0 : Math.cos(a) * 0.055;
+    const lift = step == null ? 0 : Math.max(0, Math.sin(a)) * 0.05;
+    const dim = far ? 0.2 : 0;
+    const z = far ? -1 : 0.5;
     return [
-      limb([[x, y], [x + bend, y * 0.66], [partway(x, fx, 0.6) + bend * 0.8, y * 0.3 + fy * 0.5], [fx, fy]], near ? 0.07 : 0.06, 0.034), // prettier-ignore
-      near ? run(0, y, 0, 0, c.main, c.main, c.belly) : c.deep,
+      ...limb([[x, 0.46], [x + swing * 0.5, 0.24], [x + swing, 0.08 + lift]], 0.115, 0.1, z, HIDE, { dim }), // prettier-ignore
+      ball(x + swing - 0.005, 0.055 + lift, 0.115, 0.058, z + 0.05, HIDE, { dim }),
     ];
   };
-  return [
-    leg(0.34, -0.5, 0.5, false, -0.03),
-    leg(-0.34, -0.5, 0.25, false, 0.05),
-    [limb([[-0.5, -0.62 + bob], [-0.78, -0.6], [-0.86 + tail * 0.03, -0.9], [-0.7 + tail * 0.1, -1.14]], 0.05, 0.036), run(0, -0.6, 0, -1.15, c.main, c.main, c.deep)], // prettier-ignore
+  const bob = step == null ? 0 : Math.abs(Math.sin(step * Math.PI * 2)) * 0.012;
+  const wide = 0.15 + ear * 0.06; // its ears, seen from in front
+  return made(
     [
-      blob([[-0.58, -0.58 + bob], [-0.46, -0.76 + bob], [-0.1, -0.71 + bob], [0.3, -0.76 + bob], [0.55, -0.66 + bob], [0.5, -0.44 + bob], [0.1, -0.37 + bob], [-0.3, -0.42 + bob], [-0.52, -0.42 + bob]]), // prettier-ignore
-      run(0, -0.76, 0, -0.38, c.top, c.main, c.main, c.belly),
+      ...limb([[0.66, 0.66], [0.75, 0.56], [0.75 + tail * 0.05, 0.4]], 0.028, 0.018, -0.5, HIDE), // prettier-ignore
+      ball(0.755 + tail * 0.055, 0.37, 0.03, 0.045, -0.4, HIDE, { dim: 0.3 }),
+      ...leg(0.13, 0.5, true),
+      ...leg(0.43, 0, true),
+      ball(0.24, 0.57 + bob, 0.38, 0.27, 0, HIDE),
+      ball(0.46, 0.57 + bob, 0.25, 0.265, 0.05, HIDE),
+      ball(0.0, 0.57 + bob, 0.24, 0.26, 0.05, HIDE),
+      ...leg(-0.03, 0, false),
+      ...leg(0.53, 0.5, false),
+      // the cloth on its back, with a golden edge, and a flower in its middle
+      ball(0.27, 0.665 + bob, 0.235, 0.215, 0.62, THREAD, { flat: 0.4 }),
+      ball(0.27, 0.68 + bob, 0.21, 0.205, 0.68, CLOTH, { flat: 0.3 }),
+      ball(0.27, 0.66 + bob, 0.06, 0.06, 0.95, THREAD, { flat: 0.6, edge: false }),
+      // a string of marigolds round its neck
+      ...Array.from({ length: 9 }, (_, n) => {
+        const a = (n / 8) * Math.PI;
+        return ball(-0.27 - Math.cos(a) * 0.26, 0.56 - Math.sin(a) * 0.17 + bob, 0.044, 0.044, 1.1, n % 2 ? FLOWER : THREAD); // prettier-ignore
+      }),
+      // its ears, its head, and its cheeks
+      ...both((s) => ball(-0.28 + s * (0.2 + wide * 0.72), 0.77 + bob - ear * 0.01, wide, 0.215, 0.9, HIDE, { flat: 0.3, dim: 0.06 })), // prettier-ignore
+      ...both((s) => ball(-0.28 + s * (0.2 + wide * 0.72), 0.77 + bob - ear * 0.01, wide * 0.68, 0.15, 1.1, INSIDE, { flat: 0.5, edge: false })), // prettier-ignore
+      ball(-0.28, 0.78 + bob, 0.225, 0.215, 1.4, HIDE),
+      ...both((s) => ball(-0.28 + s * 0.075, 0.9 + bob, 0.13, 0.1, 1.42, HIDE)),
+      ball(-0.3, 0.64 + bob, 0.165, 0.13, 1.45, HIDE),
+      ...(glad ? [ball(-0.24, 0.53 + bob, 0.085, 0.062, 1.62, INSIDE, { flat: 0.8, dim: 0.3, edge: false }), ball(-0.24, 0.505 + bob, 0.055, 0.03, 1.7, ROSE, { flat: 0.8, edge: false })] : []), // prettier-ignore
+      // (the painted patch on its forehead)
+      point([[-0.35, 0.945 + bob], [-0.21, 0.945 + bob], [-0.28, 0.8 + bob]], 1.78, THREAD, { edge: false }), // prettier-ignore
+      point([[-0.325, 0.935 + bob], [-0.235, 0.935 + bob], [-0.28, 0.84 + bob]], 1.8, CLOTH, { edge: false }), // prettier-ignore
+      ...limb(nose.map(([x, y]) => [x, y + bob]), 0.088, 0.046, 1.85, HIDE, {}), // prettier-ignore
     ],
-    ...[-0.34, -0.2, -0.06, 0.08, 0.22].map((x) => [line([[x, -0.725 + bob], [x + 0.03, -0.64 + bob], [x + 0.01, -0.55 + bob]]), c.stripe, { line: 0.035, inside: true }]), // prettier-ignore
-    leg(-0.42, -0.5, 0.75, true, 0.06),
-    leg(0.42, -0.5, 0, true, -0.04),
-    ...catHead(0.62, -0.8 + bob, c, { look, shut: blink }),
-  ];
-}
-/** A cat that sits, its front to us. tail: -1 to 1; shut: are its eyes shut (0 to 1)? wide: is it startled? dust: powder on it (0 to 1). */
-export function catSits({ tail = 0, coat = 'plum', look = 0, shut = 0, wide = false, dust = 0, puff = 0 }) {
-  const c = COATS[coat];
-  const fat = 0.045 + puff * 0.045;
-  return [
-    [limb([[0.16, -0.08], [0.42, -0.02], [0.52 + tail * 0.03, -0.16], [0.44 + tail * 0.1, -0.36 - puff * 0.3]], fat, fat * 0.8), run(0.1, 0, 0.5, 0, c.main, c.deep)], // prettier-ignore
-    [blob([[-0.25, -0.08], [-0.25, -0.34], [-0.13, -0.6], [0.13, -0.6], [0.25, -0.34], [0.25, -0.08], [0.1, 0.02], [-0.1, 0.02]]), run(0, -0.6, 0, 0, c.top, c.main, c.deep)], // prettier-ignore
+    one,
     [
-      blob([
-        [-0.1, -0.56],
-        [0.1, -0.56],
-        [0.1, -0.3],
-        [0, -0.16],
-        [-0.1, -0.3],
-      ]),
-      c.belly,
-      inside,
+      // (its eyes)
+      ...both((s) => ({
+        x: -0.28 + s * 0.135,
+        y: 0.765 + bob,
+        rows: shut ? (glad ? ['.kk.', 'k..k'] : ['k..k', '.kk.']) : ['.kk', 'wkk', 'kkk'],
+        small: shut ? ['kk'] : ['wk', 'kk'],
+        from: 36,
+        ink: INK,
+      })),
+      ...both((s) => ({ x: -0.28 + s * 0.2, y: 0.675 + bob, rows: ['pp'], small: ['p'], from: 36, ink: INK })), // prettier-ignore
+      // (its toenails)
+      ...[-0.03, 0.53].flatMap((x) => (step == null && one > 30 ? [-0.065, 0, 0.055].map((a) => ({ x: x + a - 0.01, y: 0.025, rows: ['t'], ink: INK })) : [])), // prettier-ignore
+    ]
+  );
+});
+
+// How it holds its trunk when its head is seen from the side.
+const SIDEWAYS = {
+  low: [[-0.44, 0.7], [-0.57, 0.56], [-0.64, 0.38], [-0.68, 0.24], [-0.8, 0.22]], // prettier-ignore
+  out: [[-0.44, 0.72], [-0.62, 0.62], [-0.8, 0.6], [-0.94, 0.7], [-0.93, 0.87]], // prettier-ignore
+  up: [[-0.44, 0.76], [-0.64, 0.74], [-0.8, 0.88], [-0.83, 1.1], [-0.68, 1.22]], // prettier-ignore
+};
+/**
+ * The young elephant as a shadow, `one` dots high: with its head from the side, as that's how anybody can tell what it is. (Its colours don't matter.) The rest: as for
+ * elephantStands.
+ */
+export const elephantShade = keeper((one, trunk, curl, ear, step, tail) => {
+  const nose = trunk < 1 ? halfway(SIDEWAYS.low, SIDEWAYS.out, trunk) : halfway(SIDEWAYS.out, SIDEWAYS.up, trunk - 1); // prettier-ignore
+  nose[4] = [nose[4][0] + curl * 0.07, nose[4][1] + curl * 0.03];
+  return made(
+    [
+      ...limb([[0.66, 0.66], [0.79, 0.58], [0.84 + tail * 0.05, 0.38]], 0.03, 0.022, 0, HIDE), // prettier-ignore
+      ball(0.84 + tail * 0.06, 0.36, 0.04, 0.055, 0, HIDE),
+      ball(0.24, 0.57, 0.38, 0.27, 0, HIDE),
+      ball(0.46, 0.57, 0.25, 0.265, 0, HIDE),
+      ball(0.0, 0.57, 0.24, 0.26, 0, HIDE),
+      // its legs, in a stride
+      ...[[-0.03, 0], [0.13, 0.5], [0.43, 0], [0.53, 0.5]].flatMap(([x, at]) => limb([[x, 0.46], [x + (step == null ? 0 : Math.cos((step + at) * 6.283) * 0.055), 0.06]], 0.11, 0.1, 0, HIDE)), // prettier-ignore
+      // its head: a high forehead, a jaw, and an ear that stands off when it flaps
+      ball(-0.27, 0.8, 0.2, 0.2, 0, HIDE),
+      ball(-0.35, 0.87, 0.14, 0.13, 0, HIDE),
+      ball(-0.33, 0.64, 0.13, 0.12, 0, HIDE),
+      ball(-0.08 + ear * 0.03, 0.78 + ear * 0.09, 0.13 + ear * 0.05, 0.2, 0, HIDE, { turn: -0.04 - ear * 0.05 }), // prettier-ignore
+      ...limb(nose, 0.095, 0.045, 0, HIDE), // prettier-ignore
     ],
-    ...[-1, 1].map((s) => [limb([[s * 0.075, -0.36], [s * 0.09, -0.24], [s * 0.085, -0.12], [s * 0.085, -0.035]], 0.055, 0.045), run(0, -0.36, 0, 0, c.main, c.belly), inside]), // prettier-ignore
-    ...[-1, 1].map((s) => [oval(s * 0.095, -0.025, 0.065, 0.04), c.belly]),
-    ...(dust ? [[oval(-0.1, -0.4, 0.16, 0.14), round(-0.1, -0.4, 0.15, `rgba(255, 184, 66, ${dust * 0.9})`, 'rgba(255, 184, 66, 0)'), inside]] : []), // prettier-ignore
-    ...catHead(0, -0.74, c, { look, shut, wide, dust }),
-  ];
-}
+    one
+  );
+});
+
+// ---------------- the goat ----------------
+/**
+ * The goat, a kid, `one` dots high. tug: how hard it pulls at something (0 to 1; it leans back), chew: 0 or 1, ear: 0 or 1, up: how far it has lifted its head (0 to 1),
+ * open: is its mouth open? shut: are its eyes?
+ */
+export const goatNibbles = keeper((one, tug, chew, ear, up, open, shut) => {
+  const [lx, ly] = [tug * 0.07, -tug * 0.02];
+  const [hx, hy] = [-0.33 + lx + up * 0.03, 0.66 + ly + up * 0.1];
+  const gape = open ? 0.045 : 0;
+  /** A leg from a hip at x. far: one on its other side. */
+  const leg = (x, far, lean) => {
+    const dim = far ? 0.18 : 0;
+    const z = far ? -1 : 0.4;
+    return [
+      ...limb([[x + lx * 0.8, 0.36], [x + lean * 0.5, 0.2], [x + lean, 0.05]], 0.068, 0.042, z, FLEECE, { dim }), // prettier-ignore
+      ball(x + lean - 0.008, 0.028, 0.05, 0.03, z + 0.05, HORN, { dim: 0.2 }),
+    ];
+  };
+  return made(
+    [
+      ball(0.48 + lx, 0.6 + ly + (chew ? 0.01 : 0), 0.05, 0.08, 0.3, FLEECE, { turn: -0.06 }),
+      ...leg(0.0, true, -0.04 - tug * 0.05),
+      ...leg(0.3, true, 0.02 - tug * 0.06),
+      ball(0.15 + lx, 0.45 + ly, 0.3, 0.19, 0, FLEECE),
+      ball(0.32 + lx, 0.47 + ly, 0.18, 0.185, 0.05, FLEECE),
+      ball(0.35 + lx, 0.52 + ly, 0.13, 0.12, 0.25, PATCH, { flat: 0.3 }),
+      ball(0.12 + lx, 0.56 + ly, 0.09, 0.065, 0.32, PATCH, { flat: 0.3 }),
+      ball(-0.07 + lx, 0.48 + ly, 0.17, 0.19, 0.05, FLEECE),
+      ...leg(-0.1, false, -0.05 - tug * 0.05),
+      ...leg(0.4, false, 0.02 - tug * 0.06),
+      ...limb([[-0.1 + lx, 0.52 + ly], [(-0.2 + hx) / 2 + lx * 0.5, (0.58 + hy) / 2], [hx + 0.05, hy - 0.02]], 0.145, 0.13, 0.3, PATCH), // prettier-ignore
+      // its horns, and ears that hang
+      ...both((s) => limb([[hx + 0.02 + s * 0.065, hy + 0.15], [hx + 0.05 + s * 0.09, hy + 0.24], [hx + 0.12 + s * 0.095, hy + 0.29]], 0.038, 0.018, 1.3, HORN)), // prettier-ignore
+      ...both((s) => limb([[hx + 0.02 + s * 0.16, hy + 0.09], [hx + 0.03 + s * (0.25 + ear * 0.03), hy + 0.02 + ear * 0.05], [hx + 0.03 + s * (0.235 + ear * 0.07), hy - 0.16 + ear * 0.08]], 0.045, 0.056, 1.2, PATCH)), // prettier-ignore
+      ball(hx, hy + 0.03, 0.18, 0.165, 1, PATCH),
+      ball(hx - 0.03, hy - 0.02, 0.1, 0.16, 1.25, FLEECE, { flat: 0.3 }), // (the white down its face)
+      ball(hx - 0.05, hy - 0.105 - (open ? 0 : chew * 0.01), 0.112, 0.088, 1.4, FLEECE),
+      ...(open ? [ball(hx - 0.045, hy - 0.185, 0.066, 0.05, 1.45, INSIDE, { flat: 0.8, dim: 0.2, edge: false })] : []), // prettier-ignore
+      point([[hx - 0.07, hy - 0.17 - gape], [hx + 0.015, hy - 0.17 - gape], [hx - 0.02, hy - 0.27 - gape]], 1.3, FLEECE), // prettier-ignore
+    ],
+    one,
+    [
+      ...both((s) => ({ x: hx - 0.012 + s * 0.105, y: hy + 0.045, rows: shut ? ['k.k', '.k.'] : ['wk', 'kk'], small: shut ? ['kk'] : ['k', 'k'], from: 24, ink: INK })), // prettier-ignore
+      { x: hx - 0.055, y: hy - 0.08, rows: ['p.p'], small: ['p'], from: 24, ink: INK },
+      { x: hx - 0.055, y: hy - 0.13, rows: open ? ['k'] : ['kkk'], small: ['k'], from: 24, ink: INK },
+    ]
+  );
+});
+/** Where its mouth is, in heights of its own: [x, y]. */
+export const GOAT_BITES = [-0.4, 0.54];
+/** Where the end of the young elephant's trunk is when it holds it up: [x, y]. */
+export const TRUNK_ENDS = [-0.72, 1.1];
 
 // ---------------- parakeets ----------------
-const LEAF = ['#c6f07a', '#6cc24e', '#2f8a4c', '#175a44'];
-/** A parakeet on its perch, looking to the left, its feet at (0, 0). turn: how far its head is turned (-1 to 1); nod: 0 to 1; blink: 0 or 1. */
-export function parakeetSits({ turn = 0, nod = 0, blink = 0 }) {
-  const [hx, hy] = [-0.13 - nod * 0.06 + turn * 0.02, -0.82 + nod * 0.08];
-  return [
-    [limb([[0.1, -0.22], [0.2, 0.1], [0.26, 0.4], [0.3, 0.78]], 0.07, 0.018), run(0, -0.2, 0, 0.8, LEAF[2], LEAF[2], '#2c8f9a')], // prettier-ignore
-    [blob([[-0.24, -0.5], [-0.2, -0.78], [0.02, -0.86], [0.18, -0.6], [0.2, -0.3], [0.1, -0.08], [-0.1, -0.08]]), run(-0.24, 0, 0.2, 0, LEAF[0], LEAF[1], LEAF[2])], // prettier-ignore
-    [blob([[0.0, -0.68], [0.16, -0.66], [0.26, -0.36], [0.24, 0.06], [0.1, -0.1], [0.02, -0.36]]), run(0, -0.7, 0.1, 0.05, LEAF[1], LEAF[2], LEAF[3]), inside], // prettier-ignore
-    [oval(hx, hy, 0.185, 0.175), round(hx - 0.05, hy - 0.06, 0.24, LEAF[0], LEAF[1])],
-    [line([[hx - 0.16, hy + 0.1], [hx + 0.02, hy + 0.2], [hx + 0.17, hy + 0.05]]), '#f0709a', { line: 0.04, inside: true }], // prettier-ignore
-    [blob([[hx - 0.15, hy - 0.07], [hx - 0.29, hy - 0.02], [hx - 0.27, hy + 0.1], [hx - 0.2, hy + 0.06], [hx - 0.13, hy + 0.06]]), '#e8404e'], // prettier-ignore
-    [oval(hx - 0.05, hy - 0.03, 0.04, 0.042), '#ffe9b0', inside],
-    [oval(hx - 0.053, hy - 0.03, blink ? 0.035 : 0.022, blink ? 0.008 : 0.026), '#2a1534', inside],
-    ...[-0.06, 0.05].map((x) => [oval(x, 0.0, 0.03, 0.035), '#d98a86']),
-  ];
-}
-/** A parakeet that flies to the left. flap: where its wings are (-1: down, 1: up). */
-export function parakeetFlies({ flap = 0 }) {
-  const tip = -flap * 0.72;
-  return [
+/** A parakeet on its perch, `one` dots high (without its tail, which hangs down behind). nod: how far it bows (0 to 1), turn: does it look back? shut: is its eye shut? */
+export const parakeetSits = keeper((one, nod, turn, shut) => {
+  const way = turn ? -1 : 1;
+  const [hx, hy] = [-0.06 - nod * 0.12 + (turn ? 0.06 : 0), 0.76 - nod * 0.14];
+  return made(
     [
-      blob([
-        [0.02, -0.06],
-        [0.24, -0.04],
-        [0.42, tip * 0.8 - 0.1],
-        [0.3, tip - 0.05],
-        [0.08, tip * 0.6 - 0.1],
-      ]),
-      LEAF[3],
+      ...limb([[0.1, 0.24], [0.2, -0.2], [0.27, -0.66]], 0.1, 0.035, -0.4, GREEN, { dim: 0.1 }), // prettier-ignore
+      ball(0.03, 0.36, 0.2, 0.33, 0, GREEN, { turn: -0.03 }),
+      ball(0.13, 0.32, 0.13, 0.28, 0.3, GREEN, { turn: -0.05, dim: 0.14 }), // (its wing)
+      ball(hx, hy, 0.2, 0.19, 0.6, GREEN),
+      ball(hx, hy - 0.15, 0.19, 0.045, 0.85, ROSE, { edge: false, flat: 0.5 }),
+      point([[hx - way * 0.15, hy + 0.06], [hx - way * 0.34, hy - 0.05], [hx - way * 0.15, hy - 0.1]], 1, ROSE), // prettier-ignore
     ],
-    [limb([[0.24, 0.02], [0.5, 0.05], [0.72, 0.07], [0.98, 0.06 + flap * 0.04]], 0.07, 0.016), run(0.2, 0, 1, 0, LEAF[1], LEAF[2], '#2c8f9a')], // prettier-ignore
-    [blob([[-0.34, 0], [-0.18, -0.13], [0.12, -0.12], [0.34, 0.01], [0.12, 0.13], [-0.18, 0.12]]), run(0, -0.13, 0, 0.13, LEAF[1], LEAF[0], LEAF[1])], // prettier-ignore
-    [oval(-0.36, -0.04, 0.135, 0.125), round(-0.4, -0.08, 0.18, LEAF[0], LEAF[1])],
+    one,
     [
-      line([
-        [-0.29, -0.15],
-        [-0.22, -0.02],
-        [-0.28, 0.09],
-      ]),
-      '#f0709a',
-      { line: 0.035, inside: true },
-    ],
+      {
+        x: hx - way * 0.07,
+        y: hy + 0.04,
+        rows: shut ? ['kk'] : ['wk', 'kk'],
+        small: ['k'],
+        from: 14,
+        ink: INK,
+      },
+    ]
+  );
+});
+/** One in flight, `one` dots as it would be high if it sat. flap: -1 (its wings are down) to 1 (up). */
+export const parakeetFlies = keeper((one, flap) =>
+  made(
     [
-      blob([
-        [-0.46, -0.1],
-        [-0.57, -0.04],
-        [-0.54, 0.04],
-        [-0.46, 0.02],
-      ]),
-      '#e8404e',
+      ...limb([[0.3, 0.02], [0.62, 0.06], [0.98, 0.04]], 0.09, 0.03, -0.3, GREEN, { dim: 0.1 }), // prettier-ignore
+      ...limb([[0.04, 0.05], [0.1, 0.05 + flap * 0.28], [0.22, 0.05 + flap * 0.52]], 0.12, 0.05, -0.6, GREEN, { dim: 0.22 }), // prettier-ignore
+      ball(0.06, 0, 0.32, 0.15, 0, GREEN),
+      ball(-0.28, 0.06, 0.17, 0.15, 0.3, GREEN),
+      point([[-0.4, 0.12], [-0.58, 0.02], [-0.4, -0.03]], 0.4, ROSE), // prettier-ignore
+      ...limb([[-0.02, 0.05], [0.02, 0.05 + flap * 0.34], [0.16, 0.06 + flap * 0.62]], 0.15, 0.06, 0.6, GREEN), // prettier-ignore
     ],
-    [oval(-0.4, -0.06, 0.02, 0.024), '#2a1534', inside],
-    [blob([[-0.12, -0.05], [0.14, -0.04], [0.34, tip * 0.75], [0.2, tip], [-0.04, tip * 0.66]]), run(0, 0, 0.2, tip, LEAF[1], LEAF[2], LEAF[3])], // prettier-ignore
-  ];
-}
+    one,
+    [{ x: -0.32, y: 0.09, rows: ['k'], ink: INK }]
+  )
+);

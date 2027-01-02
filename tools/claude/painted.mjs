@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // What the scenes in pixel art cost (Night Walk, Seaside Station, After the Rain, Alleycat, Sky Harbor, After
-// Hours), and the pictures they're made of. Such a scene is painted once (js/night-walk.js, js/station.js,
-// js/after-rain.js, js/alley.js, js/sky-harbor.js, js/after-hours.js), and then put together dot by dot, 12 times a
-// second (24 in a win: js/backgrounds-*.js). This runs both without a browser.
+// Hours, Silk Yard), and the pictures they're made of. Such a scene is painted once (js/night-walk.js,
+// js/station.js, js/after-rain.js, js/alley.js, js/sky-harbor.js, js/after-hours.js, js/silk.js), and then put
+// together dot by dot, 12 times a second (24 in a win: js/backgrounds-*.js). This runs both without a browser.
 //
 //   node tools/claude/painted.mjs                       how long each part takes, at four sizes of window
 //   node tools/claude/painted.mjs after-the-rain 412x883 1280x800      one theme (or more), at these sizes
@@ -17,7 +17,7 @@
 //
 // "painting" is done off the game's own thread, so it only says how long the scene is in coming. "getting ready"
 // holds the game up, once. "calm" and "win" are for one picture: a phone of 2020 takes about 4 times as long, and has
-// 83 ms for each, or 42 in a win. (Castle, Treasure and Silk Yard are drawn by the browser: speed.py measures those.)
+// 83 ms for each, or 42 in a win. (Castle and Treasure are drawn by the browser: speed.py measures those.)
 import { execFileSync, execSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -49,6 +49,7 @@ async function scenesIn(js) {
     ['after-the-rain', 'after-rain.js', 'rainPictures', 'backgrounds-after-rain.js', 'rainPlay', ['scene', 'in-the-sun', 'map', 'mirrored', 'clouds', 'clouds-open']], // prettier-ignore
     ['sky-harbor', 'sky-harbor.js', 'harborPictures', 'backgrounds-sky-harbor.js', 'harborPlay', ['sky', ...[1, 2, 3, 4, 5, 6].map((n) => `clouds-${n}`), ...lit('far-islands', 'lighthouse', 'windmill', 'town', 'flagship', 'pier')]], // prettier-ignore
     ['after-hours', 'after-hours.js', 'poolPictures', 'backgrounds-after-hours.js', 'poolPlay', ['sky', ...lit('scene'), 'map', 'ripples', ...lit('palm-1', 'palm-2', 'palm-3', 'palm-4', 'doughnut', 'air-bed')]], // prettier-ignore
+    ['silk-yard', 'silk.js', 'silkPictures', 'backgrounds-silk-yard.js', 'silkPlay', [...lit('scene'), 'map']], // prettier-ignore
   ])
     if (fs.existsSync(new URL(painter, js)))
       scenes[theme] = [(await import(js + painter))[pictures], (await import(js + player))[play], names];

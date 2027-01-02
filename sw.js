@@ -149,6 +149,7 @@ const SHELL = [
     'after-hours',
     'pool-guests',
     'silk',
+    'silk-cloth',
     'silk-folk',
     'lowpoly',
     'painter',

@@ -1,15 +1,55 @@
-// Silk Yard's scene, painted dot by dot: lengths of fresh-dyed silk hang up to dry in a dyer's yard, with the low sun behind
-// them. Each dot of the silk is worked out from the way the cloth leans there: light that comes through at a slant goes through more
-// of the dye, so a fold is dark and deep in colour on its steep sides, and bright where it's flat.
+// Silk Yard's scene, painted dot by dot: a dyer's yard at sunset, where lengths of fresh-dyed silk hang from bamboo poles. At its far end
+// is a gate with the sun low in it, and arches on both sides of that. js/backgrounds-silk-yard.js plays it. The silk isn't here: that's
+// worked out for each picture (js/silk-cloth.js).
 //
-// So that it moves, each length is painted a number of times as the wind goes through it (PHASES), and js/backgrounds-silk-yard.js
-// lets them run into each other. Unlike the scenes in pixel art its dots are fine: about one to a px.
+// Its places are in metres (js/pixel-paint.js): x to the right, y up from the floor, z ahead of us. It's painted twice at once: as
+// it is, and as it is when the wind has blown all the silk up, for the win: then the sun shines all the way in.
 //
 // This is done in a worker (js/painting.js), so nothing here may use the page.
-import { chance, clamp, cloudy, colours, dice, eased, mix, noise, viewer } from './pixel-paint.js';
+import {
+  chance,
+  clamp,
+  cloudy,
+  colours,
+  dice,
+  mix,
+  noise,
+  plate,
+  shade,
+  steps,
+  viewer,
+} from './pixel-paint.js';
+import { carve, cord, egg, turned, unit } from './pixel-solid.js';
+import { LAND, PUDDLE, mirrored, waterIn } from './pixel-water.js';
+
+// ---------------- colours ----------------
+// each from dark to light (the sky: from its top to the horizon)
+const SUNSET = colours(
+  '#2b1046 #35124f #431658 #551b63 #6b226d #862c76 #a43a7c #c34d7f #dd657f #f08282 #fba088 #ffbe92 #ffdaa4 #fff0c4'
+);
+const PLASTER = colours('#2c1038 #3f1848 #572254 #74305f #93436a #b15a74 #ce767e #e89a8a #fabf9a #ffe4b8');
+const STONE = colours('#26102f #371840 #4b214d #64305a #804363 #9f5b6e #bd787a #d8998a #efbf9b #ffe0b4');
+const GARDEN = colours('#9c3468 #c84c6c #ec7468 #ff9c68 #ffc078 #ffdd98 #fff2c8');
+const BAMBOO = colours('#3a1738 #5c2a43 #87484c #b36d57 #dc9b66 #f7c982 #ffecb8');
+const COPPER = colours('#2c0f2e #4d1939 #77283f #a33f43 #cb6148 #ea8f5a #ffc080 #ffeabc');
+const BRASS = colours('#3a1736 #663038 #955238 #c5803c #ebb04e #ffd97c #fff3c0');
+const WICKER = colours('#33123a #552344 #7f3b4a #a85c54 #cf875f #eeb67a #ffe2aa');
+const ROCK = colours('#22102e #361a40 #50294e #6e3d5c #935a6a #c08478');
+const MARIGOLD = colours('#8a2c2a #c24d1e #ec7a18 #ffa322 #ffc844 #ffe98e');
+const GOLD = [255, 214, 140]; // the sunlight
+const EMBER = [255, 132, 60]; // the light of the fire
+export const DYED = colours('#3a0f46 #5e1557 #8a1c6a #b72a7e #dd4b90 #f67aa4 #ffaabc #ffd6cc #fff2e0'); // the water that silk has been rinsed in
+// The silk in its colours, each from its dark folds to where the sun is right behind it.
+export const DYES = {
+  fuchsia: colours('#2a0a3c #470c50 #6b0f64 #931479 #bd1b8c #e02b9c #f64dae #ff74c1 #ff9ed3 #ffc8e3 #ffecf2'),
+  magenta: colours('#220a42 #3a0f5a #571375 #78198d #9c22a4 #be33b7 #dc4fc8 #f174d7 #fa9fe6 #ffcaf2 #fff0fb'),
+  rose: colours('#380c38 #5a1148 #82195a #ac2766 #d23a73 #ee5886 #fd7c9a #ffa2b0 #ffc5c8 #ffe3de #fff6ee'),
+  violet: colours('#1c0b44 #301160 #491a7c #652799 #8337b3 #a14ec8 #bd6dda #d592e8 #e8b7f2 #f6dafa #fffaff'),
+  saffron: colours('#3f1130 #66203a #923438 #bd5030 #e0752c #f79a34 #ffb94a #ffd470 #ffe8a2 #fff5d0 #fffdf0'),
+};
 
 // ---------------- the place ----------------
-/** How the yard is seen on a picture w by h dots: in metres, as in js/pixel-paint.js. over: what's different, for a look from another spot. */
+/** How the yard is seen on a picture w by h dots (see `viewer` in js/pixel-paint.js). over: what's different, for a look from another spot. */
 export function yardView(w, h, over) {
   const wide = w > h;
   return viewer({
@@ -17,711 +57,757 @@ export function yardView(w, h, over) {
     h,
     wide,
     far: h * (wide ? 0.95 : 0.75),
-    line: h * (wide ? 0.55 : 0.56),
+    line: Math.round(h * (wide ? 0.55 : 0.56)),
     mid: w / 2,
     eye: { x: 0, y: 1.6 },
     ...over,
   });
 }
-/** Where the sun is in a view: [column, row]. */
-export const sunIn = (v) =>
-  v.wide ? [v.w * 0.55, v.line - v.h * 0.075] : [v.w * 0.745, v.line - v.h * 0.07];
-
-// How much of each colour of light a dye takes out of it: red, green, blue.
-const DYES = {
-  fuchsia: [0.3, 2.35, 0.72],
-  magenta: [0.62, 2.9, 0.6],
-  rose: [0.16, 1.55, 0.72],
-  violet: [1.25, 2.5, 0.42],
-  saffron: [0.06, 0.62, 2.7],
-  coral: [0.1, 1.25, 1.3],
+const WALL = 14; // how far off the gate and the arches are
+const GATE = { half: 1.35, spring: 2.45, frame: 2.3, top: 6 }; // the gate: its opening (half as wide, and how high up that begins to curve), and all of it
+const ARCH = { every: 3.1, half: 1, spring: 2.05, top: 4.75 }; // an arch beside it: one in every so many metres
+/** Where the sun is, as it's seen in the gate: [x, y] on the wall. */
+const sunOn = (v) => (v.wide ? [0.7, 2.7] : [2.14, 2.75]);
+/** Which way the sun is from anywhere in the yard: how far aside and how far up, for each metre ahead. */
+export const sunWay = (v) => {
+  const [x, y] = sunOn(v);
+  return [(x - v.eye.x) / WALL, (y - v.eye.y) / WALL];
 };
-// The lengths of silk in a wide window and in an upright one, from the far ones to the near ones: x, the middle; z, how far off; wide; top and hem, how high up
-// it goes and how far over the ground it ends (all in metres); dye; folds, about how many it has; thick; seed, for folds of its own; and shades: do we see the
-// shadows on it of those behind it?
-const WIDE = [
-  { x: -4.7, z: 8.8, wide: 1.9, top: 4.3, hem: 0.5, dye: 'saffron', folds: 3.4, thick: 0.9, seed: 3 },
-  { x: -2.9, z: 8.6, wide: 1.5, top: 4.3, hem: 0.62, dye: 'rose', folds: 2.7, thick: 1, seed: 9 },
-  { x: 3, z: 8.6, wide: 1.7, top: 4.3, hem: 0.45, dye: 'violet', folds: 3, thick: 0.7, seed: 12 },
-  { x: 5.1, z: 8.8, wide: 1.8, top: 4.3, hem: 0.55, dye: 'saffron', folds: 3.3, thick: 1, seed: 5 },
-  { x: -1.28, z: 5.6, wide: 2, top: 4.16, hem: 0.34, dye: 'fuchsia', folds: 3.1, thick: 1, seed: 1, shades: true }, // prettier-ignore
-  { x: 2.15, z: 5.5, wide: 2, top: 4.16, hem: 0.36, dye: 'magenta', folds: 3.3, thick: 0.8, seed: 8, shades: true }, // prettier-ignore
-  { x: -2.75, z: 3.3, wide: 2.1, top: 4.6, hem: 0.3, dye: 'magenta', folds: 4, thick: 0.95, seed: 15 },
-  { x: 2.85, z: 3.3, wide: 2, top: 4.6, hem: 0.3, dye: 'fuchsia', folds: 4, thick: 1.05, seed: 4 },
-];
-const UPRIGHT = [
-  { x: -3.3, z: 8.2, wide: 1.6, top: 4.3, hem: 0.5, dye: 'saffron', folds: 3, thick: 1, seed: 5 },
-  { x: -1.9, z: 8, wide: 1.5, top: 4.3, hem: 0.5, dye: 'violet', folds: 2.8, thick: 0.8, seed: 9 },
-  { x: 2.45, z: 7.6, wide: 1.5, top: 4.3, hem: 0.5, dye: 'saffron', folds: 3, thick: 0.9, seed: 3 },
-  { x: -2.3, z: 3.7, wide: 1.5, top: 4.6, hem: 0.32, dye: 'magenta', folds: 3.2, thick: 1.1, seed: 15 }, // (seen on a tablet)
-  { x: 1.55, z: 3.6, wide: 1.5, top: 4.6, hem: 0.3, dye: 'magenta', folds: 3.2, thick: 0.9, seed: 4, shades: true }, // prettier-ignore
-  { x: -0.47, z: 3, wide: 1.06, top: 4.6, hem: 0.27, dye: 'fuchsia', folds: 2.8, thick: 1, seed: 1, shades: true }, // prettier-ignore
-];
-/** The lengths of silk in a view (see above): those that can be seen. (v.silk: others, for a look at the yard without them.) */
-export const sheetsIn = (v) =>
-  (v.silk ?? (v.wide ? WIDE : UPRIGHT)).filter(
-    ({ x, z, wide }) => v.sx(x + wide / 2, z) > 3 && v.sx(x - wide / 2, z) < v.w - 3
-  );
 
-// ---------------- the silk ----------------
-export const PHASES = 10; // in how many pictures the wind goes through a length of silk, before it begins again
-export const TAU = Math.PI * 2;
-const TABLE = 65536;
-const SINES = Float32Array.from({ length: TABLE }, (_, n) => Math.sin((n / TABLE) * TAU));
-/** The sine of x full turns. (Out of a table: the silk takes millions of them.) */
-const wave = (x) => SINES[((x + 64) * TABLE) & 65535];
-/** How bright a dot is on the screen, for how much light there is: bright light is pressed together. */
-const TONES = Uint8ClampedArray.from(
-  { length: 1024 },
-  (_, n) => 255 * (1 - Math.exp((-n / 256) * 1.5)) ** 0.76
-);
-const SUNLIGHT = [1.3, 0.94, 0.72];
-const SHADE = [0.085, 0.03, 0.115]; // what light there is on our side of the cloth
-
-/**
- * The folds of a length of silk at a moment (0 to 1): how far its dots stand out, in columns i0 to i1 (of the w that it has) and all h rows, with one more
- * on all sides.
- */
-function foldsOf(w, h, i0, i1, { folds, seed }, moment, out) {
-  const r = dice(seed * 7919);
-  const own = Array.from({ length: 12 }, r);
-  const cell = w / folds;
-  const W = i1 - i0 + 3;
-  const turn = wave(moment); // (so much of each of the folds' own little waves)
-  for (let j = 0; j < h + 2; j++) {
-    const v = (j - 1) / h;
-    const down = clamp(v);
-    const grow = (0.3 + 0.7 * down ** 0.55) * cell * 0.15;
-    // (how far the folds lean aside at this height)
-    const aside =
-      (0.3 * wave(0.62 * v - moment + own[0]) + 0.17 * wave(1.35 * v + moment + own[1])) * down ** 0.8 +
-      0.25 * wave(v * 0.33 + own[2]);
-    const fine =
-      0.7 * wave(0.9 * v - moment + own[3]) * v + own[4] + 0.35 * wave(v * 0.8 + own[7]) + turn * 0.03;
-    const second = 0.18 + v * 0.27;
-    const swing = w * 0.05 * clamp(v * 1.3);
-    const [a, b, c] = [own[5] + v * 0.22, v * 0.48 + own[9], own[8] + moment - v * 0.95];
-    for (let i = 0, k = j * W; i < W; i++, k++) {
-      const u = (i + i0 - 1) / w;
-      const p = u * folds + aside + 0.25 * wave(u * 1.43 + a);
-      const pleat = wave(p) + 0.32 * wave(2 * p + second) + 0.12 * wave(3 * p + own[6]);
-      const small = wave(u * folds * 2.37 + fine) * (0.5 + 0.5 * wave(u * 1.1 + b));
-      out[k] = grow * (pleat + 0.24 * small) + swing * wave(u * 0.7 + c);
-    }
-  }
-  return W;
-}
-
-/**
- * How a length of silk is painted: its size in dots (w, h), how much of it is in the window (columns i0 to i1), how much `room` there is round it for its
- * edges to move in, and where its picture's first dot goes, [x, y]. lean: how far to the side of it the sun is (-1 to 1); gx and gy: how bright that is behind
- * each of its columns and rows (the two multiplied).
- */
-export function silkIn(v, sheet) {
-  const one = v.far / sheet.z;
-  const [w, h] = [Math.round(sheet.wide * one), Math.round((sheet.top - sheet.hem) * one)];
-  const room = Math.ceil(one * 0.07);
-  const [x0, y] = [Math.round(v.sx(sheet.x, sheet.z) - w / 2), Math.round(v.sy(sheet.top, sheet.z))];
-  const i0 = Math.max(-room, -x0 - 2 - room);
-  const i1 = Math.min(w + room, v.w - x0 + 2 + room);
-  const [sx, sy] = sunIn(v);
-  /** How bright the sun still is so many dots away from it. */
-  const glow = (d) => Math.exp(-3.2 * (d / v.h) ** 2);
-  return {
-    w,
-    h,
-    room,
-    i0,
-    i1,
-    x: x0 + i0,
-    y,
-    lean: clamp(((sx - x0 - w / 2) / v.h) * 1.6, -1, 1),
-    gx: Float32Array.from({ length: i1 - i0 }, (_, i) => glow(x0 + i0 + i - sx)),
-    gy: Float32Array.from({ length: h + room }, (_, j) => 1.15 * glow(y + j - sy)),
-  };
-}
-
-const DEEP = new Float32Array(3e6); // (where the folds are worked out)
-/** Paint a length of silk at a moment in the wind (0 to 1), as a picture of its own. plan: see silkIn. */
-export function silk(sheet, plan, moment) {
-  const { w, h, room, i0, i1, lean, gx, gy } = plan;
-  const z = DEEP;
-  const W = foldsOf(w, h, i0, i1, sheet, moment, z);
-  const dye = DYES[sheet.dye];
-  const size = Math.hypot(lean * 0.55, 0.22, 1);
-  const [lx, ly, lz] = [(lean * 0.55) / size, -0.22 / size, 1 / size];
-  // what comes through for each way the cloth can lean (from across the light to square to it)
-  const through = new Float32Array(257 * 3);
-  for (let n = 0; n <= 256; n++) {
-    const e = n / 256;
-    for (let c = 0; c < 3; c++)
-      through[n * 3 + c] = e ** 1.4 * SUNLIGHT[c] * Math.exp((-dye[c] * sheet.thick) / Math.max(0.2, e));
-  }
-  const across = i1 - i0;
-  const dots = new Uint8ClampedArray(across * (h + room) * 4);
-  const own = sheet.seed * 0.37;
-  // (threads that are a bit thicker than others)
-  const r = dice(sheet.seed * 31);
-  const threads = Float32Array.from({ length: across }, () => 0.96 + r() * 0.08);
-  const last = h * W;
-  for (let j = 0; j < h + room; j++) {
-    const v = j / h;
-    const row = (Math.min(j, h - 1) + 1) * W + 1;
-    // its edges swing out and in
-    const way = clamp(v) ** 1.2 * room * 0.8;
-    const left = way * wave(0.7 * v - moment + own);
-    const right = w + way * wave(0.7 * v - moment + own + 0.13);
-    const wide = w / (right - left);
-    const thread = 0.98 + r() * 0.04;
-    const light = gy[j] * thread;
-    const dim = 0.36 * thread;
-    const top = v < 0.03 ? 0.45 + (v / 0.03) * 0.55 : 1; // (it goes over its pole there)
-    const from = Math.max(i0, Math.floor(left));
-    for (let i = from; i < Math.min(i1, right + 1); i++) {
-      // the place in the cloth that's here, between two of its dots
-      const u = (i + 0.5 - left) * wide - 0.5;
-      const col = Math.min(i1 - 1, Math.max(i0, Math.floor(u)));
-      const t = u - col;
-      const k = row + col - i0;
-      // (where the cloth ends: lower where a fold comes towards us)
-      const over = h - room * 0.5 + z[last + col - i0 + 1] * 0.34 - j;
-      const there = Math.min(1, over + 1, i + 1 - left, right - i);
-      if (there <= 0) continue;
-      const zx = ((z[k + 1] - z[k - 1]) * (1 - t) + (z[k + 2] - z[k]) * t) * 0.5;
-      const zy = ((z[k + W] - z[k - W]) * (1 - t) + (z[k + W + 1] - z[k - W + 1]) * t) * 0.5;
-      const bend = (z[k + 1] + z[k - 1] - 2 * z[k]) * (1 - t) + (z[k + 2] + z[k] - 2 * z[k + 1]) * t;
-      const long = 1 / Math.sqrt(zx * zx + zy * zy + 1);
-      const e = Math.abs((lz - zx * lx - zy * ly) * long);
-      const round = bend > 0 ? 1 + Math.min(0.3, bend * 9) : 1 - Math.min(0.4, -bend * 14);
-      const side = i - left < right - i ? i - left : right - i;
-      const hemmed = side < 2.5 || over < room * 0.5 ? 0.72 : 1; // (its edges are turned over: twice as thick)
-      const strong = (dim + light * gx[i - i0]) * round * hemmed * threads[i - i0] * top;
-      // the sheen on our side of it
-      const shine = (zy * 0.35 - zx * 0.25 + 0.9) * long;
-      const s4 = shine * shine * shine * shine;
-      const s16 = s4 * s4 * s4 * s4;
-      const gloss = shine > 0 ? s16 * s16 * s4 * 0.12 : 0;
-      const n = ((e < 1 ? e * 256 : 256) | 0) * 3;
-      const at = (j * across + i - i0) * 4;
-      dots[at] = TONES[Math.min(1023, (strong * through[n] + SHADE[0] + gloss) * 256) | 0];
-      dots[at + 1] = TONES[Math.min(1023, (strong * through[n + 1] + SHADE[1] + gloss * 0.6) * 256) | 0];
-      dots[at + 2] = TONES[Math.min(1023, (strong * through[n + 2] + SHADE[2] + gloss * 0.9) * 256) | 0];
-      dots[at + 3] = there * 255;
-    }
-  }
-  return { w: across, h: h + room, dots };
-}
-
-// ---------------- the yard ----------------
-const WALL = 14; // metres: how far off the arcade at the yard's far end is
-const ARCH = { every: 3.3, half: 1.08, spring: 2.15 }; // its arches: one in every so many metres, half as wide as that, and how high up they begin to curve
-// What's seen, from dark to light or from high to low:
-const SKY = colours('#34103f #4a1650 #6e2163 #9c3172 #cf4f78 #f27c6e #ffab6a #ffd28a');
-const PLASTER = colours('#2c0f33 #47183f #672650 #8a3960 #b25a70 #dc8a7c #ffc592');
-const STONE = colours('#341338 #4c1c47 #6a2a55 #8c4063 #b86a72 #eaa67e #ffdba0');
-const GARDEN = colours('#8e2f64 #c94c6a #f58264 #ffb765 #ffe09a #fff4cf');
-/** A colour from a list, v from 0 to 1, run together smoothly. */
-function tint(list, v) {
-  const at = clamp(v) * (list.length - 1);
-  const n = Math.min(list.length - 2, Math.floor(at));
-  return mix(list[n], list[n + 1], at - n);
-}
-/** How far a point of the arcade (x from an arch's middle, y up) is from the edge of the opening there, in metres: under 0, it's in it. */
-function opening(x, y) {
+// ---------------- the gate, and the arches ----------------
+/** Which opening of the wall is nearest to a place x metres to the right of the gate's middle: [how far it is from that one's middle, GATE or ARCH]. */
+function bay(x) {
   const a = Math.abs(x);
-  if (y < ARCH.spring) return Math.max(a - ARCH.half, -y);
+  if (a < GATE.frame) return [x, GATE];
+  const n = Math.max(0, Math.round((a - GATE.frame) / ARCH.every - 0.5));
+  return [(a - GATE.frame - ARCH.every * (n + 0.5)) * Math.sign(x), ARCH];
+}
+/** How far a place is from the edge of an opening, in metres: under 0, it's in it. x from its middle, y up. */
+function opening([x, { half, spring }], y) {
+  const a = Math.abs(x);
+  if (y < spring) return Math.max(a - half, -y);
   // (it ends in a point, and its edge goes in and out in nine scallops)
-  const turn = Math.atan2(y - ARCH.spring, a);
-  const up = Math.sin(turn);
+  const turn = Math.atan2(y - spring, a);
   const scallop = Math.abs(Math.sin(turn * 4.5 + Math.PI / 4.6)) ** 0.8;
-  return Math.hypot(a, y - ARCH.spring) - ARCH.half * (0.9 + 0.13 * scallop + 0.3 * up ** 9);
+  return Math.hypot(a, y - spring) - half * (0.88 + 0.15 * scallop + 0.3 * Math.sin(turn) ** 9);
 }
 
+// The palace on the hill beyond the wall, from its far parts to its near ones. Its blocks: [x metres from the gate's middle, half as wide as
+// it is, how high it goes over the floor (as if it stood on the wall), and how many little domed pavilions stand on it]
+const PALACE = [
+  [[-9.4, 2.6, 6.5, 2], [-6.1, 0.55, 8.2, 1], [-12.6, 0.6, 7.5, 1], [-15.8, 2.2, 6.1, 3], [6.2, 1.9, 6.3, 3], [9.1, 0.6, 8, 1], [12.4, 2.4, 6.6, 2], [16.4, 0.7, 7.3, 1]], // prettier-ignore
+  [[-5, 1.4, 5.5, 2], [-11, 1.3, 5.7, 3], [-17.8, 1.5, 5.6, 2], [4.1, 0.8, 5.7, 1], [10.6, 1.5, 5.5, 2], [15, 1.2, 5.7, 3]],
+]; // prettier-ignore
+/** Half the width of a dome, t of the way from its foot to its tip: it bulges, and ends in a point. */
+const onion = (t) => (1 - t ** 1.9) ** 0.62 * (1 + 0.16 * Math.sin(Math.PI * Math.min(1, t * 1.5)));
+/** Is some of these blocks of the palace at x, y? far: is it one of the far ones? one: dots to a metre there. */
+function inPalace(blocks, far, x, y, one) {
+  if (y < (far ? 5.3 : 5) + noise(x * (far ? 0.35 : 0.6) + 9, far ? 1 : 2, 91) * 0.5) return true;
+  for (const [at, half, high, many] of blocks) {
+    const a = Math.abs(x - at);
+    if (a > half + 0.2) continue;
+    if (y < high) {
+      if (a > half) continue;
+      // (rows of windows)
+      const [f, g] = [(((x - at) / 0.42 + 50.5) % 1), ((high - y) / 0.62) % 1]; // prettier-ignore
+      return !(far && one > 13 && g > 0.42 && g < 0.8 && Math.abs(f - 0.5) < 0.17 && a < half - 0.12);
+    }
+    const r = Math.min(0.42, (half / many) * 0.86);
+    const b = ((((x - at) / half + 1) / 2) * many) % 1; // (which of its pavilions, and where on it)
+    if (y < high + 0.08 || pavilion(((b - 0.5) * 2 * half) / many, y - high, r, one) != null) return true;
+  }
+  return false;
+}
+
+/** How much of the sun's light hangs in the air at a dot: [close round it, and far round it]. */
+function haloAt(v, i, j) {
+  const [x, y] = sunOn(v);
+  const d2 = ((i + 0.5 - v.sx(x, WALL)) ** 2 + (j + 0.5 - v.sy(y, WALL)) ** 2) / (v.far / 0.95) ** 2;
+  return [Math.exp(-d2 * 60), Math.exp(-d2 * 7)];
+}
+/** The sky at a dot, with streaks of cloud that the sun lights up from below. */
+function skyAt(v, i, j) {
+  const down = clamp(j / v.line);
+  const [near, glow] = haloAt(v, i, j);
+  const h = v.far;
+  const streak = clamp(cloudy(i / (h * 0.19) + 7, j / (h * 0.021) + 3, 60) - 0.5) * 2.2;
+  return shade(SUNSET, 0.02 + 0.72 * down ** 1.5 + glow * 0.16 + near * 0.1 + streak * 0.3 * clamp(down * 1.7 - 0.12), i, j, 1); // prettier-ignore
+}
+/** What's seen through the gate and the arches: a garden in the sun, with palms and hills. x metres from the gate's middle, y up. */
+function gardenAt(v, i, j, x, y) {
+  const [near, glow] = haloAt(v, i, j);
+  const hill = 2.05 + 0.5 * noise(x * 0.5 + 4, 1, 4) + 0.1 * noise(x * 2.3, 2, 4);
+  let light = 0.46 + glow * 0.24 + near * 0.16 - clamp(y - 2.2) * 0.07;
+  if (y < hill) light -= 0.17;
+  // (its trees: slim cypresses, and palms)
+  const k = Math.round(x / 0.92);
+  const a = x - k * 0.92 - (chance(k, 1, 92) - 0.5) * 0.4;
+  const tall = 2.1 + chance(k, 2, 92) * 0.9;
+  if (Math.abs(x) > 0.7) {
+    if (chance(k, 3, 92) > 0.5) {
+      const t = y / tall;
+      if (t < 1 && Math.abs(a) < 0.17 * Math.sin(Math.PI * clamp(0.12 + t * 0.88)) ** 0.7) light -= 0.26;
+    } else {
+      if (y < tall && Math.abs(a - 0.06 * y) < 0.035) light -= 0.24;
+      const [b, c] = [a - 0.06 * tall, y - tall];
+      const way = Math.atan2(c, b);
+      if (Math.hypot(b, c + b * b * 0.9) < 0.52 * (0.35 + 0.65 * Math.abs(Math.sin(way * 3.5))))
+        light -= 0.24;
+    }
+  }
+  if (y < 0.72 + 0.1 * noise(x * 5, 7, 4) && Math.abs(x) > 0.5) light -= 0.2; // (a hedge)
+  return shade(GARDEN, light, i, j, 0.9);
+}
+
+/** A little pavilion on the roof, its middle at x = 0 and its foot at y = 0, r wide (half): a number for how light it is there, or null: nothing of it is. */
+function pavilion(x, y, r, one) {
+  const a = Math.abs(x);
+  const high = r * 1.25; // its pillars
+  if (y < 0.1) return a < r ? 0.5 : null;
+  if (y < high) {
+    const post = Math.max(0.6 / one, r * 0.1);
+    return Math.abs(a - r * 0.82) < post || Math.abs(a - r * 0.28) < post * 0.8 ? 0.34 + (x > 0 ? 0.12 : 0) : null; // prettier-ignore
+  }
+  if (y < high + Math.max(0.12, 1.5 / one)) return a < r * 1.2 ? 0.62 : null; // (its eaves)
+  const t = (y - high - 0.12) / (r * 1.35);
+  if (t < 1 && a < r * 0.9 * onion(clamp(t))) return 0.4 + (x / r) * 0.24 + t * 0.1;
+  return t >= 1 && t < 1.4 && a < 0.55 / one ? 0.8 : null;
+}
+
+/** One of the turrets beside the gate, x metres to the right of its middle and y over the gate's top: how light it is there, or null. one: dots to a metre. */
+function turret(x, y, one) {
+  const a = Math.abs(x);
+  const t = (y - 0.75) / 0.62; // (its cap begins at 0)
+  if (t > 1) return t < 1.4 && a < 0.55 / one ? 0.8 : null;
+  if (t > 0) return a < 0.25 * onion(t) ? 0.5 + x * 1.2 : null;
+  if (y > 0.55) return a < 0.26 ? 0.66 : null;
+  return a < 0.2 ? 0.44 + x * 1.3 : null;
+}
+/** What stands on the gate and the wall, x metres from the gate's middle and y over their top: how light it is there, or null. gate: is it on the gate? */
+function crowns(x, y, gate, one) {
+  if (gate)
+    for (const at of [-1.24, 0, 1.24]) {
+      const light = pavilion(x - at, y, at ? 0.5 : 0.62, one);
+      if (light != null) return light;
+    }
+  // (a row of petals)
+  const a = Math.abs(((x / 0.44 + 90.5) % 1) - 0.5) * 2;
+  const t = y / 0.4;
+  if (t > 1 || a > 0.86 * (1 - t ** 2.2) ** 0.7) return null;
+  return 0.46 + (a < 0.3 && t < 0.5 ? -0.14 : 0) + t * 0.12;
+}
 /**
- * Paint the yard behind the silk: the arcade at its far end with the sun low in one of its arches, the sky over it, and its floor of stone, which has the
- * sunlight on it, and the silk's colours.
+ * How light the wall is at a place: x metres from the gate's middle, y up, [a, it] from `bay`. d: how far that is from the opening's edge.
+ * Gives a number from 0 to 1, or null: there's nothing of it there. one: dots to a metre.
  */
-function yard(v) {
+function wallAt(x, y, [a, it], d, one) {
+  const side = Math.abs(a);
+  const dot = 1 / one;
+  const gate = it === GATE;
+  const { top } = it;
+  const corner = turret(x + (x < 0 ? 1 : -1) * (GATE.frame - 0.12), y - GATE.top, one);
+  if (corner != null) return corner;
+  if (y > top) return crowns(x, y - top, gate, one);
+  let light = 0.37 + (cloudy(x * 1.3 + 40, y * 1.3, 8) - 0.5) * 0.16 + 0.05 * clamp(y / 5);
+  const down = top - y; // from its top
+  if (down < 0.5) {
+    // screens that the sky shines through
+    if (down < 0.5 * dot + 0.04 || down > 0.44) return light + 0.1;
+    if (Math.abs(((x / 0.9 + 60) % 1) - 0.5) > 0.44) return light + 0.05;
+    const [p, q] = [Math.floor(x * one + 900), Math.floor(y * one)];
+    return (p + q) % 2 ? light + 0.34 : light - 0.1;
+  }
+  if (down < 0.72) return down < 0.5 + 1.6 * dot ? 0.78 : down < 0.6 ? 0.6 : 0.2; // the eaves
+  if (down < 0.94) return (x * 1.9 + 60) % 1 < 0.24 ? 0.36 : 0.16; // ...their shadow, and what bears them
+  if (down < 1.24) {
+    // a band of flowers
+    if (down < 0.94 + dot || down > 1.24 - dot) return light + 0.16;
+    const f = Math.abs(((x / 0.42 + 90) % 1) - 0.5) * 0.84;
+    return f + Math.abs(down - 1.09) < 0.13 ? light + 0.26 : light - 0.08;
+  }
+  // round the opening: a bright edge, a dark line, and another band
+  if (d < 1.3 * dot) return light + 0.34;
+  if (d < 2.4 * dot) return light - 0.16;
+  if (d < 0.21) return light + 0.11;
+  if (d < 0.21 + dot) return light - 0.1;
+  if (y < it.spring && y > 0) {
+    // pillars beside it, with a foot and a head
+    const b = side - it.half - 0.34;
+    if (Math.abs(b) < 0.13) {
+      if (y < 0.3 || (y > it.spring - 0.34 && y < it.spring - 0.1)) return light + 0.16;
+      const round = b * Math.sign(a);
+      return light + (round > 0.03 ? 0.2 : round < -0.05 ? -0.1 : 0.08);
+    }
+  }
+  if (y < 0.28) return y > 0.28 - dot ? light + 0.14 : light - 0.06;
+  if (gate) {
+    // its frame, with flowers laid into it
+    const b = side - 1.93;
+    if (Math.abs(Math.abs(b) - 0.16) < 0.6 * dot) return light + 0.16;
+    if (Math.abs(b) < 0.16) {
+      const g = ((y / 0.5) % 1) * 0.5 - 0.25;
+      return Math.abs(b) + Math.abs(g) < 0.12 ? light + 0.24 : light - 0.05;
+    }
+  }
+  // a rosette on both sides of its point
+  const [b, c] = gate ? [side - 1.12, y - 4.32] : [side - 1.12, y - 3.2];
+  const q = Math.hypot(b, c);
+  if (q < 0.17) return q < 0.06 ? light - 0.1 : light + 0.26;
+  return light;
+}
+
+/** Paint everything behind the yard: the sky, the town, and the wall with its gate and arches, and the garden that's seen through them. */
+function behind(s, v) {
   const { w, h, far, line, mid, eye } = v;
-  const dots = new Uint8ClampedArray(w * h * 4);
-  const [sx, sy] = sunIn(v);
-  const q = WALL / far; // metres to a dot, on the arcade
-  const sunX = (sx - mid) * q; // (one of its arches stands right before the sun)
-  const [aside, up] = [(sx - mid) / far, (line - sy) / far]; // which way the sun is
-  /** Which arch a point is nearest to, and how far it is from the middle of that. */
-  const local = (x) => ((((x - sunX) / ARCH.every + 0.5) % 1) + 1) % 1 * ARCH.every - ARCH.every / 2; // prettier-ignore
-  const sheets = sheetsIn(v);
-  for (let j = 0, k = 0; j < h; j++)
-    for (let i = 0; i < w; i++, k += 4) {
-      const [a, b] = [(i + 0.5 - sx) / h, (j + 0.5 - sy) / h];
-      const d2 = a * a + b * b;
-      const halo = Math.exp(-d2 * 26) * 0.62 + Math.exp(-d2 * 4) * 0.34;
+  const one = far / WALL;
+  const [gx, gy] = sunOn(v);
+  const from = Math.round(v.sx(gx, WALL) - 0.5); // (the gate's middle is the middle of a column)
+  const foot = Math.min(h, Math.ceil(v.sy(0, WALL)));
+  const thick = 0.8; // metres: how thick the wall is
+  /** Which opening a dot k columns from the gate's middle is nearest to (see `bay`), each the same on both its sides. */
+  const bayAt = (k) => {
+    const a = Math.abs(k);
+    const wide = Math.round(GATE.frame * one);
+    if (a <= wide) return [k / one, GATE];
+    const n = Math.floor((a - wide) / (ARCH.every * one));
+    return [((a - Math.round(wide + ARCH.every * one * (n + 0.5))) / one) * Math.sign(k), ARCH];
+  };
+  for (let j = 0; j < foot; j++)
+    for (let i = 0; i < w; i++) {
+      const y = eye.y - ((j + 0.5 - line) * WALL) / far;
+      const x = (i - from) / one;
+      const at = bayAt(i - from);
+      const [near, glow] = haloAt(v, i, j);
+      const d = y < at[1].top ? opening(at, y) : 9;
       let c;
-      const y = eye.y - (j + 0.5 - line) * q;
-      if (y > 0) {
-        const x = (i + 0.5 - mid) * q;
-        const lx = local(x);
-        // (its top: a row of rounded battlements)
-        const tooth = Math.abs((((x * 1.35 + 50) % 1) - 0.5) / 1.35);
-        const top = 4.86 + (tooth < 0.25 ? 0.16 + 0.3 * Math.sqrt(1 - (tooth / 0.25) ** 2) : 0);
-        // the sky, over it
-        const high = clamp((line - j) / line);
-        const cloud =
-          clamp(cloudy(i / (h * 0.2) + 3, j / (h * 0.022), 5) - 0.5) * 2.4 * clamp(1.25 - high * 1.2);
-        const above = mix(tint(SKY, 0.94 - high * 0.94 + cloud * 0.12 - Math.abs(a) * 0.14), [255, 190, 140], cloud * 0.4 * clamp(1 - Math.abs(a))); // prettier-ignore
-        const over = clamp(0.5 + (y - top) / q);
-        c = above;
-        if (over < 1) {
-          // the arcade: in the shade, but for the light that comes round the edges of its openings
-          const d = opening(lx, y);
-          const own = (cloudy(x * 1.7, y * 1.7, 8) - 0.5) * 0.12;
-          let light = 0.24 + own + 0.1 * clamp(y / 5) + 0.34 * Math.exp(-Math.max(0, d) / 0.22);
-          // (a band round each arch, a ledge over them, and a row of small lights in the wall)
-          const band = Math.min(Math.abs(d - 0.2), Math.abs(d - 0.3));
-          light += 0.13 * clamp(1 - band / 0.035) * (d > 0.05 ? 1 : 0);
-          const ledge = y - 4.12;
-          if (ledge > 0 && ledge < 0.3)
-            light += ledge < 0.06 ? -0.14 : ledge > 0.22 ? 0.16 : 0.05 * ((x * 4 + 90) % 1 > 0.5 ? 1 : -1);
-          const pane = Math.max(
-            Math.abs((((x * 2.1 + 70) % 1) - 0.5) / 2.1) - 0.11,
-            Math.abs(y - 4.62) - 0.12
-          );
-          light += 0.34 * clamp(0.5 - pane / q) * (0.5 + halo);
-          const wall = tint(PLASTER, light);
-          const open = clamp(0.5 - d / q);
-          const hedge = 0.7 + 0.3 * noise(x * 1.9, 3, 4) + 0.1 * noise(x * 7, 5, 4);
-          const beyond = tint(GARDEN, 0.26 + 0.2 * clamp(1 - y / 3.6) + halo * 0.72 - 0.24 * clamp(0.5 - (y - hedge) / q)); // prettier-ignore
-          c = mix(mix(wall, beyond, open), above, over);
+      let z = WALL;
+      if (d < 0) {
+        // through it: the inside of the wall, which the sun shines on, or the garden
+        const back = WALL + thick;
+        const [x2, y2] = [
+          ((i + 0.5 - mid) * back) / far + eye.x - gx,
+          eye.y - ((j + 0.5 - line) * back) / far,
+        ];
+        const inside = opening(bay(x2), y2);
+        if (inside > 0 && y2 > 0)
+          c = shade(PLASTER, 0.72 + 0.14 * glow - clamp(inside * 3) * 0.16, i, j, 0.7);
+        else if (Math.hypot(x, y - gy) < 0.5)
+          c = Math.hypot(x, y - gy) < 0.44 ? [255, 252, 236] : [255, 240, 196];
+        else {
+          c = gardenAt(v, i, j, x, y);
+          z = 60;
         }
       } else {
-        // the floor: slabs of stone, smooth enough to shine
-        const z = (eye.y * far) / (j + 0.5 - line);
-        const x = ((i + 0.5 - mid) / far) * z;
-        const one = far / z;
-        const flat = (one * eye.y) / z; // dots to a metre, ahead
-        const row = Math.floor(z / 0.9);
-        const [f, g] = [(x / 1.2 + (row % 2) * 0.5 + 60) % 1, (z / 0.9) % 1];
-        const joint = Math.min(1, clamp(1.1 - Math.min(f, 1 - f) * 1.2 * one) + clamp(1.1 - Math.min(g, 1 - g) * 0.9 * flat)) * clamp(flat / 14); // prettier-ignore
-        const own = (chance(Math.floor(x / 1.2 + (row % 2) * 0.5 + 60), row, 3) - 0.5) * 0.09 + (cloudy(x * 1.3, z * 1.3, 11) - 0.5) * 0.14; // prettier-ignore
-        // the sun comes in through the arches, in long bands
-        const on = WALL - z;
-        const beam = clamp(
-          0.5 - opening(local(x + on * aside), Math.max(0.01, on * up)) / (0.05 + on * 0.028)
-        );
-        const shine = Math.exp(-((a * (1.6 + b * 1.2)) ** 2) * 30) * Math.exp(-b * 2.4); // (and it's mirrored, towards us)
-        let light = 0.2 + own - joint * 0.16 + beam * (0.3 + 0.12 * clamp(1 - z / 14)) + shine * 0.3;
-        // each length of silk takes some of it away, and gives it a colour of its own
-        let [cr, cg, cb] = [0, 0, 0];
-        for (const { x: mx, z: mz, wide, dye } of sheets) {
-          const ahead = (mz - z) / 2.2;
-          if (ahead < -0.25 || ahead > 1) continue;
-          const within = clamp((wide / 2 + 0.14 - Math.abs(x - mx + (mz - z) * aside * 0.5)) / 0.3);
-          const pool = within * eased(clamp(ahead * 4 + 1)) * (1 - ahead) ** 0.8 * 0.8;
-          if (pool <= 0) continue;
-          light -= pool * 0.1;
-          const t = DYES[dye];
-          cr += pool * Math.exp(-t[0] * 0.8);
-          cg += pool * Math.exp(-t[1] * 0.8);
-          cb += pool * Math.exp(-t[2] * 0.8);
-        }
-        c = tint(STONE, light);
-        c = [c[0] + cr * 74, c[1] + cg * 60, c[2] + cb * 74];
+        const light = y > at[1].top + 3 ? null : wallAt(x, y, at, d, one);
+        if (light == null) {
+          // the sky, and the town's roofs in front of it
+          c = skyAt(v, i, j);
+          z = 0;
+          // (the far parts of the palace, then the near ones)
+          PALACE.forEach((blocks, n) => {
+            if (!inPalace(blocks, n === 0, x, y, one)) return;
+            c = mix(c, n ? [88, 28, 94] : [134, 48, 116], n ? 0.74 : 0.56);
+            z = 80;
+          });
+        } else c = shade(PLASTER, light + glow * 0.13, i, j, 0.8);
       }
-      // the sun itself, and the light that hangs round it
-      const disc = clamp((0.034 - Math.sqrt(d2)) * h * 0.5);
-      const near = 1 - clamp(halo) * 0.5;
-      dots[k] = 255 - (255 - c[0]) * near * (1 - disc) * (1 - halo * 0.3);
-      dots[k + 1] = Math.max(c[1], c[1] * near + halo * 102) * (1 - disc) + 250 * disc;
-      dots[k + 2] = Math.max(c[2], c[2] * near + halo * 58) * (1 - disc) + 226 * disc;
-      dots[k + 3] = 255;
+      // (the light that hangs in the air before it)
+      if (z === WALL) c = mix(c, GOLD, steps(near * 0.42 + glow * 0.12, i, j));
+      const more = z && z < 70 ? 0.05 + near * 0.22 + glow * 0.14 : near * 0.24 + glow * 0.1 - 0.05;
+      s.put(i, j, z || 1e8, LAND, c, mix(c, GOLD, steps(more, i, j)));
     }
-  return { w, h, dots };
 }
 
-// ---------------- what stands in it ----------------
-/** A canvas w by h dots, wherever this runs: one without a page in a worker, an ordinary one on the page. */
-const paper = (w, h) =>
-  typeof document === 'undefined'
-    ? new OffscreenCanvas(w, h)
-    : Object.assign(document.createElement('canvas'), { width: w, height: h });
-/**
- * Something drawn by itself, as dots: draw(ctx) draws it in the scene's own places, of which the box from (x0, y0) to (x1, y1) is kept, as far as it's in
- * the picture. Gives { w, h, dots, x, y }: x and y say where it goes.
- */
-function drawn(v, [x0, y0, x1, y1], draw) {
-  const [x, y] = [Math.max(0, Math.floor(x0)), Math.max(0, Math.floor(y0))];
-  const w = Math.max(1, Math.min(v.w, Math.ceil(x1)) - x);
-  const h = Math.max(1, Math.min(v.h, Math.ceil(y1)) - y);
-  const ctx = paper(w, h).getContext('2d', { willReadFrequently: true });
-  ctx.translate(-x, -y);
-  ctx.lineCap = ctx.lineJoin = 'round';
-  draw(ctx);
-  return { w, h, dots: ctx.getImageData(0, 0, w, h).data, x, y };
+// ---------------- the floor ----------------
+/** How much sunlight comes in to a place on the floor (or to one y metres over it), past the wall: 0 to 1. */
+function beamAt(v, x, z, y = 0) {
+  const [aside, up] = sunWay(v);
+  const on = WALL - z;
+  const at = x + aside * on - sunOn(v)[0];
+  return clamp(0.5 - opening(bay(at), Math.max(0.02, y + up * on)) / (0.05 + on * 0.024));
 }
-/** A gradient from (x0, y0) to (x1, y1): its colours, evenly spread, or [how far along, colour] each. */
-function run(ctx, x0, y0, x1, y1, list) {
-  const g = ctx.createLinearGradient(x0, y0, x1, y1);
-  list.forEach((c, n) =>
-    Array.isArray(c) ? g.addColorStop(...c) : g.addColorStop(n / (list.length - 1), c)
-  );
-  return g;
-}
-/** A round one: from its middle (x, y) out to q dots. */
-function rounded(ctx, x, y, q, list) {
-  const g = ctx.createRadialGradient(x, y, 0, x, y, q);
-  list.forEach((c, n) =>
-    Array.isArray(c) ? g.addColorStop(...c) : g.addColorStop(n / (list.length - 1), c)
-  );
-  return g;
-}
-/** Draw a marigold, its middle at (x, y), q dots across (half). r: random numbers. */
-function marigold(ctx, r, x, y, q) {
-  const warm = r() * 0.5;
-  ctx.fillStyle = rounded(ctx, x - q * 0.2, y - q * 0.3, q * 1.25, ['#c4481c', warm > 0.25 ? '#f47a1c' : '#ffa01f', '#ffce5a']); // prettier-ignore
-  ctx.beginPath();
-  const petals = Math.max(7, Math.round(q * 1.3));
-  for (let n = 0; n <= petals * 2; n++) {
-    const a = (n / (petals * 2)) * TAU + warm;
-    const d = q * (n % 2 ? 0.84 : 1);
-    ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
+const CHANNEL = 0.42; // metres: half as wide as the channel in the floor is, where the silk is rinsed
+/** Paint the floor: tiles in two shades, with the light that comes through the gate and the arches, and a channel of water. sheets: the silk, whose colours fall on it. */
+function ground(s, v, sheets) {
+  const { w, h, far, line, mid, eye } = v;
+  const [gx] = sunOn(v);
+  for (let j = Math.max(0, line + 1); j < h; j++) {
+    const z = (eye.y * far) / (j + 0.5 - line);
+    if (z > WALL - 0.02) continue;
+    const one = far / z;
+    const flat = (one * eye.y) / z; // rows to a metre
+    for (let i = 0; i < w; i++) {
+      const x = ((i + 0.5 - mid) * z) / far + eye.x;
+      const from = Math.abs(x - gx);
+      const [near, glow] = haloAt(v, i, j);
+      const beam = beamAt(v, x, z);
+      if (from < CHANNEL && z < WALL - 1.1) {
+        // (the water is put together when it's played: see js/backgrounds-silk-yard.js)
+        const c = shade(DYED, 0.3 + glow * 0.4, i, j);
+        s.put(i, j, z, PUDDLE, c, c);
+        continue;
+      }
+      const size = 0.92;
+      const [a, b] = [(x - gx) / size + 60.5, z / size];
+      const odd = (Math.floor(a) + Math.floor(b)) % 2;
+      const clear = clamp(flat * size * 0.35 - 0.5); // (far away they run together)
+      const [f, g] = [a % 1, b % 1];
+      const joint = Math.min(f, 1 - f) * size * one < 0.5 || (1 - g) * size * flat < 1 ? clear : 0;
+      let light = 0.27 + (odd ? 0.07 : -0.05) * clear - joint * 0.07;
+      light += (chance(Math.floor(a), Math.floor(b), 3) - 0.5) * 0.07 * clear + (cloudy(x * 1.2, z * 1.2, 11) - 0.5) * 0.12; // prettier-ignore
+      // its polish: the gate's light is seen in it, as a long streak towards us
+      const shine = Math.exp(-((((i + 0.5 - v.sx(gx, WALL)) / far) * 5) ** 2)) * clamp(1.1 - ((j - line) / far) * 1.9); // prettier-ignore
+      const edge = from < CHANNEL + 0.13 && z < WALL - 1.1;
+      if (edge) light = 0.46 + (from < CHANNEL + 0.03 ? -0.24 : 0);
+      const base = light + shine * 0.13 + glow * 0.1;
+      let c = shade(STONE, base + beam * 0.24, i, j, 0.85);
+      // the silk's own colours, under it and before it
+      for (const { x: sx, z: sz, wide, dye } of sheets) {
+        const on = (sz - z + 0.35) / 2.4;
+        if (on < 0 || on > 1) continue;
+        const within = clamp((wide / 2 + 0.25 - Math.abs(x + sunWay(v)[0] * (sz - z) - sx)) / 0.5);
+        const a2 = steps(within * clamp(on * 5) * (1 - on) * (0.3 + 0.4 * beam), i, j);
+        if (a2) c = mix(c, DYES[dye][6], a2);
+      }
+      const bright = shade(STONE, base + 0.06 + beam * 0.4, i, j, 0.85);
+      s.put(i, j, z, LAND, mix(c, GOLD, steps(near * 0.3, i, j)), mix(bright, GOLD, steps(0.04 + near * 0.4 + beam * 0.1, i, j))); // prettier-ignore
+    }
   }
-  ctx.fill();
-  if (q < 4) return;
-  // (rings of petals in it, each with a dark side)
-  ctx.lineWidth = Math.max(0.6, q * 0.09);
-  for (const [d, c] of [
-    [0.72, 'rgba(150, 40, 20, 0.4)'],
-    [0.46, 'rgba(140, 34, 20, 0.5)'],
-    [0.62, 'rgba(255, 224, 130, 0.5)'],
-    [0.34, 'rgba(255, 214, 120, 0.45)'],
+}
+
+// ---------------- light on things ----------------
+/**
+ * The colours of something at p that faces n (see `plate`): the sun is behind it, so it's dark on our side, and bright along its edges. more: lighter than its light
+ * says; fire: how much of the fire's light falls on it.
+ */
+function seen(v, list, n, p, i, j, more = 0, fire = 0) {
+  const [gx, gy] = sunOn(v);
+  const way = unit([(gx - p[0]) * 2.2, gy - p[1] + 4, (WALL - p[2]) * 0.9]);
+  const front = clamp(n[0] * way[0] + n[1] * way[1] + n[2] * way[2]);
+  const light = 0.33 + n[1] * 0.16 - n[2] * 0.05 + n[0] * Math.sign(way[0]) * 0.07 + more;
+  const rim = clamp(front * 1.5 - 0.22) * clamp(1.2 + n[2] * 1.2);
+  let c = shade(list, light, i, j, 0.75);
+  if (fire > 0) c = mix(c, EMBER, steps(fire, i, j));
+  const lit = mix(shade(list, light + 0.08, i, j, 0.75), GOLD, steps(rim * 0.95, i, j));
+  return [mix(c, GOLD, steps(rim * 0.8, i, j)), fire > 0 ? mix(lit, EMBER, steps(fire * 0.6, i, j)) : lit];
+}
+/**
+ * Paint a bar from a to b ([x, y, z] each), r metres thick (half): bamboo, with a joint every so many metres. more: lighter than usual.
+ */
+function bar(s, v, a, b, r, { list = BAMBOO, every = 0.55, more = 0 } = {}) {
+  const [p, q] = [a, b].map(([x, y, z]) => [v.sx(x, z), v.sy(y, z)]);
+  const long = Math.hypot(q[0] - p[0], q[1] - p[1]);
+  const metres = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  const [ux, uy] = [(q[0] - p[0]) / long, (q[1] - p[1]) / long];
+  const flat = Math.abs(ux) > Math.abs(uy); // (it's drawn a column at a time, or a row)
+  const many = Math.ceil(flat ? Math.abs(q[0] - p[0]) : Math.abs(q[1] - p[1]));
+  for (let n = 0; n <= many; n++) {
+    const t = n / Math.max(1, many);
+    const z = 1 / (1 / a[2] + (1 / b[2] - 1 / a[2]) * t);
+    const one = v.far / z;
+    const wide = Math.max(1, Math.round(2 * r * one));
+    const [x, y] = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+    const on = (t * metres) / every;
+    const joint = Math.abs(on - Math.round(on)) * every * one;
+    const swollen = joint < 1 && wide > 2 ? 1 : 0;
+    for (let m = -swollen; m < wide + swollen; m++) {
+      const f = clamp((m + 0.5) / wide) * 2 - 1; // (across it, from its top or its left)
+      const [i, j] = flat ? [Math.round(x - 0.5), Math.round(y - wide / 2 + m)] : [Math.round(x - wide / 2 + m), Math.round(y - 0.5)]; // prettier-ignore
+      const k = -Math.sqrt(Math.max(0, 1 - f * f));
+      const dark = joint >= 1 && joint < 2 && wide > 2 ? -0.18 : swollen ? 0.14 : 0;
+      s.put(i, j, z - 0.02, LAND, ...seen(v, list, flat ? [0, -f, k] : [f, 0.15, k], [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z], i, j, more + dark)); // prettier-ignore
+    }
+  }
+}
+
+// ---------------- marigolds ----------------
+/** Paint a marigold with its middle at the dot (x, y), q dots across (half), z metres off. own: a number of its own. */
+function marigold(s, x, y, q, z, own) {
+  const warm = (chance(own, 1, 61) - 0.5) * 0.3;
+  for (let j = Math.floor(y - q); j <= Math.ceil(y + q); j++)
+    for (let i = Math.floor(x - q); i <= Math.ceil(x + q); i++) {
+      const [a, b] = [(i + 0.5 - x) / q, (j + 0.5 - y) / q];
+      const d = Math.hypot(a, b);
+      if (d > 1.02) continue;
+      // (rings of petals round its heart)
+      const ring = q > 2.4 && (Math.floor(d * q * 0.8 + 0.3) + (Math.floor((Math.atan2(b, a) / Math.PI) * 4 + 8) % 2)) % 2; // prettier-ignore
+      const v1 = 0.56 - b * 0.3 + a * 0.1 + warm - (ring ? 0.16 : 0) - (d > 0.8 ? 0.16 : 0);
+      const c = shade(MARIGOLD, v1, i, j, 0.4);
+      s.put(i, j, z, LAND, c, mix(c, GOLD, 0.16));
+    }
+}
+/** Paint a string of them that hangs from a to b ([x, y] each, metres, z off), `sag` metres deep. r: how big each is. own: for differences of its own. */
+function garland(s, v, a, b, z, sag, r, own) {
+  const one = v.far / z;
+  const q = Math.max(1.1, r * one);
+  let passed = q;
+  let last = null;
+  const many = 400;
+  for (let n = 0, k = 0; n <= many; n++) {
+    const t = n / many;
+    const at = [v.sx(a[0] + (b[0] - a[0]) * t, z), v.sy(a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), z)];
+    if (last) passed += Math.hypot(at[0] - last[0], at[1] - last[1]);
+    last = at;
+    if (passed < q * 1.55) continue;
+    passed = 0;
+    marigold(s, at[0], at[1], q * (0.92 + 0.16 * chance(k, own, 62)), z - (k % 2) * 0.02, own * 100 + k);
+    k++;
+  }
+}
+
+// ---------------- where things are ----------------
+/** The place that's f of the way across the window, z metres off: how many metres to the right. */
+const across = (v, f, z) => ((f * v.w - v.mid) * z) / v.far + v.eye.x;
+/** The pole that the middle row of silk hangs from: how high up it is, and how far off. */
+export const poleIn = (v) => ({ y: 4.16, z: v.wide ? 5.62 : 4.2 });
+/** The low pole that skeins of silk hang from, and the cat walks along: { y, z, from, to } (metres; from and to: x). */
+export const railIn = (v) =>
+  v.wide
+    ? { y: 1.8, z: 6.9, from: across(v, 0.06, 6.9), to: across(v, 0.97, 6.9) }
+    : { y: 1.72, z: 5.4, from: across(v, -0.05, 5.4), to: across(v, 1.05, 5.4) };
+/** The copper vat: its middle { x, z }, r wide (half), `tall` metres, and how high its stones lift it (foot). */
+export const vatIn = (v) =>
+  v.wide
+    ? { x: across(v, 0.17, 5.2), z: 5.2, r: 0.6, tall: 0.7, foot: 0.26 }
+    : { x: 0.72, z: 4.9, r: 0.46, tall: 0.56, foot: 0.22 };
+/** The baskets of powder: each its middle { x, z }, r wide (half), `tall`, and which dye is heaped up in it. */
+export const basketsIn = (v) =>
+  v.wide
+    ? [
+        { x: across(v, 0.165, 3.72), z: 3.72, r: 0.28, tall: 0.3, dye: 'saffron' },
+        { x: across(v, 0.062, 3.42), z: 3.42, r: 0.37, tall: 0.36, dye: 'fuchsia' },
+        { x: across(v, 0.134, 3.16), z: 3.16, r: 0.17, tall: 0.17, dye: 'violet' },
+      ]
+    : [
+        { x: across(v, 0.1, 2.5), z: 2.5, r: 0.27, tall: 0.3, dye: 'fuchsia' },
+        { x: across(v, 0.9, 2.55), z: 2.55, r: 0.28, tall: 0.27, dye: 'saffron' },
+      ];
+
+// ---------------- the vat, and its fire ----------------
+/** Paint the copper vat on its stones, full of dye, with wood under it for the fire (whose flames are drawn when it's played). */
+function vat(s, v) {
+  const { x, z, r, tall, foot } = vatIn(v);
+  const rnd = dice(8);
+  const mid = foot + tall / 2;
+  /** How wide it is at a height (t: 0 at its foot to 1 at its rim): round below, narrower at its neck, and its rim turns out. */
+  const wide = (t) => {
+    if (t < 0.42) return r * 1.05 * Math.sqrt(Math.max(0.02, 1 - ((0.42 - t) / 0.44) ** 2));
+    const neck = Math.sin(clamp((t - 0.42) / 0.56) * Math.PI * 0.86);
+    return r * (1.05 - 0.13 * neck + 0.1 * clamp((t - 0.9) / 0.1));
+  };
+  carve(s, v, { at: [x, mid, z], frame: turned(0), reach: r * 1.3 }, LAND, (a, b, c) => {
+    // (how far a point is from its side, which is thin: it's hollow)
+    const q = Math.hypot(a, c);
+    const t = clamp(b / tall + 0.5);
+    const out = Math.max((q - wide(t)) * 0.7, Math.abs(b) - tall / 2);
+    return Math.max(out, Math.min((wide(t) - 0.045 - q) * 0.7, b + tall / 2 - 0.06) * (b > -tall / 2 + 0.05 ? 1 : 0) || out); // prettier-ignore
+  }, (p, n, i, j) => {
+    // (beaten copper, with a band round it)
+    const t = p[1] / tall + 0.5;
+    const turn = Math.atan2(p[0], -p[2]);
+    // (what has run down its side)
+    const k = (turn / Math.PI) * 17 + 40;
+    const round = Math.sqrt(Math.max(0, 1 - ((k % 1) * 2 - 1) ** 2));
+    const run = chance(Math.floor(k), 3, 64) > 0.42 ? (0.1 + chance(Math.floor(k), 4, 64) * 0.3) * round + 0.03 : 0.05;
+    const beat = (chance(Math.floor(turn * 7 + 30), Math.floor(t * 9), 65) - 0.5) * 0.13; // (it has been hammered)
+    if (1 - t < run && t < 0.97) return seen(v, DYED, n, [x, p[1] + mid, z], i, j, 0.02);
+    const band = Math.abs(t - 0.8) < 0.045 ? 0.16 : Math.abs(t - 0.74) < 0.02 ? -0.14 : 0;
+    const gleam = 0.3 * Math.exp(-(((n[0] + 0.42) / 0.16) ** 2)) + (t > 0.95 ? 0.24 : 0);
+    return seen(v, COPPER, n, [x, p[1] + mid, z], i, j, beat + band + gleam + 0.04, clamp(0.5 - t * 1.5) * 0.9);
+  }); // prettier-ignore
+  // the dye in it: a level disc (drawn when it's played)
+  const top = foot + tall - 0.07;
+  const one = v.far / z;
+  for (let j = Math.floor(v.sy(top, z + r)); j <= Math.ceil(v.sy(top, z - r)); j++)
+    for (let i = Math.floor(v.sx(x - r, z)); i <= Math.ceil(v.sx(x + r, z)); i++) {
+      const off = ((v.eye.y - top) * v.far) / (j + 0.5 - v.line);
+      const a = ((i + 0.5 - v.mid) * off) / v.far + v.eye.x - x;
+      if (off > 0 && Math.hypot(a, off - z) < r * 0.97) s.put(i, j, off, BATH, DYED[4], DYED[5]);
+    }
+  // stones, and the wood between them
+  for (const [a, q] of [
+    [-2.5, 1],
+    [-0.75, 1.1],
+    [0.35, 0.9],
+    [1.9, 1],
+    [3.5, 1.05],
   ]) {
     // prettier-ignore
-    ctx.strokeStyle = c;
-    ctx.beginPath();
-    for (let n = 0; n < 9; n++) {
-      const a = (n / 9) * TAU + d * 9;
-      ctx.moveTo(x + Math.cos(a - 0.3) * q * d, y + Math.sin(a - 0.3) * q * d);
-      ctx.quadraticCurveTo(x + Math.cos(a) * q * (d + 0.16), y + Math.sin(a) * q * (d + 0.16), x + Math.cos(a + 0.3) * q * d, y + Math.sin(a + 0.3) * q * d); // prettier-ignore
-    }
-    ctx.stroke();
+    const at = [x + Math.sin(a) * r * 0.72, foot * 0.5 * q, z - Math.cos(a) * r * 0.72];
+    const own = rnd() * 9;
+    carve(s, v, { at, frame: turned(own), reach: foot * 1.1 }, LAND, (b, c, d) => egg(b, c, d, foot * 0.72 * q, foot * 0.62 * q, foot * 0.58) * 0.8, (p, n, i, j) => seen(v, ROCK, [n[0], n[1], -Math.abs(n[2])], at, i, j, (noise(p[0] * 14 + own, p[1] * 14, 66) - 0.5) * 0.3, 0.16)); // prettier-ignore
   }
-}
-/** Draw a string of marigolds that hangs from one point to another ([x, y] each), `sag` dots deep, each q across (half). */
-function garland(ctx, r, [x0, y0], [x1, y1], sag, q) {
-  const many = Math.ceil((Math.hypot(x1 - x0, y1 - y0) + (sag * sag * 2.67) / Math.max(1, Math.abs(x1 - x0))) / (q * 1.55)); // prettier-ignore
-  for (let n = 0; n <= many; n++) {
-    const t = n / many;
-    marigold(ctx, r, x0 + (x1 - x0) * t + (r() - 0.5) * q * 0.3, y0 + (y1 - y0) * t + sag * 4 * t * (1 - t) + (r() - 0.5) * q * 0.3, q * (0.9 + r() * 0.2)); // prettier-ignore
+  for (let n = 0; n < 7; n++) {
+    const a = (n / 7) * 6.3 + rnd();
+    const [b, c] = [Math.sin(a) * r, -Math.cos(a) * r];
+    cord(s, v, [x + b * 1.25, 0.05, z + c * 1.1], [x + b * 0.12, 0.17, z + c * 0.12], LAND, n % 2 ? [BAMBOO[1], BAMBOO[1]] : [BAMBOO[2], BAMBOO[2]], { thick: 0.07 }); // prettier-ignore
   }
+  // the paddle that stands in it
+  bar(s, v, [x + r * 0.2, top, z], [x + r * 0.85, foot + tall + r * 1.25, z + 0.1], 0.024, { every: 9, more: 0.14 }); // prettier-ignore
 }
-/** Draw a bamboo pole from x0 to x1, its middle at y, q dots thick (half). */
-function bamboo(ctx, x0, x1, y, q, every) {
-  ctx.fillStyle = run(ctx, 0, y - q, 0, y + q, ['#ffcf92', '#c47a5c', '#7c3d50', '#4a1f3e']);
-  ctx.fillRect(x0, y - q, x1 - x0, q * 2);
-  for (let x = x0 + every * 0.4; x < x1; x += every) {
-    ctx.fillStyle = run(ctx, 0, y - q * 1.15, 0, y + q * 1.15, ['#ffdca6', '#d08a64', '#8a4655', '#56254a']);
-    ctx.fillRect(x - q * 0.32, y - q * 1.16, q * 0.64, q * 2.32);
-    ctx.fillStyle = 'rgba(50, 14, 44, 0.5)';
-    ctx.fillRect(x + q * 0.32, y - q, Math.max(0.7, q * 0.14), q * 2);
-  }
-}
+/** What the map says of the dots of dye in the vat (see `what` in js/pixel-paint.js). */
+export const BATH = 5;
 
-// How high up the pole of the middle row of silk is, and how far off.
-export const MIDDLE = { y: 4.17, wide: 5.55, upright: 4.2 };
-/** The low pole that skeins of silk hang from, and the cats walk along, in a view: { y, z (metres), from, to (x) }. */
-export const railIn = (v) =>
-  v.wide ? { y: 1.42, z: 6.9, from: -4.6, to: 4.9 } : { y: 1.72, z: 5.4, from: -2, to: 2.3 };
-/** Where the copper vat is in a view: { x, z, r: half as wide as it is, tall }. */
-export const vatIn = (v) =>
-  v.wide ? { x: 0.3, z: 6.3, r: 0.72, tall: 0.78 } : { x: 0.72, z: 4.9, r: 0.5, tall: 0.62 };
-/** Where the end of the paddle in it is, on the picture: [column, row]. */
-export const paddleIn = (v) => {
-  const { x, z, r, tall } = vatIn(v);
-  return [v.sx(x + r * 0.6, z), v.sy(tall + r * 1.25, z)];
-};
-const YARNS = [
-  ['#ff9fd0', '#e8349a', '#8a1262'],
-  ['#ffe09a', '#f7a52c', '#a8501f'],
-  ['#d9a2f0', '#8f3bb8', '#4a1670'],
-  ['#ffb7a6', '#f2606c', '#98264e'],
-];
-
-/** Paint the pole of the middle row, with marigolds hanging between its lengths of silk. */
-function topPole(v) {
-  const z = v.wide ? MIDDLE.wide : MIDDLE.upright;
+// ---------------- baskets of powder ----------------
+/** Paint a basket with powder heaped up in it. */
+function basket(s, v, { x, z, r, tall, dye }) {
+  const list = DYES[dye].slice(1, 10);
   const one = v.far / z;
-  const [y, q] = [v.sy(MIDDLE.y, z), 0.045 * one];
-  const r = dice(4);
-  const spans = v.wide ? [[-4.6, -2.25, 0.4], [-0.3, 1.18, 0.38], [3.12, 5, 0.4]] : [[0.1, 1.12, 0.34]]; // prettier-ignore
-  return drawn(v, [0, y - q * 3, v.w, y + one * 0.72], (ctx) => {
-    // (the marigolds hang in front of it)
-    bamboo(ctx, 0, v.w, y, q, one * 0.62);
-    for (const [a, b, sag] of spans) garland(ctx, r, [v.sx(a, z), y + q], [v.sx(b, z), y + q], sag * one, one * 0.052); // prettier-ignore
-  });
+  /** How wide it is, b metres over its foot. */
+  const wide = (b) => r * (0.8 + 0.2 * clamp(b / tall));
+  carve(s, v, { at: [x, tall / 2, z], frame: turned(0), reach: Math.max(r, tall) * 1.25 }, LAND, (a, b, c) => Math.max((Math.hypot(a, c) - wide(b + tall / 2)) * 0.9, Math.abs(b) - tall / 2), (p, n, i, j) => {
+    // (woven: bands that go over and under)
+    const turn = Math.atan2(p[0], -p[2]);
+    const size = Math.max(0.052, 3 / one);
+    const row = Math.floor((p[1] + tall / 2) / size);
+    const k = (turn * r) / (size * 1.7) + (row % 2) * 0.5 + 50;
+    const over = Math.abs((k % 1) - 0.5) * 2;
+    const g = ((p[1] + tall / 2) / size) % 1;
+    const rim = tall / 2 - p[1] < Math.max(0.05, 2.6 / one);
+    if (rim) return seen(v, WICKER, n, [x, tall, z], i, j, 0.16 + (Math.floor(turn * r * one * 0.5 + 90) % 2 ? 0.12 : -0.04)); // prettier-ignore
+    return seen(v, WICKER, n, [x, p[1], z], i, j, 0.1 - over * 0.2 - (g < 0.34 ? 0.16 : 0) - clamp(0.3 - p[1] / tall) * 0.16);
+  }); // prettier-ignore
+  const high = r * 0.98; // the heap
+  carve(s, v, { at: [x, tall, z], frame: turned(0), reach: r * 1.15 }, LAND, (a, b, c) => {
+    // (how far a point is from it: a cone, a bit hollow)
+    const q = Math.hypot(a, c) / (r * 0.95);
+    return Math.max((b - high * (1 - q ** 0.86)) * 0.55, -b - 0.02);
+  }, (p, n, i, j) => {
+    // (it has slid down in places, and there are grains that shine)
+    const turn = Math.atan2(p[0], -p[2]);
+    const slid = (noise(turn * 5 + 9, p[1] * 5, 67) - 0.5) * 0.34;
+    const grainy = chance(i, j, 68);
+    const side = 0.36 - n[2] * 0.02 + n[0] * 0.3 + n[1] * 0.08;
+    const c = shade(list, side + slid * 0.6 + (grainy > 0.94 ? 0.22 : grainy < 0.06 ? -0.14 : 0) + clamp(p[1] / high) * 0.1, i, j, 0.9);
+    const edge = steps(clamp(Math.abs(n[0]) * 2.4 - 1.5) * (n[0] > 0 ? 0.85 : 0.5), i, j);
+    return [mix(c, GOLD, edge * 0.7), mix(c, GOLD, edge * 0.8 + 0.06)];
+  }); // prettier-ignore
 }
-/** Paint the low pole with its skeins of silk. */
-function rail(v) {
+
+// ---------------- poles, skeins and garlands ----------------
+const YARNS = ['fuchsia', 'saffron', 'violet', 'rose', 'magenta'];
+/** Paint a skein of silk yarn that hangs over a pole: its middle at x, the pole's top at y, z metres off; wide and long (metres). */
+function skein(s, v, x, y, z, wide, long, dye, own) {
+  const one = v.far / z;
+  const list = DYES[dye];
+  const q = Math.max(1.5, (wide * one) / 2);
+  const tall = Math.round(long * one);
+  const [cx, top] = [Math.round(v.sx(x, z)), Math.round(v.sy(y, z)) - 1];
+  for (let j = 0; j < tall; j++) {
+    const t = j / tall;
+    // (it bulges a little, is tied near its top, and its foot is round)
+    const tied = Math.abs(t - 0.2) < 0.05;
+    const half = q * (tied ? 0.72 : 0.84 + 0.2 * Math.sin(t * 3)) * Math.sqrt(Math.max(0, 1 - clamp((t - 0.86) / 0.14) ** 2)); // prettier-ignore
+    for (let i = -Math.floor(half + 0.5); i <= Math.floor(half + 0.5); i++) {
+      if (Math.abs(i) > half + 0.4) continue;
+      const a = i / Math.max(1, q);
+      const thread = (i + own + Math.floor(j / 7)) % 2 ? -0.09 : 0.06;
+      const light = 0.5 + thread + Math.abs(a) * 0.14 - t * 0.12 + (j < 2 ? 0.16 : 0) + (chance(i + 50, Math.floor(j / 3), own) - 0.5) * 0.08; // prettier-ignore
+      const c = tied ? shade(MARIGOLD, 0.7 - Math.abs(a) * 0.3, i, j, 0.3) : shade(list, light, i, j, 0.5);
+      s.put(cx + i, top + j, z - 0.05, LAND, c, mix(c, GOLD, steps(0.16 + Math.abs(a) * 0.14, i, j)));
+    }
+  }
+}
+/** Paint the low pole, on crossed legs. */
+function rail(s, v) {
   const { y, z, from, to } = railIn(v);
-  const one = v.far / z;
-  const [x0, x1, yy, q] = [v.sx(from, z), v.sx(to, z), v.sy(y, z), 0.038 * one];
+  const [aside] = sunWay(v);
+  const gate = aside * z + v.eye.x; // (where the sun is seen behind it)
+  for (const x of v.wide ? [from + 0.3, gate - 1.75, gate + 1.75, to - 0.3] : [gate - 1.3, gate + 1.25])
+    for (const way of [-1, 1])
+      bar(s, v, [x + way * 0.36, 0, z + way * 0.12], [x - way * 0.07, y + 0.16, z + way * 0.06], 0.032);
+  bar(s, v, [from, y, z], [to, y, z], 0.042);
+}
+/** Paint the skeins that hang from it (none of them right before the gate). */
+function skeins(s, v) {
+  const { y, z, from, to } = railIn(v);
   const r = dice(12);
-  return drawn(v, [x0 - q * 4, yy - q * 4, x1 + q * 4, v.sy(0, z) + 4], (ctx) => {
-    // its legs, crossed at the top
-    ctx.lineWidth = q * 1.7;
-    for (const x of [from + 0.05, (from + to) / 2 - 2.1, to - 0.05])
-      for (const way of [-1, 1]) {
-        ctx.strokeStyle = run(ctx, v.sx(x, z), 0, v.sx(x, z) + q * 2, 0, ['#4f2140', '#8f4b55']);
-        ctx.beginPath();
-        ctx.moveTo(v.sx(x - way * 0.07, z), yy - q * 2.6);
-        ctx.lineTo(v.sx(x + way * 0.34, z), v.sy(0, z));
-        ctx.stroke();
-      }
-    bamboo(ctx, x0, x1, yy, q, one * 0.5);
-    for (let x = from + 0.3, n = 0; x < to - 0.3; n++) {
-      const [wide, tall] = [(0.13 + r() * 0.05) * one, (0.52 + r() * 0.16) * one];
-      const [pale, full, deep] = YARNS[(n * 7 + Math.floor(r() * 2)) % 4];
-      const cx = v.sx(x, z);
-      const top = yy - q * 1.3;
-      // (a loop of yarn over the pole, its foot rounded, a bit twisted)
-      ctx.fillStyle = run(ctx, 0, top, 0, top + tall, [[0, pale], [0.12, full], [0.55, full], [1, deep]]); // prettier-ignore
-      ctx.beginPath();
-      ctx.moveTo(cx - wide * 0.4, top);
-      ctx.bezierCurveTo(cx - wide * 0.6, top + tall * 0.4, cx - wide * 0.62, top + tall, cx, top + tall);
-      ctx.bezierCurveTo(
-        cx + wide * 0.62,
-        top + tall,
-        cx + wide * 0.6,
-        top + tall * 0.4,
-        cx + wide * 0.4,
-        top
-      );
-      ctx.fill();
-      ctx.lineWidth = Math.max(0.6, one * 0.006);
-      for (let k = -3; k <= 3; k++) {
-        ctx.strokeStyle = k % 2 ? 'rgba(255, 225, 220, 0.34)' : 'rgba(60, 8, 50, 0.34)';
-        ctx.beginPath();
-        ctx.moveTo(cx + k * wide * 0.11, top + q * 0.4);
-        ctx.quadraticCurveTo(cx + k * wide * 0.16, top + tall * 0.5, cx + k * wide * 0.1, top + tall * (0.97 - Math.abs(k) * 0.05)); // prettier-ignore
-        ctx.stroke();
-      }
-      x += wide / one + 0.05 + r() * 0.16 + (r() > 0.8 ? 0.3 : 0);
-    }
-  });
+  const gate = sunWay(v)[0] * z + v.eye.x;
+  for (let x = from + 0.2, n = 0; x < to - 0.2; n++) {
+    const wide = 0.15 + r() * 0.05;
+    const long = 0.5 + r() * 0.16;
+    if (Math.abs(x - gate) > (v.wide ? 1.45 : 0.72)) skein(s, v, x, y, z, wide, long, YARNS[(n * 2 + Math.floor(r() * 2)) % 5], n); // prettier-ignore
+    x += wide + 0.07 + r() * 0.12 + (r() > 0.82 ? 0.3 : 0);
+  }
 }
-/** Paint the copper vat, full of dye, with a paddle in it. */
-function vat(v) {
-  const { x, z, r, tall } = vatIn(v);
-  const one = v.far / z;
-  const [cx, top, foot, q] = [v.sx(x, z), v.sy(tall, z), v.sy(0, z), r * one];
-  const flat = (v.eye.y - tall) / z; // how round its mouth looks from here
-  const ry = q * flat * 1.25;
-  return drawn(v, [cx - q * 1.5, top - q * 1.4, cx + q * 1.5, foot + q * 0.3], (ctx) => {
-    // its shadow comes towards us
-    ctx.fillStyle = run(ctx, 0, foot - ry, 0, foot + q * 0.3, [
-      'rgba(40, 8, 40, 0.75)',
-      'rgba(40, 8, 40, 0)',
-    ]);
-    ctx.beginPath();
-    ctx.ellipse(cx, foot, q * 1.02, q * 0.26, 0, 0, TAU);
-    ctx.fill();
-    /** The outline of its belly. */
-    const belly = () => {
-      ctx.beginPath();
-      ctx.moveTo(cx - q, top);
-      ctx.bezierCurveTo(
-        cx - q * 1.2,
-        top + (foot - top) * 0.5,
-        cx - q * 0.96,
-        foot,
-        cx - q * 0.5,
-        foot + ry * 0.5
-      );
-      ctx.quadraticCurveTo(cx, foot + ry * 0.9, cx + q * 0.5, foot + ry * 0.5);
-      ctx.bezierCurveTo(cx + q * 0.96, foot, cx + q * 1.2, top + (foot - top) * 0.5, cx + q, top);
-      ctx.closePath();
-    };
-    belly();
-    ctx.fillStyle = run(ctx, cx - q * 1.1, 0, cx + q * 1.1, 0, [[0, '#ffb06a'], [0.05, '#b4563e'], [0.2, '#6e2a3c'], [0.45, '#8f3c42'], [0.56, '#b75a4a'], [0.72, '#7a2f40'], [0.93, '#c9684a'], [1, '#ffd394']]); // prettier-ignore
-    ctx.fill();
-    ctx.fillStyle = run(ctx, 0, top, 0, foot + ry, ['rgba(60, 12, 50, 0.15)', 'rgba(50, 10, 46, 0.1)', 'rgba(196, 40, 130, 0.38)']); // prettier-ignore
-    ctx.fill();
-    // a band round it, with rivets
-    ctx.strokeStyle = 'rgba(255, 190, 130, 0.5)';
-    ctx.lineWidth = Math.max(1, q * 0.03);
-    for (const k of [0.16, 0.27]) {
-      ctx.beginPath();
-      ctx.ellipse(cx, top + (foot - top) * k, q * (1.03 + k * 0.2), ry, 0, 0.06 * Math.PI, 0.94 * Math.PI);
-      ctx.stroke();
-    }
-    ctx.fillStyle = '#ffd9a0';
-    for (let n = 1; n < 12; n++) {
-      const a = (n / 12) * Math.PI;
-      ctx.beginPath();
-      ctx.arc(
-        cx + Math.cos(a) * q * 1.07,
-        top + (foot - top) * 0.215 + Math.sin(a) * ry,
-        Math.max(0.8, q * 0.018),
-        0,
-        TAU
-      );
-      ctx.fill();
-    }
-    // its mouth: the far side of its rim, the dye, and the near side
-    ctx.fillStyle = '#4a1834';
-    ctx.beginPath();
-    ctx.ellipse(cx, top, q * 1.05, ry * 1.1, 0, 0, TAU);
-    ctx.fill();
-    ctx.fillStyle = rounded(ctx, cx + q * 0.3, top - ry * 0.3, q * 1.3, [
-      '#ffc9dc',
-      '#ff5cb4',
-      '#d31a86',
-      '#7c0f5c',
-    ]);
-    ctx.beginPath();
-    ctx.ellipse(cx, top + ry * 0.12, q * 0.93, ry * 0.86, 0, 0, TAU);
-    ctx.fill();
-    ctx.strokeStyle = run(ctx, cx - q, 0, cx + q, 0, ['#ffc98c', '#b4563e', '#d98058', '#ffe0a8']);
-    ctx.lineWidth = Math.max(1.4, q * 0.055);
-    ctx.beginPath();
-    ctx.ellipse(cx, top, q * 1.05, ry * 1.1, 0, 0, TAU);
-    ctx.stroke();
-    // the paddle that stands in it
-    ctx.lineWidth = q * 0.085;
-    ctx.strokeStyle = run(ctx, cx, 0, cx + q * 1.2, 0, ['#7a3d48', '#e0a070']);
-    ctx.beginPath();
-    ctx.moveTo(cx + q * 0.25, top + ry * 0.3);
-    ctx.lineTo(...paddleIn(v));
-    ctx.stroke();
-  });
-}
-
-/** Where the baskets of powder are in a view, near us and in its corners: { x, z, r, tall, dye: which colour }. */
-export const basketsIn = (v) => {
-  const [z, r, tall, inwards] = v.wide ? [3.1, 0.4, 0.4, 0.44] : [2.5, 0.27, 0.3, 0.18];
-  const x = (v.w / 2 / v.far) * z - inwards; // (so far from the middle)
-  return [
-    { x: -x, z, r, tall, dye: 0 },
-    { x, z: z + 0.05, r: r + 0.01, tall: tall - 0.03, dye: 1 },
-  ];
+/** Where the posts are that hold the middle pole up: x, in metres. */
+export const postsIn = (v) => {
+  const { z } = poleIn(v);
+  return v.wide ? [0.425, 0.685].map((f) => across(v, f, z)) : [across(v, 0.93, z)];
 };
-export const POWDERS = [
-  ['#5c0a4a', '#a8127a', '#e8289c', '#ff6cbc', '#ffc4e0'],
-  ['#8f3a14', '#d8701a', '#f9a62a', '#ffcb58', '#fff0b4'],
-];
-/** Paint a basket with a heap of powder in it. */
-function basket(v, { x, z, r, tall, dye }) {
-  const one = v.far / z;
-  const [cx, top, q] = [v.sx(x, z), v.sy(tall, z), r * one];
-  const [high, flat] = [tall * one, ((v.eye.y - tall) / z) * 0.92];
-  const ry = q * flat;
-  const heap = q * 0.98; // how high the powder is heaped up over the rim
-  const c = POWDERS[dye];
-  const rnd = dice(17 + dye * 5);
-  return drawn(v, [cx - q * 1.3, top - heap * 1.15, cx + q * 1.3, top + high + ry + q * 0.2], (ctx) => {
-    // its side, woven: short bands that go over and under
-    const [rows, around] = [7, 26];
-    ctx.fillStyle = '#3a1232';
-    ctx.beginPath();
-    ctx.ellipse(cx, top + high, q * 0.84, ry * 0.84, 0, 0, Math.PI);
-    ctx.lineTo(cx - q, top);
-    ctx.lineTo(cx + q, top);
-    ctx.fill();
-    for (let row = rows - 1; row >= 0; row--)
-      for (let n = 0; n < around; n++) {
-        const [a0, a1] = [n - 0.08, n + 1.08].map((k) => ((k + (row % 2) * 0.5) / around) * Math.PI);
-        if (a1 > Math.PI + 0.1) continue;
-        /** A point on it: round it by a, f of the way down. */
-        const at = (a, f) => {
-          const wide = 1 - 0.16 * f;
-          return [cx - Math.cos(a) * q * wide, top + high * f + Math.sin(a) * ry * wide];
-        };
-        const [f0, f1] = [row / rows + 0.01, (row + 0.86) / rows];
-        const mid = (a0 + a1) / 2;
-        const light = 0.34 + 0.2 * Math.sin(mid) + 0.34 * clamp((Math.abs(mid - Math.PI / 2) - 1.25) * 4) + (rnd() - 0.5) * 0.16 - (row / rows) * 0.12; // prettier-ignore
-        const shade1 = tint(WICKER, light).map(Math.round);
-        ctx.fillStyle = `rgb(${shade1})`;
-        ctx.beginPath();
-        ctx.moveTo(...at(a0, (f0 + f1) / 2));
-        ctx.quadraticCurveTo(...at(mid, f0 - 0.03), ...at(a1, (f0 + f1) / 2));
-        ctx.quadraticCurveTo(...at(mid, f1 + 0.03), ...at(a0, (f0 + f1) / 2));
-        ctx.fill();
-      }
-    // the heap, in rings from its foot to its tip: bright along its edge, where the sun comes round it
-    const layers = Math.ceil(heap * 1.2);
-    for (let n = 0; n <= layers; n++) {
-      const f = n / layers;
-      const wide = q * 0.93 * (1 - f) ** 0.9 + 0.5;
-      const y = top - heap * f ** 0.94;
-      ctx.fillStyle = run(ctx, cx - wide, 0, cx + wide, 0, [[0, c[3]], [0.09, c[2]], [0.36, c[1]], [0.6, mixed(c[1], c[2], f * 0.7)], [0.86, c[2]], [0.95, c[3]], [1, c[4]]]); // prettier-ignore
-      ctx.beginPath();
-      ctx.ellipse(cx, y, wide, Math.max(0.6, wide * flat), 0, 0, TAU);
-      ctx.fill();
-    }
-    // (grains, and where it has slid down)
-    for (let n = 0; n < q * 5; n++) {
-      const f = rnd() ** 1.6 * 0.92;
-      const a = rnd() * Math.PI;
-      const wide = q * 0.9 * (1 - f) ** 0.9;
-      ctx.fillStyle = rnd() > 0.5 ? `${c[4]}66` : `${c[0]}55`;
-      ctx.fillRect(cx - Math.cos(a) * wide, top - heap * f ** 0.94 + Math.sin(a) * wide * flat, 1.2, 1.2);
-    }
-    // the rim: a thick plait
-    ctx.lineWidth = q * 0.085;
-    for (let n = 0; n < 34; n++) {
-      const a = (n / 34) * Math.PI;
-      const edge = Math.abs(a - Math.PI / 2) > 1.2 ? 0.34 : 0;
-      ctx.strokeStyle = `rgb(${tint(WICKER, 0.5 + edge + (n % 2) * 0.16).map(Math.round)})`;
-      ctx.beginPath();
-      ctx.ellipse(cx, top, q * 1.02, ry * 1.02, 0, a, a + 0.1);
-      ctx.stroke();
-    }
-  });
+/** Paint the poles that the silk hangs from, on posts, with marigolds between them. */
+function poles(s, v) {
+  const { y, z } = poleIn(v);
+  const [left, right] = [across(v, -0.1, 9), across(v, 1.1, 9)];
+  // the far row's
+  for (const [a, b] of v.wide
+    ? [
+        [left, across(v, 0.37, 8.8)],
+        [across(v, 0.72, 8.8), right],
+      ]
+    : [[left, across(v, 0.5, 8.2)]]) {
+    // prettier-ignore
+    bar(s, v, [a, 4.3, 8.75], [b, 4.3, 8.75], 0.045);
+    for (const x of [a + 0.1, b - 0.1]) bar(s, v, [x, 0, 8.8], [x, 4.5, 8.8], 0.05);
+  }
+  // and the middle one's
+  const posts = postsIn(v);
+  for (const x of posts) bar(s, v, [x, 0, z + 0.06], [x, y + 0.34, z + 0.06], 0.05);
+  bar(s, v, [left, y, z], [right, y, z], 0.046, { every: 0.62 });
+  for (const x of posts)
+    for (const way of [-1, 1]) bar(s, v, [x - 0.1, y - way * 0.1, z - 0.06], [x + 0.1, y + way * 0.1, z - 0.06], 0.014, { list: BRASS, every: 9 }); // prettier-ignore
+  const q = v.wide ? 0.058 : 0.05;
+  const [a, b] = v.wide ? posts : [across(v, 0.58, z), posts[0]];
+  garland(s, v, [a, y - 0.04], [b, y - 0.04], z - 0.08, v.wide ? 0.5 : 0.34, q, 1);
+  for (const [x, long, own] of v.wide
+    ? [
+        [a, 1.15, 2],
+        [b, 1.15, 3],
+        [(a * 2 + b) / 3, 0, 4],
+      ]
+    : [[a, 0.66, 2]])
+    // prettier-ignore
+    if (long) garland(s, v, [x - 0.01, y - 0.04], [x + 0.01, y - long], z - 0.1, 0, q, own);
 }
-const WICKER = colours('#4a1b3a #7a3648 #a85a52 #d08a62 #f2bd84 #ffe6b4');
-/** Two colours ('#rrggbb') mixed, for a canvas. */
-const mixed = (a, b, t) => `rgb(${mix(...colours(`${a} ${b}`), t).map(Math.round)})`;
+/** Paint two brass pots, one on top of the other: [x, z] on the floor. */
+function pots(s, v, [x, z]) {
+  let y = 0;
+  for (const q of [0.24, 0.17]) {
+    const at = [x, y + q * 0.9, z];
+    carve(s, v, { at, frame: turned(0), reach: q * 1.5 }, LAND, (a, b, c) => {
+      // (how far a point is from it: an egg, with a neck on it)
+      const d = Math.hypot(a, c);
+      const neck = Math.max(d - q * (b > q * 1.06 ? 0.68 : 0.5), Math.abs(b - q * 0.95) - q * 0.22);
+      return Math.min(egg(a, b, c, q, q * 0.9, q), neck);
+    }, (p, n, i, j) => seen(v, BRASS, n, at, i, j, 0.3 * Math.exp(-(((n[0] + 0.45) / 0.2) ** 2)) - 0.02 + (Math.abs(p[1]) < q * 0.1 ? -0.12 : 0))); // prettier-ignore
+    y += q * 1.96;
+  }
+}
 
-// ---------------- powder ----------------
-export const PUFF = 64; // how many dots across a puff of powder is painted
-// its colours, each from its shaded side to where the sun is on it
-const CLOUDS = [
-  colours('#a80f78 #f02c9e #ff9fd2'),
-  colours('#d9741c #ffb02e #ffe79a'),
-  colours('#6a2396 #a63ccf #dca4f2'),
-  colours('#c23352 #ff6a5e #ffc4a4'),
-  colours('#e07ab0 #ffc4e2 #fff2f4'),
-];
-/** Paint puffs of powder, soft and lumpy: three shapes of it (across) in each of the colours (down). */
-function puffs() {
-  const [w, h] = [PUFF * 3, PUFF * CLOUDS.length];
-  const dots = new Uint8ClampedArray(w * h * 4);
+// ---------------- the light behind the silk ----------------
+/**
+ * How much light gets to the back of a length of silk, for each dot of the box of the picture that it's in: { x, y, w, h, sun, sky }: sun, what comes straight from the sun
+ * (one that somebody's shadow falls on is lit through an arch); sky, the glow round it (0 to 255 each). s: the yard's plate, which knows what stands between.
+ */
+function lightBehind(s, v, { x, z, wide, top, hem, arch }) {
+  const one = v.far / z;
+  const [aside, up] = sunWay(v);
+  const room = Math.ceil(one * 0.12) + 3;
+  const x0 = clamp(Math.floor(v.sx(x - wide / 2, z)) - room, 0, v.w - 1);
+  const x1 = clamp(Math.ceil(v.sx(x + wide / 2, z)) + room, x0 + 1, v.w);
+  const y0 = clamp(Math.floor(v.sy(top, z)) - 2, 0, v.h - 1);
+  const y1 = clamp(Math.ceil(v.sy(hem, z)) + room, y0 + 1, v.h);
+  const [w, h] = [x1 - x0, y1 - y0];
+  const [sun, sky] = [new Uint8Array(w * h), new Uint8Array(w * h)];
+  const near = clamp((z - 2) / 3.4, 0.62, 1); // (what hangs near us is in the shade of the rest)
   for (let j = 0, k = 0; j < h; j++)
-    for (let i = 0; i < w; i++, k += 4) {
-      const [kind, tone] = [Math.floor(i / PUFF), Math.floor(j / PUFF)];
-      const [a, b] = [((i % PUFF) + 0.5) / PUFF - 0.5, ((j % PUFF) + 0.5) / PUFF - 0.5];
-      const lump = cloudy(a * 5 + kind * 9 + 20, b * 5 + 30, 40 + kind);
-      const body = clamp((0.46 - Math.hypot(a, b) + (lump - 0.5) * 0.34) * 5);
-      const light = clamp(0.5 - b * 0.9 + (lump - 0.5) * 1.5 + a * 0.3);
-      dots.set([...tint(CLOUDS[tone], light), eased(body) * 235], k);
+    for (let i = 0; i < w; i++, k++) {
+      const px = ((i + x0 + 0.5 - v.mid) * z) / v.far + v.eye.x;
+      const py = v.eye.y - ((j + y0 + 0.5 - v.line) * z) / v.far;
+      const [round, glow] = haloAt(v, i + x0, j + y0);
+      sky[k] = 255 * clamp(0.58 + glow * 0.34 + round * 0.3) * near;
+      let free = clamp(1.2 - py * 0.27);
+      if (arch) {
+        free = clamp(0.5 - opening([px - x, arch], py - hem + 0.3) / 0.05);
+        // (a line to the sun: is there anything on it?)
+        for (let on = 0.16; free > 0 && z + on < 9; on += 0.1) {
+          const at = s.at(Math.floor(v.sx(px + aside * on, z + on)), Math.floor(v.sy(py + up * on, z + on)));
+          if (at > z + 0.1 && Math.abs(at - z - on) < 0.13) free = 0;
+        }
+      }
+      sun[k] = 255 * free * (arch ? 1 : near);
     }
-  return { w, h, dots };
+  return { x: x0, y: y0, w, h, sun, sky };
+}
+
+// ---------------- the silk ----------------
+/**
+ * The lengths of silk in a view, from the far ones to the near ones: x, the middle; z, how far off; wide; top and hem, how high up it goes and how far over the floor
+ * it ends (all in metres); dye; folds, about how many it has; smooth: how deep they are (left out: 1); seed, for folds of its own; arch: an arch of light falls on it, for the shadow of somebody behind it.
+ */
+export function sheetsIn(v) {
+  if (v.silk) return v.silk; // (others, for a look at the yard without them)
+  const pole = poleIn(v);
+  const far = { z: 8.72, top: 4.36 };
+  const mid = { z: pole.z - 0.03, top: pole.y + 0.05 };
+  const near = { z: 3.75, top: 4.6, wide: 1.9, hem: 0.3 };
+  return v.wide
+    ? [
+        { ...far, x: across(v, 0.13, 8.7), wide: 1.7, hem: 0.5, dye: 'saffron', folds: 3, seed: 3 },
+        { ...far, x: across(v, 0.245, 8.7), wide: 1.5, hem: 0.6, dye: 'violet', folds: 2.7, seed: 9 },
+        { ...far, x: across(v, 0.665, 8.7), wide: 1.5, hem: 0.45, dye: 'rose', folds: 3, seed: 12 },
+        { ...far, x: across(v, 0.94, 8.7), wide: 1.8, hem: 0.55, dye: 'saffron', folds: 3.3, seed: 5 },
+        { ...mid, x: across(v, 0.33, 5.6), wide: 1.75, hem: 0.34, dye: 'magenta', folds: 3.1, seed: 1 },
+        { ...mid, x: across(v, 0.805, 5.6), wide: 2.4, hem: 0.4, dye: 'fuchsia', folds: 3.6, seed: 8, smooth: 0.34, arch: { half: 1.06, spring: 1.5 } }, // prettier-ignore
+        { ...near, x: across(v, 0.075, 3.75) - 0.95, dye: 'fuchsia', folds: 4, seed: 15 },
+        { ...near, x: across(v, 0.945, 3.75) + 0.95, dye: 'magenta', folds: 4, seed: 4 },
+      ]
+    : [
+        { ...far, z: 8.1, x: -3.3, wide: 1.6, hem: 0.5, dye: 'saffron', folds: 3, seed: 5 },
+        { ...far, z: 8.1, x: -1.7, wide: 1.5, hem: 0.5, dye: 'violet', folds: 2.8, seed: 9 },
+        { ...far, z: 7.6, x: 2.5, wide: 1.5, hem: 0.5, dye: 'saffron', folds: 3, seed: 3 },
+        { z: 3.8, top: 4.6, x: -2.3, wide: 1.5, hem: 0.32, dye: 'magenta', folds: 3.2, seed: 15 }, // (seen on a tablet)
+        { z: 3.6, top: 4.6, x: 1.55, wide: 1.5, hem: 0.3, dye: 'magenta', folds: 3.2, seed: 4 },
+        { z: 3, top: 4.6, x: -0.47, wide: 1.06, hem: 0.27, dye: 'fuchsia', folds: 2.8, seed: 1, smooth: 0.4, arch: { half: 0.48, spring: 1.3 } }, // prettier-ignore
+      ];
+}
+
+// ---------------- light in the air ----------------
+/**
+ * The sunbeams that are seen in the powder when it fills the air: for each dot of the picture how strong they can be there (`strong`, 0 to 255: most near the sun, and less
+ * before what's near us), and on which side of the sun it is (`side`, 0 to 255 for once round).
+ */
+function beams(s, v) {
+  const [gx, gy] = sunOn(v);
+  const [sx, sy] = [v.sx(gx, WALL), v.sy(gy, WALL)];
+  const [strong, side] = [new Uint8Array(v.w * v.h), new Uint8Array(v.w * v.h)];
+  for (let j = 0, k = 0; j < v.h; j++)
+    for (let i = 0; i < v.w; i++, k++) {
+      const [a, b] = [i + 0.5 - sx, j + 0.5 - sy];
+      const z = Math.min(s.at(i, j), 40);
+      const through = z > WALL + 1 && b > -v.far * 0.1 ? 0.45 : 1; // (the garden itself stays clear)
+      strong[k] = 255 * Math.exp(-Math.hypot(a, b) / (v.far * 0.46)) * through * (1 - Math.exp(-z / 3.4));
+      side[k] = ((Math.atan2(b, a) / (Math.PI * 2)) * 256 + 512) & 255;
+    }
+  return { strong, side };
+}
+
+export const LUMP = 8; // how many places in the table below are one lump of powder
+/** A table of 256 by 256 numbers from 0 to 1, for lumps of powder of all sizes. */
+function lumpy() {
+  const at = new Float32Array(256 * 256);
+  for (let j = 0, k = 0; j < 256; j++)
+    for (let i = 0; i < 256; i++, k++) at[k] = noise(i / LUMP, j / LUMP, 97);
+  return at;
 }
 
 // ---------------- all of it ----------------
+/** How much the water in the channel mirrors, z metres off: more, the flatter we look over it. */
+const mirrors = (v) => (what, z) => clamp(0.24 + 0.72 * (1 - v.eye.y / Math.hypot(v.eye.y, z)) ** 2.4);
 /**
- * Silk Yard's pictures, w by h dots, each { w, h, dots } (x and y say where a smaller one goes): the yard; the low pole with its skeins, the vat, and the
- * pole over them; puffs of powder; the two baskets; and then each length of silk (sheetsIn), in all of its PHASES. (over: see yardView)
+ * Silk Yard's pictures, w by h dots, each { w, h, dots }: the yard as it is; the yard with all the silk blown up; and its map (see `plate`), with which goes what takes too long for
+ * the game's own thread: lights, the light behind each length of silk (see lightBehind), air, the sunbeams in the powder (see beams), lumps (see lumpy), and water (see waterIn in
+ * js/pixel-water.js).
+ * (over: see yardView)
  */
 export function* silkPictures(w, h, over) {
   const v = yardView(w, h, over);
-  yield yard(v);
-  yield rail(v);
-  yield vat(v);
-  yield topPole(v);
-  yield puffs();
-  for (const it of basketsIn(v)) yield basket(v, it);
-  for (const sheet of sheetsIn(v)) {
-    const plan = silkIn(v, sheet);
-    for (let n = 0; n < PHASES; n++) yield silk(sheet, plan, n / PHASES);
-  }
+  const sheets = sheetsIn(v);
+  const s = plate(w, h, 2);
+  behind(s, v);
+  ground(s, v, sheets);
+  rail(s, v);
+  const lights = sheets.map((it) => lightBehind(s, v, it)); // (only the low pole throws its shadow on the silk)
+  skeins(s, v);
+  poles(s, v);
+  vat(s, v);
+  if (v.wide) pots(s, v, [sunOn(v)[0] - 0.95, 5.3]);
+  for (const it of basketsIn(v)) basket(s, v, it);
+  const [now, open, map] = s.pictures;
+  const air = beams(s, v);
+  // (worked out before they're handed over: a picture that's on its way to the game's thread is gone from here)
+  const water = waterIn(v, map.dots, mirrored(s, v, map.dots).dots, mirrors(v));
+  yield now;
+  yield open;
+  yield { ...map, lights, air, lumps: lumpy(), water };
 }
