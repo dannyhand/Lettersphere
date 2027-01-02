@@ -998,11 +998,18 @@ async def popups(o, check):
     async with lib.browser(o.engine) as (page, problems):
         await server(page, lambda body: {'events': [event], 'boosts': []} if body.get('action') == 'events' else {'ok': True})
         await page.context.add_init_script("""
-          // (a service worker that can say that it's a new one: window.__newVersion())
+          // (a service worker that can say that a newer one has taken over: window.__newVersion(). By then the page
+          // has been open for an hour: in its first minute the game doesn't start one)
           const worker = new EventTarget();
-          Object.assign(worker, { controller: {}, register: async () => ({}), ready: new Promise(() => {}) });
+          const controller = { scriptURL: new URL('/sw.js?v=99.0.0', location.href).href };
+          Object.assign(worker, { controller, register: async () => ({}), ready: new Promise(() => {}) });
           Object.defineProperty(navigator, 'serviceWorker', { get: () => worker });
-          window.__newVersion = () => worker.dispatchEvent(new Event('controllerchange'));""")
+          window.__newVersion = () => {
+            const now = Date.now;
+            Date.now = () => now() + 3600e3;
+            worker.dispatchEvent(new Event('controllerchange'));
+          };""")
+        await page.context.route('**/js/config.js?newest', lambda route: route.fulfill(body="VERSION: '99.0.0'", content_type='text/javascript'))
         await lib.open_game(page, lib.save(level=4), 'menu', 2000)
         check("an event's message is up", await shown(page, 'event-overlay'))
         await page.evaluate('window.__same = true')

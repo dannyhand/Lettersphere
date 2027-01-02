@@ -187,6 +187,15 @@ PLACES = """() => {
 }"""
 
 
+# Scrolls the page to y, and waits until it has been shown there.
+SCROLLED = """(y) => new Promise((done) => {
+  scrollTo(0, y);
+  let frames = 4;
+  const next = () => (--frames ? requestAnimationFrame(next) : done());
+  requestAnimationFrame(next);
+})"""
+
+
 async def grid(a):
     """grid: all of each theme's things as they lie on its page, in each size of window."""
     async with lib.browser(a.engine) as (page, problems):
@@ -195,11 +204,13 @@ async def grid(a):
             for w, h in lib.sizes(a.sizes):
                 await page.set_viewport_size(dict(width=w, height=h))
                 await to_page(page, theme, a.lang)
-                # (the bar would stay at the top of the window, in the middle of a long grid)
-                await page.add_style_tag(content='.g-bar { visibility: hidden }')
+                # (the bar would stay at the top of the window, in the middle of a long grid, and what's far from it is hidden)
+                await page.add_style_tag(content='.g-bar { visibility: hidden } .g-art.g-asleep > * { visibility: visible !important }')
                 for y in range(0, await page.evaluate('document.documentElement.scrollHeight'), h // 2):
-                    await page.evaluate(f'scrollTo(0, {y})')  # (a thing is drawn when it comes near the window)
-                    await page.wait_for_timeout(120)
+                    # (a thing is drawn when it comes near the window: on a busy computer that takes a few frames)
+                    await page.evaluate(SCROLLED, y)
+                    await page.wait_for_timeout(60)
+                await painted(page, theme)
                 shots.append(a.out / f'{theme}-grid-{w}x{h}.png')
                 await page.locator('.g-grid').first.screenshot(path=shots[-1])
                 columns, empty = await page.evaluate(PLACES)
