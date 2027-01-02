@@ -365,12 +365,16 @@
     0 1px 3px rgba(30, 60, 100, 0.16);
 }
 
-/* Sky Whales' empty squares are paler than its clouds, with a thin edge to set them off */
+/* these themes' empty squares are paler than what's behind them, with a thin edge to set them off */
 :root[data-theme='sky-whales'] {
   --pale-cell: #f6f0fe;
   --pale-edge: rgba(90, 50, 160, 0.3);
 }
-:root:is([data-theme='sky-whales']) .cell:not(.void):not(.filled):not(.hinted) {
+:root[data-theme='bamboo'] {
+  --pale-cell: #fdfdf0;
+  --pale-edge: rgba(74, 99, 24, 0.34);
+}
+:root:is([data-theme='sky-whales'], [data-theme='bamboo']) .cell:not(.void):not(.filled):not(.hinted) {
   background: var(--pale-cell);
   box-shadow:
     inset 0 0 0 1px var(--pale-edge),

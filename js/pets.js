@@ -73,8 +73,8 @@ export const PETS = {
   hedgehog: ['sage', 'forest', 'autumn', 'burrow', 'night-walk'],
   // gardens (and a grassy edge above the clouds, where two others sit)
   rabbit: ['daylight', 'mint', 'greenhouse', 'sky-whales'],
-  // ponds
-  turtle: ['lagoon', 'swamp', 'prehistoric'],
+  // ponds (and the basin of a bamboo fountain)
+  turtle: ['lagoon', 'swamp', 'prehistoric', 'bamboo'],
   // rainy days (and Airmail: snail mail)
   snail: ['storm', 'rainy-window', 'watercolor', 'airmail', 'after-the-rain'],
   // the desert

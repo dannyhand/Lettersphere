@@ -1,0 +1,665 @@
+/* The themes in the colours of gems: Bamboo (peridot), and the letter squares of opal. */
+
+/* ---- Bamboo (js/backgrounds-bamboo.js): every piece is a picture, as big as its element ---- */
+.gv-scene,
+.gv-hill,
+.gv-air {
+  position: absolute;
+  inset: 0;
+}
+.gv-scene :is(.gv-p, .gv-p > :is(canvas, img)) {
+  position: absolute;
+}
+.gv-p > :is(canvas, img) {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+/* (each comes up softly once it's painted) */
+.gv-p > img {
+  animation: gv-in 0.45s ease-out;
+}
+@keyframes gv-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* the stalks: each part turns about its joint, a little further than the one below it */
+.gv-s,
+.gv-bough {
+  animation: gv-sway var(--t) ease-in-out var(--d, 0s) infinite alternate;
+}
+@keyframes gv-sway {
+  from {
+    transform: rotate(calc(var(--a) * -1));
+  }
+  to {
+    transform: rotate(var(--a));
+  }
+}
+.gv-shine {
+  animation: gv-shine 6.5s ease-in-out infinite alternate;
+}
+@keyframes gv-shine {
+  from {
+    opacity: 0;
+  }
+}
+.gv-mist {
+  animation: gv-mist 34s ease-in-out infinite alternate;
+}
+@keyframes gv-mist {
+  from {
+    transform: translateX(-11%);
+  }
+  to {
+    transform: translateX(11%);
+  }
+}
+
+/* the mother: a few bites, and then she chews */
+.gv-munch {
+  animation: gv-munch 7s ease-in-out infinite;
+}
+@keyframes gv-munch {
+  0%,
+  44%,
+  100% {
+    transform: none;
+  }
+  4%,
+  14%,
+  24%,
+  34% {
+    transform: translate(1.2%, 1.8%) rotate(2.2deg);
+  }
+  9%,
+  19%,
+  29%,
+  39% {
+    transform: translate(0.4%, 0.5%) rotate(0.8deg);
+  }
+  52%,
+  64%,
+  76% {
+    transform: translate(-0.4%, 0.8%) rotate(-1.1deg);
+  }
+  58%,
+  70%,
+  82% {
+    transform: translate(-0.4%, 0) rotate(-1.1deg);
+  }
+}
+.gv-arms {
+  animation: gv-arms 7s ease-in-out infinite;
+}
+@keyframes gv-arms {
+  0%,
+  44%,
+  100% {
+    transform: none;
+  }
+  4%,
+  14%,
+  24%,
+  34% {
+    transform: rotate(-1.5deg);
+  }
+  9%,
+  19%,
+  29%,
+  39% {
+    transform: rotate(0.4deg);
+  }
+}
+.gv-eyes {
+  opacity: 0;
+  animation: gv-eyes 15s infinite;
+}
+@keyframes gv-eyes {
+  0%,
+  52%,
+  61%,
+  62%,
+  78%,
+  100% {
+    opacity: 0;
+  }
+  52.5%,
+  60.5%,
+  62.5%,
+  77.5% {
+    opacity: 1;
+  }
+}
+
+/* the cubs */
+.gv-look {
+  animation: gv-look 9s ease-in-out infinite;
+}
+@keyframes gv-look {
+  0%,
+  22%,
+  100% {
+    transform: none;
+  }
+  30%,
+  48% {
+    transform: rotate(-7deg);
+  }
+  58%,
+  80% {
+    transform: rotate(6deg);
+  }
+}
+.gv-lids {
+  opacity: 0;
+  animation: gv-lids 5.3s infinite;
+}
+.gv-nod .gv-lids {
+  animation-duration: 6.7s;
+  animation-delay: -2s;
+}
+@keyframes gv-lids {
+  0%,
+  46%,
+  49.5%,
+  52%,
+  55.5%,
+  100% {
+    opacity: 0;
+  }
+  46.5%,
+  49%,
+  52.5%,
+  55% {
+    opacity: 1;
+  }
+}
+.gv-rocks {
+  animation: gv-rocks 3.4s ease-in-out infinite alternate;
+}
+@keyframes gv-rocks {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+.gv-kick {
+  animation: gv-kick var(--t) ease-in-out var(--d) infinite alternate;
+}
+@keyframes gv-kick {
+  from {
+    transform: rotate(-11deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+.gv-nod {
+  animation: gv-nod 4.6s ease-in-out infinite alternate;
+}
+@keyframes gv-nod {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+/* the fountain: 12 seconds to fill, tip over and come back with a knock. (All of these go together) */
+.gv-tube,
+.gv-water,
+.gv-ring {
+  animation: gv-tube 12s linear infinite;
+}
+@keyframes gv-tube {
+  0% {
+    transform: none;
+  }
+  58% {
+    transform: rotate(3deg);
+    animation-timing-function: ease-in;
+  }
+  61% {
+    transform: rotate(10deg);
+    animation-timing-function: ease-in;
+  }
+  64% {
+    transform: rotate(46deg);
+  }
+  65.5% {
+    transform: rotate(41deg);
+  }
+  67%,
+  76% {
+    transform: rotate(46deg);
+    animation-timing-function: ease-in;
+  }
+  79% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  80.2% {
+    transform: rotate(7deg);
+    animation-timing-function: ease-in;
+  }
+  81.4% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  82.1% {
+    transform: rotate(2.5deg);
+    animation-timing-function: ease-in;
+  }
+  82.8%,
+  100% {
+    transform: none;
+  }
+}
+.gv-drip {
+  animation-name: gv-drip;
+}
+@keyframes gv-drip {
+  0%,
+  62%,
+  78%,
+  100% {
+    opacity: 1;
+  }
+  62.4%,
+  77.6% {
+    opacity: 0;
+  }
+}
+.gv-falls {
+  opacity: 0;
+  animation-name: gv-falls;
+}
+@keyframes gv-falls {
+  0%,
+  62%,
+  78.4%,
+  100% {
+    opacity: 0;
+  }
+  62.4%,
+  78% {
+    opacity: 1;
+  }
+}
+.gv-pour {
+  opacity: 0;
+  transform-origin: 50% 0;
+  animation-name: gv-pour;
+}
+@keyframes gv-pour {
+  0%,
+  63.6% {
+    opacity: 0;
+    transform: scaleY(0.1);
+  }
+  64% {
+    opacity: 1;
+  }
+  65.5%,
+  73% {
+    opacity: 1;
+    transform: none;
+  }
+  76%,
+  100% {
+    opacity: 0;
+    transform: scaleX(0.4);
+  }
+}
+.gv-ring {
+  position: absolute;
+  border: 1px solid #fffef6;
+  border-radius: 50%;
+  opacity: 0;
+  animation-name: gv-ring;
+  animation-delay: var(--d);
+}
+@keyframes gv-ring {
+  0%,
+  64.5% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  65.5% {
+    opacity: 1;
+  }
+  71% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  71.1% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  72% {
+    opacity: 1;
+  }
+  78%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+/* leaves that fall */
+.gv-fall {
+  position: absolute;
+  top: 0;
+  animation: gv-fall var(--t) linear var(--d) infinite;
+}
+@keyframes gv-fall {
+  from {
+    transform: translateY(-40px);
+  }
+  to {
+    transform: translateY(var(--y1));
+  }
+}
+.gv-leaf {
+  display: block;
+  background: center / 100% 100% no-repeat;
+}
+.gv-fall > .gv-leaf {
+  animation: gv-drift var(--t) ease-in-out infinite alternate;
+}
+@keyframes gv-drift {
+  from {
+    transform: translateX(calc(var(--sx) * -1)) rotate(var(--r0));
+  }
+  to {
+    transform: translateX(var(--sx)) rotate(var(--r1));
+  }
+}
+
+/* ---- Bamboo's win: a gust of wind from the left ---- */
+.gv-scene:has(.bg-win) .gv-s {
+  animation:
+    gv-sway var(--t) ease-in-out var(--d, 0s) infinite alternate,
+    gv-bend 3.5s ease-in-out var(--g) both;
+}
+@keyframes gv-bend {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  14% {
+    rotate: var(--b);
+  }
+  25% {
+    rotate: calc(var(--b) * 0.68);
+  }
+  38% {
+    rotate: calc(var(--b) * 1.06);
+  }
+  50% {
+    rotate: calc(var(--b) * 0.66);
+  }
+  62% {
+    rotate: calc(var(--b) * 0.92);
+  }
+  78% {
+    rotate: calc(var(--b) * 0.06);
+  }
+  89% {
+    rotate: calc(var(--b) * -0.14);
+  }
+}
+.gv-scene:has(.bg-win) .gv-bough {
+  animation:
+    gv-sway var(--t) ease-in-out var(--d, 0s) infinite alternate,
+    gv-flutter 3.5s ease-in-out 0.1s both;
+}
+@keyframes gv-flutter {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  10%,
+  28%,
+  46%,
+  64% {
+    rotate: var(--b);
+  }
+  19%,
+  37%,
+  55% {
+    rotate: calc(var(--b) * 0.35);
+  }
+  82% {
+    rotate: calc(var(--b) * -0.2);
+  }
+}
+.gv-scene:has(.bg-win) .gv-far {
+  animation: gv-lean 3.5s ease-in-out var(--g) both;
+}
+@keyframes gv-lean {
+  0%,
+  100% {
+    transform: skewX(0deg);
+  }
+  16%,
+  40% {
+    transform: skewX(var(--b));
+  }
+  28%,
+  52% {
+    transform: skewX(calc(var(--b) * 0.6));
+  }
+  64% {
+    transform: skewX(calc(var(--b) * 0.85));
+  }
+  84% {
+    transform: skewX(calc(var(--b) * -0.1));
+  }
+}
+/* the mother laughs at it all */
+.gv-scene:has(.bg-win) .gv-munch {
+  animation: gv-laugh 0.34s ease-in-out 0.6s 8 alternate;
+}
+@keyframes gv-laugh {
+  to {
+    transform: translateY(2.4%) rotate(2.5deg);
+  }
+}
+/* one cub slides down the stalk, and climbs it again at the end */
+.gv-scene:has(.bg-win) .gv-climber {
+  animation: gv-slide 4s linear both;
+}
+@keyframes gv-slide {
+  0% {
+    transform: none;
+  }
+  3% {
+    transform: rotate(3deg);
+  }
+  6% {
+    transform: rotate(-3deg);
+  }
+  8% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  17% {
+    opacity: 1;
+    transform: translateY(var(--foot));
+  }
+  17.1%,
+  73.9% {
+    opacity: 0;
+    transform: translateY(var(--foot));
+  }
+  74%,
+  75% {
+    opacity: 1;
+    transform: translateY(var(--foot));
+  }
+  79%,
+  81% {
+    transform: translateY(calc(var(--foot) * 0.76));
+  }
+  85%,
+  87% {
+    transform: translateY(calc(var(--foot) * 0.5));
+  }
+  91%,
+  93% {
+    transform: translateY(calc(var(--foot) * 0.24));
+  }
+  98%,
+  100% {
+    transform: none;
+  }
+}
+/* the other one curls up and is gone from 0.25 s into the win: it comes back as a ball (--back: when), and flops over.
+   (Two moments, that stay as they end: in between, the browser has nothing to do) */
+.gv-scene:has(.bg-win) .gv-away {
+  animation:
+    gv-gone 0.01s linear 0.25s forwards,
+    gv-here 0.01s linear var(--back) forwards;
+}
+.gv-scene:has(.bg-win) .gv-flop {
+  animation:
+    gv-gone 0.01s linear 0.25s forwards,
+    gv-here 0.01s linear var(--back) forwards,
+    gv-flop 0.5s ease-out var(--back);
+}
+@keyframes gv-gone {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes gv-here {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes gv-flop {
+  0% {
+    transform: scale(0.92, 1.04) rotate(-16deg);
+  }
+  30% {
+    transform: scale(1.06, 0.9) rotate(8deg);
+  }
+  65% {
+    transform: scale(0.98, 1.03) rotate(-4deg);
+  }
+}
+/* (the cubs don't fade in and out, as the rest of a win does) */
+.gv-hill > .bg-win {
+  animation: none;
+}
+.gv-roll {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  animation: gv-roll var(--t) linear var(--d);
+}
+@keyframes gv-roll {
+  from {
+    opacity: 1;
+    transform: translate(var(--x0), var(--y0));
+  }
+  to {
+    opacity: 1;
+    transform: translate(var(--x1), var(--y1));
+  }
+}
+.gv-hop {
+  position: absolute;
+  inset: 0;
+  animation: gv-hop var(--t) var(--d) both;
+}
+@keyframes gv-hop {
+  0%,
+  28%,
+  56%,
+  79%,
+  96%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  14% {
+    transform: translateY(var(--hop));
+    animation-timing-function: ease-in;
+  }
+  42% {
+    transform: translateY(calc(var(--hop) * 0.72));
+    animation-timing-function: ease-in;
+  }
+  68% {
+    transform: translateY(calc(var(--hop) * 0.45));
+    animation-timing-function: ease-in;
+  }
+  88% {
+    transform: translateY(calc(var(--hop) * 0.2));
+    animation-timing-function: ease-in;
+  }
+}
+.gv-ball {
+  position: absolute;
+  background: var(--gv-ball) center / 100% 100% no-repeat;
+  animation: gv-ball var(--t) linear var(--d) both;
+}
+@keyframes gv-ball {
+  from {
+    transform: rotate(var(--r0));
+  }
+  to {
+    transform: rotate(var(--r1));
+  }
+}
+.gv-gust {
+  position: absolute;
+  left: 0;
+  opacity: 0;
+  background: var(--gv-gust) center / 100% 100% no-repeat;
+  animation: gv-gust 1.5s linear var(--d);
+}
+@keyframes gv-gust {
+  0% {
+    opacity: 0;
+    transform: translateX(var(--x0));
+  }
+  25%,
+  60% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(var(--x1));
+  }
+}
+@keyframes gv-blow {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(var(--r0));
+  }
+  35% {
+    transform: translate(calc(var(--x) * 0.35), var(--up)) rotate(calc(var(--r0) + var(--r1) * 0.35));
+  }
+  70% {
+    transform: translate(calc(var(--x) * 0.7), calc(var(--y) * 0.6)) rotate(calc(var(--r0) + var(--r1) * 0.7));
+  }
+  100% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) rotate(calc(var(--r0) + var(--r1)));
+  }
+}

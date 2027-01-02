@@ -1375,6 +1375,7 @@ export default {
   'theme.popup': 'Pop-Up Book',
   'theme.bakery': 'Panaderya',
   'theme.sky-whales': 'Mga Balyena sa Langit',
+  'theme.bamboo': 'Kawayan',
   'theme.dusk': 'Takipsilim',
   'theme.sage': 'Sage',
   'theme.clay': 'Luwad',

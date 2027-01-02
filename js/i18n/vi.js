@@ -1299,6 +1299,7 @@ export default {
   'theme.popup': 'Sách nổi',
   'theme.bakery': 'Tiệm bánh',
   'theme.sky-whales': 'Cá voi trên trời',
+  'theme.bamboo': 'Tre',
   'theme.dusk': 'Chạng vạng',
   'theme.sage': 'Xô thơm',
   'theme.clay': 'Đất sét',

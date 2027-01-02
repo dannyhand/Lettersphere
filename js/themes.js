@@ -457,6 +457,20 @@ export const THEMES = [
     cellEmpty: '#c9b3ea',
     shadow: '70, 40, 120',
   }),
+  // a sunlit grove with a family of pandas, in ink on rice paper (js/backgrounds-bamboo.js)
+  theme('bamboo', 'Bamboo', 'light', {
+    premium: true,
+    bg: '#f5f5dc',
+    surface: '#fdfdf1',
+    surface2: '#e6eac4',
+    text: '#252f12',
+    muted: '#656f48',
+    accent: '#b3cc3c',
+    accentText: '#1f2a08',
+    accent2: '#c43d2c',
+    cellEmpty: '#dbe2ac',
+    shadow: '50, 60, 20',
+  }),
 
   // ---------------- semi-dark: mid-tone tinted backgrounds, light text ----------------
   theme('dusk', 'Dusk', 'semi', {
@@ -1583,6 +1597,7 @@ const THEME_CODES = {
   'emerald-jig': '99',
   valentine: '100',
   'sky-whales': '107',
+  bamboo: '108',
 };
 /** The theme with this code (null if none has it). */
 export function themeByCode(code) {
