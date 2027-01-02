@@ -818,7 +818,10 @@
     transform: scale(0.3) rotate(35deg);
   }
 }
-/* (the pearls that lie there hop as it goes by) */
+/* (the pearls that lie there hop as it goes by: so each is a layer of its own, or it might be gone for a frame as the win begins) */
+.nt-lies {
+  will-change: transform;
+}
 .nt-shell:has(> .bg-win) > .nt-lies {
   animation: nt-hop 0.5s calc(0.5s + var(--n) * 0.12s) 4;
 }
