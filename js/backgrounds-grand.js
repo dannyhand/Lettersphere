@@ -1215,6 +1215,7 @@ function sunflowerWin(r, W, H) {
         {
           '--spin': deg(k ? -80 : 80),
           '--t': `${fx(0.1 + i * 0.22 + k * 0.85)}s`,
+          '--dots': 1.8,
         }
       );
     }
@@ -2412,7 +2413,7 @@ function temple(r) {
       `<ellipse cx="${fx(vx + M * x)}" cy="${fx(fy + deep * y)}" rx="${fx(M * (0.08 + y * 0.07))}" ry="${fx(M * (0.022 + y * 0.03))}" style="fill:url(#bd-spot${c})"/>`;
   });
   light.forEach((l, i) => {
-    h += band('bd-light', { '--delay': `${-i * 4.5}s` }, l, ry + rr * 0.97);
+    h += band('bd-light', { '--delay': `${-i * 4.5}s`, '--dots': 2 }, l, ry + rr * 0.97);
   });
   // pillars at the two sides, their arches springing overhead, and candles at their feet
   const pw = M * (wide ? 0.085 : 0.062);

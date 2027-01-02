@@ -578,8 +578,10 @@ function wingBands(r, W, H) {
 function wingLight(bands, times, cls = 'bg-lit') {
   const count = bands.reduce((n, band) => n + band.rows.length, 0);
   let row = count; // (the rows go from the bottom of the wing up)
+  // (the light of one band)
   return bands.map((band) =>
     band.rows
+      // (the light of one row)
       .map(({ kind, len, list }) => {
         row--;
         const { half, slim, tip } = FEATHERS[kind];
@@ -610,15 +612,19 @@ function wingLight(bands, times, cls = 'bg-lit') {
           Math.max(...ys) - y0 + len * 0.72,
         ].map(fx);
         const inner = `<path d="${glow}" style="fill:#ffe08a;fill-opacity:.5"/><path d="${edge}" style="fill:#fff6d2"/>`;
-        return times
-          .map(([t, o]) =>
-            sprite(cls, ...box, box.join(' '), inner, {
-              '--t': `${fx(t + (row / count) * 1.4)}s`,
-              '--o': o,
-              '--dur': '0.8s',
-            })
-          )
-          .join('');
+        return (
+          times
+            // (one time that it lights up)
+            .map(([t, o]) =>
+              sprite(cls, ...box, box.join(' '), inner, {
+                '--t': `${fx(t + (row / count) * 1.4)}s`,
+                '--o': o,
+                '--dur': '0.8s',
+                '--dots': 1.3,
+              })
+            )
+            .join('')
+        );
       })
       .join('')
   );
@@ -3578,10 +3584,20 @@ function ringworldWin(r, W, H) {
       [0.95, '#aef6fb', 3],
       [1.35, '#ff9a3c', 3.6],
     ]
-      .map(
-        ([t, c, w]) =>
-          `<i class="bx-wave" style="inset:3% 3% auto;aspect-ratio:1;border:${w}px solid ${c};--t:${t}s"></i>`
-      )
+      // (one circle: when it starts, its colour and its line)
+      .map(([t, c, w]) => {
+        const q = rx * 0.94;
+        return sprite(
+          'bx-wave',
+          rx - q,
+          rx - q,
+          q * 2,
+          q * 2,
+          `${fx(-q)} ${fx(-q)} ${fx(q * 2)} ${fx(q * 2)}`,
+          `<circle r="${fx(q - w / 2)}" style="fill:none;stroke:${c};stroke-width:${w}"/>`,
+          { '--t': `${t}s`, '--dots': 2 }
+        );
+      })
       .join('')
   );
   // (in front of it) the sun flares, and the ring's lights light up along it, a few at a time

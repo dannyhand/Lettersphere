@@ -23,6 +23,9 @@
 //
 // What's in it: background, win, smokingVolcano, palm, iguanaOnRock, lava,
 // ashPlume, lavaFountain, sailingBoat, fireOnTheSea, splash, obsidian.
+//
+// (Where a style has `--dots` in it, that does nothing by itself. It tells js/slim.js, in Lettersphere's
+// repo, what it can make smaller for a phone with little memory.)
 
 // ---------------- the whole background ----------------
 
@@ -379,7 +382,9 @@ function drawWin(r, W, H) {
   }
   // up out of the crater: the fountain, and the sprays off it: each is one piece, thrown up, then falling
   const fh = Math.min(M * 0.56, y * 1.15);
-  let inside = sprite('volcano-gush', x - fh * 0.5, y + M * 0.03 - fh, fh, fh, '-52 -104 104 104', GUSH);
+  let inside = sprite('volcano-gush', x - fh * 0.5, y + M * 0.03 - fh, fh, fh, '-52 -104 104 104', GUSH, {
+    '--dots': 2,
+  });
   let h = '';
   for (let i = 0; i < 7; i++) {
     const bits = [];
@@ -758,6 +763,7 @@ function ashCloud(r, x, y, lift, size) {
       '--d': `${secs}s`,
       '--delay': `${fx((-i * secs) / N)}s`,
       '--rest': fx((i + 0.5) / N),
+      '--dots': 1.3,
     });
   }
   return h;

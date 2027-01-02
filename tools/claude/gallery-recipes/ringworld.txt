@@ -197,7 +197,11 @@ export function waves(w, h, seed = 2) {
         '',
         { left: `${fx(w / 2 - rx)}px`, top: `${fx(h * 0.84 - rx)}px`, width: `${fx(rx * 2)}px`, height: `${fx(rx * 2)}px`, transform: `scaleY(${fx(ry / rx)})` },
         colours
-          .map((c, i) => `<i class="bx-wave ringworld-again" style="inset:0;border:${fx(Math.max(m * 0.013, 2.5))}px solid ${c};--t:${fx(-i * 0.8)}s"></i>`)
+          // (one wave)
+          .map((c, i) => {
+            const line = Math.max(m * 0.013, 2.5);
+            return sprite('bx-wave ringworld-again', 0, 0, rx * 2, rx * 2, `${fx(-rx)} ${fx(-rx)} ${fx(rx * 2)} ${fx(rx * 2)}`, `<circle r="${fx(rx - line / 2)}" style="fill:none;stroke:${c};stroke-width:${fx(line)}"/>`, { '--t': `${fx(-i * 0.8)}s`, '--dots': 2 });
+          })
           .join('')
       ) +
       screen(dawnPlanet(r, planet, w, h, m, { x: w / 2, y: planet.y - q })),

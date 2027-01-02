@@ -23,6 +23,9 @@
 //
 // What's in it: background, win, ringWorld, ringPiece, ship, sunrise, giant,
 // display, shipsPassing, waves.
+//
+// (Where a style has `--dots` in it, that does nothing by itself. It tells js/slim.js, in Lettersphere's
+// repo, what it can make smaller for a phone with little memory.)
 
 // ---------------- the whole background ----------------
 
@@ -333,10 +336,20 @@ function drawWin(r, W, H) {
       [0.95, '#aef6fb', 3],
       [1.35, '#ff9a3c', 3.6],
     ]
-      .map(
-        ([t, c, w]) =>
-          `<i class="ringworld-wave" style="inset:3% 3% auto;aspect-ratio:1;border:${w}px solid ${c};--t:${t}s"></i>`
-      )
+      // (one circle: when it starts, its colour and its line)
+      .map(([t, c, w]) => {
+        const q = rx * 0.94;
+        return sprite(
+          'ringworld-wave',
+          rx - q,
+          rx - q,
+          q * 2,
+          q * 2,
+          `${fx(-q)} ${fx(-q)} ${fx(q * 2)} ${fx(q * 2)}`,
+          `<circle r="${fx(q - w / 2)}" style="fill:none;stroke:${c};stroke-width:${w}"/>`,
+          { '--t': `${t}s`, '--dots': 2 }
+        );
+      })
       .join('')
   );
   // (in front of it) the sun flares, and the ring's lights light up along it, a few at a time
@@ -633,10 +646,20 @@ export function waves(w, h, seed = 2) {
           transform: `scaleY(${fx(ry / rx)})`,
         },
         colours
-          .map(
-            (c, i) =>
-              `<i class="ringworld-wave ringworld-again" style="inset:0;border:${fx(Math.max(m * 0.013, 2.5))}px solid ${c};--t:${fx(-i * 0.8)}s"></i>`
-          )
+          // (one wave)
+          .map((c, i) => {
+            const line = Math.max(m * 0.013, 2.5);
+            return sprite(
+              'ringworld-wave ringworld-again',
+              0,
+              0,
+              rx * 2,
+              rx * 2,
+              `${fx(-rx)} ${fx(-rx)} ${fx(rx * 2)} ${fx(rx * 2)}`,
+              `<circle r="${fx(rx - line / 2)}" style="fill:none;stroke:${c};stroke-width:${fx(line)}"/>`,
+              { '--t': `${fx(-i * 0.8)}s`, '--dots': 2 }
+            );
+          })
           .join('')
       ) +
       screen(dawnPlanet(r, planet, w, h, m, { x: w / 2, y: planet.y - q })),

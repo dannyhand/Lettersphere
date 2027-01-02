@@ -789,7 +789,8 @@ function balloonsWin(r) {
     far * 2,
     far * 2,
     '-100 -100 200 200',
-    area(rays, 'url(#bi-hray)')
+    area(rays, 'url(#bi-hray)'),
+    { '--dots': 1 }
   );
   /** One that rises. k: how wide, from the ground at y0 up out of sight. */
   const rises = (k, x, y0, t, secs, art, lit) => {

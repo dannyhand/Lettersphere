@@ -427,7 +427,7 @@ function flyingGate(W, H, hz, gap, colour, t) {
     h + pad,
     `${fx(-w - pad)} ${fx(-h - pad)} ${fx((w + pad) * 2)} ${fx(h + pad)}`,
     lightGate(w, h, colour),
-    { ...roadsEnd(W, hz, x, y), '--t': `${fx(t)}s` }
+    { ...roadsEnd(W, hz, x, y), '--t': `${fx(t)}s`, '--dots': 2 }
   );
 }
 
@@ -492,7 +492,8 @@ function neonWin(r, W, H) {
     R * 5.4,
     R * 5.4,
     '-50 -50 100 100',
-    '<circle r="50" style="fill:url(#bl-halo)"/>'
+    '<circle r="50" style="fill:url(#bl-halo)"/>',
+    { '--dots': 0.2 }
   );
   sky += sprite(
     'bg-shape',
@@ -1482,6 +1483,7 @@ function neonOrangeWin(r, W, H) {
       `<circle r="48.500" style="fill:none;stroke:${i % 2 ? AMBER : FLAME};stroke-width:2.200"/>`,
       {
         '--t': `${fx(0.25 + i * 0.625)}s`,
+        '--dots': 4,
       }
     );
   // the notes

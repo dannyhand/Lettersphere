@@ -25,6 +25,9 @@
 // What's in it: background, win, bird, feather, plumage, flightFeather,
 // fallingFeathers, scaleFeather, fan, featherPuff, quill, goldenEgg,
 // featherSun, down.
+//
+// (Where a style has `--dots` in it, that does nothing by itself. It tells js/slim.js, in Lettersphere's
+// repo, what it can make smaller for a phone with little memory.)
 
 // ---------------- the whole background ----------------
 
@@ -550,8 +553,10 @@ function wingBands(r, W, H) {
 function wingLight(bands, times, cls = 'plumage-glit') {
   const count = bands.reduce((n, band) => n + band.rows.length, 0);
   let row = count; // (the rows go from the bottom of the wing up)
+  // (the light of one band)
   return bands.map((band) =>
     band.rows
+      // (the light of one row)
       .map(({ kind, len, list }) => {
         row--;
         const { half, slim, tip } = FEATHERS[kind];
@@ -582,15 +587,19 @@ function wingLight(bands, times, cls = 'plumage-glit') {
           Math.max(...ys) - y0 + len * 0.72,
         ].map(fx);
         const inner = `<path d="${glow}" style="fill:#ffe08a;fill-opacity:.5"/><path d="${edge}" style="fill:#fff6d2"/>`;
-        return times
-          .map(([t, o]) =>
-            sprite(cls, ...box, box.join(' '), inner, {
-              '--t': `${fx(t + (row / count) * 1.4)}s`,
-              '--o': o,
-              '--dur': '0.8s',
-            })
-          )
-          .join('');
+        return (
+          times
+            // (one time that it lights up)
+            .map(([t, o]) =>
+              sprite(cls, ...box, box.join(' '), inner, {
+                '--t': `${fx(t + (row / count) * 1.4)}s`,
+                '--o': o,
+                '--dur': '0.8s',
+                '--dots': 1.3,
+              })
+            )
+            .join('')
+        );
       })
       .join('')
   );

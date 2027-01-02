@@ -24,6 +24,9 @@
 //
 // What's in it: background, win, handShadow, teddy, clothDino, jump, popcorn,
 // pop, cocoa, flashlight, patchwork, crochet, stringLights, chase, pillow.
+//
+// (Where a style has `--dots` in it, that does nothing by itself. It tells js/slim.js, in Lettersphere's
+// repo, what it can make smaller for a phone with little memory.)
 
 // ---------------- the whole background ----------------
 
@@ -398,7 +401,8 @@ function drawWin(r, W, H) {
     W,
     bottom,
     `0 0 ${fx(W)} ${fx(bottom)}`,
-    bulbs.map(([x, y]) => oval(x, y + M * 0.015, m, 'url(#blanket-fort-glow)', m, 0.62)).join('')
+    bulbs.map(([x, y]) => oval(x, y + M * 0.015, m, 'url(#blanket-fort-glow)', m, 0.62)).join(''),
+    { '--dots': 0.5 }
   );
   for (const side of [0, 1]) {
     const lot = sides.filter(([, , at]) => at === side);
@@ -412,7 +416,7 @@ function drawWin(r, W, H) {
       tall,
       `${fx(x0)} ${fx(y0)} ${fx(w)} ${fx(tall)}`,
       lot.map(([x, y]) => oval(x, y + M * 0.015, m, 'url(#blanket-fort-glow)', m, 0.62)).join(''),
-      { '--t': '.35s' }
+      { '--t': '.35s', '--dots': 0.5 }
     );
   }
   // popcorn

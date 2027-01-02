@@ -71,6 +71,7 @@ import { NATURE_DESIGNS, NATURE_WINS, NATURE_SEEDS } from './backgrounds-nature.
 import { CLASSIC_DESIGNS, CLASSIC_WINS, CLASSIC_SEEDS } from './backgrounds-classic.js';
 import { GRAND_DESIGNS, GRAND_WINS, GRAND_SEEDS } from './backgrounds-grand.js';
 import { RETRO_DESIGNS, RETRO_WINS } from './backgrounds-retro.js';
+import { slim } from './slim.js';
 import { NEON_DESIGNS, NEON_WINS, NEON_SEEDS } from './backgrounds-neon.js';
 import { PINBALL_DESIGNS, PINBALL_WINS } from './backgrounds-pinball.js';
 import { ROOM_DESIGNS, ROOM_WINS, ROOM_SEEDS } from './backgrounds-rooms.js';
@@ -330,6 +331,7 @@ function playWin(box, spec) {
     ((places[i] && box.querySelector(places[i])) || box).appendChild(layer);
     return layer;
   });
+  for (const layer of layers) slim(layer);
   // (the extra pieces' animations are put on the beat)
   for (const layer of layers) if (layer.getAnimations) onTheBeat(layer.getAnimations({ subtree: true }));
   const peak = spec.speed ?? 1; // (0 is allowed: things ease to a stop)
@@ -526,6 +528,7 @@ function put(box, themeId) {
   const out = ready ? prepared.out : DESIGNS[themeId](seeded(SEEDS[themeId] || 1));
   prepared = null;
   box.innerHTML = typeof out === 'string' ? out : out.html;
+  slim(box);
   const stopPaint = out.paint?.(box);
   const stopAfter = out.after && !Motion.reduced ? out.after(box) : null;
   // (what takeDown calls)

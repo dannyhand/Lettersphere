@@ -276,14 +276,14 @@
 }
 @keyframes glowshrooms-capglow {
   0% {
-    transform: scale(calc(var(--s) * 0.5));
+    transform: scale(0.5);
     opacity: 0;
   }
   28% {
     opacity: 1;
   }
   100% {
-    transform: scale(calc(var(--s) * 1.5));
+    transform: scale(1.5);
     opacity: 0;
   }
 }

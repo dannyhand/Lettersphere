@@ -816,6 +816,7 @@ function ashCloud(r, x, y, lift, size) {
       '--d': `${secs}s`,
       '--delay': `${fx((-i * secs) / N)}s`,
       '--rest': fx((i + 0.5) / N),
+      '--dots': 1.3,
     });
   }
   return h;
@@ -1393,7 +1394,9 @@ function volcanoWin(r, W, H) {
   }
   // up out of the crater: the fountain, and the sprays off it: each is one piece, thrown up, then falling
   const fh = Math.min(M * 0.56, y * 1.15);
-  let inside = sprite('be-gush', x - fh * 0.5, y + M * 0.03 - fh, fh, fh, '-52 -104 104 104', GUSH);
+  let inside = sprite('be-gush', x - fh * 0.5, y + M * 0.03 - fh, fh, fh, '-52 -104 104 104', GUSH, {
+    '--dots': 2,
+  });
   let h = '';
   for (let i = 0; i < 7; i++) {
     const bits = [];

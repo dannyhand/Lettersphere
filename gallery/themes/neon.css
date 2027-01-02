@@ -379,8 +379,9 @@
 /* A gate coming towards us and past: the same the other way round. It grows to 5.5 times its size, and with
    only a scale() the browser would keep its picture that large from the start. A phone hasn't got the memory for
    five of those, and left out palms, cars and buttons. The perspective() does nothing to how it looks, but
-   with one the browser doesn't work out how large a piece will get, and keeps it as large as it's drawn.
-   (A little blurred when it's near, but it goes past in no time.) */
+   with one the browser doesn't work out how large a piece will get, and mostly keeps it as large as it's drawn.
+   (A little blurred when it's near, but it goes past in no time.) In the game they're painted on a canvas as
+   well, `--dots` in flyingGate: whenever something else on the page changes, the browser does draw them anew. */
 .neon-gate {
   opacity: 0;
   will-change: transform, opacity;

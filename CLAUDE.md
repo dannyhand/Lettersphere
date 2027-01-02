@@ -140,15 +140,22 @@ change, or a new one is added.
   grow. Measure with `tools/claude/cost.py --swiping`. **An animation never leans further than about 45
   degrees, and never passes through a size far above 1**: the browser makes one picture that's sharp at the
   largest the piece may get, and for 89 degrees it counts on 57 times its size. Bakery's cakes used to turn, in
-  slices that did that. Two slices of a cake took up to 30 MB, and a phone that runs out (the app may have
-  195) leaves out other parts of the page: the shelves, the awning, the Gallery's buttons. A browser on a
-  computer shows nothing of it. `tools/claude/memory.py` does: most themes stay under 30 MB. What must grow a
-  lot, like Neon's gates flying past, has `perspective(9999px)` in front of its `scale()` in every step: nothing
-  looks different, but the browser then keeps the picture as large as it's drawn. (Really bringing it nearer, with
-  `translateZ()`, doesn't work in a win: while that fades in and out, Chromium doesn't move its first piece.)
-  An SVG in which something spreads out past the window cuts it off there (`overflow: hidden`, as `.bg-rings`
-  has), or its picture is as large as that gets: Neon Yellow's rings took 140 MB. And a thing in the Gallery that
-  takes a lot can stand still in the list and move once it's opened: `still` in its line in the recipe.
+  slices that did that. They took hundreds of MB, and a phone that runs out (the app may have 195) leaves out other
+  parts of the page: the shelves, the awning, the Gallery's buttons. A browser on a computer shows nothing of it.
+  `tools/claude/memory.py` does: most themes stay under 130 MB, and none should need more than 190.
+- **Soft lights and things that get very large** become small pictures on a phone, by `slim()` (`js/slim.js`),
+  which goes over every scene and win. It finds the lights by itself: an element with only a gradient
+  (`radial-gradient`, `linear-gradient`) for its background, or with circles in it that fade out to their
+  edges. A drawing that grows a lot or fills the window in a win says so: `'--dots': 2` in its `sprite`'s
+  variables puts it on a canvas with 2 dots to a px, if it's all plain shapes and gradients. So a flash right
+  across the screen costs nothing, and Neon's gates can fly past at 5 times their size. (Before, they had
+  `perspective(9999px)` in front of their `scale()`. With that the browser keeps a picture as large as it's
+  drawn, but only until something else on the page changes, and in a win something always does. `translateZ()`
+  doesn't work: while a win fades in and out, Chromium doesn't move its first piece.)
+- **What's drawn outside the window counts too.** An SVG in which something spreads out past the window cuts
+  it off there (`overflow: hidden`, as `.bg-rings` has), or its picture is as large as that gets: Neon
+  Yellow's rings took 140 MB. And a thing in the Gallery that takes a lot can stand still in the list and move
+  once it's opened: `still` in its line in the recipe.
 - **What takes turns in a scene** (Pop-Up Book's three lands) is only on the page (`display`)
   while it can be seen: hidden with `opacity`, all of it still costs a phone its layers. Do that with
   a timer. While anything listens for `animationiteration`, the browser wakes the page for every

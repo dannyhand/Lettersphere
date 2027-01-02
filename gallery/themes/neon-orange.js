@@ -23,6 +23,9 @@
 //
 // What's in it: background, win, robot, record, soundRing, speaker, cone,
 // lightsWall, soundWaves, note, beams.
+//
+// (Where a style has `--dots` in it, that does nothing by itself. It tells js/slim.js, in Lettersphere's
+// repo, what it can make smaller for a phone with little memory.)
 
 // ---------------- the whole background ----------------
 
@@ -336,6 +339,7 @@ function drawWin(r, W, H) {
       `<circle r="48.500" style="fill:none;stroke:${i % 2 ? AMBER : FLAME};stroke-width:2.200"/>`,
       {
         '--t': `${fx(0.25 + i * 0.625)}s`,
+        '--dots': 4,
       }
     );
   // the notes

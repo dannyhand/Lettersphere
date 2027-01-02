@@ -127,7 +127,8 @@ async def end(a, ids):
     out = lib.folder(a.out)
     found = 0
     for theme in ids:
-        async with lib.browser(size=lib.sizes(a.size)[0]) as (page, problems):
+        # (scale: on a screen that isn't at least as sharp as this, js/slim.js leaves a win as it is)
+        async with lib.browser(size=lib.sizes(a.size)[0], scale=2) as (page, problems):
             await lib.open_game(page, lib.save(theme, level=300), 'play', 1200)
             await lib.only_scene(page)
             await page.evaluate(START_AND_STAY, theme)
@@ -183,7 +184,8 @@ async def start(a, ids):
     w, h = lib.sizes(a.size)[0]
     found = 0
     for theme in ids:
-        async with lib.browser(size=(w, h)) as (page, problems):
+        # (scale: as in end())
+        async with lib.browser(size=(w, h), scale=2) as (page, problems):
             await lib.open_game(page, lib.save(theme, level=300), 'play', 1200)
             await lib.only_scene(page)
             cdp = await page.context.new_cdp_session(page)

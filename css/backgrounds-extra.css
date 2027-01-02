@@ -373,7 +373,9 @@
   opacity: 0.8;
 }
 /* the planet, on a sheet of its own, so that the win can put light behind it */
+/* (the planet is wider than the window, and what's past its edges needn't be kept) */
 .bx-planet-by-night {
+  overflow: hidden;
   will-change: transform;
 }
 /* ships crossing under the ring, then a long wait before they pass again */
@@ -769,7 +771,6 @@
 /* waves of light in the win: they grow until they meet the ring */
 .bx-wave {
   position: absolute;
-  border-radius: 50%;
   opacity: 0;
   will-change: transform, opacity;
   animation: bx-wave 2.1s ease-out var(--t) both;

@@ -23,6 +23,9 @@
 //
 // What's in it: background, win, rose, tallWindow, tallWindows, candle,
 // candlelight, glassFlower, stainedGlass, lightShafts, litFloor, arcade.
+//
+// (Where a style has `--dots` in it, that does nothing by itself. It tells js/slim.js, in Lettersphere's
+// repo, what it can make smaller for a phone with little memory.)
 
 // ---------------- the whole background ----------------
 
@@ -157,7 +160,7 @@ function drawScene(r, W, H) {
       `<ellipse cx="${fx(vx + M * x)}" cy="${fx(fy + deep * y)}" rx="${fx(M * (0.08 + y * 0.07))}" ry="${fx(M * (0.022 + y * 0.03))}" style="fill:url(#temple-spot${c})"/>`;
   });
   light.forEach((l, i) => {
-    h += band(W, H, 'temple-light', { '--delay': `${-i * 4.5}s` }, l, ry + rr * 0.97);
+    h += band(W, H, 'temple-light', { '--delay': `${-i * 4.5}s`, '--dots': 2 }, l, ry + rr * 0.97);
   });
   // pillars at the two sides, their arches springing overhead, and candles at their feet
   const pw = M * (wide ? 0.085 : 0.062);

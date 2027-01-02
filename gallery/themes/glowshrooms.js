@@ -631,13 +631,13 @@ function onTheBeat(animations) {
  */
 function drawWin(r, W, H) {
   const M = Math.min(W, H);
-  const k = PUFF_SCALE;
   const caps = layout.caps || [];
   const big = caps.filter((c) => !c.small);
   // (the big ones, and enough of the small ones to light the whole wood)
   const from = [...big, ...caps.filter((c) => c.small)].slice(0, 18);
   const twice = new Set([...big].sort((a, b) => b.R - a.R).slice(0, 4));
   let h = '';
+  // (each cap's flash, and its spores)
   from.forEach((c, ci) => {
     const g = GLOW[c.hue];
     const t0 = 0.15 + (ci % 6) * 0.2 + r() * 0.2;
@@ -646,12 +646,11 @@ function drawWin(r, W, H) {
     // each frame: so the flash stays near its cap, and the widest is held in.)
     const R = Math.min(c.R * (c.small ? 1.7 : 1.2), M * 0.3);
     h += el('glowshrooms-capglow', {
-      left: `${fx(c.x - R * k)}px`,
-      top: `${fx(c.y - R * k)}px`,
-      width: `${fx(R * 2 * k)}px`,
-      height: `${fx(R * 2 * k)}px`,
+      left: `${fx(c.x - R)}px`,
+      top: `${fx(c.y - R)}px`,
+      width: `${fx(R * 2)}px`,
+      height: `${fx(R * 2)}px`,
       background: `radial-gradient(closest-side, rgba(${g.rgb}, .7), rgba(${g.rgb}, .22) 57%, transparent)`,
-      '--s': fx(1 / k),
       '--t': `${fx(t0)}s`,
     });
     if (c.small) {
@@ -1377,9 +1376,9 @@ function moth(hue) {
 // The win's pieces are kept few. A cloud of spores is one piece with its dots
 // painted on it, growing out of its cap; a piece for every spore (there are
 // some two hundred) made the win stutter on phones, where each moving piece
-// costs a little every frame. Clouds and flashes are also laid out at this
-// part of their full size and grown the rest of the way by the animation,
-// which quarters the memory they take. They are soft glows: it doesn't show.
+// costs a little every frame. The clouds are also laid out at this part of
+// their full size and grown the rest of the way by the animation, which
+// quarters the memory they take. They are soft glows: it doesn't show.
 const PUFF_SCALE = 0.5;
 
 /** One cloud of spores from the cap c: n dots that end up fanned out above it, `far` away or so. */

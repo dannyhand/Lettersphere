@@ -894,7 +894,13 @@ js = edited(js, 'js');
 {
   const given = [...js.matchAll(/^export (?:const|function) (\w+)/gm)].map((m) => m[1]);
   const names = given.filter((name) => name !== 'paper' && name !== 'items');
-  js = js.replace('// @@CONTENTS', () => wrap(`What's in it: ${names.join(', ')}.`, '// '));
+  // (what a style with `--dots` in it is for)
+  const dots =
+    "\n//\n// (Where a style has `--dots` in it, that does nothing by itself. It tells js/slim.js, in Lettersphere's\n// repo, what it can make smaller for a phone with little memory.)";
+  js = js.replace(
+    '// @@CONTENTS',
+    () => wrap(`What's in it: ${names.join(', ')}.`, '// ') + (js.includes("'--dots'") ? dots : '')
+  );
 }
 js = js.replace(/\n{3,}/g, '\n\n');
 

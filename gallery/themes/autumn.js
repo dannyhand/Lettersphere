@@ -23,6 +23,9 @@
 //
 // What's in it: background, win, fox, autumnLeaf, autumnWood, toadstools,
 // fallingLeaves, mapleTree, leafWhirl, acorns, carpet, sunlight.
+//
+// (Where a style has `--dots` in it, that does nothing by itself. It tells js/slim.js, in Lettersphere's
+// repo, what it can make smaller for a phone with little memory.)
 
 // ---------------- the whole background ----------------
 
@@ -845,8 +848,8 @@ const FOX_TAIL =
  * The sun blazing up in a win: a glow that swells out from (x, y) and rays that
  * open with it, reaching `far` px. glow: a CSS gradient; rays: a path whose
  * rays are 100 units long from 0,0; ink: the colours along them (as for `rad`).
- * Both are made a third of their size and stretched: they're soft anyway, and a
- * phone has a ninth of the picture to keep.
+ * Both are made a third of their size and stretched: they're soft anyway. (On a
+ * phone they become small pictures as well: that's what `--dots` is for.)
  */
 function sunburst([x, y], far, glow, rays, ink) {
   const R = far / 3;
@@ -865,7 +868,8 @@ function sunburst([x, y], far, glow, rays, ink) {
       R * 2,
       R * 2,
       '-100 -100 200 200',
-      `<defs>${rad('autumn-ray', ink)}</defs><path d="${rays}" style="fill:url(#autumn-ray)"/>`
+      `<defs>${rad('autumn-ray', ink)}</defs><path d="${rays}" style="fill:url(#autumn-ray)"/>`,
+      { '--dots': 2.6 }
     )
   );
 }
