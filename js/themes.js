@@ -811,7 +811,6 @@ export const THEMES = [
     accent: '#3fe3cf',
     accentText: '#06302f',
     accent2: '#ffb48a',
-    cellEmpty: '#2a868c',
     shadow: '2, 28, 34',
   }),
   // fresh-dyed silk hung up to dry, with the sun behind it: a young elephant and a cat are shadows on the cloth
