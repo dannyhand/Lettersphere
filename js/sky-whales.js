@@ -52,6 +52,7 @@ const LAND = 1;
  *              of the morning is before it, and after which row of clouds it comes
  *   across     how many dots wide the strips of cloud are, before they come round again
  *   mother, calf   how long each is, and where its middle is
+ *   leap       how long the two are in their leap, much closer by; and `foam`, the row where they break through the clouds
  */
 export function whaleView(w, h) {
   const wide = w > h * 1.15;
@@ -119,6 +120,8 @@ export function whaleView(w, h) {
     calf: wide
       ? { long: Math.round(62 * size), x: w * 0.54, y: h * 0.425 }
       : { long: Math.round(48 * size), x: w * 0.3, y: h * 0.445 },
+    leap: (wide ? [225, 96] : [138, 62]).map((long) => Math.round(long * size)),
+    foam: line + (wide ? 44 : 40) * size,
     // (two or three far off: how long, and where at first)
     far: wide
       ? [
@@ -560,6 +563,8 @@ const swimming = (long, pose, many = STROKE, hazy = 0) =>
     Array.from({ length: many }, (_, n) => ({ ...pose, stroke: n / many })),
     hazy
   );
+/** How far a leaping whale's nose points up, `t` (0 to 1) of the way (radians). */
+export const pitchAt = (t) => 1.18 * Math.cos(Math.PI * (0.06 + t * 0.9));
 /** A whale that leaps, from one side to the other: nose up out of the clouds, over on its side, and nose down into them again. */
 const leaping = (long, many, yaw) =>
   poses(
@@ -568,7 +573,7 @@ const leaping = (long, many, yaw) =>
       const t = n / (many - 1);
       return {
         yaw,
-        pitch: 1.18 * Math.cos(Math.PI * (0.06 + t * 0.9)),
+        pitch: pitchAt(t),
         roll: 0.15 + 1.05 * Math.sin(Math.PI * Math.min(1, t * 1.15 + 0.08)),
         bend: 0.3 - t * 0.55,
         lift: 0.15 + 0.95 * Math.sin(Math.PI * clamp(t * 1.1)),
@@ -643,8 +648,8 @@ export function* whalePictures(w, h) {
   yield swimming(v.mother.long, { yaw: 0.62, pitch: 0.11, roll: 0.3 });
   yield swimming(v.calf.long, { yaw: 0.6, pitch: 0.2, roll: 0.25 });
   yield swimming(v.far[0].long, { yaw: 0.3, pitch: 0.12, roll: 0.3 }, 12, 0.42);
-  yield leaping(Math.round((v.wide ? 225 : 138) * q), LEAPS[0], 0.45);
-  yield leaping(Math.round((v.wide ? 96 : 62) * q), LEAPS[1], 0.55);
+  yield leaping(v.leap[0], LEAPS[0], 0.45);
+  yield leaping(v.leap[1], LEAPS[1], 0.55);
 }
 /** Where the windmill stands on its island. */
 export const MILL = (v) => (v.wide ? 0.12 : 0.22);

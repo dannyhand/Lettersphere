@@ -21,6 +21,7 @@ import {
   chimneyOf,
   edgeOf,
   hazeOf,
+  pitchAt,
   spotOn,
   whaleView,
 } from './sky-whales.js';
@@ -233,14 +234,18 @@ function drawRabbit(on, x, y, n, t, hop) {
 /** How far down the two are in a win (0: where they swim, 1: deep in the clouds): they dive, and come up again at its end. */
 const downAt = (win) =>
   win == null ? 0 : win < 0.62 ? eased(win / 0.62) : win < 3.02 ? 1 : 1 - eased(clamp((win - 3.02) / 0.93));
-/** Where each of the two is in its leap, for a moment of a win: 0 as it comes out of the clouds to 1 as it's gone again (null: not now). */
+const LEAPING = [
+  [0.6, 2.3],
+  [0.95, 1.95],
+]; // when the mother's leap begins in a win and how long it takes, and her calf's (seconds)
+/** Where each of the two is in its leap, for a moment of a win: 0 as it starts, deep in the clouds, to 1 as it's gone again (null: not now). */
 const leapAt = (win, n) => {
-  const t = (win - [0.68, 0.98][n]) / [2.1, 1.75][n];
+  const t = (win - LEAPING[n][0]) / LEAPING[n][1];
   return t < 0 || t > 1 ? null : t;
 };
-/** The middle of a leaping whale, `t` of the way: [column, row]. */
+/** The middle of a leaping whale, `t` of the way: [column, row]. At both ends all of it is under the clouds. */
 function leapPath(v, t, n) {
-  const from = v.line + (v.wide ? 78 : 84) * v.size; // (deep enough for all of it to be under the clouds)
+  const from = v.foam + v.leap[n] * 0.5;
   const [x0, x1, top] = (
     v.wide
       ? [
@@ -252,8 +257,16 @@ function leapPath(v, t, n) {
           [0.72, 0.98, 0.47],
         ]
   )[n];
-  const up = 4 * t * (1 - t);
-  return [v.w * (x0 + (x1 - x0) * t), from - (from - top * v.h) * up ** 0.92];
+  return [v.w * (x0 + (x1 - x0) * t), from - (from - top * v.h) * 4 * t * (1 - t)];
+}
+/** When a whale breaks through the clouds in a win, coming out (or going in again: back), and in which column: [seconds, column]. */
+function breaksAt(v, n, back) {
+  for (let t = back ? 0.5 : 0; t < 1; t += 0.005) {
+    const [x, y] = leapPath(v, t, n);
+    const [up, aside] = [Math.sin(pitchAt(t)), Math.cos(pitchAt(t))].map((part) => part * v.leap[n] * 0.47); // (to its nose)
+    if (back ? y - up > v.foam : y - up < v.foam) return [LEAPING[n][0] + t * LEAPING[n][1], x + aside * 0.7];
+  }
+  return [9, 0];
 }
 /** The whale's breath: a plume of mist from the top of her head at (x, y), `age` seconds old. */
 function drawBreath(on, x, y, age, size) {
@@ -288,18 +301,18 @@ function drawBreath(on, x, y, age, size) {
 function burstsIn(v) {
   const r = seeded(33);
   const puffs = [];
-  for (const [when, x, strong, many] of [
-    [0.74, leapPath(v, 0.07, 0)[0], 1, 46],
-    [1.04, leapPath(v, 0.07, 1)[0], 0.6, 20],
-    [2.5, leapPath(v, 0.95, 1)[0], 0.62, 22],
-    [2.56, leapPath(v, 0.95, 0)[0], 1.1, 52],
+  for (const [[when, x], strong, many] of [
+    [breaksAt(v, 0), 1, 46],
+    [breaksAt(v, 1), 0.6, 20],
+    [breaksAt(v, 1, true), 0.62, 22],
+    [breaksAt(v, 0, true), 1.1, 56],
   ])
     for (let n = 0; n < many; n++) {
       const a = (r() - 0.5) * 2;
       puffs.push({
-        when: when + r() * 0.16,
+        when: when - 0.04 + r() * 0.2,
         x: x + a * 17 * strong * v.size,
-        y: v.line + (v.wide ? 44 : 52) * v.size + r() * 8,
+        y: v.foam + 6 * v.size + r() * 8,
         fast: [
           a * (26 + r() * 46) * strong * v.size,
           -(46 + r() * 88) * strong * (1 - Math.abs(a) * 0.35) * v.size,
@@ -331,13 +344,11 @@ function drawBursts(on, puffs, win, front) {
 }
 const PUFF = NEAR.map(ink);
 const MIST = colours('#bda6ea #d9c8f6 #f6eefe #ffffff'); // (her breath, from its shaded side to the sunny one)
-/** How far the clouds are lifted in each column, for a row of them: a wave that runs outwards from where a whale breaks through. */
-function heaveAt(v, win, heave, strong) {
+/** How far the clouds are lifted in each column, for a row of them: a wave that runs outwards from where the mother breaks through (`breaks`: when and where, twice). */
+function heaveAt(v, win, heave, strong, breaks) {
   heave.fill(0);
-  for (const [when, x, high] of [
-    [0.72, leapPath(v, 0.07, 0)[0], 12],
-    [2.54, leapPath(v, 0.95, 0)[0], 13],
-  ]) {
+  for (const [n, [when, x]] of breaks.entries()) {
+    const high = 12 + n;
     const t = win - when;
     if (t < -0.3 || t > 1.7) continue;
     for (let i = 0; i < v.w; i++) {
@@ -358,12 +369,11 @@ const BIRD = [
   ['.......', 'xxx.xxx', '..xxx..', '...x...'],
   ['.......', '..xxx..', '.xxxxx.', 'x..x..x'],
 ];
-/** The flock that flies up when the whale bursts out of the clouds. */
-function drawFlock(on, v, win) {
-  const t = win - 0.78;
+/** The flock that flies up when the whale bursts out of the clouds: when that is, and in which column. */
+function drawFlock(on, v, win, [when, x]) {
+  const t = win - when;
   if (t < 0 || t > 3.1) return;
   const r = seeded(9);
-  const x = leapPath(v, 0.07, 0)[0];
   const [wing, body] = [ink([88, 64, 158]), ink([122, 98, 190])];
   for (let n = 0; n < (v.wide ? 22 : 13); n++) {
     const [a, late, high, beat] = [r() * 2 - 1, r() * 0.35, 0.7 + r() * 0.5, r() * 6];
@@ -407,6 +417,7 @@ export function whalesPlay(w, h, pieces) {
   const on = table(w, h);
   const edge = edgeOf(v);
   const puffs = burstsIn(v);
+  const breaks = [breaksAt(v, 0), breaksAt(v, 0, true)];
   const heave = new Int16Array(w);
   const isles = [A, B, C].map((pic, n) => ({ pic, isle: v.islands[n], through: hazeOf(v.islands[n]) }));
   // the light of the sun in a win: how much of it each dot gets
@@ -480,7 +491,7 @@ export function whalesPlay(w, h, pieces) {
     for (const [n, row] of rows.entries()) {
       if (n === 1) on.strip(low, t * 0.8);
       const moved = win != null && n > 2;
-      if (moved) heaveAt(v, win, heave, 0.35 + (n - 3) * 0.25);
+      if (moved) heaveAt(v, win, heave, 0.35 + (n - 3) * 0.25, breaks);
       on.strip(row, t * v.rows[n].speed, moved ? heave : undefined);
       v.islands.forEach((isle, m) => isle.after === n && drawIsle(m, t, win));
       if (n !== 4) continue;
@@ -495,7 +506,7 @@ export function whalesPlay(w, h, pieces) {
     }
     if (win != null) {
       drawBursts(on, puffs, win, true);
-      drawFlock(on, v, win);
+      drawFlock(on, v, win, breaks[0]);
       const a = swell(win, 0.7, 1.5, 2.6, 3.9) * 0.3;
       for (let k = 0, j = 0; j < h; j++)
         for (let i = 0; i < w; i++, k++) {
@@ -505,15 +516,16 @@ export function whalesPlay(w, h, pieces) {
       drawGlints(on, v, win);
     }
     on.piece(grass, grass.x, grass.y);
-    // (they hop for joy in a win, one after the other)
-    const [x1, x2] = v.wide ? [w * 0.868, w * 0.91] : [10 * q, 7 * q];
-    /** How high rabbit n is off the ground. */
+    // the rabbits: side by side, or one below the other on a phone, where the letter wheel leaves no more room beside it
+    const roomy = v.wide || w > h * 0.62;
+    const [x1, x2] = v.wide ? [w * 0.868, w * 0.91] : roomy ? [11 * q, 28 * q] : [10 * q, 7 * q];
+    /** How high rabbit n is off the ground: they hop for joy in a win, one after the other. */
     const jump = (n) =>
       win == null || win < 1 || win > 3.6
         ? 0
-        : Math.abs(Math.sin((win - 1) * 5.4 + n * 1.5)) * 6 * Math.min(1, (3.6 - win) * 3);
-    drawRabbit(on, x1, edge(x1) + (v.wide ? 3 : 0), 1, t, jump(0));
-    drawRabbit(on, x2, edge(x2) + (v.wide ? 4 : 29 * q), 0, t, jump(1));
+        : Math.abs(Math.sin((win - 1) * 5.4 + n * 1.5)) * 6 * Math.min(1, (3.6 - win) * 3, (win - 1) * 4);
+    drawRabbit(on, x1, edge(x1) + (roomy ? 3 : 0), 1, t, jump(0));
+    drawRabbit(on, x2, edge(x2) + (roomy ? 4 : 29 * q), 0, t, jump(1));
     on.show(ctx);
   };
 }
